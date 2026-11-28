@@ -1,0 +1,84 @@
+{
+  "code_sha256": {
+    "src/bandgap_atlas/__init__.py": "88edd8be941416f4d7453392339620f6430b7a98209c20d64ae5a0198ea16aec",
+    "src/bandgap_atlas/analogues.py": "481491f233984e8d1768418005c60595eb91a8b512ecdc361f50563574b9a789",
+    "src/bandgap_atlas/audit.py": "1e1c570c4c979c0c1da51ac5b2920cec1b5390fe672c6dc8abf2c6fe43d4d36d",
+    "src/bandgap_atlas/chemistry.py": "263e91323aeee06d4dc79e0eab07d3e63ab84f694112abdc514151bfd51891e2",
+    "src/bandgap_atlas/cli.py": "164616852ac5f746760cc7478c61e5ae7212779e030a365099c981258495e94e",
+    "src/bandgap_atlas/data.py": "fc947d0d15c499e3859997b1afa55bb9a47167d8c85ea376442fd13abad91c11",
+    "src/bandgap_atlas/splits.py": "c2cafacc4060cb36ea953aea1b7a7b850e65c27a046cde663e7b72c5d224cb8e",
+    "src/bandgap_atlas/visualisation.py": "9d833d3a773cd8d94d8c4f45704a799eb08225daf8d3d1e9f17b5df0fcf97fd4"
+  },
+  "config_sha256": "cd56ea368e3a1d34c08ed7a5468f9dc73e61a474432fc8b58a2b373532a6bf10",
+  "configuration": {
+    "calibration_fraction_of_outer_training_groups": 0.2,
+    "dataset": "matbench_expt_gap",
+    "development_fraction_of_remaining_groups": 0.2,
+    "element_holdout_min_records": 100,
+    "element_holdout_min_remaining_records": 1000,
+    "folds": 5,
+    "large_gap_review_threshold_eV": 10.0,
+    "seed": 20261128,
+    "substitution_rule": "same_group_non_f_block_single_element_equal_atomic_fraction",
+    "windows_eV": {
+      "broad": [
+        0.5,
+        3.0
+      ],
+      "narrow": [
+        1.0,
+        2.0
+      ],
+      "primary": [
+        0.8,
+        2.5
+      ]
+    }
+  },
+  "duration_seconds": 3.2794207080005435,
+  "environment": {
+    "code_revision": null,
+    "packages": {
+      "matminer": "0.9.3",
+      "matplotlib": "3.11.2",
+      "numpy": "2.4.6",
+      "pandas": "2.3.3",
+      "pymatgen": "2026.10.24",
+      "pymatgen-core": "2026.10.31",
+      "pytest": "9.2.0",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.17.1"
+    },
+    "platform": "macOS-26.5-arm64-arm-64bit",
+    "python": "3.11.17",
+    "working_tree_dirty": true
+  },
+  "kind": "descriptive_data_audit",
+  "not_a_model_evaluation": true,
+  "output_sha256": {
+    "data/processed/audited_compositions.csv": "faed53abe9b48c6035d4a3f7255f732d14b7195e7ea82ccd7982bfccdcd30968",
+    "results/audits/analogue_availability.csv": "b2ce44e66cea4c1e2ab5629ff0c38f1316eb26e1bfc40447b9c3c83de0877db1",
+    "results/audits/chemical_systems.csv": "e49f0314a6507bf8541e991e8577b9cfbc0ce79e1aa94615197ae8d3d0841b6f",
+    "results/audits/duplicate_compositions.csv": "69d7c0b601a6f0ea7272b9464d098b69cea4d5c64beea81ce7ffba8c6166406c",
+    "results/audits/element_holdout_feasibility.csv": "9c85d745a051f5bd439d0b99344b2b23c47d2d0dc5d9c30f220744e024b42cae",
+    "results/audits/elements.csv": "f3138cc6c48afb13402cfebffe6bb720acf926b61b3df728d789f9bce8f64e33",
+    "results/audits/families.csv": "dca5c090ca6d1499ec5c9d9a646af9abd12e37d0b44659cde9cfb9c61d0634de",
+    "results/audits/review_flags.csv": "5e235dc69ed3e000359a02954ce425c70fa7af54344a5b059fe89979cc43cb58",
+    "results/audits/rows.csv": "faed53abe9b48c6035d4a3f7255f732d14b7195e7ea82ccd7982bfccdcd30968",
+    "results/audits/split_diagnostics.csv": "a25c60cf66fe0ad6888f3ddc3a9e123e8e3cf8812820bb075adcb9acb47c9836",
+    "results/audits/substitution_pairs.csv": "c07a558ce4928e25283d68919265d829de1bb96091d99385c0ff9fed9c261f05",
+    "results/audits/substitution_summary.json": "30a60d6aedc30109bdc951a3bd1a8ecd01a0f853cec9c011d1eaba937fb19797",
+    "results/audits/summary.json": "5df9b73eea013d3600176f2cb5e785d4882fb838fc132b949831c05352ac2ef1",
+    "results/figures/01_dataset_coverage.pdf": "b71b2c9b903ce9c24257b95b3595e89d9ea44ebb67aa146abae44a88c9928b77",
+    "results/figures/01_dataset_coverage.png": "4fcdbb3df84af28dac6268737292ac60ed1ba06092701c3e0aee2e2583f22837",
+    "results/figures/01_dataset_coverage.svg": "5bfc4618523b03d3bf252cced81a49b01bad5e950eaa6b2190c0b83a30a545de",
+    "results/figures/02_substitution_feasibility.pdf": "f42f832a606cc521da9944fed4e34c9d82b482d0c3d9e30bc652ff154d509eef",
+    "results/figures/02_substitution_feasibility.png": "93087cb4ecc99e7b7901cbd6bacf0a0ec514d90eab1d445bbf94f1edd6b3d141",
+    "results/figures/02_substitution_feasibility.svg": "93c91399ea81a906f42540a92c33d449fec6c1f32affd329b2b61668a7b09859",
+    "results/figures/CAPTIONS.md": "20bb88306f0d92ab9756bde11584298e396e8033b2e57b80579b96a6b86f246a",
+    "results/splits/prospective_roles.csv": "cb5c7a8a95f435ed6e7c1619651c462cda589c76eecb2de9c9e9f5d44a017308"
+  },
+  "raw_sha256": "783e7d1461eb83b00b2f2942da4b95fda5e58a0d1ae26b581c24cf8a82ca75b2",
+  "run_at_utc": "2026-11-28T20:03:32.899386+00:00",
+  "smoke": false
+}

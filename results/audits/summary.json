@@ -1,0 +1,78 @@
+{
+  "all_gap_eV": {
+    "25%": 0.0,
+    "5%": 0.0,
+    "50%": 0.0,
+    "75%": 1.8125,
+    "95%": 3.738499999999995,
+    "count": 4604.0,
+    "max": 11.7,
+    "mean": 0.9759513466550827,
+    "min": 0.0,
+    "std": 1.4450343278963889
+  },
+  "arity_counts": {
+    "2": 1041,
+    "3": 2287,
+    "4": 1276
+  },
+  "chemical_systems": 3705,
+  "conflicting_composition_groups": 3,
+  "conflicts_over_0_1_eV": 3,
+  "duplicate_composition_excess_rows": 3,
+  "duplicate_composition_groups": 3,
+  "exact_duplicate_excess_rows": 0,
+  "higher_order_records": 1276,
+  "invalid_formulas": 0,
+  "large_gap_review_records": 6,
+  "large_gap_review_threshold_eV": 10.0,
+  "missing_by_raw_column": {
+    "composition": 0,
+    "gap expt": 0
+  },
+  "negative_targets": 0,
+  "nonfinite_or_nonnumeric_targets": 0,
+  "positive_gap_eV": {
+    "25%": 1.04,
+    "5%": 0.25,
+    "50%": 1.93,
+    "75%": 2.7,
+    "95%": 4.76,
+    "count": 2154.0,
+    "max": 11.7,
+    "mean": 2.0860167130919223,
+    "min": 0.02,
+    "std": 1.4654721277057314
+  },
+  "positive_gap_records": 2154,
+  "record_policy": "All raw records retained in audit; invalid rows flagged. No outlier exclusion or target transformation.",
+  "records": 4604,
+  "unique_canonical_compositions": 4601,
+  "unique_elements": 81,
+  "valid_records": 4604,
+  "windows": {
+    "broad": {
+      "fraction_all_valid": 0.3173327541268462,
+      "fraction_positive": 0.6782729805013927,
+      "lower_eV": 0.5,
+      "records": 1461,
+      "upper_eV": 3.0
+    },
+    "narrow": {
+      "fraction_all_valid": 0.14226759339704606,
+      "fraction_positive": 0.30408542246982356,
+      "lower_eV": 1.0,
+      "records": 655,
+      "upper_eV": 2.0
+    },
+    "primary": {
+      "fraction_all_valid": 0.23870547350130322,
+      "fraction_positive": 0.510213556174559,
+      "lower_eV": 0.8,
+      "records": 1099,
+      "upper_eV": 2.5
+    }
+  },
+  "zero_gap_fraction": 0.5321459600347523,
+  "zero_gap_records": 2450
+}

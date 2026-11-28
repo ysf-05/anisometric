@@ -1,0 +1,1832 @@
+{
+  "retrieved_date": "2026-11-28",
+  "source": "Crossref works API (publisher-deposited bibliographic metadata), independently cross-checked with primary pages in literature_review.md",
+  "records": {
+    "zhuo2018": {
+      "DOI": "10.1021/acs.jpclett.8b00124",
+      "title": [
+        "Predicting the Band Gaps of Inorganic Solids by Machine Learning"
+      ],
+      "author": [
+        {
+          "ORCID": "https://orcid.org/0000-0003-2554-498X",
+          "authenticated-orcid": true,
+          "given": "Ya",
+          "family": "Zhuo",
+          "sequence": "first",
+          "affiliation": [
+            {
+              "name": "Department of Chemistry, University of Houston, Houston, Texas 77204, United States"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0003-1968-0379",
+          "authenticated-orcid": true,
+          "given": "Aria",
+          "family": "Mansouri Tehrani",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Department of Chemistry, University of Houston, Houston, Texas 77204, United States"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0002-1406-1352",
+          "authenticated-orcid": true,
+          "given": "Jakoah",
+          "family": "Brgoch",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Department of Chemistry, University of Houston, Houston, Texas 77204, United States"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2018,
+            3,
+            13
+          ]
+        ]
+      },
+      "published-online": {
+        "date-parts": [
+          [
+            2018,
+            3,
+            13
+          ]
+        ]
+      },
+      "published-print": {
+        "date-parts": [
+          [
+            2018,
+            4,
+            5
+          ]
+        ]
+      },
+      "container-title": [
+        "The Journal of Physical Chemistry Letters"
+      ],
+      "volume": "9",
+      "issue": "7",
+      "page": "1668-1673",
+      "URL": "https://doi.org/10.1021/acs.jpclett.8b00124"
+    },
+    "dunn2020": {
+      "DOI": "10.1038/s41524-020-00406-3",
+      "title": [
+        "Benchmarking materials property prediction methods: the Matbench test set and Automatminer reference algorithm"
+      ],
+      "author": [
+        {
+          "ORCID": "https://orcid.org/0000-0002-8567-1879",
+          "authenticated-orcid": false,
+          "given": "Alexander",
+          "family": "Dunn",
+          "sequence": "first",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0003-3418-8809",
+          "authenticated-orcid": false,
+          "given": "Qi",
+          "family": "Wang",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Alex",
+          "family": "Ganose",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Daniel",
+          "family": "Dopp",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0001-5893-9967",
+          "authenticated-orcid": false,
+          "given": "Anubhav",
+          "family": "Jain",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2020,
+            9,
+            15
+          ]
+        ]
+      },
+      "published-online": {
+        "date-parts": [
+          [
+            2020,
+            9,
+            15
+          ]
+        ]
+      },
+      "container-title": [
+        "npj Computational Materials"
+      ],
+      "volume": "6",
+      "issue": "1",
+      "article-number": "138",
+      "URL": "https://doi.org/10.1038/s41524-020-00406-3",
+      "license": [
+        {
+          "start": {
+            "date-parts": [
+              [
+                2020,
+                9,
+                15
+              ]
+            ],
+            "date-time": "2020-09-15T00:00:00Z",
+            "timestamp": 1600128000000
+          },
+          "content-version": "tdm",
+          "delay-in-days": 0,
+          "URL": "https://creativecommons.org/licenses/by/4.0"
+        },
+        {
+          "start": {
+            "date-parts": [
+              [
+                2020,
+                9,
+                15
+              ]
+            ],
+            "date-time": "2020-09-15T00:00:00Z",
+            "timestamp": 1600128000000
+          },
+          "content-version": "vor",
+          "delay-in-days": 0,
+          "URL": "https://creativecommons.org/licenses/by/4.0"
+        }
+      ]
+    },
+    "ward2018": {
+      "DOI": "10.1016/j.commatsci.2018.05.018",
+      "title": [
+        "Matminer: An open source toolkit for materials data mining"
+      ],
+      "author": [
+        {
+          "ORCID": "https://orcid.org/0000-0002-1323-5939",
+          "authenticated-orcid": false,
+          "given": "Logan",
+          "family": "Ward",
+          "sequence": "first",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Alexander",
+          "family": "Dunn",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Alireza",
+          "family": "Faghaninia",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Nils E.R.",
+          "family": "Zimmermann",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Saurabh",
+          "family": "Bajaj",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Qi",
+          "family": "Wang",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Joseph",
+          "family": "Montoya",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0001-5232-5382",
+          "authenticated-orcid": false,
+          "given": "Jiming",
+          "family": "Chen",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Kyle",
+          "family": "Bystrom",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Maxwell",
+          "family": "Dylla",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Kyle",
+          "family": "Chard",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Mark",
+          "family": "Asta",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Kristin A.",
+          "family": "Persson",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "G. Jeffrey",
+          "family": "Snyder",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Ian",
+          "family": "Foster",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Anubhav",
+          "family": "Jain",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2018,
+            9
+          ]
+        ]
+      },
+      "published-print": {
+        "date-parts": [
+          [
+            2018,
+            9
+          ]
+        ]
+      },
+      "container-title": [
+        "Computational Materials Science"
+      ],
+      "volume": "152",
+      "page": "60-69",
+      "URL": "https://doi.org/10.1016/j.commatsci.2018.05.018",
+      "license": [
+        {
+          "start": {
+            "date-parts": [
+              [
+                2018,
+                9,
+                1
+              ]
+            ],
+            "date-time": "2018-09-01T00:00:00Z",
+            "timestamp": 1535760000000
+          },
+          "content-version": "tdm",
+          "delay-in-days": 0,
+          "URL": "https://www.elsevier.com/tdm/userlicense/1.0/"
+        },
+        {
+          "start": {
+            "date-parts": [
+              [
+                2018,
+                9,
+                1
+              ]
+            ],
+            "date-time": "2018-09-01T00:00:00Z",
+            "timestamp": 1535760000000
+          },
+          "content-version": "tdm",
+          "delay-in-days": 0,
+          "URL": "https://www.elsevier.com/legal/tdmrep-license"
+        },
+        {
+          "start": {
+            "date-parts": [
+              [
+                2019,
+                5,
+                25
+              ]
+            ],
+            "date-time": "2019-05-25T00:00:00Z",
+            "timestamp": 1558742400000
+          },
+          "content-version": "am",
+          "delay-in-days": 266,
+          "URL": "http://www.elsevier.com/open-access/userlicense/1.0/"
+        }
+      ]
+    },
+    "ward2016": {
+      "DOI": "10.1038/npjcompumats.2016.28",
+      "title": [
+        "A general-purpose machine learning framework for predicting properties of inorganic materials"
+      ],
+      "author": [
+        {
+          "ORCID": "https://orcid.org/0000-0002-1323-5939",
+          "authenticated-orcid": false,
+          "given": "Logan",
+          "family": "Ward",
+          "sequence": "first",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Ankit",
+          "family": "Agrawal",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Alok",
+          "family": "Choudhary",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Christopher",
+          "family": "Wolverton",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2016,
+            8,
+            26
+          ]
+        ]
+      },
+      "published-online": {
+        "date-parts": [
+          [
+            2016,
+            8,
+            26
+          ]
+        ]
+      },
+      "container-title": [
+        "npj Computational Materials"
+      ],
+      "volume": "2",
+      "issue": "1",
+      "article-number": "16028",
+      "URL": "https://doi.org/10.1038/npjcompumats.2016.28",
+      "license": [
+        {
+          "start": {
+            "date-parts": [
+              [
+                2016,
+                8,
+                26
+              ]
+            ],
+            "date-time": "2016-08-26T00:00:00Z",
+            "timestamp": 1472169600000
+          },
+          "content-version": "tdm",
+          "delay-in-days": 0,
+          "URL": "https://creativecommons.org/licenses/by/4.0"
+        },
+        {
+          "start": {
+            "date-parts": [
+              [
+                2016,
+                8,
+                26
+              ]
+            ],
+            "date-time": "2016-08-26T00:00:00Z",
+            "timestamp": 1472169600000
+          },
+          "content-version": "vor",
+          "delay-in-days": 0,
+          "URL": "https://creativecommons.org/licenses/by/4.0"
+        }
+      ]
+    },
+    "chen2026": {
+      "DOI": "10.1016/j.commatsci.2026.115027",
+      "title": [
+        "A controlled framework for chemistry-shift evaluation in descriptor-based materials screening"
+      ],
+      "author": [
+        {
+          "given": "Hongyi",
+          "family": "Chen",
+          "sequence": "first",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Terry Tao",
+          "family": "Ye",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2026,
+            9
+          ]
+        ]
+      },
+      "published-print": {
+        "date-parts": [
+          [
+            2026,
+            9
+          ]
+        ]
+      },
+      "container-title": [
+        "Computational Materials Science"
+      ],
+      "volume": "274",
+      "page": "115027",
+      "article-number": "115027",
+      "URL": "https://doi.org/10.1016/j.commatsci.2026.115027",
+      "license": [
+        {
+          "start": {
+            "date-parts": [
+              [
+                2026,
+                9,
+                1
+              ]
+            ],
+            "date-time": "2026-09-01T00:00:00Z",
+            "timestamp": 1788220800000
+          },
+          "content-version": "tdm",
+          "delay-in-days": 0,
+          "URL": "https://www.elsevier.com/tdm/userlicense/1.0/"
+        },
+        {
+          "start": {
+            "date-parts": [
+              [
+                2026,
+                9,
+                1
+              ]
+            ],
+            "date-time": "2026-09-01T00:00:00Z",
+            "timestamp": 1788220800000
+          },
+          "content-version": "tdm",
+          "delay-in-days": 0,
+          "URL": "https://www.elsevier.com/legal/tdmrep-license"
+        },
+        {
+          "start": {
+            "date-parts": [
+              [
+                2026,
+                9,
+                1
+              ]
+            ],
+            "date-time": "2026-09-01T00:00:00Z",
+            "timestamp": 1788220800000
+          },
+          "content-version": "stm-asf",
+          "delay-in-days": 0,
+          "URL": "https://doi.org/10.15223/policy-017"
+        },
+        {
+          "start": {
+            "date-parts": [
+              [
+                2026,
+                9,
+                1
+              ]
+            ],
+            "date-time": "2026-09-01T00:00:00Z",
+            "timestamp": 1788220800000
+          },
+          "content-version": "stm-asf",
+          "delay-in-days": 0,
+          "URL": "https://doi.org/10.15223/policy-037"
+        },
+        {
+          "start": {
+            "date-parts": [
+              [
+                2026,
+                9,
+                1
+              ]
+            ],
+            "date-time": "2026-09-01T00:00:00Z",
+            "timestamp": 1788220800000
+          },
+          "content-version": "stm-asf",
+          "delay-in-days": 0,
+          "URL": "https://doi.org/10.15223/policy-012"
+        },
+        {
+          "start": {
+            "date-parts": [
+              [
+                2026,
+                9,
+                1
+              ]
+            ],
+            "date-time": "2026-09-01T00:00:00Z",
+            "timestamp": 1788220800000
+          },
+          "content-version": "stm-asf",
+          "delay-in-days": 0,
+          "URL": "https://doi.org/10.15223/policy-029"
+        },
+        {
+          "start": {
+            "date-parts": [
+              [
+                2026,
+                9,
+                1
+              ]
+            ],
+            "date-time": "2026-09-01T00:00:00Z",
+            "timestamp": 1788220800000
+          },
+          "content-version": "stm-asf",
+          "delay-in-days": 0,
+          "URL": "https://doi.org/10.15223/policy-004"
+        }
+      ]
+    },
+    "meredig2018": {
+      "DOI": "10.1039/c8me00012c",
+      "title": [
+        "Can machine learning identify the next high-temperature superconductor? Examining extrapolation performance for materials discovery"
+      ],
+      "author": [
+        {
+          "ORCID": "https://orcid.org/0000-0003-2311-6658",
+          "authenticated-orcid": false,
+          "given": "Bryce",
+          "family": "Meredig",
+          "sequence": "first",
+          "affiliation": [
+            {
+              "name": "Citrine Informatics"
+            },
+            {
+              "name": "USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Erin",
+          "family": "Antono",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Citrine Informatics"
+            },
+            {
+              "name": "USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Carena",
+          "family": "Church",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Citrine Informatics"
+            },
+            {
+              "name": "USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Maxwell",
+          "family": "Hutchinson",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Citrine Informatics"
+            },
+            {
+              "name": "USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Julia",
+          "family": "Ling",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Citrine Informatics"
+            },
+            {
+              "name": "USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Sean",
+          "family": "Paradiso",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Citrine Informatics"
+            },
+            {
+              "name": "USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0002-5326-4902",
+          "authenticated-orcid": false,
+          "given": "Ben",
+          "family": "Blaiszik",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "University of Chicago"
+            },
+            {
+              "name": "USA"
+            },
+            {
+              "name": "Argonne National Laboratory"
+            },
+            {
+              "name": "USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0003-2129-5269",
+          "authenticated-orcid": false,
+          "given": "Ian",
+          "family": "Foster",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "University of Chicago"
+            },
+            {
+              "name": "USA"
+            },
+            {
+              "name": "Argonne National Laboratory"
+            },
+            {
+              "name": "USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Brenna",
+          "family": "Gibbons",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Stanford University"
+            },
+            {
+              "name": "USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0003-2937-3188",
+          "authenticated-orcid": false,
+          "given": "Jason",
+          "family": "Hattrick-Simpers",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "National Institute of Standards and Technology"
+            },
+            {
+              "name": "USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Apurva",
+          "family": "Mehta",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "SLAC National Accelerator Laboratory"
+            },
+            {
+              "name": "USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0002-1323-5939",
+          "authenticated-orcid": false,
+          "given": "Logan",
+          "family": "Ward",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "University of Chicago"
+            },
+            {
+              "name": "USA"
+            },
+            {
+              "name": "Argonne National Laboratory"
+            },
+            {
+              "name": "USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2018
+          ]
+        ]
+      },
+      "published-online": {
+        "date-parts": [
+          [
+            2018
+          ]
+        ]
+      },
+      "container-title": [
+        "Molecular Systems Design &amp; Engineering"
+      ],
+      "volume": "3",
+      "issue": "5",
+      "page": "819-825",
+      "URL": "https://doi.org/10.1039/c8me00012c",
+      "license": [
+        {
+          "start": {
+            "date-parts": [
+              [
+                2018,
+                8,
+                17
+              ]
+            ],
+            "date-time": "2018-08-17T00:00:00Z",
+            "timestamp": 1534464000000
+          },
+          "content-version": "vor",
+          "delay-in-days": 228,
+          "URL": "http://creativecommons.org/licenses/by/3.0/"
+        }
+      ]
+    },
+    "borg2023": {
+      "DOI": "10.1039/d2dd00113f",
+      "title": [
+        "Quantifying the performance of machine learning models in materials discovery"
+      ],
+      "author": [
+        {
+          "given": "Christopher K. H.",
+          "family": "Borg",
+          "sequence": "first",
+          "affiliation": [
+            {
+              "name": "Citrine Informatics, Inc., Redwood City, CA, USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Eric S.",
+          "family": "Muckley",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Citrine Informatics, Inc., Redwood City, CA, USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Clara",
+          "family": "Nyby",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Citrine Informatics, Inc., Redwood City, CA, USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0003-0935-158X",
+          "authenticated-orcid": false,
+          "given": "James E.",
+          "family": "Saal",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Citrine Informatics, Inc., Redwood City, CA, USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0002-1323-5939",
+          "authenticated-orcid": false,
+          "given": "Logan",
+          "family": "Ward",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Argonne National Laboratory, Lemont, IL, USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Apurva",
+          "family": "Mehta",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "SLAC National Accelerator Laboratory, Menlo Park, CA, USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0003-2311-6658",
+          "authenticated-orcid": false,
+          "given": "Bryce",
+          "family": "Meredig",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Citrine Informatics, Inc., Redwood City, CA, USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      },
+      "published-online": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      },
+      "container-title": [
+        "Digital Discovery"
+      ],
+      "volume": "2",
+      "issue": "2",
+      "page": "327-338",
+      "URL": "https://doi.org/10.1039/d2dd00113f",
+      "license": [
+        {
+          "start": {
+            "date-parts": [
+              [
+                2023,
+                2,
+                2
+              ]
+            ],
+            "date-time": "2023-02-02T00:00:00Z",
+            "timestamp": 1675296000000
+          },
+          "content-version": "vor",
+          "delay-in-days": 32,
+          "URL": "http://creativecommons.org/licenses/by/3.0/"
+        }
+      ]
+    },
+    "angelopoulos2023": {
+      "DOI": "10.1561/2200000101",
+      "title": [
+        "Conformal Prediction: A Gentle Introduction"
+      ],
+      "author": [
+        {
+          "given": "Anastasios N.",
+          "family": "Angelopoulos",
+          "sequence": "first",
+          "affiliation": [
+            {
+              "name": "University of California , ,",
+              "place": [
+                "Berkeley, USA"
+              ]
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Stephen",
+          "family": "Bates",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "University of California , ,",
+              "place": [
+                "Berkeley, USA"
+              ]
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2023,
+            3,
+            27
+          ]
+        ]
+      },
+      "published-online": {
+        "date-parts": [
+          [
+            2023,
+            3,
+            27
+          ]
+        ]
+      },
+      "published-print": {
+        "date-parts": [
+          [
+            2023,
+            3,
+            27
+          ]
+        ]
+      },
+      "container-title": [
+        "Foundations and Trends\u00ae in Machine Learning"
+      ],
+      "volume": "16",
+      "issue": "4",
+      "page": "494-591",
+      "URL": "https://doi.org/10.1561/2200000101"
+    },
+    "ramakrishnan2015": {
+      "DOI": "10.1021/acs.jctc.5b00099",
+      "title": [
+        "Big Data Meets Quantum Chemistry Approximations: The \u0394-Machine Learning Approach"
+      ],
+      "author": [
+        {
+          "given": "Raghunathan",
+          "family": "Ramakrishnan",
+          "sequence": "first",
+          "affiliation": [
+            {
+              "name": "Institute\rof Physical Chemistry and National Center for Computational Design\rand Discovery of Novel Materials, Department of Chemistry, University of Basel, Klingelbergstra\u00dfe 80, CH-4056 Basel, Switzerland"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Pavlo O.",
+          "family": "Dral",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Max-Planck-Institut\rf\u00fcr Kohlenforschung, Kaiser-Wilhelm-Platz\r1, 45470 M\u00fclheim\ran der Ruhr, Germany"
+            },
+            {
+              "name": "Computer-Chemie-Centrum\rand Interdisciplinary Center for Molecular Materials, Department Chemie\rund Pharmazie, Friedrich-Alexander-Universit\u00e4t Erlangen-N\u00fcrnberg, N\u00e4gelsbachstra\u00dfe 25, 91052 Erlangen, Germany"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Matthias",
+          "family": "Rupp",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Institute\rof Physical Chemistry and National Center for Computational Design\rand Discovery of Novel Materials, Department of Chemistry, University of Basel, Klingelbergstra\u00dfe 80, CH-4056 Basel, Switzerland"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "O. Anatole",
+          "family": "von Lilienfeld",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Institute\rof Physical Chemistry and National Center for Computational Design\rand Discovery of Novel Materials, Department of Chemistry, University of Basel, Klingelbergstra\u00dfe 80, CH-4056 Basel, Switzerland"
+            },
+            {
+              "name": "Argonne\rLeadership Computing Facility, Argonne National Laboratory, 9700 S. Cass\rAvenue, Lemont, Illinois 60439, United States"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2015,
+            4,
+            23
+          ]
+        ]
+      },
+      "published-online": {
+        "date-parts": [
+          [
+            2015,
+            4,
+            23
+          ]
+        ]
+      },
+      "published-print": {
+        "date-parts": [
+          [
+            2015,
+            5,
+            12
+          ]
+        ]
+      },
+      "container-title": [
+        "Journal of Chemical Theory and Computation"
+      ],
+      "volume": "11",
+      "issue": "5",
+      "page": "2087-2096",
+      "URL": "https://doi.org/10.1021/acs.jctc.5b00099"
+    },
+    "yang2013": {
+      "DOI": "10.1103/physrevb.88.224107",
+      "title": [
+        "Data-mined similarity function between material compositions"
+      ],
+      "author": [
+        {
+          "given": "Lusann",
+          "family": "Yang",
+          "sequence": "first",
+          "affiliation": [],
+          "role": [
+            {
+              "role": "author",
+              "vocabulary": "crossref"
+            }
+          ]
+        },
+        {
+          "given": "Gerbrand",
+          "family": "Ceder",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "role": "author",
+              "vocabulary": "crossref"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2013,
+            12,
+            30
+          ]
+        ]
+      },
+      "published-online": {
+        "date-parts": [
+          [
+            2013,
+            12,
+            30
+          ]
+        ]
+      },
+      "container-title": [
+        "Physical Review B"
+      ],
+      "volume": "88",
+      "issue": "22",
+      "article-number": "224107",
+      "URL": "https://doi.org/10.1103/physrevb.88.224107",
+      "license": [
+        {
+          "start": {
+            "date-parts": [
+              [
+                2013,
+                12,
+                30
+              ]
+            ],
+            "date-time": "2013-12-30T00:00:00Z",
+            "timestamp": 1388361600000
+          },
+          "content-version": "vor",
+          "delay-in-days": 0,
+          "URL": "http://link.aps.org/licenses/aps-default-license"
+        }
+      ]
+    },
+    "radisavljevic2011": {
+      "DOI": "10.1038/nnano.2010.279",
+      "title": [
+        "Single-layer MoS2 transistors"
+      ],
+      "author": [
+        {
+          "given": "B.",
+          "family": "Radisavljevic",
+          "sequence": "first",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "A.",
+          "family": "Radenovic",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "J.",
+          "family": "Brivio",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "V.",
+          "family": "Giacometti",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "A.",
+          "family": "Kis",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2011,
+            1,
+            30
+          ]
+        ]
+      },
+      "published-online": {
+        "date-parts": [
+          [
+            2011,
+            1,
+            30
+          ]
+        ]
+      },
+      "published-print": {
+        "date-parts": [
+          [
+            2011,
+            3
+          ]
+        ]
+      },
+      "container-title": [
+        "Nature Nanotechnology"
+      ],
+      "volume": "6",
+      "issue": "3",
+      "page": "147-150",
+      "URL": "https://doi.org/10.1038/nnano.2010.279",
+      "license": [
+        {
+          "start": {
+            "date-parts": [
+              [
+                2011,
+                1,
+                30
+              ]
+            ],
+            "date-time": "2011-01-30T00:00:00Z",
+            "timestamp": 1296345600000
+          },
+          "content-version": "tdm",
+          "delay-in-days": 0,
+          "URL": "http://www.springer.com/tdm"
+        }
+      ]
+    },
+    "crusius2025": {
+      "DOI": "10.1039/d4fd00091a",
+      "title": [
+        "Are we fitting data or noise? Analysing the predictive power of commonly used datasets in drug-, materials-, and molecular-discovery"
+      ],
+      "author": [
+        {
+          "ORCID": "https://orcid.org/0000-0002-1305-9517",
+          "authenticated-orcid": false,
+          "given": "Daniel",
+          "family": "Crusius",
+          "sequence": "first",
+          "affiliation": [
+            {
+              "name": "Department of Biochemistry, University of Oxford, South Parks Road, Oxford OX1 3QU, UK"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0002-5015-1443",
+          "authenticated-orcid": false,
+          "given": "Flaviu",
+          "family": "Cipcigan",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "IBM Research Europe, The Hartree Centre STFC Laboratory, Sci-Tech Daresbury, Warrington WA4 4AD, UK"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0001-5100-8836",
+          "authenticated-orcid": false,
+          "given": "Philip C.",
+          "family": "Biggin",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Department of Biochemistry, University of Oxford, South Parks Road, Oxford OX1 3QU, UK"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      },
+      "published-online": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      },
+      "container-title": [
+        "Faraday Discussions"
+      ],
+      "volume": "256",
+      "page": "304-321",
+      "URL": "https://doi.org/10.1039/d4fd00091a",
+      "license": [
+        {
+          "start": {
+            "date-parts": [
+              [
+                2024,
+                6,
+                4
+              ]
+            ],
+            "date-time": "2024-06-04T00:00:00Z",
+            "timestamp": 1717459200000
+          },
+          "content-version": "vor",
+          "delay-in-days": 0,
+          "URL": "http://creativecommons.org/licenses/by/3.0/"
+        }
+      ]
+    },
+    "vurgaftman2001": {
+      "DOI": "10.1063/1.1368156",
+      "title": [
+        "Band parameters for III\u2013V compound semiconductors and their alloys"
+      ],
+      "author": [
+        {
+          "given": "I.",
+          "family": "Vurgaftman",
+          "sequence": "first",
+          "affiliation": [
+            {
+              "name": "Code 5613, Naval Research Laboratory, Washington, DC\u200920375"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "J. R.",
+          "family": "Meyer",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Code 5613, Naval Research Laboratory, Washington, DC\u200920375"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "L. R.",
+          "family": "Ram-Mohan",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Worcester Polytechnic Institute, Worcester, Massachusetts\u200901609"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2001,
+            6,
+            1
+          ]
+        ]
+      },
+      "published-print": {
+        "date-parts": [
+          [
+            2001,
+            6,
+            1
+          ]
+        ]
+      },
+      "container-title": [
+        "Journal of Applied Physics"
+      ],
+      "volume": "89",
+      "issue": "11",
+      "page": "5815-5875",
+      "URL": "https://doi.org/10.1063/1.1368156"
+    }
+  }
+}

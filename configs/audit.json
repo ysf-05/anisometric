@@ -1,0 +1,12 @@
+{
+  "dataset": "matbench_expt_gap",
+  "seed": 20261128,
+  "folds": 5,
+  "calibration_fraction_of_outer_training_groups": 0.2,
+  "development_fraction_of_remaining_groups": 0.2,
+  "windows_eV": {"primary": [0.8, 2.5], "narrow": [1.0, 2.0], "broad": [0.5, 3.0]},
+  "large_gap_review_threshold_eV": 10.0,
+  "substitution_rule": "same_group_non_f_block_single_element_equal_atomic_fraction",
+  "element_holdout_min_records": 100,
+  "element_holdout_min_remaining_records": 1000
+}

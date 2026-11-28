@@ -1,0 +1,18 @@
+{
+  "changed_outputs": [],
+  "code_sha256": {
+    "src/bandgap_atlas/__init__.py": "88edd8be941416f4d7453392339620f6430b7a98209c20d64ae5a0198ea16aec",
+    "src/bandgap_atlas/analogues.py": "481491f233984e8d1768418005c60595eb91a8b512ecdc361f50563574b9a789",
+    "src/bandgap_atlas/audit.py": "1e1c570c4c979c0c1da51ac5b2920cec1b5390fe672c6dc8abf2c6fe43d4d36d",
+    "src/bandgap_atlas/chemistry.py": "263e91323aeee06d4dc79e0eab07d3e63ab84f694112abdc514151bfd51891e2",
+    "src/bandgap_atlas/cli.py": "164616852ac5f746760cc7478c61e5ae7212779e030a365099c981258495e94e",
+    "src/bandgap_atlas/data.py": "fc947d0d15c499e3859997b1afa55bb9a47167d8c85ea376442fd13abad91c11",
+    "src/bandgap_atlas/splits.py": "c2cafacc4060cb36ea953aea1b7a7b850e65c27a046cde663e7b72c5d224cb8e",
+    "src/bandgap_atlas/visualisation.py": "9d833d3a773cd8d94d8c4f45704a799eb08225daf8d3d1e9f17b5df0fcf97fd4"
+  },
+  "comparison": "Two complete audit runs; exact derived CSV/JSON and figure bytes",
+  "outputs_compared": 21,
+  "raw_sha256": "783e7d1461eb83b00b2f2942da4b95fda5e58a0d1ae26b581c24cf8a82ca75b2",
+  "run_timestamp_and_duration_excluded": true,
+  "verified": true
+}

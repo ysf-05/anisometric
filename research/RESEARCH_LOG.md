@@ -1,0 +1,25 @@
+# Research log
+
+## 28 November 2026 — Milestone 1 foundation and audit
+
+**Scope:** the working directory was empty. Implemented only the immediate Milestone 1 instructions. No models, hyperparameter searches, external candidate queries or application were developed. No public repository or remote was created.
+
+**Environment:** detected Apple Silicon, default Python 3.15.2 and an existing Python 3.11.17 interpreter. Created `.venv` with 3.11.17; installed and pinned the Matminer/Pymatgen/scientific stack locally. The first restricted-network install failed to resolve PyPI; authorised network execution succeeded. The setup command initially rejected an existing `.venv`; corrected it to preserve the environment with `--allow-existing`, then tested the complete target successfully. No global packages were installed.
+
+**Dataset:** retrieved official Matbench v0.1 data through Matminer and verified its published compressed-file SHA-256. Counted 4,604 rows, no missing fields/invalid formulas/nonfinite/negative targets, 2,450 zeros and 2,154 positives. Retained six >10 eV rows for review. Source positions/indexes and raw bytes are preserved.
+
+**Unexpected integrity finding:** rational fractional identity reveals three conflicting equivalent-formula pairs despite upstream deduplication. Raw labels were retained. Proposed grouped retention/composition-balanced evaluation and a fixed exclusion sensitivity require researcher review. A cited AlAs spot check also found a scientifically questionable zero label; no correction was made. This dataset should be described as reported benchmark gaps rather than a phase-resolved semiconductor handbook.
+
+**Coverage:** 81 elements, 3,705 systems, 1,041 binaries, 2,287 ternaries and 1,276 quaternaries. The primary 0.8–2.5 eV window contains 1,099 rows. Composition-defined III–V and II–VI binary subsets contain only 12 and three rows, respectively; proposed descriptive treatment replaces strong family-level inference. Oxygen+metal is a broad overlapping proxy, not a semiconducting oxide label.
+
+**Analogy feasibility:** 1,289 strict same-group single-element pairs, 1,518 distinct nodes, 1,298 systems and 524 graph components. Pair labels were attached after target-independent matching. Three pairs touch ambiguous nodes; descriptive medians and label-derived delta bounds are saved. Under prospective four-role five-fold splits, eligible training analogues cover about 20–24% of test compositions. A simple baseline is supported; correction/delta learning remain conditional. No predictive benefit was measured.
+
+**Literature:** verified 13 records through publisher/primary pages and Crossref, with access levels documented. The close Chen & Ye 2026 study overlaps the planned OOD/uncertainty workflow on this exact benchmark; Borg et al. also studies discovery performance with it. Revised the framing to replication/extension plus a possible analogue-focused empirical comparison. No methodological novelty is established.
+
+**Software and validation:** implemented reusable retrieval, chemistry, auditing, strict matching, prospective role manifests, coverage diagnostics and plotting modules. All four roles prevent equivalent-composition leakage; system-regime roles additionally keep complete systems together. Tests establish label-independent matching/role assignment. Magpie compatibility preflight verifies 132 labels, deterministic formula handling and preserved elemental missingness; full-dataset featurisation is deferred.
+
+Executed corrected setup, full reproduction, smoke mode, figure regeneration, static checks and the test suite. Latest suite: 22 passed, none failed/skipped. Repeated full audit produced byte-identical results for 21 derived outputs, including split tables and vector/raster figures (run timestamps/timings excluded). Visually inspected both scientific figures and added explicit captions. Saved exact code/configuration/output hashes and test evidence; local JUnit output is ignored because it includes machine metadata. No scientific result changed during formatting/setup fixes.
+
+**Repository/rights:** local Git initialised on `main`, without a remote. Git author identity is absent; requested name/email asynchronously and left the milestone commit pending rather than inventing identity. Original software/documentation receive MIT licensing; upstream dataset redistribution terms remain unresolved and are not inferred from a software licence. Raw and record-level derivatives remain ignored/local.
+
+**Review gate:** protocol v0.1, decisions, limitations, provenance and target review, literature/bibliography, learning notes and machine-backed checkpoint are ready. Stop for researcher review. Next: review duplicate policy, sparse-family scope, role allocation and contribution framing; freeze amendments/hashes, then begin Milestone 2 descriptors/baselines. Remaining limits include missing phase/measurement metadata, unverified source-level zero labels, incomplete full-text access and unresolved data redistribution rights.

@@ -1,0 +1,11 @@
+# Data provenance and local artefacts
+
+Dataset: `matbench_expt_gap`, Matbench v0.1. Retrieve with `make download` using `matminer.datasets.load_dataset`. The loader downloads the official compressed JSON to `data/raw/` and verifies SHA-256 against Matminer 0.9.3 metadata. Existing bytes with a wrong checksum cause an error and are never overwritten by this pipeline.
+
+Original publication: [Zhuo, Mansouri Tehrani & Brgoch (2018)](https://doi.org/10.1021/acs.jpclett.8b00124). Benchmark publication: [Dunn et al. (2020)](https://doi.org/10.1038/s41524-020-00406-3). The official [Matminer dataset description](https://hackingmaterials.lbl.gov/matminer/dataset_summary.html#matbench-expt-gap) explains its curation. This is the 4,604-row benchmark subset; `expt_gap` is a different, larger table.
+
+Raw schema: `composition` (formula string), `gap expt` (reported gap, eV). `data/raw/provenance.json` records actual retrieval time, exact installed metadata, versions, schema and hash. No original measurement IDs are supplied; benchmark index and source position are retained as separate fields.
+
+Processed `audited_compositions.csv` retains every row, original formula and label, `mbeg-xxxxx` source-position ID, source index, validity flags, rational canonical identity, Pymatgen reduced formula, chemical system, elements, fractions and provisional family tags. See `research/provenance.md` for identity examples and caveats. Raw files are never modified in place.
+
+Dataset-specific redistribution permission is **unresolved** in the inspected Matminer metadata. The [Matbench software MIT licence](https://github.com/materialsproject/matbench/blob/main/LICENSE) applies to its software/documentation and is not evidence of a separate licence for the original experimental compilation. Do not assign CC-BY or another licence by analogy with unrelated Materials Project/Matbench Discovery datasets. Raw and record-level derived files remain local and ignored by Git. Reproduction uses official retrieval; software licensing for BandGapAtlas is separate. Before a public data release, inspect upstream supporting-information terms and obtain clarification if needed. No claim of permission or prohibition beyond the inspected evidence is made.
