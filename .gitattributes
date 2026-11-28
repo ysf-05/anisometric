@@ -1,2 +1,3 @@
 # Preserve Matplotlib's generated SVG path formatting.
 results/figures/*.svg -whitespace
+results/baselines/figures/*.svg -whitespace

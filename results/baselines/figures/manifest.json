@@ -1,0 +1,27 @@
+{
+  "code_sha256": "14f12f5e1326e6d9f754dd1ed8ddd8c279ea3ae1abc73f7ad9bc45614bce3d00",
+  "outputs": {
+    "A_prediction_parity.pdf": "f1d67fc919a48d7540e6fc891ff05274337a3ef61c4b3a2290dc82d3ac98ea19",
+    "A_prediction_parity.png": "d2d9fa04eb416147f7a1f1e4981eacb68f569ea4ab8ae698385b4b805f2ab50c",
+    "A_prediction_parity.svg": "910260d7603a6ee40b6a5238fa6dd8543d2e6ea6e8b2471415a408f44580f769",
+    "B_model_comparison.pdf": "1a228d26c329c53dbb30bb52df561a5a641546e5af763359dedd31472720474f",
+    "B_model_comparison.png": "40525d230c77263e79e9183431b6a0a56189882dd531677176d98a17a4eb65f3",
+    "B_model_comparison.svg": "c3205bcf86a53335d4c40836926297444d8d7351592fed226374b29cc2972a93",
+    "CAPTIONS.md": "98e8b7cfdbb8a829d36e10f03d05182e469530ecc88abfc4105f9d7326e0e058",
+    "C_residual_analysis.pdf": "3162e85ae22f5b264b0e54f6c6465c4ee141d53ebefcfd2b3be8e694e9b8f265",
+    "C_residual_analysis.png": "2ac01471a1d525178b859249107a6091714e062321096f5127c7966104e2a29e",
+    "C_residual_analysis.svg": "2a0911a4e38290e1883f161e5f2c59dc8103b6ace209f1b52a3e5fa84d6f1dd9",
+    "D_subgroup_performance.pdf": "85e44a5d40f39c654120f61e61b37d499af6065d24a2f1bbd03f7e962864658c",
+    "D_subgroup_performance.png": "93881971a11c37970c94e1faf70b225532b0d1f48edef377513a29a7162eca95",
+    "D_subgroup_performance.svg": "f5f9e9d0aff52333cc8b39f899bf7793713e2050d5d1211ae2fe9d1f830f634f",
+    "E_representation_comparison.pdf": "172555a43fb634a2a26bdc176d5655d2d2d3a00cd0d5f9e41d1c6fdca1d0519f",
+    "E_representation_comparison.png": "3f2d4fa4c4193ad2a3d6e5b0b1ff22b43bdba161e42f4a622070a6788396fb27",
+    "E_representation_comparison.svg": "5e77eab0e19568c2f6e3fcd27080456abc66e8febb306e7c68a78bffe13a3898",
+    "parity_bins.csv": "fb407fe0790aa121f5d0fe7cedc8534d0bf06a3954f4766b98067f4fb37850b5",
+    "residual_bins.csv": "50fa7673ed0c2dccc3bc103d8d1bf93154847ad466a58f299879b8ef90ea538d"
+  },
+  "partition": "development",
+  "record_level_points_shared": false,
+  "source_metrics_sha256": "dc91e9ba74a743631e8ef04f0b20331e646a09321ddde6c154469fd3cd80ecb0",
+  "source_predictions_sha256": "bc42209fd573042681fbadd9df070c5a755de4260509c5ef1acb7c6a4292bb34"
+}

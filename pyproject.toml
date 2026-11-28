@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bandgap-atlas"
 version = "0.1.0"
-description = "Auditable composition-only semiconductor band-gap research"
+description = "Chemistry-aware experimental band-gap prediction and discovery research"
 requires-python = ">=3.11,<3.12"
 dependencies = [
   "matminer==0.9.3", "pymatgen==2026.10.24", "pymatgen-core==2026.10.31",
   "numpy==2.4.6", "pandas==2.3.3", "scipy==1.17.1",
-  "scikit-learn==1.9.1", "matplotlib==3.11.2"
+  "scikit-learn==1.9.1", "matplotlib==3.11.2", "xgboost==3.2.0"
 ]
 
 [project.optional-dependencies]

@@ -1,0 +1,12 @@
+{
+  "review_date": "2026-11-28",
+  "scope": "Targeted follow-up of four existing verified references, not a systematic review",
+  "sources": [
+    {"key": "chen2026", "doi": "10.1016/j.commatsci.2026.115027", "url": "https://www.sciencedirect.com/science/article/pii/S092702562600546X", "access": "publisher-indexed abstract/introduction; direct full article 403", "unverified": "exact model grid, split implementation, full methods and linked code"},
+    {"key": "borg2023", "doi": "10.1039/D2DD00113F", "url": "https://pubs.rsc.org/en/content/articlehtml/2023/dd/d2dd00113f", "access": "publisher-indexed dataset/results passages; direct article 403", "verified_detail": "positive-gap population 2154 and sequential decile-target discovery"},
+    {"key": "zhuo2018", "doi": "10.1021/acs.jpclett.8b00124", "url": "https://pubs.acs.org/doi/pdf/10.1021/acs.jpclett.8b00124", "access": "publisher-indexed abstract; direct DOI 403", "verified_detail": "support-vector classification followed by nonmetal-gap regression"},
+    {"key": "dunn2020", "doi": "10.1038/s41524-020-00406-3", "url": "https://arxiv.org/abs/2005.00707", "access": "arXiv abstract and official materialsproject/matbench repository; publisher redirect and arXiv HTML route unavailable", "verified_detail": "standard benchmark infrastructure; no protocol-compatible score comparison claimed"}
+  ],
+  "novelty": "not established",
+  "redistribution": "Dataset-specific grant remains unresolved; no new record redistribution authorised by literature access"
+}

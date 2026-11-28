@@ -1,0 +1,68 @@
+{
+  "interpretation": "Training-standardised minimum elemental magnetic moment has very small variance in random training; extrapolation produces extreme Ridge predictions. No post hoc clipping/filtering repair was substituted.",
+  "results": [
+    {
+      "development_records": 569,
+      "diagnostic": "dominant feature name only; individual contributions remain unshared",
+      "dominant_feature_in_worst_error": "fraction_H",
+      "predictions_above_dataset_max_11_7_eV": 0,
+      "regime": "chemical_system",
+      "representation": "combined",
+      "smallest_scale_feature": "fraction_Xe",
+      "smallest_training_scale": 0.001210606624584359
+    },
+    {
+      "development_records": 569,
+      "diagnostic": "dominant feature name only; individual contributions remain unshared",
+      "dominant_feature_in_worst_error": "fraction_O",
+      "predictions_above_dataset_max_11_7_eV": 0,
+      "regime": "chemical_system",
+      "representation": "fractions",
+      "smallest_scale_feature": "fraction_Xe",
+      "smallest_training_scale": 0.001210606624584359
+    },
+    {
+      "development_records": 569,
+      "diagnostic": "dominant feature name only; individual contributions remain unshared",
+      "dominant_feature_in_worst_error": "MagpieData mode Electronegativity",
+      "predictions_above_dataset_max_11_7_eV": 0,
+      "regime": "chemical_system",
+      "representation": "magpie_safe",
+      "smallest_scale_feature": "MagpieData minimum NsUnfilled",
+      "smallest_training_scale": 0.029098787649812764
+    },
+    {
+      "development_records": 587,
+      "diagnostic": "dominant feature name only; individual contributions remain unshared",
+      "dominant_feature_in_worst_error": "MagpieData minimum GSmagmom",
+      "predictions_above_dataset_max_11_7_eV": 1,
+      "regime": "random_composition",
+      "representation": "combined",
+      "smallest_scale_feature": "MagpieData minimum GSmagmom",
+      "smallest_training_scale": 6.424821270027952e-06
+    },
+    {
+      "development_records": 587,
+      "diagnostic": "dominant feature name only; individual contributions remain unshared",
+      "dominant_feature_in_worst_error": "fraction_O",
+      "predictions_above_dataset_max_11_7_eV": 0,
+      "regime": "random_composition",
+      "representation": "fractions",
+      "smallest_scale_feature": "fraction_Xe",
+      "smallest_training_scale": 0.0012152479432765231
+    },
+    {
+      "development_records": 587,
+      "diagnostic": "dominant feature name only; individual contributions remain unshared",
+      "dominant_feature_in_worst_error": "MagpieData minimum GSmagmom",
+      "predictions_above_dataset_max_11_7_eV": 1,
+      "regime": "random_composition",
+      "representation": "magpie_safe",
+      "smallest_scale_feature": "MagpieData minimum GSmagmom",
+      "smallest_training_scale": 6.424821270027952e-06
+    }
+  ],
+  "script_sha256": "e50430b03dc368573bc3bb22bce4cb98f2a761e823743d24b73770b3788d29a2",
+  "source_predictions_sha256": "bc42209fd573042681fbadd9df070c5a755de4260509c5ef1acb7c6a4292bb34",
+  "status": "post-development descriptive diagnosis; primary pipeline and grid unchanged"
+}

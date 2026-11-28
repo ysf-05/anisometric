@@ -1,4 +1,4 @@
-"""Small Milestone 1 command line; intentionally exposes no model-training commands."""
+"""Auditable data, feature and development-baseline commands."""
 
 import argparse
 import json
@@ -10,7 +10,7 @@ from .data import load_official
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["download", "audit", "figures"])
+    parser.add_argument("command", choices=["download", "audit", "figures", "features", "baselines", "baseline-figures", "verify-baselines"])
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument(
         "--smoke", action="store_true", help="Audit first 200 official rows separately"
@@ -34,6 +34,28 @@ def main() -> None:
                 }
             )
         )
+    elif args.command == "features":
+        from .data import audit_rows
+        from .features import generate_features
+
+        raw, _ = load_official(args.root)
+        generate_features(args.root, audit_rows(raw))
+    elif args.command == "baselines":
+        from .baselines import run_baselines
+
+        result = run_baselines(args.root, smoke=args.smoke)
+        print(json.dumps({"smoke": args.smoke, "duration_seconds": result["duration_seconds"],
+                          "test_predictions_generated": result["test_predictions_generated"]}))
+    elif args.command == "baseline-figures":
+        from .baseline_figures import baseline_figures
+
+        baseline_figures(args.root)
+    elif args.command == "verify-baselines":
+        from .evaluation import verify_saved_metrics
+
+        local = args.root / "results/baselines/local"
+        verify_saved_metrics(local / "development_predictions.csv", local / "metrics_complete.csv")
+        logging.info("All development metrics reproduced from saved predictions")
     else:
         from .visualisation import make_figures
 

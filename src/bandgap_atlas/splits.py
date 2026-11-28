@@ -51,7 +51,7 @@ def make_splits(rows: pd.DataFrame, config: dict) -> pd.DataFrame:
     return manifest.reset_index(drop=True)
 
 
-def validate_splits(manifest: pd.DataFrame, expected_ids: set[str]) -> None:
+def validate_splits(manifest: pd.DataFrame, expected_ids: set[str], *, require_outer_partition: bool = True) -> None:
     for (regime, fold), block in manifest.groupby(["regime", "fold"]):
         if block.sample_id.duplicated().any() or set(block.sample_id) != expected_ids:
             raise ValueError(f"Missing/duplicate sample assignment: {regime}/{fold}")
@@ -64,6 +64,8 @@ def validate_splits(manifest: pd.DataFrame, expected_ids: set[str]) -> None:
             and block.groupby("chemical_system").role.nunique().max() > 1
         ):
             raise ValueError("Chemical-system leakage")
+    if not require_outer_partition:
+        return
     for regime, block in manifest[manifest.role == "test"].groupby("regime"):
         if block.sample_id.duplicated().any() or set(block.sample_id) != expected_ids:
             raise ValueError(f"Outer test folds are not a partition: {regime}")

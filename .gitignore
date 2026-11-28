@@ -21,3 +21,6 @@ results/splits/*.csv
 results/audits/smoke/
 results/manifests/smoke.json
 results/manifests/pytest.xml
+results/features/cache/
+results/baselines/local/
+results/baselines/smoke/

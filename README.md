@@ -1,68 +1,72 @@
 # BandGapAtlas
 
-**Chemistry-aware machine learning for reliable screening of semiconductor compositions.**
+**Chemistry-Aware Machine Learning for Reliable Materials Property Prediction and Discovery**
 
-How reliably can composition-only models predict reported experimental band gaps outside familiar chemical systems, and can measured chemical analogues improve screening under limited experimental budgets?
+Can chemical knowledge improve the accuracy, generalisability and reliability of ML-guided materials discovery using reported experimental band-gap data? The project connects composition–property understanding, generalisation, chemical analogy and uncertainty-aware discovery. Applications follow the evidence.
 
-**Status: Milestone 1 — foundation and dataset audit. No predictive models have been fitted.** The research protocol awaits researcher review before Milestone 2. This is an AI-assisted research software project, not a peer-reviewed study.
+**Status: Milestone 2 — development baselines complete; independent scientific review required before Milestone 3.** This is AI-assisted research software, not a peer-reviewed study. No final test evaluation, analogue correction, conformal calibration or retrospective screening has been run.
 
-The technological motivation is emerging semiconductor channel materials. The primary 0.8–2.5 eV window is an operational filter, not an industrial transistor specification. Composition alone cannot distinguish phases or bulk/monolayer forms, and a band gap does not establish transport, stability or manufacturing suitability.
+## Actual development findings
 
-## Verified initial findings
+On custom development partitions, XGBoost with 126 permitted Magpie descriptors gives record MAE **0.503 eV** (random-composition development, 587 records) and **0.490 eV** (system-grouped development, 569 records). These outcomes were used in model selection and are exploratory. Different development populations prevent attributing their difference solely to chemistry shift. The random development set already contains **413/586 compositions with unseen chemical systems**.
 
-The official Matbench v0.1 experimental-gap download contains **4,604 records**, **81 elements** and **3,705 chemical systems**. Its compressed bytes match Matminer's published SHA-256. The audit finds **4,601 distinct scale-invariant compositions**, including **three equivalent-composition conflict groups** that require grouped handling.
+Positive-gap MAE is higher than zero-gap MAE: **0.645 versus 0.365 eV** in random development and **0.606 versus 0.392 eV** in grouped development for this baseline. Ridge has a major extrapolation failure under random development, especially with the combined representation; it is retained and investigated, not hidden. Chemical descriptors help the stronger nonlinear baselines relative to elemental fractions in these experiments; combining representations is not universally better. There is no demonstrated analogue-assisted gain or discovery claim.
 
-- Reported zeros: **2,450 (53.21%)**, retained without assigning an experimental metallicity diagnosis.
-- Primary screening window: **1,099 records (23.87%)**; narrow 1.0–2.0 eV: **655**; broad 0.5–3.0 eV: **1,461**.
-- Strict same-group, single-element substitutions: **1,289 unordered pairs**, **1,518 distinct compositions**, **524 graph components**. These are not independent pair observations.
-- About **20–24%** of prospective test compositions have a strict analogue in the training role; predictive benefit remains untested.
-- Named binary families are sparse: **12 III–V** and **3 II–VI** records under the explicit composition definitions. Family-wide inference needs restraint.
+The [Milestone 2 checkpoint](research/MILESTONE_2_CHECKPOINT.md) contains full tables, conflict sensitivity, limitations, timings and validation evidence. See the [protocol](research/protocol.md), [learning notes](research/MILESTONE_2_LEARNING.md), [decisions](research/DECISIONS.md) and [literature synthesis](research/literature_review.md).
 
-See the [Milestone 1 checkpoint](research/MILESTONE_1_CHECKPOINT.md), [provenance audit](research/provenance.md), [protocol](research/protocol.md) and [literature review](research/literature_review.md). Numerical summaries are generated in `results/audits/`; row-level derivatives remain local.
+![Development representation comparison](results/baselines/figures/E_representation_comparison.png)
 
-![Audited dataset and chemical coverage](results/figures/01_dataset_coverage.png)
+## Dataset and evaluation safeguards
 
-![Strict substitution feasibility](results/figures/02_substitution_feasibility.png)
+The official Matbench v0.1 experimental-gap file has **4,604 records**, **4,601 canonical compositions**, **81 elements** and **3,705 chemical systems**. Its compressed bytes match installed Matminer metadata. Retain all 2,450 zero labels and three conflicting equivalent-composition groups. Composition alone does not specify structure, phase, dimensionality or measurement conditions. Labels are reported dataset values, not independently verified ground truth.
+
+All equivalent compositions stay together. The approved evaluation amendment reserves the original chemical-system fold-0 calibration/test roles as a **common lockbox**; random and grouped development splits use only the remaining pool. Original five-fold manifests remain descriptive. The model-selection function receives train/development rows only and rejects protected IDs. Test/calibration target distributions were previously inspected descriptively; no predictive outcomes from these roles are computed here. Development comparisons are not official Matbench benchmark scores.
+
+Features: fixed 118-element atomic fractions; full 132-feature Magpie cache; model input **Magpie-safe (126)** excludes six target-adjacent elemental `GSbandgap` statistics; combined input is **244**. All label-independent descriptors are cached locally in source-row order. Training-only imputation/scaling and identical small search grids support five baselines: median, Ridge, random forest, XGBoost and conventional nearest neighbours. The latter is distinct from a future strict substitution analogue model.
+
+Primary fits retain each measurement. Record and composition-balanced evaluation are separate; the latter gives every canonical composition equal total weight. Conflict sensitivity refits after excluding all three groups with fixed selected parameters. Future screening counts unique compositions and treats disagreements about window membership as ambiguous. Windows remain operational criteria: inclusive 0.8–2.5 eV, 1–2 eV and 0.5–3 eV. A gap alone cannot establish suitability for an application.
 
 ## Installation and reproduction
 
-Tested on Apple Silicon macOS with **CPython 3.11.17**. Use Python 3.11 and `uv`; do not use the system's default Python 3.15 for this environment. Dependencies are local to `.venv` and exact versions are in `requirements.lock`. XGBoost is deferred to the modelling milestone; its runtime has not been tested here.
+Tested locally on macOS arm64 / Python **3.11.17**, with the pre-existing `.venv` preserved. Exact Python versions are pinned in `requirements.lock`. XGBoost **3.2.0** runs with a checksum-verified LLVM OpenMP **23.1.6** runtime extracted into `.cache/openmp`, without a global installation. `make` exports its local runtime path. On other platforms the wheel needs the appropriate native runtime; cross-platform reproduction is unverified.
 
 ```bash
-make setup       # local environment and editable package; uv required
-make reproduce   # official retrieval/checksum, complete audit, splits and figures
-make test        # integrity/unit/integration tests; saves a JUnit report
-make lint        # static checks
-make smoke       # first 200 official rows, separate outputs; no scientific inference
-make figures     # regenerate figures from saved complete audit
+make setup              # local pinned Python environment and local macOS runtime
+make reproduce          # checksum, audit, features, smoke, full development fits, figures, metric verification
+make test               # scientific integrity tests; local JUnit report
+make lint               # static checks
+make audit              # complete descriptive data/split/substitution audit
+make smoke              # original first-200-record audit smoke
+make features           # regenerate fixed features, manifest and quality audit
+make baseline-smoke     # tiny real model fits; requires feature cache
+make baselines          # full development comparisons; requires audit and feature cache
+make baseline-figures   # five figure families from saved verified predictions
+make verify-baselines   # reproduce all local aggregate metrics from saved predictions
 ```
 
-The first download requires internet access. Thereafter `make audit`, `make smoke` and tests use the cached verified file. For an environment without `uv`, create a Python 3.11 virtual environment and use its pip to install `-r requirements.lock`, then `pip install --no-deps --no-build-isolation -e .`. Cross-platform compatibility has not been tested. Tests that require the official audit skip explicitly if it has not been generated.
+The first retrieval needs internet. Later analysis uses cached checksum-verified raw bytes. A clean clone requires `make reproduce` to regenerate ignored inputs and record-level derivatives. `scripts/setup_openmp.py` uses Homebrew only to fetch a bottle if needed, checks its pinned hash, and extracts locally. A different future bottle is rejected rather than silently substituted. If the same approved runtime is already installed globally it remains outside this workflow. For repeated-run verification:
 
-There are no benchmark, model-training, screening or application commands in this milestone. Later work will add the median/Ridge/forest/XGBoost/neighbour baselines, chemistry-aware validation, descriptor ablations, analogue benchmarks, conformal intervals and fixed-budget screening only after protocol review.
+```bash
+PYTHONPATH=src DYLD_FALLBACK_LIBRARY_PATH="$PWD/.cache/openmp/libomp/23.1.6/lib" .venv/bin/python scripts/verify_baseline_reproduction.py
+PYTHONPATH=src .venv/bin/python scripts/verify_reproduction.py
+```
 
-## Method and safeguards
+The baseline verifier repeats fits and checks predictions within 1e-12 tolerance, selected parameters and training IDs. Timings and pickle bytes need not be identical. Frozen input hashes are checked before repeat fits; intentional protocol amendments require a separately documented experiment version. Full numerical outputs live in `results/baselines/metrics.csv`, selected grids/timings in `search_results.json`, feature definitions in `results/features/feature_manifest.json`, and five 300-dpi PNG/vector figure families in `results/baselines/figures/`.
 
-Canonical identities use Pymatgen-parsed rational atomic fractions, preserving equivalent formula-unit multiples. Original row IDs and labels remain traceable. All equivalent compositions are grouped across training/development/calibration/test; system-held-out roles group entire element sets. Saved prospective folds are custom feasibility splits, not official Matbench leaderboard results. Preprocessing and model-selection boundaries will be enforced inside these roles.
+## Repository map and next review
 
-Substitution matching uses formulas only: replace one non-f-block element by another in the same group, preserving all shared fractions and the replaced fraction. Matches do not establish shared structures or causal band-gap changes. Conformal guarantees, when implemented, will require exchangeability and will be stress-tested under chemistry shift.
+- `src/bandgap_atlas/`: data identity/audit, substitutions, roles, features, baselines, evaluation and plotting.
+- `configs/`: audit criteria and frozen baseline experiment settings.
+- `tests/`: identity, splits, eligibility, deterministic descriptors, preprocessing boundaries, protected labels, metrics and sensitivities.
+- `research/`: protocol, bibliography/access notes, decisions, limitations, learning notes and milestone checkpoints.
+- `results/`: permitted aggregate summaries/manifests/figures; raw, cache, roles, models and predictions remain local/ignored.
 
-[Chen & Ye (2026)](https://doi.org/10.1016/j.commatsci.2026.115027) already studies closely related chemistry-shift controls and uncertainty on this exact dataset. [Borg et al. (2023)](https://doi.org/10.1039/D2DD00113F) studies discovery performance using it. BandGapAtlas therefore frames those parts as replication and extension, with a planned analogue-focused empirical comparison. No methodological novelty is claimed.
+After review, priorities are a training-only stability amendment, controlled descriptor ablations, strict analogue/fallback comparisons and grouped OOF residual correction where justified. Element holdouts O/S/Se/Cu/Ga are selected in advance but not executed. Conformal uncertainty and unique-composition retrospective screening, including a direct classifier, remain later work. Stop here before Milestone 3.
 
-## Repository map
+## Sources, rights and contribution boundary
 
-- `src/bandgap_atlas/`: retrieval, chemistry, audit, substitutions, prospective splits and figures.
-- `configs/audit.json`: seed, windows, roles and audit criteria.
-- `tests/`: identity, invalid values, pair eligibility, split leakage, deterministic results and output checksums.
-- `data/`: provenance guide; ignored immutable raw and regenerable processed records.
-- `results/audits/`, `results/splits/`, `results/manifests/`: computed statistics, local row manifests and reproducibility evidence.
-- `results/figures/`: 300-dpi PNG plus vector PDF/SVG.
-- `research/`: protocol, verified bibliography, decisions, limitations and learning notes.
+Data: [Zhuo, Mansouri Tehrani & Brgoch (2018)](https://doi.org/10.1021/acs.jpclett.8b00124), curated for [Dunn et al.'s Matbench (2020)](https://doi.org/10.1038/s41524-020-00406-3), retrieved through [Matminer](https://doi.org/10.1016/j.commatsci.2018.05.018). [Chen & Ye (2026)](https://doi.org/10.1016/j.commatsci.2026.115027) establishes closely related chemistry-shift evaluation; [Borg et al. (2023)](https://doi.org/10.1039/D2DD00113F) evaluates materials-discovery performance. These baselines are replication/extension. Strict analogy is a potential empirical contribution, with novelty unestablished. Exact attribution/access limits are in the verified bibliography and literature review.
 
-## Data, attribution and licensing
+Original code/documentation use the [MIT licence](LICENSE). Dataset-specific redistribution rights remain unresolved; this software licence grants no rights to upstream data. Raw records, record-level derivatives and model files are excluded even from the authorised private GitHub push. Shared plots use aggregate bins (at least five records); metrics suppress errors for groups below ten records. No public release is authorised.
 
-Data originate from [Zhuo, Mansouri Tehrani & Brgoch (2018)](https://doi.org/10.1021/acs.jpclett.8b00124), curated for [Dunn et al.'s Matbench (2020)](https://doi.org/10.1038/s41524-020-00406-3), accessed through [Matminer](https://doi.org/10.1016/j.commatsci.2018.05.018). Full verified references are in [references.bib](research/references.bib). Cite these upstream sources when using the data, alongside the exact BandGapAtlas code revision and dataset checksum for reproduction. A software-release citation file will follow when author identity and a release are established.
-
-Original BandGapAtlas code/documentation use the [MIT licence](LICENSE). Dataset-specific redistribution terms remain unresolved; raw records and record-level derivatives are excluded from Git. The project's licence does not grant rights to upstream data. No public repository, remote push or external publication has been performed.
-
-AI assistance: Codex implemented the initial pipeline and drafted documentation under the supplied research specification. The researcher must review the protocol, interpretation and any later reported results. No affiliation, supervision or institutional endorsement is claimed by this repository.
+Codex implemented the pipeline and drafted research explanations under the researcher's specification. Independent researcher review is required; no institutional supervision, affiliation endorsement or independently validated new-material discovery is claimed.
