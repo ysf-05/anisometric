@@ -1,0 +1,21 @@
+{
+  "protocol_version": "0.3-supplement",
+  "seed": 20261128,
+  "xgboost_parameters": {"max_depth": 6},
+  "control_seeds": [20261129, 20261130, 20261131],
+  "bootstrap_seed": 20261203,
+  "bootstrap_replicates": 2000,
+  "element_holdouts": ["O", "S", "Se", "Cu", "Ga"],
+  "element_representations": ["fractions", "magpie_safe"],
+  "distance_neighbours": [1, 5],
+  "scale_floor_fraction": 0.01,
+  "distance_quantiles": 5,
+  "risk_coverages": [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+  "random_rejection_replicates": 200,
+  "random_rejection_seed": 20261204,
+  "ridge_representation": "combined",
+  "ridge_parameters": {"alpha": 100.0},
+  "supplementary_electronic_ablation": true,
+  "prediction_policy": "clip_at_zero_retain_unclipped",
+  "retuning": false
+}

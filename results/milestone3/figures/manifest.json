@@ -1,0 +1,33 @@
+{
+  "code_sha256": "420d79191010b86daf93c79ceb4ae4e6589950334ef300c1db7bdf9211e497c1",
+  "outputs": {
+    "CAPTIONS.md": "9f6593ac781fe8d888ca01fb205015dbfa5a3067015de98289db41a8583cb51a",
+    "F_descriptor_ablation.pdf": "c703886339fe956104dc1d0b4f4568cf5dff4946c4defd97f8f422693e255d6a",
+    "F_descriptor_ablation.png": "af663aaea54fe2c4e7c4a2dd0ad12a590317006ce15e441404f1e341b684c3d7",
+    "F_descriptor_ablation.svg": "426f8755a1b07aac07745a7cf3303341f3a5b410dd78c2d3ca8fa563ae37637b",
+    "G_controlled_generalisation.pdf": "1043517687024d52f96bd25af7e8d38f459607fca00302f4167af2a9642f1f30",
+    "G_controlled_generalisation.png": "bbdf11a1f8422137447b45b85eef55217dec6cee2bf83faf44078b05cc6d7a5b",
+    "G_controlled_generalisation.svg": "cd9b16c641071201b9e488078601d48e04d15e8c5949b423b48b6ab2463d8150",
+    "H_elemental_extrapolation.pdf": "e0367671b1df5aca95265865cf2a4f8ccd63d7a86ccb310ab4520d0456efcb63",
+    "H_elemental_extrapolation.png": "5294cff107069a024b284c3e20ac2b7943cf81e14f763a34fa030b6142676155",
+    "H_elemental_extrapolation.svg": "187c28a02c1d0c433f180fe8914952f7754f3cef3a9d7d979dc5a2b63349fcc4",
+    "I_applicability_domain.pdf": "732c170bc4c272cce30838996fa9d5e73f3e47013bf85e61aa7402cbfb59b9dd",
+    "I_applicability_domain.png": "8734576ee0a9e111c2e52705a78336e7bec10d556e529905de251c2b157af20d",
+    "I_applicability_domain.svg": "42e355d183ff9bfd8405dc679954b97126cd493eb72531ebbe30b727baaf01b3",
+    "J_risk_coverage.pdf": "3ced5b036fc40685838201398bbedc1f1bd99b32021ecbabe2f25b8f202fd472",
+    "J_risk_coverage.png": "4605cdc3bc0846208143f9dd047b2a0f313aa19ee4612093ff1a028d251860c4",
+    "J_risk_coverage.svg": "386171ef1b1be981f65f03049ba613ce33e948216481cfb177d75f84a010df69",
+    "K_ridge_robustness.pdf": "73ac2fec75bcc49d9b522845c45a03ab0f9b587eea0ed5bb45e06a3d785a1378",
+    "K_ridge_robustness.png": "0ac45e1ef388ac4ea9d90553d4df3e3b4546cc35c128b30ed96fcf0d3bb0fed5",
+    "K_ridge_robustness.svg": "577d7cd23eaef4d10f8279ff512153a854ec232a7ab81e42f9c080b0e307248f"
+  },
+  "partition": "development",
+  "record_level_points_shared": false,
+  "sources": {
+    "distance_correlations.csv": "1aa6305d8d682f541791e2527ac85c2b8ccdc6fec5c961ea2c1ac69d717496e8",
+    "distance_quantiles.csv": "d71eeecf4dd95683214bfab3e347898a01e24f88abb27498fbd2415ced28b091",
+    "metrics.csv": "4395c2107bad119d7e6297d0401d5c8e4a8fdb5878b710afaeba11eab9bb3db6",
+    "paired.csv": "29d3a6767a3beb17e3b7ec3817f609f9e072e51c9e6e187f65ad4012eaacf138",
+    "risk_coverage.csv": "0717f9a91b5ee98d951fd4d146c11c7d14b4ed98192a98dbf9d4bcc4ea03b66f"
+  }
+}

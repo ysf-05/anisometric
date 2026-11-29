@@ -46,3 +46,25 @@ test:
 
 lint:
 	.venv/bin/ruff check src tests scripts
+
+.PHONY: milestone3-smoke milestone3 verify-milestone3 milestone3-figures
+milestone3-smoke:
+	$(PYTHON) -m bandgap_atlas.milestone3 smoke
+
+milestone3:
+	$(PYTHON) -m bandgap_atlas.milestone3 run
+
+verify-milestone3:
+	$(PYTHON) -m bandgap_atlas.milestone3 verify
+
+milestone3-figures:
+	$(PYTHON) -m bandgap_atlas.milestone3_figures
+
+.PHONY: repeat-milestone3 analyse-milestone3 reproduce-milestone3
+repeat-milestone3:
+	$(PYTHON) scripts/verify_milestone3_reproduction.py
+
+analyse-milestone3:
+	$(PYTHON) scripts/analyse_milestone3.py
+
+reproduce-milestone3: milestone3-smoke milestone3 verify-milestone3 analyse-milestone3 milestone3-figures

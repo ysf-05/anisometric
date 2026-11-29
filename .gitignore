@@ -24,3 +24,5 @@ results/manifests/pytest.xml
 results/features/cache/
 results/baselines/local/
 results/baselines/smoke/
+results/milestone3/local/
+results/milestone3/smoke/

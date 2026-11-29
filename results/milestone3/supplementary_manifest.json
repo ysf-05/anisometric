@@ -1,0 +1,15 @@
+{
+  "outputs": {
+    "distance_target_mixture.csv": "a2b0d0409964d0e7e61d48e2ae864cb2bd30effae607e6d63b87d91fc19a336f",
+    "distance_target_strata.csv": "668ff3b530bb7c13aa3bd7f786153654f536b648af99deaf2965101111a6de6d",
+    "element_penalty_contrasts.csv": "36404b7e9d0e721c4632576a5fb14b2db6eaae66ccab4cd242a410d14eac19cc",
+    "population_checks.csv": "eb7b69c36ed696e8dd79376ca80e70fc7da2c23068645ccf1ef79d9ef17d09bc",
+    "scaling_diagnostics.csv": "903f794f4c872e59cf40b9da2efc08242b2b6f06455a451f082efc19ad14d2a5"
+  },
+  "population_checks": 127,
+  "protected_records": 0,
+  "script_sha256": "edfd8c8816d69f05e18e9b7b8062dc482e9b4c87fbf50b97059fd1b457bae560",
+  "source_distances_sha256": "97f1026643407cebd2ce00f0e80eca9b99617be3ce3702baa6f5ce4d11e74e1b",
+  "source_predictions_sha256": "b9b77e971fac97367d80b50c66d62aa31684090fe1d842da23330f118fb82499",
+  "status": "post-result descriptive diagnostics; no new fitting or tuning"
+}

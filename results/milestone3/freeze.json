@@ -1,0 +1,53 @@
+{
+  "frozen_at_utc": "2026-11-29T11:29:01.825074+00:00",
+  "inputs": {
+    "active_roles_sha256": "c85612dbc53aac3eede8d74cc0d30426e3575ea0bd04f5095f59439218bf1b1f",
+    "config_sha256": "d19fbfcd842f7432986aeffbd62db7dcde2c9218429a00670ff080fd78bf8342",
+    "feature_cache_hashes": {
+      "combined.npy": "3c9a9c06819ffec16c1dd05fae01f138e415de5c11c2585b7625310a1ffcc6c8",
+      "fractions.npy": "0485285718715a6c2bbc11ba4048d6b7e452345dc1241b54a3a5d4e6a2a711cd",
+      "magpie_full.npy": "6e06f59b5415679e35424b928b84053b90121ae8a82d9efb56f9476f69c52da1",
+      "magpie_safe.npy": "8d7c90c478726bc5c8b056962589241ee32a0606a31a90c91e89d360f3585c55",
+      "row_index.csv": "24363bd619c26122398e4a64c2dbb13ae5b63ef1194670df6754d0a5c17aa305"
+    },
+    "historical_outputs": {
+      "configs/baselines.json": "4614d5f71045910f4a7a09e20cb57442bd7b9b9d1054ddb1976a167f5c6e8b4f",
+      "research/MILESTONE_1_CHECKPOINT.md": "cd45e995ece6d39c16153a67df1d451a586e168caf57441bb178b17f0d792ca1",
+      "research/MILESTONE_2_CHECKPOINT.md": "8f733720396c7628fdb51a7f05c7cefc88255b48c05bf97dc22c2164c9712692",
+      "research/protocol.md": "e6392ba726d1f62e24f75edcb54b5123e463843bc81f158ccb554f69f2e24591",
+      "results/baselines/active_diagnostics.csv": "71940146505beb4922b98f2ce9655ec982b5aace91f05e89de94527f614edd5e",
+      "results/baselines/element_holdout_selection.csv": "509448a7917be05859640743a52ad1544eb41d8c8e8a97826cbb824b7ff93039",
+      "results/baselines/figures/A_prediction_parity.pdf": "f1d67fc919a48d7540e6fc891ff05274337a3ef61c4b3a2290dc82d3ac98ea19",
+      "results/baselines/figures/A_prediction_parity.png": "d2d9fa04eb416147f7a1f1e4981eacb68f569ea4ab8ae698385b4b805f2ab50c",
+      "results/baselines/figures/A_prediction_parity.svg": "910260d7603a6ee40b6a5238fa6dd8543d2e6ea6e8b2471415a408f44580f769",
+      "results/baselines/figures/B_model_comparison.pdf": "1a228d26c329c53dbb30bb52df561a5a641546e5af763359dedd31472720474f",
+      "results/baselines/figures/B_model_comparison.png": "40525d230c77263e79e9183431b6a0a56189882dd531677176d98a17a4eb65f3",
+      "results/baselines/figures/B_model_comparison.svg": "c3205bcf86a53335d4c40836926297444d8d7351592fed226374b29cc2972a93",
+      "results/baselines/figures/CAPTIONS.md": "98e8b7cfdbb8a829d36e10f03d05182e469530ecc88abfc4105f9d7326e0e058",
+      "results/baselines/figures/C_residual_analysis.pdf": "3162e85ae22f5b264b0e54f6c6465c4ee141d53ebefcfd2b3be8e694e9b8f265",
+      "results/baselines/figures/C_residual_analysis.png": "2ac01471a1d525178b859249107a6091714e062321096f5127c7966104e2a29e",
+      "results/baselines/figures/C_residual_analysis.svg": "2a0911a4e38290e1883f161e5f2c59dc8103b6ace209f1b52a3e5fa84d6f1dd9",
+      "results/baselines/figures/D_subgroup_performance.pdf": "85e44a5d40f39c654120f61e61b37d499af6065d24a2f1bbd03f7e962864658c",
+      "results/baselines/figures/D_subgroup_performance.png": "93881971a11c37970c94e1faf70b225532b0d1f48edef377513a29a7162eca95",
+      "results/baselines/figures/D_subgroup_performance.svg": "f5f9e9d0aff52333cc8b39f899bf7793713e2050d5d1211ae2fe9d1f830f634f",
+      "results/baselines/figures/E_representation_comparison.pdf": "172555a43fb634a2a26bdc176d5655d2d2d3a00cd0d5f9e41d1c6fdca1d0519f",
+      "results/baselines/figures/E_representation_comparison.png": "3f2d4fa4c4193ad2a3d6e5b0b1ff22b43bdba161e42f4a622070a6788396fb27",
+      "results/baselines/figures/E_representation_comparison.svg": "5e77eab0e19568c2f6e3fcd27080456abc66e8febb306e7c68a78bffe13a3898",
+      "results/baselines/figures/manifest.json": "e6a8bcf2b8be3393a7832a21210ec7136ce63a8cd2405b0df41ed62cd6355d2b",
+      "results/baselines/figures/parity_bins.csv": "fb407fe0790aa121f5d0fe7cedc8534d0bf06a3954f4766b98067f4fb37850b5",
+      "results/baselines/figures/residual_bins.csv": "50fa7673ed0c2dccc3bc103d8d1bf93154847ad466a58f299879b8ef90ea538d",
+      "results/baselines/freeze.json": "fca26fd90883468f40ce6d1ae07beb4fab904c2fe37dd66280222902a4dccc93",
+      "results/baselines/manifest.json": "f0d88bf8600ff86ba7d70a6e3f8ecbef77d9236781e948b337ec25dc7d3a532d",
+      "results/baselines/metrics.csv": "dc91e9ba74a743631e8ef04f0b20331e646a09321ddde6c154469fd3cd80ecb0",
+      "results/baselines/prospective_diagnostics.csv": "77ae2b20e63731b81fa4e4d559c74dab6ca147994f735ff7a5080d1e565d4f20",
+      "results/baselines/reproducibility.json": "d91c5e24bbc99bad1eb5312430562e818988aaa43e6571b922218ffc0d5554f2",
+      "results/baselines/ridge_stability.json": "9139b8a0717d69a16b903fb4108716b5dcc07e584f35ff8dd62191defa6cbea6",
+      "results/baselines/search_results.json": "60caa6fc424f828353a6e4ab848ab4a7fbf85f2e45115745cbfc86c5d5a57f93",
+      "results/features/feature_manifest.json": "a3a585196ef054de4352c59088d5b092ccd208b270597612e2c7f1efa248b21c",
+      "results/features/quality.json": "c495d6373905e6fc80864a39cb1fdd1cd47f5d06482ffa337be7d463f2dfb6e3"
+    },
+    "protocol_sha256": "b2196fca44177bb02906bb4bec85b73383341cf0996f4e47896ad22e37a76212",
+    "raw_sha256": "783e7d1461eb83b00b2f2942da4b95fda5e58a0d1ae26b581c24cf8a82ca75b2"
+  },
+  "smoke": false
+}
