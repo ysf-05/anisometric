@@ -1,0 +1,11 @@
+regime,lambda,records,pessimistic_hits_at_20,pessimistic_precision_at_20
+chemical_system,0.0,20,11,0.55
+chemical_system,0.25,20,14,0.7
+chemical_system,0.5,20,16,0.8
+chemical_system,1.0,20,17,0.85
+chemical_system,2.0,20,18,0.9
+random_composition,0.0,20,11,0.55
+random_composition,0.25,20,14,0.7
+random_composition,0.5,20,15,0.75
+random_composition,1.0,20,15,0.75
+random_composition,2.0,20,18,0.9

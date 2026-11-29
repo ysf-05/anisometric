@@ -1,0 +1,3 @@
+regime,query_compositions,eligible_compositions,coverage,distinct_anchors,substitution_types,mean_anchors_eligible,maximum_anchors,query_systems
+chemical_system,921,203,0.22041259500542887,187,54,1.374384236453202,5,740
+random_composition,921,190,0.20629750271444083,178,58,1.368421052631579,5,740

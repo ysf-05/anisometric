@@ -1,0 +1,16 @@
+{
+  "M1_M4_history_preserved": true,
+  "candidate_compositions": 921,
+  "candidate_records": 921,
+  "candidate_systems": 740,
+  "classifier_score_roundtrip_maximum_absolute_difference": 2.9779815724495506e-08,
+  "complete_ranking_groups": 42,
+  "ensemble_member_statistics_verified": true,
+  "method_freeze_sha256": "dcb161d1b569ee70332ec45d013010a3d9924bab289bb84e787c4822c31a9c68",
+  "methods_per_workflow": 11,
+  "passed": true,
+  "prediction_commitment_sha256": "fd556d166cf4c87cb235f31b7f8e1f74294f14ee5a921d61e8f9362872cf5439",
+  "protected_labels_used": false,
+  "ranking_order_and_selections_recomputed_identically": true,
+  "script_sha256": "e2f845f6d7705fee09acbdc98614cdd6ca2956cbc7ae7bcd4e089087881453d6"
+}

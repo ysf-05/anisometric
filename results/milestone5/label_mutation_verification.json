@@ -1,0 +1,13 @@
+{
+  "all_14_prediction_artifacts_byte_identical": true,
+  "mutated_test_labels_in_memory": 921,
+  "mutation_prediction_commitment_sha256": "91df2e6977646424b3aea5dacaa990939e3b62c8c6cf113a1a597f0b2a1dd20d",
+  "original_prediction_commitment_sha256": "fd556d166cf4c87cb235f31b7f8e1f74294f14ee5a921d61e8f9362872cf5439",
+  "outcome_evaluation_or_selection_repeated": false,
+  "passed": true,
+  "predictions_scores_ranks_and_selected_id_artifacts_byte_identical": true,
+  "raw_bytes_changed": false,
+  "runtime_seconds": 4.933601208000255,
+  "script_sha256": "805cec458b6708880b6deca85e2cc92825a83cb33c6b1d67057b24212979979b",
+  "timing": "additional integrity verification after original protected evaluation"
+}

@@ -4,9 +4,21 @@
 
 Can chemical knowledge improve the accuracy, generalisability and reliability of ML-guided materials discovery using reported experimental band-gap data? The project connects composition–property understanding, generalisation, chemical analogy and uncertainty-aware discovery. Applications follow the evidence.
 
-**Status: Milestone 4 complete; independent scientific review required before Milestone 5.** This is AI-assisted research software, not a peer-reviewed study. Reserved calibration constructed frozen constant-scale quantiles only. No protected test prediction, empirical test coverage or retrospective screening has been run.
+**Status: Milestone 5 complete; stop for independent scientific review before Milestone 6.** This is AI-assisted research software, not a peer-reviewed study. Methods, classifiers and screening rules were frozen before protected outcomes. Saved predictions and complete rankings were hashed before the separate outcome evaluator. No additional dataset or external candidate discovery was undertaken.
 
-## Milestone 4 development findings
+## Milestone 5 protected findings
+
+On the common **921 compositions / 740 unseen chemical systems**, the primary system-trained XGBoost/Magpie-safe MAE is **0.4757 eV**, versus elemental fractions **0.6081 eV**. Strict analogue correction lowers eligible MAE **0.4876→0.4221 eV** (13.43%); system and graph sensitivity intervals exclude zero. Only **203/921** queries are eligible, limiting the full-pool gain to **3.03%**. Pure analogue copying and ensemble-mean point prediction are worse than conventional ML.
+
+Ensemble dispersion ranks errors better than global chemical distance, but **does not beat predicted gap alone on the primary full-pool half-retention comparison** (MAE 0.1929 versus 0.1905 eV; contrast interval spans zero). Within the prespecified operational predicted-gap window it is more informative (half-retention MAE **0.4069 versus 0.7755 eV**); bin-stratified controls support additional ordering. Target-mixture effects matter: predicted-gap rejection disproportionately keeps easy reported-zero labels.
+
+Frozen primary-window screening finds **18/20 hits** with the ensemble penalty, **13/20** with midpoint ranking and **17/20** with direct classification. Exact random expectation is **5.23 hits**, enrichment is **3.44×**, and the uncertainty shortlist spans fewer systems (16 versus 19/20). The one-hit classifier advantage does not establish superiority on independent pools. Standard nominal-90% intervals cover **90.66%** with **2.0782-eV** mean width; operational-window coverage is lower. The separately frozen adaptive diagnostic is secondary and does not reverse its M4 rejection.
+
+The random-development workflow is secondary on the **same** protected outcomes, not independent replication or a complete random-versus-grouped outer benchmark. This is protected held-out evaluation after earlier descriptive inspection, not prospective validation. See the [34-section M5 checkpoint](research/MILESTONE_5_CHECKPOINT.md), [learning notes](research/MILESTONE_5_LEARNING.md), [pretest protocol](research/protocol_milestone5.md), [method freeze](results/milestone5/method_freeze.json), [prediction commitment](results/milestone5/prediction_commitment.json) and [reproduction receipt](results/milestone5/reproducibility.json).
+
+![Protected fixed-budget discovery](results/milestone5/figures/W_fixed_budget_discovery.png)
+
+## Historical Milestone 4 development findings
 
 Strict-analogue OOF residual correction lowers eligible composition-balanced MAE from **0.4415 to 0.4099 eV** (random) and **0.4281 to 0.3922 eV** (grouped), using selected strengths 0.25/0.5. Full-pool gains are only **1.35%/1.58%** because strict coverage is about 21%. **Paired system and graph intervals include zero:** these selected-development gains are inconclusive. Pure strict analogues beat metric-matched generic single neighbours, but neither beats conventional XGBoost. Generic residual correction selects α=0 in both workflows.
 
@@ -24,7 +36,7 @@ Removing electronic descriptors raises grouped-development MAE by **0.0315 eV**;
 
 **All six chemical-distance indicators have negative overall distance–error correlations in both workflows.** Keeping the closest half worsens risk for every measure. Target-mixture diagnostics help explain the association, but these distances are not validated reliability gates. The preserved Ridge failure (MAE **9.578 eV**, maximum error **5,202 eV**) becomes numerically stable under one documented training-only scale-floor sensitivity (MAE **0.716 eV**).
 
-See the [Milestone 3 checkpoint](research/MILESTONE_3_CHECKPOINT.md), [supplementary protocol](research/protocol_milestone3.md), [learning notes](research/MILESTONE_3_LEARNING.md), [post-result analysis notes](research/milestone3_analysis_notes.md) and [future analogy design](research/MILESTONE_4_ANALOGY_DESIGN.md). **All results are exploratory development evidence; protected predictive outcomes remain untouched.**
+See the [Milestone 3 checkpoint](research/MILESTONE_3_CHECKPOINT.md), [supplementary protocol](research/protocol_milestone3.md), [learning notes](research/MILESTONE_3_LEARNING.md), [post-result analysis notes](research/milestone3_analysis_notes.md) and [future analogy design](research/MILESTONE_4_ANALOGY_DESIGN.md). **These were exploratory development results; protected predictive outcomes were untouched at M3. M5 reports their subsequent fixed evaluation above.**
 
 ![Controlled chemical-system familiarity](results/milestone3/figures/G_controlled_generalisation.png)
 
@@ -42,11 +54,11 @@ The [Milestone 2 checkpoint](research/MILESTONE_2_CHECKPOINT.md) contains full t
 
 The official Matbench v0.1 experimental-gap file has **4,604 records**, **4,601 canonical compositions**, **81 elements** and **3,705 chemical systems**. Its compressed bytes match installed Matminer metadata. Retain all 2,450 zero labels and three conflicting equivalent-composition groups. Composition alone does not specify structure, phase, dimensionality or measurement conditions. Labels are reported dataset values, not independently verified ground truth.
 
-All equivalent compositions stay together. The approved evaluation amendment reserves the original chemical-system fold-0 calibration/test roles as a **common lockbox**; random and grouped development splits use only the remaining pool. Original five-fold manifests remain descriptive. The model-selection function receives train/development rows only and rejects protected IDs. Test/calibration target distributions were previously inspected descriptively; no predictive outcomes from these roles are computed here. Development comparisons are not official Matbench benchmark scores.
+All equivalent compositions stay together. The approved evaluation amendment reserves the original chemical-system fold-0 calibration/test roles as a **common lockbox**; random and grouped development splits use only the remaining pool. Original five-fold manifests remain descriptive. The model-selection function receives train/development rows only and rejects protected IDs. Test/calibration target distributions were previously inspected descriptively. M4 constructed reserved calibration quantiles; M5 evaluates fixed protected predictions only after method and ranking commitment. Development comparisons are not official Matbench benchmark scores.
 
-Features: fixed 118-element atomic fractions; full 132-feature Magpie cache; model input **Magpie-safe (126)** excludes six target-adjacent elemental `GSbandgap` statistics; combined input is **244**. All label-independent descriptors are cached locally in source-row order. Training-only imputation/scaling and identical small search grids support five baselines: median, Ridge, random forest, XGBoost and conventional nearest neighbours. The latter is distinct from a future strict substitution analogue model.
+Features: fixed 118-element atomic fractions; full 132-feature Magpie cache; model input **Magpie-safe (126)** excludes six target-adjacent elemental `GSbandgap` statistics; combined input is **244**. All label-independent descriptors are cached locally in source-row order. Training-only imputation/scaling and identical small search grids support five baselines: median, Ridge, random forest, XGBoost and conventional nearest neighbours. Conventional nearest neighbours remain distinct from the strict substitution analogue methods added in M4.
 
-Primary fits retain each measurement. Record and composition-balanced evaluation are separate; the latter gives every canonical composition equal total weight. Conflict sensitivity refits after excluding all three groups with fixed selected parameters. Future screening freezes unique-composition candidate identities/ranking before outcome inspection; revealed conflicting memberships give optimistic/pessimistic hit bounds without removing or replacing selected candidates. The M3 supplement supersedes historical outcome-based candidate exclusion language. Windows remain operational criteria: inclusive 0.8–2.5 eV, 1–2 eV and 0.5–3 eV. A gap alone cannot establish suitability for an application.
+Primary fits retain each measurement. Record and composition-balanced evaluation are separate; the latter gives every canonical composition equal total weight. Conflict sensitivity refits after excluding all three groups with fixed selected parameters. M5 screening freezes unique-composition candidate identities/ranking before outcome inspection; revealed conflicting memberships give optimistic/pessimistic hit bounds without removing or replacing selected candidates. The M3 supplement supersedes historical outcome-based candidate exclusion language. Windows remain operational criteria: inclusive 0.8–2.5 eV, 1–2 eV and 0.5–3 eV. A gap alone cannot establish suitability for an application.
 
 ## Installation and reproduction
 
@@ -104,7 +116,22 @@ A fresh same-machine data destination rebuilt 71 ignored inputs and historical p
 
 During unfrozen development the implemented targets are `make milestone4-smoke`, `make milestone4`, `make verify-milestone4`, `make milestone4-figures`, then `make milestone4-freeze` and `make milestone4-calibrate` only after development selection is complete. `make repeat-milestone4` writes into ignored storage and does not use reserved labels. All M4 settings, OOF/ensemble lineage, actual timings, repeated outputs and calibration provenance are documented in its checkpoint/manifests.
 
-After independent review, freeze Milestone 5's confirmatory evaluation and direct-classifier/screening procedures using permitted development data only. Compare point methods on identical eligible/full test populations and evaluate frozen constant-scale intervals independently. Preserve inclusive windows 0.8–2.5, 1–2 and 0.5–3 eV and unique budgets 10/20/50. Ranking precedes hidden outcomes; conflicts yield hit bounds without candidate replacement. No second dataset, protected screening or external materials discovery is authorised by M4.
+M5 preserves all M1–M4 scientific hashes and keeps restricted predictions/ranks/labels/models local. Its full fixed replay reproduced ten core CSVs, two member arrays, two scalers and all twelve aggregate tables byte-for-byte. Separate isolated preparation reproduced all 90 new fitted models against frozen bytes and original fitting IDs. This verifies the current machine/environment, not independent-platform reproducibility.
+
+```bash
+make milestone5-smoke     # unlocked development-only rehearsal; ignored outputs
+make milestone5-smoke-figures
+make repeat-milestone5    # isolated fixed inference/statistics replay; refuses existing replay storage
+make verify-milestone5-models # isolated refit/verification; refuses existing refit storage
+make verify-milestone5-mutation # full in-memory label-change check; refuses existing check storage
+make restore-milestone5   # verify frozen models / restore missing M5 models after exact checks
+make milestone5-figures   # regenerate aggregate R–X from the original saved outcome results
+make verify-milestone5   # validate frozen evidence, saved metrics, quantiles, ranks, replay and figures
+```
+
+The original one-time sequence was `milestone5-prepare`, smoke/tests, `milestone5-pretest`, `milestone5-freeze`, `milestone5-calibrate`, `milestone5-predict`, `verify-milestone5-predictions`, then `milestone5-evaluate`. Preparation and pretest verification refuse execution after the protected commitment; the first protected prediction/outcome evidence cannot be overwritten in place. Repeated evaluation is for deterministic verification in isolated storage, never test-driven optimisation. Existing completed refits can be verified without fitting again using `scripts/restore_milestone5_local.py --source results/milestone5/local/model_reconstruction` with the Makefile environment.
+
+Restoration requires the historical M2/M4 models and M3 local development prediction/partition artifacts. Existing isolated historical reconstruction procedures provide parts of that route, but a fully automated fresh-clone M1–M5 reconstruction has not been validated. Do not rerun historical experiments in place, replace their archived receipts, remove freezes, or bypass byte checks to force reproduction. The consumed protected test cannot become a new tuning set. Independent review must approve M6, any new dataset, external candidates, application or public release.
 
 ## Sources, rights and contribution boundary
 

@@ -103,3 +103,55 @@ repeat-milestone4:
 .PHONY: restore-milestone4
 restore-milestone4:
 	$(PYTHON) scripts/restore_milestone4_local.py
+
+.PHONY: milestone5-prepare milestone5-smoke milestone5-freeze milestone5-calibrate milestone5-predict milestone5-evaluate
+milestone5-prepare:
+	$(PYTHON) -m bandgap_atlas.milestone5 prepare
+
+milestone5-smoke:
+	$(PYTHON) -m bandgap_atlas.milestone5 smoke
+
+milestone5-freeze:
+	$(PYTHON) -m bandgap_atlas.milestone5 freeze
+
+milestone5-calibrate:
+	$(PYTHON) -m bandgap_atlas.milestone5 calibrate
+
+milestone5-predict:
+	$(PYTHON) -m bandgap_atlas.milestone5 predict
+
+milestone5-evaluate:
+	$(PYTHON) -m bandgap_atlas.milestone5 evaluate
+
+.PHONY: milestone5-figures milestone5-smoke-figures
+milestone5-figures:
+	$(PYTHON) -m bandgap_atlas.milestone5_figures
+
+milestone5-smoke-figures:
+	$(PYTHON) -m bandgap_atlas.milestone5_figures --smoke
+
+.PHONY: milestone5-pretest
+milestone5-pretest:
+	$(PYTHON) scripts/validate_milestone5_pretest.py
+
+.PHONY: verify-milestone5-predictions repeat-milestone5
+verify-milestone5-predictions:
+	$(PYTHON) scripts/verify_milestone5_predictions.py
+
+repeat-milestone5:
+	$(PYTHON) scripts/verify_milestone5_reproduction.py
+
+.PHONY: restore-milestone5 verify-milestone5-models
+restore-milestone5:
+	$(PYTHON) scripts/restore_milestone5_local.py
+
+verify-milestone5-models:
+	$(PYTHON) scripts/restore_milestone5_local.py --verify-refit
+
+.PHONY: verify-milestone5
+verify-milestone5:
+	$(PYTHON) scripts/validate_milestone5.py
+
+.PHONY: verify-milestone5-mutation
+verify-milestone5-mutation:
+	$(PYTHON) scripts/verify_milestone5_mutation.py

@@ -1,0 +1,8 @@
+{
+  "M4_adaptive_rejection_preserved": true,
+  "method_freeze_sha256": "dcb161d1b569ee70332ec45d013010a3d9924bab289bb84e787c4822c31a9c68",
+  "quantiles_sha256": "bfa694e2396323644ef1563be1f3eaa1f667f3ca79a688f17f029313598fb271",
+  "scores_sha256": "5954b67e99025caa3bc6b39704c5d344e2cf655f60253bc98083bdc0de1e4972",
+  "selection_performed": false,
+  "test_labels_used": false
+}

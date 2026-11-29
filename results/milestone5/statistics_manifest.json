@@ -1,0 +1,151 @@
+{
+  "all_metrics_from_persisted_predictions": true,
+  "configuration": {
+    "adaptive_scale_floor_eV": 0.05,
+    "bootstrap_replicates": 2000,
+    "bootstrap_seed": 20261203,
+    "budgets": [
+      10,
+      20,
+      50
+    ],
+    "classifier_parameters": {
+      "colsample_bytree": 1.0,
+      "eval_metric": "logloss",
+      "learning_rate": 0.05,
+      "max_depth": 3,
+      "n_estimators": 200,
+      "n_jobs": 2,
+      "objective": "binary:logistic",
+      "random_state": 20261128,
+      "subsample": 1.0,
+      "tree_method": "hist"
+    },
+    "classifier_thresholds": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "element_control_seeds": [
+      20261129,
+      20261130,
+      20261131
+    ],
+    "element_holdouts": [
+      "O",
+      "S",
+      "Se",
+      "Cu",
+      "Ga"
+    ],
+    "element_representations": [
+      "fractions",
+      "magpie_safe"
+    ],
+    "lambda_grid": [
+      0.0,
+      0.25,
+      0.5,
+      1.0,
+      2.0
+    ],
+    "lambda_objective": "development_primary_window_pessimistic_precision_at_20",
+    "lambda_tie_break": "smallest_lambda",
+    "maximum_block_composition_fraction": 0.25,
+    "minimum_dependence_blocks": 20,
+    "minimum_selective_subgroup_compositions": 30,
+    "nominal_levels": [
+      0.8,
+      0.9,
+      0.95
+    ],
+    "predicted_gap_bin_edges_eV": [
+      0.0,
+      0.25,
+      0.75,
+      1.5,
+      2.5
+    ],
+    "predicted_positive_threshold_eV": 0.25,
+    "primary_endpoints": {
+      "analogy": "strict_selected_minus_base_composition_MAE_strict_eligible",
+      "conformal": "constant_scale_composition_coverage_and_mean_width_nominal_0.9",
+      "point": "base_xgboost_composition_MAE_all",
+      "reliability": "base_composition_MAE_ensemble_SD_retention_0.5",
+      "screening": "primary_window_precision_at_20"
+    },
+    "primary_workflow": "chemical_system",
+    "protocol_version": "0.5-supplement",
+    "random_rejection_replicates": 200,
+    "random_seed": 20261204,
+    "regression_prediction_policy": "clip_at_zero_retain_unclipped",
+    "retention_ties_primary": "include_all_score_ties",
+    "retention_ties_secondary": "score_then_canonical_id_exact_count",
+    "risk_coverages": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "screening_score": "absolute_base_prediction_minus_window_midpoint_plus_lambda_times_raw_ensemble_SD",
+    "secondary_ablation_variants": [
+      "without_electronic",
+      "without_periodic"
+    ],
+    "secondary_adaptive_diagnostic": true,
+    "secondary_workflow": "random_composition",
+    "seed": 20261128,
+    "transfer_primary_lambda_to_other_windows": true,
+    "windows_eV": {
+      "broad": [
+        0.5,
+        3.0
+      ],
+      "narrow": [
+        1.0,
+        2.0
+      ],
+      "primary": [
+        0.8,
+        2.5
+      ]
+    }
+  },
+  "endpoint_hierarchy": {
+    "analogy": "strict_selected_minus_base_composition_MAE_strict_eligible",
+    "conformal": "constant_scale_composition_coverage_and_mean_width_nominal_0.9",
+    "point": "base_xgboost_composition_MAE_all",
+    "reliability": "base_composition_MAE_ensemble_SD_retention_0.5",
+    "screening": "primary_window_precision_at_20"
+  },
+  "runtime_seconds": 35.651306667001336,
+  "screening_generalisation_interval_claimed": false,
+  "source": "frozen predictions and rankings joined to separately extracted outcomes",
+  "tables": [
+    "metrics",
+    "paired",
+    "reliability_correlations",
+    "risk_coverage",
+    "selective_comparisons",
+    "partial_AURC",
+    "conformal",
+    "element_metrics",
+    "element_paired",
+    "screening",
+    "anchor_coverage",
+    "substitution"
+  ]
+}

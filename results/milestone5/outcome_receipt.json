@@ -1,0 +1,27 @@
+{
+  "first_evaluated_at_utc": "2026-11-29T14:51:23.685744+00:00",
+  "outcome_evaluation_runtime_seconds": 35.661100208999414,
+  "outcome_source_ids_sha256": "f54248d556cc6b00e7e5581e7368f4cc07a3b22a5121c2b640607076c8c40781",
+  "outcomes_sha256": "dcf6f6fcfc501611b65cdb32a2dfeed05706b6f5082e1f21e152348a3934357b",
+  "outputs_sha256": {
+    "anchor_coverage.csv": "ac6d1c72f0d1d64a759e4a49e38397d56f82268ad81887e06e74fe6b6ce98178",
+    "conformal.csv": "bdd2246da5a7c3cddc0e58a67d00232f9be57f7c9ce112cb93d5e1185ec74768",
+    "development_classification.csv": "8ccaa90e73a87ad730478bbea840486df4ff983a0ae8ce6333bbb2076ddb5a6b",
+    "development_lambda_grid.csv": "ab9c237d83aff46bbb2bdab7035e220c5d519f5a4459667868b12b6762ae50af",
+    "development_screening.csv": "1661162d1bd0bcbe0c5ef170698bb80df81fea64a79239007a8df3db7acbfa7f",
+    "element_metrics.csv": "e81a05fe548c76852a12676f125951d13a7072356d5ae534833f78b9c0b2daa4",
+    "element_paired.csv": "b1708c06f1618804b577ea334adf44fa82eb850bc39defd88213c84a3a1612d5",
+    "metrics.csv": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
+    "paired.csv": "1d9a20aea5e56b4b4baa5e6b1577c519b8a12f7f0df2b5156f37d41d91edd953",
+    "partial_AURC.csv": "2b79b1aa537f3798bb93ca337392376826027c173cded68fd4a79b5667026b8c",
+    "reliability_correlations.csv": "abd6f1dd989adf6a6b796ba89d98b537265235b0232a4a37399937d1d718d03c",
+    "risk_coverage.csv": "1e1927b9c07f44a1828fccf243d9c2c32b066cd7a8d5cef2a1d6046b20a012a2",
+    "screening.csv": "56abd6e81e9c8bca0233f6ca8a7fe33df1298016bd772ef78a12a8e3b2292181",
+    "secondary_calibration_quantiles.csv": "bfa694e2396323644ef1563be1f3eaa1f667f3ca79a688f17f029313598fb271",
+    "selective_comparisons.csv": "2e80694833b80701808d21f5b6fbe305763a587b25452dbae83b0bf744870271",
+    "substitution.csv": "cab9848a620979a2e43a8d8b9fb03de9a482864e0b50a293cb5d2f99e56bd6ff"
+  },
+  "partition": "protected_test",
+  "post_outcome_selection_performed": false,
+  "prediction_commitment_sha256": "fd556d166cf4c87cb235f31b7f8e1f74294f14ee5a921d61e8f9362872cf5439"
+}

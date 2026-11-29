@@ -1,0 +1,39 @@
+{
+  "code_sha256": "28c3c3f56f5937eabc6555a46fe521dc56b2969131f37ffa0c0abf681350fa5b",
+  "outcome_receipt_sha256": "465e5944bcd950ca7812706b11472001341c79aedc83cdfd993ca4518b7a9739",
+  "outputs": {
+    "CAPTIONS.md": "f06c02a1d25885bc38cbcbff345d66b745b47de16825c1cc67c05e3dc78fa920",
+    "R_prediction_generalisation.pdf": "2c560d61b8eb2329c92e2d05dd46907059e44c325b11c18933322f3ce9fb7a69",
+    "R_prediction_generalisation.png": "791011652f5f0948a0acd2ca3a3aedeee0555017b51039564f03659a5324d602",
+    "R_prediction_generalisation.svg": "09087890f69feae9d70ba481fe7db765619b612bc85e3150aa212a50070d7bfc",
+    "S_chemical_analogy.pdf": "acbbb74ab42fad8662ff93fe3bd3a5e116e666dc4ee09b167227542ea0dc34a8",
+    "S_chemical_analogy.png": "86d65a5b1b93edb15e7674169dbb343c2df9963954f6d6d80ae7346574c3b5b3",
+    "S_chemical_analogy.svg": "b125576dad934c01535b3f63cd6e0f3ad38c3650ce3bd6d92b4388012c5ca57e",
+    "T_reliability_comparison.pdf": "8a5af28a1e37e8a6fda7d1662e1f1ed4d629e1a31e706a4a14c94af99b2ca9f4",
+    "T_reliability_comparison.png": "7f2aba929388a33cd593337f77c8c2fd6768e2338999d2bfeadf467c828595ee",
+    "T_reliability_comparison.svg": "efacd9657ca98a8839d89ad47a99e07bca86a0f68337b57a06ce0cebe73dd5d4",
+    "U_target_mixture_selection.pdf": "f36a893a5f0abc6e0884dc2d61fe135731ce0d2afde6b518c12ba0f1413c6b2b",
+    "U_target_mixture_selection.png": "6bd3d8325a58cee5bbbed14aa17efae3440b33b24c0c148ed24878764d70415b",
+    "U_target_mixture_selection.svg": "dd73484d51e2e9b25d3cbc4d3b82ff58108b6b6e79270d9e797ae3b1ecd72d1c",
+    "V_conformal_coverage.pdf": "26f47404491ef7c754d406b4bf8930f601ced765f40aa2529f6cb95feef5257f",
+    "V_conformal_coverage.png": "1c20b174ef8ec5909766b005d63bfec1d340b9afe9c36dcde0a5bca2f417eb39",
+    "V_conformal_coverage.svg": "78dd8aa62849d004be556ff1b81009fc0ef996976bb29a7ae18a16250c08a1f5",
+    "W_fixed_budget_discovery.pdf": "be1760ec17f7505ceaf7c878c29b4e6fbf6a067a9b714294cfccb59e77370100",
+    "W_fixed_budget_discovery.png": "a17d74dd06fc274a640057c51c5126b57b83ffb1c1b553651705ac4d92781b7e",
+    "W_fixed_budget_discovery.svg": "0488167a3228809a15d7eace887130135d77560946d58a20c4dd303c3320bac9",
+    "X_discovery_diversity.pdf": "99526f3af83a374458cbe953eb6a5db3bb4fbead4357923e92ed848fd0dfc386",
+    "X_discovery_diversity.png": "14c3641d33f58d783fb8e5eb5be62421470e8bdebeafe653f88bec95e4f2f7ea",
+    "X_discovery_diversity.svg": "d91782e252a76af3e6fbf0110a5c7cfbaaf9ce18fa376b2346f6b3a3dfcbf7c8"
+  },
+  "partition": "protected_test",
+  "prediction_commitment_sha256": "fd556d166cf4c87cb235f31b7f8e1f74294f14ee5a921d61e8f9362872cf5439",
+  "sources": {
+    "anchor_coverage.csv": "ac6d1c72f0d1d64a759e4a49e38397d56f82268ad81887e06e74fe6b6ce98178",
+    "conformal.csv": "bdd2246da5a7c3cddc0e58a67d00232f9be57f7c9ce112cb93d5e1185ec74768",
+    "metrics.csv": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
+    "paired.csv": "1d9a20aea5e56b4b4baa5e6b1577c519b8a12f7f0df2b5156f37d41d91edd953",
+    "reliability_correlations.csv": "abd6f1dd989adf6a6b796ba89d98b537265235b0232a4a37399937d1d718d03c",
+    "risk_coverage.csv": "1e1927b9c07f44a1828fccf243d9c2c32b066cd7a8d5cef2a1d6046b20a012a2",
+    "screening.csv": "56abd6e81e9c8bca0233f6ca8a7fe33df1298016bd772ef78a12a8e3b2292181"
+  }
+}

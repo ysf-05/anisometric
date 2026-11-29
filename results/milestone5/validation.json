@@ -1,0 +1,98 @@
+{
+  "checks": [
+    "M4_M5_freezes",
+    "historical_scientific_hashes",
+    "protected_commitment_and_order",
+    "raw_checksum",
+    "roles_and_canonical_units",
+    "saved_regression_and_interval_metrics",
+    "all_fixed_budget_metrics",
+    "secondary_calibration_quantiles",
+    "primary_quantile_reuse",
+    "interval_endpoints",
+    "full_fixed_replay",
+    "model_reconstruction_bytes_and_training_ids",
+    "full_inference_label_mutation",
+    "element_query_matching",
+    "figure_hashes_and_visual_QA",
+    "34_checkpoint_sections_and_sources",
+    "73_preoutcome_tests",
+    "lint",
+    "aggregate_schemas"
+  ],
+  "dataset_provenance": {
+    "benchmark_version": "Matbench v0.1",
+    "dataset": "matbench_expt_gap",
+    "license_status": "See data/README.md and research/provenance.md; software license is not a data license",
+    "matminer_version": "0.9.3",
+    "metadata": {
+      "bibtex_refs": [
+        "@Article{Dunn2020,\nauthor={Dunn, Alexander\nand Wang, Qi\nand Ganose, Alex\nand Dopp, Daniel\nand Jain, Anubhav},\ntitle={Benchmarking materials property prediction methods: the Matbench test set and Automatminer reference algorithm},\njournal={npj Computational Materials},\nyear={2020},\nmonth={Sep},\nday={15},\nvolume={6},\nnumber={1},\npages={138},\nabstract={We present a benchmark test suite and an automated machine learning procedure for evaluating supervised machine learning (ML) models for predicting properties of inorganic bulk materials. The test suite, Matbench, is a set of 13{\\thinspace}ML tasks that range in size from 312 to 132k samples and contain data from 10 density functional theory-derived and experimental sources. Tasks include predicting optical, thermal, electronic, thermodynamic, tensile, and elastic properties given a material's composition and/or crystal structure. The reference algorithm, Automatminer, is a highly-extensible, fully automated ML pipeline for predicting materials properties from materials primitives (such as composition and crystal structure) without user intervention or hyperparameter tuning. We test Automatminer on the Matbench test suite and compare its predictive power with state-of-the-art crystal graph neural networks and a traditional descriptor-based Random Forest model. We find Automatminer achieves the best performance on 8 of 13 tasks in the benchmark. We also show our test suite is capable of exposing predictive advantages of each algorithm---namely, that crystal graph methods appear to outperform traditional machine learning methods given {\\textasciitilde}104 or greater data points. We encourage evaluating materials ML algorithms on the Matbench benchmark and comparing them against the latest version of Automatminer.},\nissn={2057-3960},\ndoi={10.1038/s41524-020-00406-3},\nurl={https://doi.org/10.1038/s41524-020-00406-3}\n}\n",
+        "@article{doi:10.1021/acs.jpclett.8b00124,\nauthor = {Zhuo, Ya and Mansouri Tehrani, Aria and Brgoch, Jakoah},\ntitle = {Predicting the Band Gaps of Inorganic Solids by Machine Learning},\njournal = {The Journal of Physical Chemistry Letters},\nvolume = {9},\nnumber = {7},\npages = {1668-1673},\nyear = {2018},\ndoi = {10.1021/acs.jpclett.8b00124},\nnote ={PMID: 29532658},\neprint = {\nhttps://doi.org/10.1021/acs.jpclett.8b00124\n\n}}"
+      ],
+      "columns": {
+        "composition": "Chemical formula.",
+        "gap expt": "Target variable. Experimentally measured gap, in eV."
+      },
+      "description": "Matbench v0.1 test dataset for predicting experimental band gap from composition alone. Retrieved from Zhuo et al. supplementary information. Deduplicated according to composition, removing compositions with reported band gaps spanning more than a 0.1eV range; remaining compositions were assigned values based on the closest experimental value to the mean experimental value for that composition among all reports. For benchmarking w/ nested cross validation, the order of the dataset must be identical to the retrieved data; refer to the Automatminer/Matbench publication for more details.",
+      "file_type": "json.gz",
+      "hash": "783e7d1461eb83b00b2f2942da4b95fda5e58a0d1ae26b581c24cf8a82ca75b2",
+      "num_entries": 4604,
+      "reference": "Y. Zhuo, A. Masouri Tehrani, J. Brgoch (2018) Predicting the Band Gaps of Inorganic Solids by Machine Learning J. Phys. Chem. Lett. 2018, 9, 7, 1668-1673 https:doi.org/10.1021/acs.jpclett.8b00124.",
+      "url": "https://ml.materialsproject.org/projects/matbench_expt_gap.json.gz"
+    },
+    "retrieved_at_utc": "2026-11-28T19:51:31.075652+00:00",
+    "row_identity": "Original pandas index and zero-based source position; no measurement IDs provided",
+    "rows": 4604,
+    "schema": {
+      "composition": "object",
+      "gap expt": "float64"
+    },
+    "sha256": "783e7d1461eb83b00b2f2942da4b95fda5e58a0d1ae26b581c24cf8a82ca75b2"
+  },
+  "documentation_sha256": {
+    "AGENTS.md": "6e5f09451897c8c0a18926e919dab3fab7a3055e585405ab6d773ddfc7cab3a6",
+    "README.md": "51b29d66c4719097fba4a9901338be1cc001cff56e393f2e84a5b92f43bb69a6",
+    "research/DECISIONS.md": "ffdf670cbe0ab57acdd88fdb2c240328037c9774dc8b734326db4d4607c2e563",
+    "research/MILESTONE_5_CHECKPOINT.md": "76411b9add400a45e3b409276da38352ac080f6e26f7456da027216379072ee4",
+    "research/MILESTONE_5_LEARNING.md": "c17649dfb77df0739d8b6e297e16dbfec48c8ce361dfc1d5bba2f9e972a8f6f8",
+    "research/RESEARCH_LOG.md": "8ae8ddbfe4bc06b4b8c6ec620b3eaa1ad075225ab2ea3ca3c55cf959e7de364e",
+    "research/limitations.md": "d42211f4f8e8eaecc64c69038b36c4eae0ca7dd8ffe0933a5ae4c1dc944d0a52"
+  },
+  "evidence_sha256": {
+    "checkpoint_sources.json": "368a60b7fd66810beadf8f570c658c7a88760598ab91bcde4e22a641be0f50d1",
+    "label_mutation_verification.json": "5de7c7dc627fcdc6593e48de0dd96232e43e4c82d7ae6f88d3472c0f95232061",
+    "method_freeze.json": "dcb161d1b569ee70332ec45d013010a3d9924bab289bb84e787c4822c31a9c68",
+    "model_restoration.json": "fcedb3416e12de3b128431bcfde8e4774b57fc80cf07ea10bbc0aefa3975dae0",
+    "outcome_receipt.json": "465e5944bcd950ca7812706b11472001341c79aedc83cdfd993ca4518b7a9739",
+    "prediction_commitment.json": "fd556d166cf4c87cb235f31b7f8e1f74294f14ee5a921d61e8f9362872cf5439",
+    "prediction_validation.json": "a0f412dceecd77babd10eeb64549a81212cd497f7c21999f0f6a6b61575864f3",
+    "reproducibility.json": "255d507683a286cdb594ca83dfa867a681224ebe026b475df505ea421ccd0444"
+  },
+  "historical_files_verified": 122,
+  "independent_platform_reproduction_claimed": false,
+  "packages": {
+    "matminer": "0.9.3",
+    "matplotlib": "3.11.2",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "pymatgen": "2026.10.24",
+    "pytest": "9.2.0",
+    "ruff": "0.17.6",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.17.1",
+    "xgboost": "3.2.0"
+  },
+  "passed": true,
+  "platform": "macOS-26.5-arm64-arm-64bit",
+  "precommit_parent_revision": "99d1901d7c40988265b3961c236a2f05156a0720",
+  "protected_compositions": 921,
+  "protected_systems": 740,
+  "python": "3.11.17 (main, Oct 21 2026, 17:46:23) [Clang 23.1.3 ]",
+  "requirements_sha256": "62376cb2a4882fa1cb11ced519c975582b4f644e015b67b523382b5efdef2d6c",
+  "revision_note": "Scientific code is bound by pretest SHA-256; the containing delivery commit identifies the final revision.",
+  "screening_cells": 126,
+  "script_sha256": "0759d797dd9d40030ff13d5dfa66b976ab6cc4b10f1fdedee1170194646d4279",
+  "test_outcomes_used_for_selection": false,
+  "tests_passed": 73
+}
