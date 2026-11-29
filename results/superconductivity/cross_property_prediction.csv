@@ -1,0 +1,3 @@
+property,units,compositions,systems,base_MAE,fraction_MAE,representation_improvement_pct
+experimental_bandgap_eV,eV,921,740,0.4756967068107738,0.6081332457992658,21.777552847720305
+critical_temperature_K,K,3033,672,9.531534861619464,9.317287919250171,-2.2994560673245346

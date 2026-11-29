@@ -1,0 +1,13 @@
+{
+  "OOF_draw_error_scale_and_training_CSV_bytes_identical": true,
+  "base_fractions_dummy_knn_development_prediction_max_difference": 0.0,
+  "byte_different_artifacts": [
+    "dummy",
+    "knn",
+    "distance_reference"
+  ],
+  "distance_reference_numeric_arrays_identical": true,
+  "original_frozen_models_preserved": true,
+  "original_protected_outputs_changed": false,
+  "source_of_difference": "Rebuilding fitted state from a numerically identical CSV-derived DataFrame changes pickle serialisation for three non-XGBoost artifacts."
+}

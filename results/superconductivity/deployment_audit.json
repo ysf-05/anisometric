@@ -1,0 +1,420 @@
+{
+  "Tc_additional_reference_requirements": [
+    "frozen OOF predicted-temperature scale JSON",
+    "known-superconductor domain warning",
+    "feature/provenance compatibility"
+  ],
+  "bandgap_additional_reference_requirements": [
+    "training-only canonical identities/formulas/features",
+    "grouped OOF anchor residuals/median targets where rights permit",
+    "M4 standard calibration quantiles",
+    "frozen scaler/feature-table provenance"
+  ],
+  "bundles": {
+    "Tc_primary_models_and_distance_reference": {
+      "artifacts": [
+        {
+          "bytes": 846748,
+          "path": "results/superconductivity/local/base.pkl",
+          "sha256": "2917339f89bf4806ecb31085b24d323ba2430a8dbf39928db7a7e0dbe2f6e7a6"
+        },
+        {
+          "bytes": 18120513,
+          "path": "results/superconductivity/local/distance_reference.pkl",
+          "sha256": "d81dbd7294f92b336ace8b6f645125d0f96b2e4b17c26ed3336e58360a9cae69"
+        },
+        {
+          "bytes": 829339,
+          "path": "results/superconductivity/local/ensemble_20261210.pkl",
+          "sha256": "c3b6bffa0afd0c5aac89e6d1fc2cb0e82ffc77d87eefcc6232b9bb6831391dc8"
+        },
+        {
+          "bytes": 822735,
+          "path": "results/superconductivity/local/ensemble_20261211.pkl",
+          "sha256": "03ee26fa080b5813a2734f3fb42366939ecd96743d3b6e0f54769a9b0b9a2cf0"
+        },
+        {
+          "bytes": 818049,
+          "path": "results/superconductivity/local/ensemble_20261212.pkl",
+          "sha256": "08bdf1b0402b195a4fcaaef826f29c8131fc823ad895264bc2aa2d6dbab1231d"
+        },
+        {
+          "bytes": 822586,
+          "path": "results/superconductivity/local/ensemble_20261213.pkl",
+          "sha256": "6842bb3b1901130f57dff1d1630b9fbd0b5dcc0b8dcaa7ffcebb3f55dccf9def"
+        },
+        {
+          "bytes": 835532,
+          "path": "results/superconductivity/local/ensemble_20261214.pkl",
+          "sha256": "1c4002d1c4eb3ae3c32cebe58cf2b03333efc6645f747c31f68a7c4dac673f02"
+        },
+        {
+          "bytes": 816605,
+          "path": "results/superconductivity/local/ensemble_20261215.pkl",
+          "sha256": "54ff055f3f87963eefdad587af57d2640c64623c7f8494c2ba9029151381d13f"
+        },
+        {
+          "bytes": 819053,
+          "path": "results/superconductivity/local/ensemble_20261216.pkl",
+          "sha256": "ccf6deb6e0cf1504a2a457c700bd3f8db5c9d74561bea2c260c5f5eb6abd9b72"
+        },
+        {
+          "bytes": 807832,
+          "path": "results/superconductivity/local/ensemble_20261217.pkl",
+          "sha256": "c32040762920fccaf2279645763ed41151a13fc00428d3c026689d6ad3a70275"
+        },
+        {
+          "bytes": 828784,
+          "path": "results/superconductivity/local/ensemble_20261218.pkl",
+          "sha256": "3ef6e3fcf1b2108bf9104f66f476c1b58215e192a183597b1f424cf5ce88f220"
+        },
+        {
+          "bytes": 813277,
+          "path": "results/superconductivity/local/ensemble_20261219.pkl",
+          "sha256": "5e9037252ec6a8979837010da1dd3065058a24a9035a437538323855e8c58d38"
+        },
+        {
+          "bytes": 807429,
+          "path": "results/superconductivity/local/ensemble_20261220.pkl",
+          "sha256": "1a3701edb82f4779c6e5fe63d81aec2d4675a0db085d713442b682b0f4fc1aa8"
+        },
+        {
+          "bytes": 810893,
+          "path": "results/superconductivity/local/ensemble_20261221.pkl",
+          "sha256": "ce970c2260f9607c4b55cc852164ab4f3ab4975fc5abfb6740020a4be702a4ed"
+        }
+      ],
+      "production_bundle_created": false,
+      "total_bytes": 28799375
+    },
+    "bandgap_primary_models": {
+      "artifacts": [
+        {
+          "bytes": 673855,
+          "path": "results/milestone4/local/chemical_system__primary__base.pkl",
+          "sha256": "3f0661c70033b38e8ef04005017fbaeef39361ea90e8f5f152498c27ec7378b0"
+        },
+        {
+          "bytes": 231444,
+          "path": "results/milestone5/local/chemical_system__classifier_primary.pkl",
+          "sha256": "fb2951fe0bd56f7d66ff81a38e299f37d4493c12bc467c43165d50ffae02773e"
+        },
+        {
+          "bytes": 229812,
+          "path": "results/milestone5/local/chemical_system__classifier_narrow.pkl",
+          "sha256": "6a247a91acc9afe1e9d8701c51b52de099db1a7fcf0187292ed18972643de9c7"
+        },
+        {
+          "bytes": 231039,
+          "path": "results/milestone5/local/chemical_system__classifier_broad.pkl",
+          "sha256": "8c683c02ae75b3199c1e89f35a198e14d76507e8d1f3f89934940646d4b718fc"
+        },
+        {
+          "bytes": 648965,
+          "path": "results/milestone4/local/chemical_system__primary__ensemble_20261210.pkl",
+          "sha256": "e1cc19c8a2327219ecaaaaeae5c2bed5393a115c567230f76000018b40130714"
+        },
+        {
+          "bytes": 646309,
+          "path": "results/milestone4/local/chemical_system__primary__ensemble_20261211.pkl",
+          "sha256": "73f41cc2d9f5728d4aebde286e5aa33a71967972af43e5117947ed338ce6a626"
+        },
+        {
+          "bytes": 654124,
+          "path": "results/milestone4/local/chemical_system__primary__ensemble_20261212.pkl",
+          "sha256": "d56925becf2da3e715a31442d682649dec8b3aa69dbd3899ac066e582eb8d235"
+        },
+        {
+          "bytes": 643995,
+          "path": "results/milestone4/local/chemical_system__primary__ensemble_20261213.pkl",
+          "sha256": "1e5aa7209821b8c5908a32e063f9b7b72b523d4042938683fd9934e97bcff433"
+        },
+        {
+          "bytes": 641480,
+          "path": "results/milestone4/local/chemical_system__primary__ensemble_20261214.pkl",
+          "sha256": "e59d17f7a2b9382893b967f09feb1b33ee63bce056f1fbbd1141144d4bc4faed"
+        },
+        {
+          "bytes": 618221,
+          "path": "results/milestone4/local/chemical_system__primary__ensemble_20261215.pkl",
+          "sha256": "5db9ee8b6ab74646778e83a1a1f7bb2c732e55de43f78f92ff58c85af1563e93"
+        },
+        {
+          "bytes": 657861,
+          "path": "results/milestone4/local/chemical_system__primary__ensemble_20261216.pkl",
+          "sha256": "f0a0445c9048115814117da72158eed0ea9733ad9237c12d73fd27a6a5aecb9e"
+        },
+        {
+          "bytes": 648892,
+          "path": "results/milestone4/local/chemical_system__primary__ensemble_20261217.pkl",
+          "sha256": "9a29f50aacc9bfd4aed55df95cc35c267797f154d5dcbd8097e9ff0347605910"
+        },
+        {
+          "bytes": 639639,
+          "path": "results/milestone4/local/chemical_system__primary__ensemble_20261218.pkl",
+          "sha256": "237544fd181d9ac206958b10d2de6daa5f833d8fa540c78317e803d9502b0026"
+        },
+        {
+          "bytes": 675346,
+          "path": "results/milestone4/local/chemical_system__primary__ensemble_20261219.pkl",
+          "sha256": "fbd2b00bddee52671069ffa894a70372f11d6ffe63a0fb1cd8095f6811b7f805"
+        },
+        {
+          "bytes": 635081,
+          "path": "results/milestone4/local/chemical_system__primary__ensemble_20261220.pkl",
+          "sha256": "56cfcf800c59bb5bdeed525dcf21f793272e9d9bcb85a86bc2a3ed82a9b04306"
+        },
+        {
+          "bytes": 629650,
+          "path": "results/milestone4/local/chemical_system__primary__ensemble_20261221.pkl",
+          "sha256": "fd33cae17765f344919f220547a958183ddc8070aaf61b9967561519decffff7"
+        }
+      ],
+      "production_bundle_created": false,
+      "total_bytes": 9105713
+    }
+  },
+  "global_or_new_application_dependencies_installed": false,
+  "independent_platform_or_complete_fresh_clone_verified": false,
+  "installed_dependency_licences": {
+    "matminer": {
+      "classifiers": [],
+      "licence_expression": null,
+      "licence_field_first_line": "modified BSD",
+      "notice_files": [
+        {
+          "relative_path": "matminer-0.9.3.dist-info/LICENSE",
+          "sha256": "e4df766c6937dad4a0f0646e2afbbc1689aacb3a0c30db687acbd86f73083cc4"
+        }
+      ],
+      "version": "0.9.3"
+    },
+    "matplotlib": {
+      "classifiers": [
+        "License :: OSI Approved :: Python Software Foundation License"
+      ],
+      "licence_expression": null,
+      "licence_field_first_line": "License agreement for matplotlib versions 1.3.0 and later",
+      "notice_files": [
+        {
+          "relative_path": "matplotlib-3.11.2.dist-info/LICENSE",
+          "sha256": "822e8e528147569a41975592aee19c11992ab667ba50451cd929031d5fc74491"
+        },
+        {
+          "relative_path": "matplotlib/mpl-data/fonts/ttf/LICENSE_DEJAVU",
+          "sha256": "d75938dec098f06f0ac3c00853065d94f020be1c3c62ef1dc2975ba15b4d9b0e"
+        },
+        {
+          "relative_path": "matplotlib/mpl-data/fonts/ttf/LICENSE_STIX",
+          "sha256": "bab3d31dfef07f483624f2f65f2711e76065b8e7273278b1c071ede1041c9959"
+        }
+      ],
+      "version": "3.11.2"
+    },
+    "numpy": {
+      "classifiers": [],
+      "licence_expression": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "licence_field_first_line": "",
+      "notice_files": [
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/LICENSE.txt",
+          "sha256": "649a589ab31076e79e9ce62ba24eae9959598124176640dbc95f87bd10f34fcf"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt",
+          "sha256": "fbc539f47d0cf83bc61378080fb873d5c14630126cacbfe754035c3926daa5ec"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING",
+          "sha256": "3f2c1ffa76383a55ae0aac01c9737cd70050dff63e1f026694fbe9d662573c98"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/_core/src/highway/LICENSE",
+          "sha256": "e340270d4f64384569a91d546acb5b094d69ce47f0c015db77abb74dc6f815af"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/_core/src/multiarray/dragon4_LICENSE.txt",
+          "sha256": "f7b14309e5f54e5022b26448eefd419988ada2aec01d3c1162d84a0ea8f21f2c"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md",
+          "sha256": "211e7d737d6179a08f791ebb0a99897ce7cd2457410c542876d125576edfe910"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE",
+          "sha256": "c17011467b4fe6e20fbfbeda4df09e58c2bca5480a063e55735a4000a379aad9"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md",
+          "sha256": "a85ca13fdf90160b64a0698215868c13b74d835ad0a4e2ba44713b8c5058a056"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt",
+          "sha256": "a14cc25e10d40a3aa705b7de2fb764a6535d8ee9b2db4e1724900585457dfd55"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/ma/LICENSE",
+          "sha256": "05f3b88351988ecfad10abe92c0c50e5875c6452d5009a0084cc291551ffcca6"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/random/LICENSE.md",
+          "sha256": "103166b62b80443afb9eb3488e052ea06be0cff566b908f199e561fde49af19f"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/random/src/distributions/LICENSE.md",
+          "sha256": "469778be8f33d54e1bcaab28c281cc472916d2d273f835e55bc487d30503face"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md",
+          "sha256": "0e111337b25494a773106695f0e799f642b8567aaacca4f116a74a8177179156"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md",
+          "sha256": "e7d4f4fb20358f314210a892ae17351e04993813646f697ec387385ca2a36918"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/random/src/philox/LICENSE.md",
+          "sha256": "6f5828a57223d4cc7f8ea505a2623e7b978b242752c1515e355f46ba2cec1800"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md",
+          "sha256": "9d4098846018319cd68e228ee6220361787f73bccbf00237a85e4fc9621b998f"
+        },
+        {
+          "relative_path": "numpy-2.4.6.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md",
+          "sha256": "268b0ca06759d31ea3ca68dd35f20e877916e927b1c2a835e4592a3c4354b1f9"
+        },
+        {
+          "relative_path": "numpy/_core/include/numpy/random/LICENSE.txt",
+          "sha256": "fbc539f47d0cf83bc61378080fb873d5c14630126cacbfe754035c3926daa5ec"
+        },
+        {
+          "relative_path": "numpy/ma/LICENSE",
+          "sha256": "05f3b88351988ecfad10abe92c0c50e5875c6452d5009a0084cc291551ffcca6"
+        },
+        {
+          "relative_path": "numpy/random/LICENSE.md",
+          "sha256": "103166b62b80443afb9eb3488e052ea06be0cff566b908f199e561fde49af19f"
+        }
+      ],
+      "version": "2.4.6"
+    },
+    "pandas": {
+      "classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "licence_expression": null,
+      "licence_field_first_line": "BSD 3-Clause License",
+      "notice_files": [
+        {
+          "relative_path": "pandas-2.3.3.dist-info/LICENSE",
+          "sha256": "1dea2e80ed1cbd0233f84cee4486b29689f133babaccf4d295e51c43051f3216"
+        }
+      ],
+      "version": "2.3.3"
+    },
+    "pymatgen": {
+      "classifiers": [],
+      "licence_expression": "MIT",
+      "licence_field_first_line": "",
+      "notice_files": [
+        {
+          "relative_path": "pymatgen-2026.10.24.dist-info/licenses/LICENSE",
+          "sha256": "7e8f24f9b40be59291c7d82819edb8e93fb344f1d53997880e7db80bbc4f5d89"
+        }
+      ],
+      "version": "2026.10.24"
+    },
+    "pymatgen-core": {
+      "classifiers": [],
+      "licence_expression": "MIT",
+      "licence_field_first_line": "",
+      "notice_files": [
+        {
+          "relative_path": "pymatgen_core-2026.10.31.dist-info/licenses/LICENSE",
+          "sha256": "7e8f24f9b40be59291c7d82819edb8e93fb344f1d53997880e7db80bbc4f5d89"
+        }
+      ],
+      "version": "2026.10.31"
+    },
+    "scikit-learn": {
+      "classifiers": [],
+      "licence_expression": "BSD-3-Clause",
+      "licence_field_first_line": "",
+      "notice_files": [
+        {
+          "relative_path": "scikit_learn-1.9.1.dist-info/licenses/COPYING",
+          "sha256": "fc8dc597df0e3f51da65e2a71021e7f92e0b481998ec572a53c03ac0441db040"
+        },
+        {
+          "relative_path": "sklearn/externals/array_api_compat/LICENSE",
+          "sha256": "4ffd978e3fa18d058d98c66771cfea7ed634aaf7023cf9612b8b55eee9a8f0fe"
+        },
+        {
+          "relative_path": "sklearn/externals/array_api_extra/LICENSE",
+          "sha256": "58494398fe147fdce76a68b2decd4c08ce3a1ea237b6d6785001c15f822c6ed6"
+        }
+      ],
+      "version": "1.9.1"
+    },
+    "scipy": {
+      "classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "licence_expression": null,
+      "licence_field_first_line": "Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.",
+      "notice_files": [
+        {
+          "relative_path": "scipy-1.17.1.dist-info/LICENSE.txt",
+          "sha256": "60a7d05d729ed5c763852a324a1cb4223d665d4ad3f4b8a0c130ae5c60c93e49"
+        },
+        {
+          "relative_path": "scipy/_lib/_uarray/LICENSE",
+          "sha256": "c80c39b5fce06ba4897e14e0b0a88b54458334d951eb1361402ffad2cfb863b4"
+        },
+        {
+          "relative_path": "scipy/fft/_pocketfft/LICENSE.md",
+          "sha256": "c254b2b5fd30ae3c89d36ba061730563b9760fca04f1b746a1b2c3157da2c789"
+        },
+        {
+          "relative_path": "scipy/integrate/LICENSE_DOP",
+          "sha256": "ed9bf58c6d74d3fad9d92d1d67d9bff8141d8ab60de784516b0711364fd43357"
+        },
+        {
+          "relative_path": "scipy/spatial/qhull_src/COPYING_QHULL.txt",
+          "sha256": "106d55c931fd6a84822e5345d900273d059f1c27310d02567ccb313c5d18c55d"
+        }
+      ],
+      "version": "1.17.1"
+    },
+    "xgboost": {
+      "classifiers": [
+        "License :: OSI Approved :: Apache Software License"
+      ],
+      "licence_expression": null,
+      "licence_field_first_line": "Apache-2.0",
+      "notice_files": [],
+      "version": "3.2.0"
+    }
+  },
+  "production_engine_or_server_implemented": false,
+  "resource_measurements": {
+    "preparation": {
+      "log_sha256": "9a2bd0d5a2300bd300bfdd4f78f483352da0e9729557cfe5b3d8c7f71f786fcc",
+      "max_resident_set_bytes_macos_time_l": 421560320,
+      "scope": "whole make research phase on this macOS arm64 machine; not API latency/serving capacity",
+      "system_CPU_seconds": 1.76,
+      "user_CPU_seconds": 31.49,
+      "wall_seconds": 22.89
+    },
+    "protected_evaluation": {
+      "log_sha256": "06555c4c12761411eb1509cc585c0f887198dee054c83d7b26180a792f8d5af7",
+      "max_resident_set_bytes_macos_time_l": 263159808,
+      "scope": "whole make research phase on this macOS arm64 machine; not API latency/serving capacity",
+      "system_CPU_seconds": 0.4,
+      "user_CPU_seconds": 6.47,
+      "wall_seconds": 8.06
+    }
+  },
+  "script_sha256": "1f0f0517c476cc7e61703faf7985bf263cab6ba1af4732a7d85da2cbab9ab9de"
+}

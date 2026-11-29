@@ -1,5 +1,5 @@
 PYTHON = .venv/bin/python
-export PYTHONPATH := src
+export PYTHONPATH := src:secondary
 export MPLCONFIGDIR := $(CURDIR)/.cache/matplotlib
 export XDG_CACHE_HOME := $(CURDIR)/.cache
 export UV_CACHE_DIR := /private/tmp/bandgapatlas-uv
@@ -45,7 +45,7 @@ test:
 	$(PYTHON) -m pytest -q --junitxml=results/manifests/pytest.xml
 
 lint:
-	.venv/bin/ruff check src tests scripts
+	.venv/bin/ruff check src secondary tests scripts
 
 .PHONY: milestone3-smoke milestone3 verify-milestone3 milestone3-figures
 milestone3-smoke:
@@ -155,3 +155,33 @@ verify-milestone5:
 .PHONY: verify-milestone5-mutation
 verify-milestone5-mutation:
 	$(PYTHON) scripts/verify_milestone5_mutation.py
+
+.PHONY: superconductivity-audit superconductivity-smoke superconductivity-pretest superconductivity-prepare superconductivity-freeze superconductivity-predict superconductivity-evaluate
+superconductivity-audit:
+	$(PYTHON) -m bandgap_superconductivity.experiment audit
+superconductivity-smoke:
+	$(PYTHON) -m bandgap_superconductivity.experiment smoke
+superconductivity-pretest:
+	$(PYTHON) scripts/validate_superconductivity_pretest.py
+superconductivity-prepare:
+	$(PYTHON) -m bandgap_superconductivity.experiment prepare
+superconductivity-freeze:
+	$(PYTHON) -m bandgap_superconductivity.experiment freeze
+superconductivity-predict:
+	$(PYTHON) -m bandgap_superconductivity.experiment predict
+superconductivity-evaluate:
+	$(PYTHON) -m bandgap_superconductivity.experiment evaluate
+
+.PHONY: verify-superconductivity-preparation verify-superconductivity-predictions repeat-superconductivity superconductivity-figures audit-deployment-readiness verify-superconductivity
+verify-superconductivity-preparation:
+	$(PYTHON) scripts/validate_superconductivity_preparation.py
+verify-superconductivity-predictions:
+	$(PYTHON) scripts/verify_superconductivity_predictions.py
+repeat-superconductivity:
+	$(PYTHON) scripts/verify_superconductivity_reproduction.py
+superconductivity-figures:
+	$(PYTHON) -m bandgap_superconductivity.figures
+audit-deployment-readiness:
+	$(PYTHON) scripts/audit_deployment_readiness.py
+verify-superconductivity:
+	$(PYTHON) scripts/validate_milestone6.py

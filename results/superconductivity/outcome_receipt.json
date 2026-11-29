@@ -1,0 +1,19 @@
+{
+  "completed_at_utc": "2026-11-29T17:14:07.064948+00:00",
+  "evaluation_started_at_utc": "2026-11-29T17:14:01.458876+00:00",
+  "measurement_sha256": "af1844724e5ae795e2e87b7f621b0aa3a5528bef575f3a1a5f9cca8d1f0bc50a",
+  "outcome_sha256": "625222896ff9423bf778f5d99fa329a0c12322f9d91c7b747ae173563d7cd451",
+  "post_outcome_selection": false,
+  "prediction_commitment_sha256": "22e1e6842bf29f6b2bbea13fa6868b995977bc7324b56cbb83b747e936a0f771",
+  "runtime_seconds": 5.543856874999619,
+  "statistics_sha256": {
+    "correlations.csv": "7e2c54fbb938b0277978133e1e4548c43b7d7d4178dfd938dcf0713580aae420",
+    "distance_quintiles.csv": "00903e70f667697bf343f78e4a68f9ea3c3a6bc5eca29f46f5dc0f10a0c01528",
+    "metrics.csv": "d4ca1c4e9d306b30d1ad9c71c21c34b11c6dd45548d7fa61eb11038cd58898f9",
+    "paired_models.csv": "03d55752c8917e7c990e87b4ebb4657b4637f72f95d40039b3bcbc25e5067069",
+    "partial_AURC.csv": "f32863c144c4a6fa2db6e738601f7b5d9d0dabe7bedbebb0177a21e9c39964fe",
+    "risk_coverage.csv": "8b56a6879fccf19b1fc903bb311d61ee7906864a74b0273b42c0e815bee0ffbd",
+    "selective_comparisons.csv": "fa2055ad95ae7788ee0825083d34bc5d1778cca0f8fec11199c84a9941784cf2",
+    "target_ranges.csv": "d54da507beb963c6cb5d2ea8c4309e2dd8b4d567f908bf74242994c8bd6b7b39"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "analogue_gate_proxy_diagnostics": [
+    {
+      "largest_proxy_fraction": 0.8316008316008316,
+      "largest_proxy_label": "other",
+      "matched_family_counts": {
+        "Cu_and_O": 55,
+        "Fe_and_pnictogen_or_chalcogen": 107,
+        "other": 800
+      },
+      "population": "train"
+    },
+    {
+      "largest_proxy_fraction": 0.8413547237076648,
+      "largest_proxy_label": "other",
+      "matched_family_counts": {
+        "Cu_and_O": 39,
+        "Fe_and_pnictogen_or_chalcogen": 50,
+        "other": 472
+      },
+      "population": "oof_fit_0"
+    },
+    {
+      "largest_proxy_fraction": 0.8323529411764706,
+      "largest_proxy_label": "other",
+      "matched_family_counts": {
+        "Cu_and_O": 36,
+        "Fe_and_pnictogen_or_chalcogen": 78,
+        "other": 566
+      },
+      "population": "oof_fit_1"
+    },
+    {
+      "largest_proxy_fraction": 0.8536585365853658,
+      "largest_proxy_label": "other",
+      "matched_family_counts": {
+        "Cu_and_O": 31,
+        "Fe_and_pnictogen_or_chalcogen": 65,
+        "other": 560
+      },
+      "population": "oof_fit_2"
+    },
+    {
+      "largest_proxy_fraction": 0.7929984779299848,
+      "largest_proxy_label": "other",
+      "matched_family_counts": {
+        "Cu_and_O": 43,
+        "Fe_and_pnictogen_or_chalcogen": 93,
+        "other": 521
+      },
+      "population": "oof_fit_3"
+    },
+    {
+      "largest_proxy_fraction": 0.8395245170876672,
+      "largest_proxy_label": "other",
+      "matched_family_counts": {
+        "Cu_and_O": 34,
+        "Fe_and_pnictogen_or_chalcogen": 74,
+        "other": 565
+      },
+      "population": "oof_fit_4"
+    }
+  ],
+  "exact_full_source_duplicate_excess": 0,
+  "formula_string_count": 15542,
+  "full_dataset_strict_relationships": {
+    "chemical_systems": 1174,
+    "connected_components": 862,
+    "largest_component": 12,
+    "matched_family_fraction": {
+      "Cu_and_O": 0.12675418741511996,
+      "Fe_and_pnictogen_or_chalcogen": 0.09506564056133997,
+      "other": 0.7781801720235401
+    },
+    "matched_materials": 2209,
+    "pairs": 1648,
+    "substitution_types": 84
+  },
+  "precomputed_full_feature_target_duplicate_excess": 66,
+  "proxy_gate_limitation": "The failing category is heterogeneous other, not Cu-and-O or a confirmed physical family; the coarse predetermined category gate is conservative and does not prove homogeneous-family concentration.",
+  "purpose": "descriptive clarification after protected evaluation; no model or endpoint selection",
+  "repeated_canonical_and_Tc_excess_rows": 70,
+  "source_record_fraction_Tc_below_1K": 0.0470770822555613
+}

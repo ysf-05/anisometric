@@ -1,0 +1,26 @@
+{
+  "checks": {
+    "licence_and_provenance_verified": true,
+    "low_zero_mass": true,
+    "parse_support": true,
+    "remaining_support": true,
+    "source_consistency": true,
+    "systems": true,
+    "test_compositions": true,
+    "test_systems": true,
+    "valid_compositions": true
+  },
+  "data_licence": "CC BY 4.0 (UCI 464)",
+  "dataset_doi": "10.24432/C53P47",
+  "passed": true,
+  "power_calculation": false,
+  "selection_of_split_or_materials_using_targets": false,
+  "thresholds": {
+    "maximum_zero_fraction": 0.1,
+    "minimum_compositions": 1000,
+    "minimum_systems": 100,
+    "minimum_test_compositions": 300,
+    "minimum_test_systems": 30,
+    "minimum_valid_formula_fraction": 0.99
+  }
+}

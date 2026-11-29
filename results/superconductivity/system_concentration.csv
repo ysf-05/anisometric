@@ -1,0 +1,43 @@
+property,fraction_largest_systems,fraction_compositions
+Experimental gap,0.0,0.0
+Experimental gap,0.05,0.16876765920452075
+Experimental gap,0.1,0.24929363181916975
+Experimental gap,0.15000000000000002,0.31552923277548356
+Experimental gap,0.2,0.35579221908280806
+Experimental gap,0.25,0.3960552053901326
+Experimental gap,0.30000000000000004,0.4363181916974571
+Experimental gap,0.35000000000000003,0.4765811780047816
+Experimental gap,0.4,0.5168441643121061
+Experimental gap,0.45,0.5571071506194306
+Experimental gap,0.5,0.597370136926755
+Experimental gap,0.55,0.6376331232340796
+Experimental gap,0.6000000000000001,0.6778961095414041
+Experimental gap,0.65,0.7181590958487285
+Experimental gap,0.7000000000000001,0.758422082156053
+Experimental gap,0.75,0.7986850684633775
+Experimental gap,0.8,0.838948054770702
+Experimental gap,0.8500000000000001,0.8792110410780266
+Experimental gap,0.9,0.919474027385351
+Experimental gap,0.9500000000000001,0.9597370136926756
+Experimental gap,1.0,1.0
+Reported critical temperature,0.0,0.0
+Reported critical temperature,0.05,0.37044974940648906
+Reported critical temperature,0.1,0.4954827222368768
+Reported critical temperature,0.15000000000000002,0.5836355842785546
+Reported critical temperature,0.2,0.6541150092323925
+Reported critical temperature,0.25,0.71091070957531
+Reported critical temperature,0.30000000000000004,0.7553415985228172
+Reported critical temperature,0.35000000000000003,0.7935406225270377
+Reported critical temperature,0.4,0.8268266948034819
+Reported critical temperature,0.45,0.8527763123186494
+Reported critical temperature,0.5,0.8749670271696122
+Reported critical temperature,0.55,0.8971577420205751
+Reported critical temperature,0.6000000000000001,0.9112371405961488
+Reported critical temperature,0.65,0.9223324980216302
+Reported critical temperature,0.7000000000000001,0.9334278554471116
+Reported critical temperature,0.75,0.944523212872593
+Reported critical temperature,0.8,0.9556185702980744
+Reported critical temperature,0.8500000000000001,0.9667139277235558
+Reported critical temperature,0.9,0.9778092851490372
+Reported critical temperature,0.9500000000000001,0.9889046425745186
+Reported critical temperature,1.0,1.0

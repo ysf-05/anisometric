@@ -1,0 +1,14 @@
+{
+  "Kelvin_scale_verified": true,
+  "development_predictions_reproduced": true,
+  "ensemble_draws_verified": true,
+  "frozen_bandgap_XGBoost_parameters_reused": true,
+  "model_manifest_sha256": "1a3024f451cb7e365c50c3f3ac8f9629b477419eac42c13c2c7f9e3e52bbaf19",
+  "oof_system_isolation_verified": true,
+  "passed": true,
+  "raw_float32_csv_maximum_absolute_difference_K": 3.811035156786602e-06,
+  "script_sha256": "839c3adfe42f3efc297f6c7289abca3e84a8ea82ac75c1621760357d8008adec",
+  "selection_sha256": "a82c10d5c754ab7838ec2bd62b16b50d5f0646ed26dd8470ebddf2cfb4cee53d",
+  "test_outcomes_used": false,
+  "training_compositions": 9098
+}

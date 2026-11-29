@@ -1,0 +1,4011 @@
+{
+  "cache_sha256": {
+    "fractions.npy": "ea19cc541e47fb510941f86d9d25c155db1e57d3e22f088181669450ddd27282",
+    "magpie_safe.npy": "4528381664c5855786665957a95270190d5f90ba1aedb4388f64b5f7b9a737ca"
+  },
+  "definitions": [
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of H (Z=1); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_H",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "H",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of He (Z=2); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_He",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "He",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Li (Z=3); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Li",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Li",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Be (Z=4); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Be",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Be",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of B (Z=5); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_B",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "B",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of C (Z=6); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_C",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "C",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of N (Z=7); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_N",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "N",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of O (Z=8); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_O",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "O",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of F (Z=9); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_F",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "F",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ne (Z=10); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ne",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ne",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Na (Z=11); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Na",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Na",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Mg (Z=12); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Mg",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Mg",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Al (Z=13); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Al",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Al",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Si (Z=14); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Si",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Si",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of P (Z=15); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_P",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "P",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of S (Z=16); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_S",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "S",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Cl (Z=17); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Cl",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Cl",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ar (Z=18); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ar",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ar",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of K (Z=19); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_K",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "K",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ca (Z=20); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ca",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ca",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Sc (Z=21); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Sc",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Sc",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ti (Z=22); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ti",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ti",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of V (Z=23); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_V",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "V",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Cr (Z=24); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Cr",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Cr",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Mn (Z=25); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Mn",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Mn",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Fe (Z=26); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Fe",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Fe",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Co (Z=27); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Co",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Co",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ni (Z=28); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ni",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ni",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Cu (Z=29); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Cu",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Cu",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Zn (Z=30); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Zn",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Zn",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ga (Z=31); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ga",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ga",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ge (Z=32); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ge",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ge",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of As (Z=33); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_As",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "As",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Se (Z=34); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Se",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Se",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Br (Z=35); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Br",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Br",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Kr (Z=36); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Kr",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Kr",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Rb (Z=37); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Rb",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Rb",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Sr (Z=38); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Sr",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Sr",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Y (Z=39); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Y",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Y",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Zr (Z=40); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Zr",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Zr",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Nb (Z=41); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Nb",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Nb",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Mo (Z=42); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Mo",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Mo",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Tc (Z=43); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Tc",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Tc",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ru (Z=44); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ru",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ru",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Rh (Z=45); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Rh",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Rh",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Pd (Z=46); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Pd",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Pd",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ag (Z=47); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ag",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ag",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Cd (Z=48); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Cd",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Cd",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of In (Z=49); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_In",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "In",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Sn (Z=50); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Sn",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Sn",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Sb (Z=51); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Sb",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Sb",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Te (Z=52); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Te",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Te",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of I (Z=53); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_I",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "I",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Xe (Z=54); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Xe",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Xe",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Cs (Z=55); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Cs",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Cs",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ba (Z=56); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ba",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ba",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of La (Z=57); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_La",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "La",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ce (Z=58); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ce",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ce",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Pr (Z=59); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Pr",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Pr",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Nd (Z=60); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Nd",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Nd",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Pm (Z=61); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Pm",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Pm",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Sm (Z=62); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Sm",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Sm",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Eu (Z=63); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Eu",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Eu",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Gd (Z=64); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Gd",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Gd",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Tb (Z=65); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Tb",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Tb",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Dy (Z=66); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Dy",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Dy",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ho (Z=67); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ho",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ho",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Er (Z=68); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Er",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Er",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Tm (Z=69); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Tm",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Tm",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Yb (Z=70); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Yb",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Yb",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Lu (Z=71); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Lu",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Lu",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Hf (Z=72); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Hf",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Hf",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ta (Z=73); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ta",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ta",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of W (Z=74); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_W",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "W",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Re (Z=75); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Re",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Re",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Os (Z=76); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Os",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Os",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ir (Z=77); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ir",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ir",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Pt (Z=78); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Pt",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Pt",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Au (Z=79); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Au",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Au",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Hg (Z=80); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Hg",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Hg",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Tl (Z=81); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Tl",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Tl",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Pb (Z=82); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Pb",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Pb",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Bi (Z=83); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Bi",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Bi",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Po (Z=84); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Po",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Po",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of At (Z=85); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_At",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "At",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Rn (Z=86); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Rn",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Rn",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Fr (Z=87); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Fr",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Fr",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ra (Z=88); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ra",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ra",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ac (Z=89); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ac",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ac",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Th (Z=90); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Th",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Th",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Pa (Z=91); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Pa",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Pa",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of U (Z=92); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_U",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "U",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Np (Z=93); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Np",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Np",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Pu (Z=94); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Pu",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Pu",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Am (Z=95); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Am",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Am",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Cm (Z=96); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Cm",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Cm",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Bk (Z=97); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Bk",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Bk",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Cf (Z=98); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Cf",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Cf",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Es (Z=99); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Es",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Es",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Fm (Z=100); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Fm",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Fm",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Md (Z=101); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Md",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Md",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of No (Z=102); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_No",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "No",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Lr (Z=103); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Lr",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Lr",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Rf (Z=104); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Rf",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Rf",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Db (Z=105); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Db",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Db",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Sg (Z=106); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Sg",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Sg",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Bh (Z=107); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Bh",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Bh",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Hs (Z=108); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Hs",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Hs",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Mt (Z=109); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Mt",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Mt",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ds (Z=110); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ds",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ds",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Rg (Z=111); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Rg",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Rg",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Cn (Z=112); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Cn",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Cn",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Nh (Z=113); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Nh",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Nh",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Fl (Z=114); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Fl",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Fl",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Mc (Z=115); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Mc",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Mc",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Lv (Z=116); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Lv",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Lv",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Ts (Z=117); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Ts",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Ts",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "fractions",
+        "combined"
+      ],
+      "category": "stoichiometry_identity",
+      "definition": "Atomic fraction of Og (Z=118); fixed vocabulary Z=1..118",
+      "limitations": "Identity only; unseen-element effects cannot be learned from absence",
+      "name": "fraction_Og",
+      "potential_redundancy": "fractions sum to one; correlated with elemental statistics",
+      "property": "Og",
+      "representation": "fractions",
+      "source": "Pymatgen composition parsing; rational canonical atomic fractions",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "atomic number; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum Number",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Number",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8fc501dc139d079d940dfeb1e9e56b2b32a9f935fc11d1eaac409ae2947ba045",
+      "statistic": "minimum",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "atomic number; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum Number",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Number",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8fc501dc139d079d940dfeb1e9e56b2b32a9f935fc11d1eaac409ae2947ba045",
+      "statistic": "maximum",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "atomic number; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range Number",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Number",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8fc501dc139d079d940dfeb1e9e56b2b32a9f935fc11d1eaac409ae2947ba045",
+      "statistic": "range",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "atomic number; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean Number",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Number",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8fc501dc139d079d940dfeb1e9e56b2b32a9f935fc11d1eaac409ae2947ba045",
+      "statistic": "mean",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "atomic number; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev Number",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Number",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8fc501dc139d079d940dfeb1e9e56b2b32a9f935fc11d1eaac409ae2947ba045",
+      "statistic": "avg_dev",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "atomic number; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode Number",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Number",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8fc501dc139d079d940dfeb1e9e56b2b32a9f935fc11d1eaac409ae2947ba045",
+      "statistic": "mode",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "Magpie Mendeleev ordering index; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum MendeleevNumber",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "MendeleevNumber",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "0169c98f87bc2069239122e122cbee13d95097e60debdf281b2202e6b785bf83",
+      "statistic": "minimum",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "Magpie Mendeleev ordering index; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum MendeleevNumber",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "MendeleevNumber",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "0169c98f87bc2069239122e122cbee13d95097e60debdf281b2202e6b785bf83",
+      "statistic": "maximum",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "Magpie Mendeleev ordering index; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range MendeleevNumber",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "MendeleevNumber",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "0169c98f87bc2069239122e122cbee13d95097e60debdf281b2202e6b785bf83",
+      "statistic": "range",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "Magpie Mendeleev ordering index; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean MendeleevNumber",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "MendeleevNumber",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "0169c98f87bc2069239122e122cbee13d95097e60debdf281b2202e6b785bf83",
+      "statistic": "mean",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "Magpie Mendeleev ordering index; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev MendeleevNumber",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "MendeleevNumber",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "0169c98f87bc2069239122e122cbee13d95097e60debdf281b2202e6b785bf83",
+      "statistic": "avg_dev",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "Magpie Mendeleev ordering index; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode MendeleevNumber",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "MendeleevNumber",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "0169c98f87bc2069239122e122cbee13d95097e60debdf281b2202e6b785bf83",
+      "statistic": "mode",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "standard elemental atomic weight; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum AtomicWeight",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "AtomicWeight",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8ce536156435dbf45f41ae91d96a2bff8139dbec8bbf0f74bfc412db9cfd7049",
+      "statistic": "minimum",
+      "units": "u"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "standard elemental atomic weight; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum AtomicWeight",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "AtomicWeight",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8ce536156435dbf45f41ae91d96a2bff8139dbec8bbf0f74bfc412db9cfd7049",
+      "statistic": "maximum",
+      "units": "u"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "standard elemental atomic weight; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range AtomicWeight",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "AtomicWeight",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8ce536156435dbf45f41ae91d96a2bff8139dbec8bbf0f74bfc412db9cfd7049",
+      "statistic": "range",
+      "units": "u"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "standard elemental atomic weight; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean AtomicWeight",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "AtomicWeight",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8ce536156435dbf45f41ae91d96a2bff8139dbec8bbf0f74bfc412db9cfd7049",
+      "statistic": "mean",
+      "units": "u"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "standard elemental atomic weight; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev AtomicWeight",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "AtomicWeight",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8ce536156435dbf45f41ae91d96a2bff8139dbec8bbf0f74bfc412db9cfd7049",
+      "statistic": "avg_dev",
+      "units": "u"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "standard elemental atomic weight; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode AtomicWeight",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "AtomicWeight",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8ce536156435dbf45f41ae91d96a2bff8139dbec8bbf0f74bfc412db9cfd7049",
+      "statistic": "mode",
+      "units": "u"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "elemental melting temperature; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum MeltingT",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "MeltingT",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "d5d52d5292dd9788bd326543a1f33219b34c141b863d5594ca212ca63205f02f",
+      "statistic": "minimum",
+      "units": "K"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "elemental melting temperature; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum MeltingT",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "MeltingT",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "d5d52d5292dd9788bd326543a1f33219b34c141b863d5594ca212ca63205f02f",
+      "statistic": "maximum",
+      "units": "K"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "elemental melting temperature; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range MeltingT",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "MeltingT",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "d5d52d5292dd9788bd326543a1f33219b34c141b863d5594ca212ca63205f02f",
+      "statistic": "range",
+      "units": "K"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "elemental melting temperature; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean MeltingT",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "MeltingT",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "d5d52d5292dd9788bd326543a1f33219b34c141b863d5594ca212ca63205f02f",
+      "statistic": "mean",
+      "units": "K"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "elemental melting temperature; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev MeltingT",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "MeltingT",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "d5d52d5292dd9788bd326543a1f33219b34c141b863d5594ca212ca63205f02f",
+      "statistic": "avg_dev",
+      "units": "K"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "elemental melting temperature; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode MeltingT",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "MeltingT",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "d5d52d5292dd9788bd326543a1f33219b34c141b863d5594ca212ca63205f02f",
+      "statistic": "mode",
+      "units": "K"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "periodic table group; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum Column",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Column",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8f74e08e661510c6623dda8ea18e191ad82186d6a23559a79555c4e59e06a24e",
+      "statistic": "minimum",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "periodic table group; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum Column",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Column",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8f74e08e661510c6623dda8ea18e191ad82186d6a23559a79555c4e59e06a24e",
+      "statistic": "maximum",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "periodic table group; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range Column",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Column",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8f74e08e661510c6623dda8ea18e191ad82186d6a23559a79555c4e59e06a24e",
+      "statistic": "range",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "periodic table group; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean Column",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Column",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8f74e08e661510c6623dda8ea18e191ad82186d6a23559a79555c4e59e06a24e",
+      "statistic": "mean",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "periodic table group; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev Column",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Column",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8f74e08e661510c6623dda8ea18e191ad82186d6a23559a79555c4e59e06a24e",
+      "statistic": "avg_dev",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "periodic table group; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode Column",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Column",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "8f74e08e661510c6623dda8ea18e191ad82186d6a23559a79555c4e59e06a24e",
+      "statistic": "mode",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "periodic table period; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum Row",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Row",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a6e0f8a4fd85b4cb74dd57a35513d2f348d054b056b6f781c8da6803c86c961c",
+      "statistic": "minimum",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "periodic table period; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum Row",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Row",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a6e0f8a4fd85b4cb74dd57a35513d2f348d054b056b6f781c8da6803c86c961c",
+      "statistic": "maximum",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "periodic table period; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range Row",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Row",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a6e0f8a4fd85b4cb74dd57a35513d2f348d054b056b6f781c8da6803c86c961c",
+      "statistic": "range",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "periodic table period; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean Row",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Row",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a6e0f8a4fd85b4cb74dd57a35513d2f348d054b056b6f781c8da6803c86c961c",
+      "statistic": "mean",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "periodic table period; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev Row",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Row",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a6e0f8a4fd85b4cb74dd57a35513d2f348d054b056b6f781c8da6803c86c961c",
+      "statistic": "avg_dev",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "periodic",
+      "definition": "periodic table period; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode Row",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Row",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a6e0f8a4fd85b4cb74dd57a35513d2f348d054b056b6f781c8da6803c86c961c",
+      "statistic": "mode",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "atomic_size",
+      "definition": "elemental covalent radius; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum CovalentRadius",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "CovalentRadius",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a291a255ae3a9fef4f73a9cd873fb1aba482066b1e1f373477c5b164c910d8dc",
+      "statistic": "minimum",
+      "units": "pm"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "atomic_size",
+      "definition": "elemental covalent radius; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum CovalentRadius",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "CovalentRadius",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a291a255ae3a9fef4f73a9cd873fb1aba482066b1e1f373477c5b164c910d8dc",
+      "statistic": "maximum",
+      "units": "pm"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "atomic_size",
+      "definition": "elemental covalent radius; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range CovalentRadius",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "CovalentRadius",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a291a255ae3a9fef4f73a9cd873fb1aba482066b1e1f373477c5b164c910d8dc",
+      "statistic": "range",
+      "units": "pm"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "atomic_size",
+      "definition": "elemental covalent radius; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean CovalentRadius",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "CovalentRadius",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a291a255ae3a9fef4f73a9cd873fb1aba482066b1e1f373477c5b164c910d8dc",
+      "statistic": "mean",
+      "units": "pm"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "atomic_size",
+      "definition": "elemental covalent radius; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev CovalentRadius",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "CovalentRadius",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a291a255ae3a9fef4f73a9cd873fb1aba482066b1e1f373477c5b164c910d8dc",
+      "statistic": "avg_dev",
+      "units": "pm"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "atomic_size",
+      "definition": "elemental covalent radius; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode CovalentRadius",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "CovalentRadius",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a291a255ae3a9fef4f73a9cd873fb1aba482066b1e1f373477c5b164c910d8dc",
+      "statistic": "mode",
+      "units": "pm"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronegativity",
+      "definition": "Pauling electronegativity; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum Electronegativity",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Electronegativity",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "c1801e33c604750c4d7e93765fa008c7f7e501ddbf328a0b180af42cc088f64b",
+      "statistic": "minimum",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronegativity",
+      "definition": "Pauling electronegativity; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum Electronegativity",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Electronegativity",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "c1801e33c604750c4d7e93765fa008c7f7e501ddbf328a0b180af42cc088f64b",
+      "statistic": "maximum",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronegativity",
+      "definition": "Pauling electronegativity; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range Electronegativity",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Electronegativity",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "c1801e33c604750c4d7e93765fa008c7f7e501ddbf328a0b180af42cc088f64b",
+      "statistic": "range",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronegativity",
+      "definition": "Pauling electronegativity; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean Electronegativity",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Electronegativity",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "c1801e33c604750c4d7e93765fa008c7f7e501ddbf328a0b180af42cc088f64b",
+      "statistic": "mean",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronegativity",
+      "definition": "Pauling electronegativity; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev Electronegativity",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Electronegativity",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "c1801e33c604750c4d7e93765fa008c7f7e501ddbf328a0b180af42cc088f64b",
+      "statistic": "avg_dev",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronegativity",
+      "definition": "Pauling electronegativity; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode Electronegativity",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "Electronegativity",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "c1801e33c604750c4d7e93765fa008c7f7e501ddbf328a0b180af42cc088f64b",
+      "statistic": "mode",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NsValence electron count; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum NsValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NsValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "71b75922317cb942599b198fb26155dfb5cadcfe45d08a28361997dec03a663e",
+      "statistic": "minimum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NsValence electron count; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum NsValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NsValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "71b75922317cb942599b198fb26155dfb5cadcfe45d08a28361997dec03a663e",
+      "statistic": "maximum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NsValence electron count; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range NsValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NsValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "71b75922317cb942599b198fb26155dfb5cadcfe45d08a28361997dec03a663e",
+      "statistic": "range",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NsValence electron count; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean NsValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NsValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "71b75922317cb942599b198fb26155dfb5cadcfe45d08a28361997dec03a663e",
+      "statistic": "mean",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NsValence electron count; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev NsValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NsValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "71b75922317cb942599b198fb26155dfb5cadcfe45d08a28361997dec03a663e",
+      "statistic": "avg_dev",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NsValence electron count; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode NsValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NsValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "71b75922317cb942599b198fb26155dfb5cadcfe45d08a28361997dec03a663e",
+      "statistic": "mode",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NpValence electron count; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum NpValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NpValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "f4984b992230957bdd90ee7e1d83232966928840aec0a3e0d917148ceadc5817",
+      "statistic": "minimum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NpValence electron count; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum NpValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NpValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "f4984b992230957bdd90ee7e1d83232966928840aec0a3e0d917148ceadc5817",
+      "statistic": "maximum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NpValence electron count; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range NpValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NpValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "f4984b992230957bdd90ee7e1d83232966928840aec0a3e0d917148ceadc5817",
+      "statistic": "range",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NpValence electron count; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean NpValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NpValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "f4984b992230957bdd90ee7e1d83232966928840aec0a3e0d917148ceadc5817",
+      "statistic": "mean",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NpValence electron count; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev NpValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NpValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "f4984b992230957bdd90ee7e1d83232966928840aec0a3e0d917148ceadc5817",
+      "statistic": "avg_dev",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NpValence electron count; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode NpValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NpValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "f4984b992230957bdd90ee7e1d83232966928840aec0a3e0d917148ceadc5817",
+      "statistic": "mode",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NdValence electron count; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum NdValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NdValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "b9a3f4ee220653c1d955aec3e1158a10dc2cd69258a2de5571e4aebd670234f0",
+      "statistic": "minimum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NdValence electron count; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum NdValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NdValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "b9a3f4ee220653c1d955aec3e1158a10dc2cd69258a2de5571e4aebd670234f0",
+      "statistic": "maximum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NdValence electron count; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range NdValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NdValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "b9a3f4ee220653c1d955aec3e1158a10dc2cd69258a2de5571e4aebd670234f0",
+      "statistic": "range",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NdValence electron count; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean NdValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NdValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "b9a3f4ee220653c1d955aec3e1158a10dc2cd69258a2de5571e4aebd670234f0",
+      "statistic": "mean",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NdValence electron count; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev NdValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NdValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "b9a3f4ee220653c1d955aec3e1158a10dc2cd69258a2de5571e4aebd670234f0",
+      "statistic": "avg_dev",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NdValence electron count; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode NdValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NdValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "b9a3f4ee220653c1d955aec3e1158a10dc2cd69258a2de5571e4aebd670234f0",
+      "statistic": "mode",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NfValence electron count; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum NfValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NfValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "80869e70654b4151c6be142847f56de1966323685071c21a1bbcd16437d2a2e2",
+      "statistic": "minimum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NfValence electron count; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum NfValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NfValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "80869e70654b4151c6be142847f56de1966323685071c21a1bbcd16437d2a2e2",
+      "statistic": "maximum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NfValence electron count; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range NfValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NfValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "80869e70654b4151c6be142847f56de1966323685071c21a1bbcd16437d2a2e2",
+      "statistic": "range",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NfValence electron count; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean NfValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NfValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "80869e70654b4151c6be142847f56de1966323685071c21a1bbcd16437d2a2e2",
+      "statistic": "mean",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NfValence electron count; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev NfValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NfValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "80869e70654b4151c6be142847f56de1966323685071c21a1bbcd16437d2a2e2",
+      "statistic": "avg_dev",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NfValence electron count; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode NfValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NfValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "80869e70654b4151c6be142847f56de1966323685071c21a1bbcd16437d2a2e2",
+      "statistic": "mode",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NValence electron count; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum NValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a5dc833fd5f660d233cc752fece5501a81d61ad69120ee3736cd059979047b4b",
+      "statistic": "minimum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NValence electron count; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum NValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a5dc833fd5f660d233cc752fece5501a81d61ad69120ee3736cd059979047b4b",
+      "statistic": "maximum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NValence electron count; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range NValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a5dc833fd5f660d233cc752fece5501a81d61ad69120ee3736cd059979047b4b",
+      "statistic": "range",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NValence electron count; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean NValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a5dc833fd5f660d233cc752fece5501a81d61ad69120ee3736cd059979047b4b",
+      "statistic": "mean",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NValence electron count; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev NValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a5dc833fd5f660d233cc752fece5501a81d61ad69120ee3736cd059979047b4b",
+      "statistic": "avg_dev",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NValence electron count; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode NValence",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NValence",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "a5dc833fd5f660d233cc752fece5501a81d61ad69120ee3736cd059979047b4b",
+      "statistic": "mode",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NsUnfilled electron count; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum NsUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NsUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "bbdfa61b8a94af91763255315f3040aa4afa0e3acae56a45e9ade8a8bab03c8f",
+      "statistic": "minimum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NsUnfilled electron count; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum NsUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NsUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "bbdfa61b8a94af91763255315f3040aa4afa0e3acae56a45e9ade8a8bab03c8f",
+      "statistic": "maximum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NsUnfilled electron count; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range NsUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NsUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "bbdfa61b8a94af91763255315f3040aa4afa0e3acae56a45e9ade8a8bab03c8f",
+      "statistic": "range",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NsUnfilled electron count; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean NsUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NsUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "bbdfa61b8a94af91763255315f3040aa4afa0e3acae56a45e9ade8a8bab03c8f",
+      "statistic": "mean",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NsUnfilled electron count; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev NsUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NsUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "bbdfa61b8a94af91763255315f3040aa4afa0e3acae56a45e9ade8a8bab03c8f",
+      "statistic": "avg_dev",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NsUnfilled electron count; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode NsUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NsUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "bbdfa61b8a94af91763255315f3040aa4afa0e3acae56a45e9ade8a8bab03c8f",
+      "statistic": "mode",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NpUnfilled electron count; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum NpUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NpUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "b810d9973da04e3b840d94d9dbdf8a96f0e49a6610ae1fffeed48a244ee8e8b9",
+      "statistic": "minimum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NpUnfilled electron count; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum NpUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NpUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "b810d9973da04e3b840d94d9dbdf8a96f0e49a6610ae1fffeed48a244ee8e8b9",
+      "statistic": "maximum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NpUnfilled electron count; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range NpUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NpUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "b810d9973da04e3b840d94d9dbdf8a96f0e49a6610ae1fffeed48a244ee8e8b9",
+      "statistic": "range",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NpUnfilled electron count; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean NpUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NpUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "b810d9973da04e3b840d94d9dbdf8a96f0e49a6610ae1fffeed48a244ee8e8b9",
+      "statistic": "mean",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NpUnfilled electron count; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev NpUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NpUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "b810d9973da04e3b840d94d9dbdf8a96f0e49a6610ae1fffeed48a244ee8e8b9",
+      "statistic": "avg_dev",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NpUnfilled electron count; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode NpUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NpUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "b810d9973da04e3b840d94d9dbdf8a96f0e49a6610ae1fffeed48a244ee8e8b9",
+      "statistic": "mode",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NdUnfilled electron count; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum NdUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NdUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "63ae6f8c059d282822359092324714908a7438bde7a18f4b50545dc9a5d1cc3b",
+      "statistic": "minimum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NdUnfilled electron count; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum NdUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NdUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "63ae6f8c059d282822359092324714908a7438bde7a18f4b50545dc9a5d1cc3b",
+      "statistic": "maximum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NdUnfilled electron count; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range NdUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NdUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "63ae6f8c059d282822359092324714908a7438bde7a18f4b50545dc9a5d1cc3b",
+      "statistic": "range",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NdUnfilled electron count; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean NdUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NdUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "63ae6f8c059d282822359092324714908a7438bde7a18f4b50545dc9a5d1cc3b",
+      "statistic": "mean",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NdUnfilled electron count; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev NdUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NdUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "63ae6f8c059d282822359092324714908a7438bde7a18f4b50545dc9a5d1cc3b",
+      "statistic": "avg_dev",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NdUnfilled electron count; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode NdUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NdUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "63ae6f8c059d282822359092324714908a7438bde7a18f4b50545dc9a5d1cc3b",
+      "statistic": "mode",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NfUnfilled electron count; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum NfUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NfUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "99439efb794eae0b974838b065fdc31fc1f81242a1086df6a3c38dd22182619d",
+      "statistic": "minimum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NfUnfilled electron count; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum NfUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NfUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "99439efb794eae0b974838b065fdc31fc1f81242a1086df6a3c38dd22182619d",
+      "statistic": "maximum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NfUnfilled electron count; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range NfUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NfUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "99439efb794eae0b974838b065fdc31fc1f81242a1086df6a3c38dd22182619d",
+      "statistic": "range",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NfUnfilled electron count; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean NfUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NfUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "99439efb794eae0b974838b065fdc31fc1f81242a1086df6a3c38dd22182619d",
+      "statistic": "mean",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NfUnfilled electron count; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev NfUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NfUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "99439efb794eae0b974838b065fdc31fc1f81242a1086df6a3c38dd22182619d",
+      "statistic": "avg_dev",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NfUnfilled electron count; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode NfUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NfUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "99439efb794eae0b974838b065fdc31fc1f81242a1086df6a3c38dd22182619d",
+      "statistic": "mode",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NUnfilled electron count; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum NUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "bbece39935e94c5f8b9636b3d5e6cd5791e8816f883a9c41deecd9b1280169fc",
+      "statistic": "minimum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NUnfilled electron count; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum NUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "bbece39935e94c5f8b9636b3d5e6cd5791e8816f883a9c41deecd9b1280169fc",
+      "statistic": "maximum",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NUnfilled electron count; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range NUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "bbece39935e94c5f8b9636b3d5e6cd5791e8816f883a9c41deecd9b1280169fc",
+      "statistic": "range",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NUnfilled electron count; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean NUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "bbece39935e94c5f8b9636b3d5e6cd5791e8816f883a9c41deecd9b1280169fc",
+      "statistic": "mean",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NUnfilled electron count; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev NUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "bbece39935e94c5f8b9636b3d5e6cd5791e8816f883a9c41deecd9b1280169fc",
+      "statistic": "avg_dev",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "Magpie elemental NUnfilled electron count; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode NUnfilled",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "NUnfilled",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "bbece39935e94c5f8b9636b3d5e6cd5791e8816f883a9c41deecd9b1280169fc",
+      "statistic": "mode",
+      "units": "electrons"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "atomic_size",
+      "definition": "elemental ground-state volume per atom; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum GSvolume_pa",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSvolume_pa",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "3bb7a4d5951ac6a7e55908231bd108fd3531a1b3c04fafe7b4e553c799a3df96",
+      "statistic": "minimum",
+      "units": "angstrom^3/atom"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "atomic_size",
+      "definition": "elemental ground-state volume per atom; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum GSvolume_pa",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSvolume_pa",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "3bb7a4d5951ac6a7e55908231bd108fd3531a1b3c04fafe7b4e553c799a3df96",
+      "statistic": "maximum",
+      "units": "angstrom^3/atom"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "atomic_size",
+      "definition": "elemental ground-state volume per atom; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range GSvolume_pa",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSvolume_pa",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "3bb7a4d5951ac6a7e55908231bd108fd3531a1b3c04fafe7b4e553c799a3df96",
+      "statistic": "range",
+      "units": "angstrom^3/atom"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "atomic_size",
+      "definition": "elemental ground-state volume per atom; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean GSvolume_pa",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSvolume_pa",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "3bb7a4d5951ac6a7e55908231bd108fd3531a1b3c04fafe7b4e553c799a3df96",
+      "statistic": "mean",
+      "units": "angstrom^3/atom"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "atomic_size",
+      "definition": "elemental ground-state volume per atom; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev GSvolume_pa",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSvolume_pa",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "3bb7a4d5951ac6a7e55908231bd108fd3531a1b3c04fafe7b4e553c799a3df96",
+      "statistic": "avg_dev",
+      "units": "angstrom^3/atom"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "atomic_size",
+      "definition": "elemental ground-state volume per atom; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode GSvolume_pa",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSvolume_pa",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "3bb7a4d5951ac6a7e55908231bd108fd3531a1b3c04fafe7b4e553c799a3df96",
+      "statistic": "mode",
+      "units": "angstrom^3/atom"
+    },
+    {
+      "active_in": [],
+      "category": "excluded_target_adjacent",
+      "definition": "elemental ground-state band gap; minimum among constituent elements (unweighted)",
+      "limitations": "Excluded before fitting: target-adjacent elemental gap; no claim it contains compound labels",
+      "name": "MagpieData minimum GSbandgap",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSbandgap",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "d8036ebdfa12754bafd0ee94063027009ea0020c95ed14d88359edc6af0163d8",
+      "statistic": "minimum",
+      "units": "eV"
+    },
+    {
+      "active_in": [],
+      "category": "excluded_target_adjacent",
+      "definition": "elemental ground-state band gap; maximum among constituent elements (unweighted)",
+      "limitations": "Excluded before fitting: target-adjacent elemental gap; no claim it contains compound labels",
+      "name": "MagpieData maximum GSbandgap",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSbandgap",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "d8036ebdfa12754bafd0ee94063027009ea0020c95ed14d88359edc6af0163d8",
+      "statistic": "maximum",
+      "units": "eV"
+    },
+    {
+      "active_in": [],
+      "category": "excluded_target_adjacent",
+      "definition": "elemental ground-state band gap; maximum minus minimum",
+      "limitations": "Excluded before fitting: target-adjacent elemental gap; no claim it contains compound labels",
+      "name": "MagpieData range GSbandgap",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSbandgap",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "d8036ebdfa12754bafd0ee94063027009ea0020c95ed14d88359edc6af0163d8",
+      "statistic": "range",
+      "units": "eV"
+    },
+    {
+      "active_in": [],
+      "category": "excluded_target_adjacent",
+      "definition": "elemental ground-state band gap; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Excluded before fitting: target-adjacent elemental gap; no claim it contains compound labels",
+      "name": "MagpieData mean GSbandgap",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSbandgap",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "d8036ebdfa12754bafd0ee94063027009ea0020c95ed14d88359edc6af0163d8",
+      "statistic": "mean",
+      "units": "eV"
+    },
+    {
+      "active_in": [],
+      "category": "excluded_target_adjacent",
+      "definition": "elemental ground-state band gap; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Excluded before fitting: target-adjacent elemental gap; no claim it contains compound labels",
+      "name": "MagpieData avg_dev GSbandgap",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSbandgap",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "d8036ebdfa12754bafd0ee94063027009ea0020c95ed14d88359edc6af0163d8",
+      "statistic": "avg_dev",
+      "units": "eV"
+    },
+    {
+      "active_in": [],
+      "category": "excluded_target_adjacent",
+      "definition": "elemental ground-state band gap; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Excluded before fitting: target-adjacent elemental gap; no claim it contains compound labels",
+      "name": "MagpieData mode GSbandgap",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSbandgap",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "d8036ebdfa12754bafd0ee94063027009ea0020c95ed14d88359edc6af0163d8",
+      "statistic": "mode",
+      "units": "eV"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "elemental ground-state magnetic moment; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum GSmagmom",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSmagmom",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "f7e358df6982f25835706bf766281df3c65858534500a47f18737cacc4a4cf16",
+      "statistic": "minimum",
+      "units": "mu_B/atom"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "elemental ground-state magnetic moment; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum GSmagmom",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSmagmom",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "f7e358df6982f25835706bf766281df3c65858534500a47f18737cacc4a4cf16",
+      "statistic": "maximum",
+      "units": "mu_B/atom"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "elemental ground-state magnetic moment; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range GSmagmom",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSmagmom",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "f7e358df6982f25835706bf766281df3c65858534500a47f18737cacc4a4cf16",
+      "statistic": "range",
+      "units": "mu_B/atom"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "elemental ground-state magnetic moment; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean GSmagmom",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSmagmom",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "f7e358df6982f25835706bf766281df3c65858534500a47f18737cacc4a4cf16",
+      "statistic": "mean",
+      "units": "mu_B/atom"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "elemental ground-state magnetic moment; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev GSmagmom",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSmagmom",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "f7e358df6982f25835706bf766281df3c65858534500a47f18737cacc4a4cf16",
+      "statistic": "avg_dev",
+      "units": "mu_B/atom"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "electronic",
+      "definition": "elemental ground-state magnetic moment; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode GSmagmom",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "GSmagmom",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "f7e358df6982f25835706bf766281df3c65858534500a47f18737cacc4a4cf16",
+      "statistic": "mode",
+      "units": "mu_B/atom"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "elemental ground-state space-group number; minimum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData minimum SpaceGroupNumber",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "SpaceGroupNumber",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "5bdba4df7fb2c6d86990cc1e500685c21e39d0ed7b771a8810d88c3e97d7092a",
+      "statistic": "minimum",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "elemental ground-state space-group number; maximum among constituent elements (unweighted)",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData maximum SpaceGroupNumber",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "SpaceGroupNumber",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "5bdba4df7fb2c6d86990cc1e500685c21e39d0ed7b771a8810d88c3e97d7092a",
+      "statistic": "maximum",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "elemental ground-state space-group number; maximum minus minimum",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData range SpaceGroupNumber",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "SpaceGroupNumber",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "5bdba4df7fb2c6d86990cc1e500685c21e39d0ed7b771a8810d88c3e97d7092a",
+      "statistic": "range",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "elemental ground-state space-group number; atomic-fraction-weighted arithmetic mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mean SpaceGroupNumber",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "SpaceGroupNumber",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "5bdba4df7fb2c6d86990cc1e500685c21e39d0ed7b771a8810d88c3e97d7092a",
+      "statistic": "mean",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "elemental ground-state space-group number; atomic-fraction-weighted absolute deviation from weighted mean",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData avg_dev SpaceGroupNumber",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "SpaceGroupNumber",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "5bdba4df7fb2c6d86990cc1e500685c21e39d0ed7b771a8810d88c3e97d7092a",
+      "statistic": "avg_dev",
+      "units": "dimensionless"
+    },
+    {
+      "active_in": [
+        "magpie_safe",
+        "combined"
+      ],
+      "category": "other",
+      "definition": "elemental ground-state space-group number; property of most abundant element (np.isclose weight ties); smallest property value breaks ties",
+      "limitations": "Elemental property statistic; no compound phase/oxidation/structure information; table provenance not independently remeasured",
+      "name": "MagpieData mode SpaceGroupNumber",
+      "potential_redundancy": "range=max-min; correlated valence totals and extrema",
+      "property": "SpaceGroupNumber",
+      "representation": "magpie_full",
+      "source": "Matminer 0.9.3 MagpieData packaged elemental table; Ward et al. 2016/2018",
+      "source_table_sha256": "5bdba4df7fb2c6d86990cc1e500685c21e39d0ed7b771a8810d88c3e97d7092a",
+      "statistic": "mode",
+      "units": "dimensionless"
+    }
+  ],
+  "dimensions": {
+    "fractions": 118,
+    "magpie_safe": 126
+  },
+  "generator_sha256": "96b967bb44dcd377ea72204e1998aa896b6665e9fd42414ca601c3594e5c10df",
+  "ordering_canonical_sha256": "8e8ecfbf681a0d6b4945a9300043046ff3b770e1df7bda5d4ebd6a6409a2f031",
+  "targets_used": false
+}

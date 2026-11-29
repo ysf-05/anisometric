@@ -1,0 +1,97 @@
+{
+  "criteria": {
+    "maximum_component_fraction": 0.25,
+    "maximum_family_fraction": 0.85,
+    "minimum_components": 50,
+    "minimum_development_coverage": 0.05,
+    "minimum_development_eligible": 100,
+    "minimum_matched_compositions": 250,
+    "minimum_substitution_types": 10,
+    "minimum_systems": 100,
+    "minimum_test_eligible": 100,
+    "minimum_training_pairs": 200
+  },
+  "passed": false,
+  "performance_used_to_decide_optional_experiment": false,
+  "query_support": {
+    "development_coverage": 0.09099901088031652,
+    "development_eligible": 276,
+    "test_coverage": 0.09363666336960105,
+    "test_eligible": 284
+  },
+  "test_outcomes_used": false,
+  "training_populations": [
+    {
+      "chemical_systems": 544,
+      "connected_components": 400,
+      "largest_component": 9,
+      "largest_component_fraction": 0.009355509355509356,
+      "largest_family_fraction": 0.8316008316008316,
+      "matched_materials": 962,
+      "pairs": 639,
+      "passed": true,
+      "population": "train",
+      "substitution_types": 74
+    },
+    {
+      "chemical_systems": 346,
+      "connected_components": 244,
+      "largest_component": 7,
+      "largest_component_fraction": 0.012477718360071301,
+      "largest_family_fraction": 0.8413547237076648,
+      "matched_materials": 561,
+      "pairs": 349,
+      "passed": true,
+      "population": "oof_fit_0",
+      "substitution_types": 66
+    },
+    {
+      "chemical_systems": 387,
+      "connected_components": 281,
+      "largest_component": 7,
+      "largest_component_fraction": 0.010294117647058823,
+      "largest_family_fraction": 0.8323529411764706,
+      "matched_materials": 680,
+      "pairs": 448,
+      "passed": true,
+      "population": "oof_fit_1",
+      "substitution_types": 64
+    },
+    {
+      "chemical_systems": 383,
+      "connected_components": 279,
+      "largest_component": 8,
+      "largest_component_fraction": 0.012195121951219513,
+      "largest_family_fraction": 0.8536585365853658,
+      "matched_materials": 656,
+      "pairs": 415,
+      "passed": false,
+      "population": "oof_fit_2",
+      "substitution_types": 65
+    },
+    {
+      "chemical_systems": 380,
+      "connected_components": 280,
+      "largest_component": 8,
+      "largest_component_fraction": 0.0121765601217656,
+      "largest_family_fraction": 0.7929984779299848,
+      "matched_materials": 657,
+      "pairs": 412,
+      "passed": true,
+      "population": "oof_fit_3",
+      "substitution_types": 65
+    },
+    {
+      "chemical_systems": 379,
+      "connected_components": 290,
+      "largest_component": 8,
+      "largest_component_fraction": 0.01188707280832095,
+      "largest_family_fraction": 0.8395245170876672,
+      "matched_materials": 673,
+      "pairs": 427,
+      "passed": true,
+      "population": "oof_fit_4",
+      "substitution_types": 68
+    }
+  ]
+}

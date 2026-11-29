@@ -1,0 +1,25 @@
+{
+  "documents_sha256": {
+    "INFERENCE_CONTRACT.md": "20212c610ae689eadca9300660858def12b73ed28da03abbbd5e017b8972a6d6",
+    "MILESTONE_6_CHECKPOINT.md": "95a7fa25bfb1a1aa1456be8614a370ad288f067d8bc856887e6457d8f02808b3",
+    "MILESTONE_6_LEARNING.md": "c4cbc30a59e1ae67256b49d54d6e75c3608ea0a2fb06ce7f9262a8cd12b6be8d",
+    "PLATFORM_SPECIFICATION.md": "784c17ab83d2761a60d4d3ed595ecf3585560f18b3616506ae4a93bff6a40c9d",
+    "RELEASE_READINESS.md": "bb9d83efc3140b95c53f170f483ca22f366f403735b94d7098955dc067893ad6",
+    "report_draft.md": "c068cb4fa127cfb5f23c308a95c127aecb3deb8ab7cde57ec8a3f71c30192171"
+  },
+  "script_sha256": "719bf3d76d33a3088b9dc2576ca76d0fd5a87d846726eab8c40eac6f8be6b445",
+  "source_sha256": {
+    "analogue_feasibility.json": "7184c8ec2abb441c5c483657f6682f47de5e3080449e29e23846a44846f9c831",
+    "audit.json": "a42bfdd1b2266f90f814ff4f1310ff8a92bf5e80a8aa916accb85c3b9b0b43f8",
+    "correlations.csv": "7e2c54fbb938b0277978133e1e4548c43b7d7d4178dfd938dcf0713580aae420",
+    "method_freeze.json": "96d468024d21bb9284fc26769742897f72b22c27ef879066c135a571913b43d0",
+    "metrics.csv": "d4ca1c4e9d306b30d1ad9c71c21c34b11c6dd45548d7fa61eb11038cd58898f9",
+    "outcome_receipt.json": "501c62a478c2cb963f8ae6d9ffa3fff9e41db5b9a78f8837ff4288dac1a593e7",
+    "paired_models.csv": "03d55752c8917e7c990e87b4ebb4657b4637f72f95d40039b3bcbc25e5067069",
+    "prediction_commitment.json": "22e1e6842bf29f6b2bbea13fa6868b995977bc7324b56cbb83b747e936a0f771",
+    "reproducibility.json": "7ba80df6ca5a04f89c7dec37da385ddc1aa6b00780f80d27e4e5dad10870c5d3",
+    "risk_coverage.csv": "8b56a6879fccf19b1fc903bb311d61ee7906864a74b0273b42c0e815bee0ffbd",
+    "selective_comparisons.csv": "fa2055ad95ae7788ee0825083d34bc5d1778cca0f8fec11199c84a9941784cf2",
+    "supplementary_audit.json": "5f2d375be13e73600d49cebdb23468bdf13d5f52faadf81d91216192d25302d4"
+  }
+}

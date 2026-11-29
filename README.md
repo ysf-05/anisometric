@@ -4,7 +4,19 @@
 
 Can chemical knowledge improve the accuracy, generalisability and reliability of ML-guided materials discovery using reported experimental band-gap data? The project connects composition–property understanding, generalisation, chemical analogy and uncertainty-aware discovery. Applications follow the evidence.
 
-**Status: Milestone 5 complete; stop for independent scientific review before Milestone 6.** This is AI-assisted research software, not a peer-reviewed study. Methods, classifiers and screening rules were frozen before protected outcomes. Saved predictions and complete rankings were hashed before the separate outcome evaluator. No additional dataset or external candidate discovery was undertaken.
+**Status: Milestone 6 complete; stop for independent scientific review before Milestone 7.** This is AI-assisted research software, not a peer-reviewed study. Protected results are committed before outcome evaluation. The separate superconductivity replication and report/specifications are complete; the production inference engine and interactive application remain future work.
+
+## Milestone 6 cross-property findings
+
+The [UCI Superconductivty Data](https://doi.org/10.24432/C53P47) audit retains **21,263 measurements / 15,164 canonical compositions / 3,365 chemical systems**. All targets are positive. Repeated compositions have conflicting reported temperatures, so fitting and primary evaluation use composition medians, with a separate composition-balanced measurement estimand. This known-superconductor dataset cannot train a detector of superconductivity in arbitrary compounds.
+
+On **3,033 protected compositions / 672 unseen systems**, fixed Magpie-safe XGBoost MAE is **9.5315 K**, versus **9.3173 K** for fractions: the band-gap descriptor advantage does not replicate. Both distance indicators again correlate negatively with error despite the absence of exact-zero targets; different chemistry/curation prevent attribution solely to target distribution.
+
+At exactly half retention, ensemble-SD MAE is **4.1735 K**, versus **4.0679 K** for the training-only grouped-OOF temperature-error scale. The primary difference is **+0.1056 K (95% system interval −0.2355 to +0.6407 K)**: no demonstrated ensemble superiority. Prespecified equal retention within predicted-temperature bins favours SD by **1.1274 K (interval −1.9420 to −0.3765 K)**; this conditional result does not replace the primary endpoint. The optional Tc analogy gate failed in one fitting population's heterogeneous “other” proxy category; no correction experiment or Tc discovery ranking was run.
+
+See the [37-section checkpoint](research/MILESTONE_6_CHECKPOINT.md), [paper-style draft](research/report_draft.md), [learning notes](research/MILESTONE_6_LEARNING.md), [frozen protocol](research/protocol_milestone6.md), [platform specification](research/PLATFORM_SPECIFICATION.md), [inference contract](research/INFERENCE_CONTRACT.md), [release-readiness assessment](research/RELEASE_READINESS.md) and [roadmap](research/ROADMAP.md). All historical band-gap source, configurations, protocols, checkpoints and scientific outputs remain unchanged.
+
+![Cross-property selective prediction](results/superconductivity/figures/AB_cross_property_selection.png)
 
 ## Milestone 5 protected findings
 
@@ -140,3 +152,28 @@ Data: [Zhuo, Mansouri Tehrani & Brgoch (2018)](https://doi.org/10.1021/acs.jpcle
 Original code/documentation use the [MIT licence](LICENSE). Dataset-specific redistribution rights remain unresolved; this software licence grants no rights to upstream data. Raw records, record-level derivatives and model files are excluded even from the authorised private GitHub push. Shared plots use aggregate bins (at least five records); metrics suppress errors for groups below ten records. No public release is authorised.
 
 Codex implemented the pipeline and drafted research explanations under the researcher's specification. Independent researcher review is required; no institutional supervision, affiliation endorsement or independently validated new-material discovery is claimed.
+
+## Secondary-property reproduction and frozen evidence
+
+The new package is isolated under `secondary/bandgap_superconductivity`; it reuses fixed parsing/features and baseline architecture without altering frozen band-gap source. The source/archive hashes and attribution are in [provenance](research/superconductivity_provenance.md). No raw data, candidate identities, fitted models or record-level derivatives are committed. Aggregate UCI results retain CC BY 4.0 attribution; unresolved upstream band-gap/model/service rights preclude assuming a public-release grant.
+
+Implemented commands, in lifecycle order on a new experiment workspace:
+
+```bash
+make superconductivity-audit          # checksum, composition/target/measurement audit and identity-only split
+make superconductivity-smoke          # small real fits and development-only rehearsal
+make test                            # scientific-integrity tests; changes local JUnit output
+make superconductivity-pretest        # must precede preparation/freeze
+make superconductivity-prepare        # fixed baselines, grouped OOF scale and 12 bootstrap members
+make verify-superconductivity-preparation
+make superconductivity-freeze
+make superconductivity-predict        # refuses to overwrite original commitment
+make verify-superconductivity-predictions # label-blocked inference check, before original outcome evaluation
+make superconductivity-evaluate       # separate guarded outcome extraction; refuses existing receipt
+make repeat-superconductivity         # isolated reference inference/statistics + training-only refits
+make superconductivity-figures
+make audit-deployment-readiness
+make verify-superconductivity         # final saved-evidence, exact-count, history and source checks
+```
+
+The original pre-reveal precision amendment is archived and disclosed. Five prediction/ranking/member/anchor/block artifacts, outcomes and eight statistics tables replay byte-for-byte with original frozen models. Training-only reconstructions reproduce checked numeric state/native XGBoost buffers; Python pickle bytes vary by reconstruction route and must never replace frozen originals. A complete automatic fresh-clone M1–M6 reconstruction and independent-platform run have **not** been validated. Commands requiring historical ignored artifacts fail closed when these are absent; preserve the private reference artifacts and follow the documented reconstruction limits rather than bypassing hashes. Byte-identical inference/statistics replay uses the original frozen artifacts; the reconstruction checks separately establish the documented numerical equivalence.

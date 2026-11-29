@@ -1,0 +1,298 @@
+{
+  "configuration": {
+    "analogue_gate": {
+      "maximum_component_fraction": 0.25,
+      "maximum_family_fraction": 0.85,
+      "minimum_components": 50,
+      "minimum_development_coverage": 0.05,
+      "minimum_development_eligible": 100,
+      "minimum_matched_compositions": 250,
+      "minimum_substitution_types": 10,
+      "minimum_systems": 100,
+      "minimum_test_eligible": 100,
+      "minimum_training_pairs": 200
+    },
+    "analogue_selection": "minimum median-label MAE on strict-eligible development compositions; smallest alpha ties; generic strength selected on same IDs",
+    "bootstrap_replicates": 2000,
+    "bootstrap_seed": 20261203,
+    "canonicalisation": "exact decimal formula coefficients using rational arithmetic; no tolerance-based identity merging; independently checked against Pymatgen and elemental amount columns",
+    "correction_strengths": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "dataset_doi": "10.24432/C53P47",
+    "dataset_id": "uci_superconductivity_464",
+    "distance_support_floor_fraction": 0.01,
+    "dominant_system_sensitivity_count": 5,
+    "download_url": "https://archive.ics.uci.edu/static/public/464/superconductivty%2Bdata.zip",
+    "ensemble_seeds": [
+      20261210,
+      20261211,
+      20261212,
+      20261213,
+      20261214,
+      20261215,
+      20261216,
+      20261217,
+      20261218,
+      20261219,
+      20261220,
+      20261221
+    ],
+    "error_scale_floor_K": 1.0,
+    "feasibility_gate": {
+      "maximum_zero_fraction": 0.1,
+      "minimum_compositions": 1000,
+      "minimum_systems": 100,
+      "minimum_test_compositions": 300,
+      "minimum_test_systems": 30,
+      "minimum_valid_formula_fraction": 0.99
+    },
+    "fitting_target": "one median reported Tc per canonical composition",
+    "key_secondary_endpoint": "same contrast with equal ceil(half*n_bin) retention within training-OOF predicted-temperature bins",
+    "knn_parameters": {
+      "algorithm": "brute",
+      "metric": "euclidean",
+      "n_jobs": 2,
+      "n_neighbors": 5,
+      "weights": "distance"
+    },
+    "maximum_system_fraction": 0.25,
+    "minimum_error_bin_compositions": 50,
+    "minimum_subgroup_compositions": 30,
+    "minimum_system_blocks": 30,
+    "oof_folds": 5,
+    "oof_seed": 20261205,
+    "predicted_bin_quantiles": [
+      0.2,
+      0.4,
+      0.6,
+      0.8
+    ],
+    "prediction_policy": "nonnegative; unclipped predictions retained",
+    "primary_endpoint": "ensemble_SD_minus_OOF_error_scale_MAE_at_exact_half_retention_on_median_labels",
+    "property_id": "critical_temperature_K",
+    "random_rejection_replicates": 200,
+    "random_seed": 20261204,
+    "raw_sha256": {
+      "superconductivity.zip": "87f4490d73390ff94ee01dbf0d7d32abc80b22f2c803d471765cfc46a9f6371e",
+      "train.csv": "4dfb6e3a1f6ffd969e5a5e42f093c4800d1e2a6c8b1e309f8fcd9f23d86952f3",
+      "unique_m.csv": "b68ae6b55ea8581eff8b1ffba073a899db7e2d2f7f3b781bb0802f643f51e5f7"
+    },
+    "retention_policy": "exact ceil(f*n), ascending score then exact canonical identity; bootstrap copies may be split at the last identity to retain exactly ceil(f*sum weights) whole composition occurrences",
+    "risk_coverages": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "seed": 20261128,
+    "split_algorithm": "descending unique-composition system size; seeded tie order; assign least filled role relative to its target; role-order ties train/development/test",
+    "split_fractions": {
+      "development": 0.2,
+      "test": 0.2,
+      "train": 0.6
+    },
+    "target_diagnostic_edges_K": [
+      0,
+      10,
+      30,
+      60,
+      100
+    ],
+    "xgboost_parameters": {
+      "colsample_bytree": 1.0,
+      "learning_rate": 0.05,
+      "max_depth": 6,
+      "n_estimators": 200,
+      "n_jobs": 2,
+      "objective": "reg:squarederror",
+      "random_state": 20261128,
+      "subsample": 1.0,
+      "tree_method": "hist"
+    }
+  },
+  "models": {
+    "base": {
+      "distinct_training_compositions": 9098,
+      "filename": "base.pkl",
+      "fit_composition_occurrences": 9098,
+      "representation": "magpie_safe",
+      "sha256": "2917339f89bf4806ecb31085b24d323ba2430a8dbf39928db7a7e0dbe2f6e7a6",
+      "training_ids_sha256": "50fb73606a9dc1df85de5358b757903d98ac83765e7332c5ab1f87774df94f00"
+    },
+    "distance_reference": {
+      "filename": "distance_reference.pkl",
+      "sha256": "d81dbd7294f92b336ace8b6f645125d0f96b2e4b17c26ed3336e58360a9cae69",
+      "training_ids_sha256": "50fb73606a9dc1df85de5358b757903d98ac83765e7332c5ab1f87774df94f00"
+    },
+    "dummy": {
+      "distinct_training_compositions": 9098,
+      "filename": "dummy.pkl",
+      "fit_composition_occurrences": 9098,
+      "representation": "magpie_safe",
+      "sha256": "0ad142e32d0b63675a7b7fc9849063dcf1178d7faf43037d71a4197f4eb707d2",
+      "training_ids_sha256": "50fb73606a9dc1df85de5358b757903d98ac83765e7332c5ab1f87774df94f00"
+    },
+    "ensemble_20261210": {
+      "distinct_training_compositions": 6127,
+      "filename": "ensemble_20261210.pkl",
+      "fit_composition_occurrences": 10166,
+      "representation": "magpie_safe",
+      "sha256": "c3b6bffa0afd0c5aac89e6d1fc2cb0e82ffc77d87eefcc6232b9bb6831391dc8",
+      "training_ids_sha256": "b8c83f8f1daed9373fecdea1e6b15038161c6495e60d203e4c1fec06c51ff935"
+    },
+    "ensemble_20261211": {
+      "distinct_training_compositions": 5952,
+      "filename": "ensemble_20261211.pkl",
+      "fit_composition_occurrences": 9915,
+      "representation": "magpie_safe",
+      "sha256": "03ee26fa080b5813a2734f3fb42366939ecd96743d3b6e0f54769a9b0b9a2cf0",
+      "training_ids_sha256": "282ce58e9b75999d8636466582ab4ca04192b94251e01c1c7fcfd0de831840be"
+    },
+    "ensemble_20261212": {
+      "distinct_training_compositions": 5499,
+      "filename": "ensemble_20261212.pkl",
+      "fit_composition_occurrences": 8614,
+      "representation": "magpie_safe",
+      "sha256": "08bdf1b0402b195a4fcaaef826f29c8131fc823ad895264bc2aa2d6dbab1231d",
+      "training_ids_sha256": "231a09da9dafdb23c952d8dac9cb93b4727d50d51ac63613fed9ce4b505cdbc2"
+    },
+    "ensemble_20261213": {
+      "distinct_training_compositions": 6084,
+      "filename": "ensemble_20261213.pkl",
+      "fit_composition_occurrences": 9390,
+      "representation": "magpie_safe",
+      "sha256": "6842bb3b1901130f57dff1d1630b9fbd0b5dcc0b8dcaa7ffcebb3f55dccf9def",
+      "training_ids_sha256": "767abc6e3962fca7204a7e7de219bab3a5acdab7eb98f0d12c717128d2a23f79"
+    },
+    "ensemble_20261214": {
+      "distinct_training_compositions": 5822,
+      "filename": "ensemble_20261214.pkl",
+      "fit_composition_occurrences": 9037,
+      "representation": "magpie_safe",
+      "sha256": "1c4002d1c4eb3ae3c32cebe58cf2b03333efc6645f747c31f68a7c4dac673f02",
+      "training_ids_sha256": "3e52037013b699058fdda854e80cdd80605ca616b01a988a70cce6256f65ac1c"
+    },
+    "ensemble_20261215": {
+      "distinct_training_compositions": 5869,
+      "filename": "ensemble_20261215.pkl",
+      "fit_composition_occurrences": 9491,
+      "representation": "magpie_safe",
+      "sha256": "54ff055f3f87963eefdad587af57d2640c64623c7f8494c2ba9029151381d13f",
+      "training_ids_sha256": "9695a24e810ff3fa0293247b42eeb62a3e0b5363927029722ebbddba5397d7ab"
+    },
+    "ensemble_20261216": {
+      "distinct_training_compositions": 5218,
+      "filename": "ensemble_20261216.pkl",
+      "fit_composition_occurrences": 8610,
+      "representation": "magpie_safe",
+      "sha256": "ccf6deb6e0cf1504a2a457c700bd3f8db5c9d74561bea2c260c5f5eb6abd9b72",
+      "training_ids_sha256": "ea5b9002f6ba54595e03237b454d9815baee8d0a5f7dc5264f135e5e51d177f4"
+    },
+    "ensemble_20261217": {
+      "distinct_training_compositions": 5796,
+      "filename": "ensemble_20261217.pkl",
+      "fit_composition_occurrences": 8896,
+      "representation": "magpie_safe",
+      "sha256": "c32040762920fccaf2279645763ed41151a13fc00428d3c026689d6ad3a70275",
+      "training_ids_sha256": "0829206988500124f354b59678fcdd5a636ab78957ce0452944e3269ae88230b"
+    },
+    "ensemble_20261218": {
+      "distinct_training_compositions": 5484,
+      "filename": "ensemble_20261218.pkl",
+      "fit_composition_occurrences": 9048,
+      "representation": "magpie_safe",
+      "sha256": "3ef6e3fcf1b2108bf9104f66f476c1b58215e192a183597b1f424cf5ce88f220",
+      "training_ids_sha256": "6bd5a257a4f0c489b42c66b02d6a302b6c89c103f4774c29c1cf82cd161158fd"
+    },
+    "ensemble_20261219": {
+      "distinct_training_compositions": 5505,
+      "filename": "ensemble_20261219.pkl",
+      "fit_composition_occurrences": 8797,
+      "representation": "magpie_safe",
+      "sha256": "5e9037252ec6a8979837010da1dd3065058a24a9035a437538323855e8c58d38",
+      "training_ids_sha256": "0c45357610c72da50440b759b5a7b3375cfcbb1cc5e29abb0f894448b9a44d01"
+    },
+    "ensemble_20261220": {
+      "distinct_training_compositions": 5779,
+      "filename": "ensemble_20261220.pkl",
+      "fit_composition_occurrences": 9492,
+      "representation": "magpie_safe",
+      "sha256": "1a3701edb82f4779c6e5fe63d81aec2d4675a0db085d713442b682b0f4fc1aa8",
+      "training_ids_sha256": "388e633c28edcc69de5d0e4c5900ee59761b9bf58865c2d7742cfde0338e7c86"
+    },
+    "ensemble_20261221": {
+      "distinct_training_compositions": 6034,
+      "filename": "ensemble_20261221.pkl",
+      "fit_composition_occurrences": 9752,
+      "representation": "magpie_safe",
+      "sha256": "ce970c2260f9607c4b55cc852164ab4f3ab4975fc5abfb6740020a4be702a4ed",
+      "training_ids_sha256": "b2cbe6f025361a74b096e90386bac8fefbe236ae065776d7c0f54a4fca3e60a1"
+    },
+    "fractions": {
+      "distinct_training_compositions": 9098,
+      "filename": "fractions.pkl",
+      "fit_composition_occurrences": 9098,
+      "representation": "fractions",
+      "sha256": "fd1581a2867872664144d52985cf2dd8ab1fa10a7e425f3a1d5228162c89e180",
+      "training_ids_sha256": "50fb73606a9dc1df85de5358b757903d98ac83765e7332c5ab1f87774df94f00"
+    },
+    "knn": {
+      "distinct_training_compositions": 9098,
+      "filename": "knn.pkl",
+      "fit_composition_occurrences": 9098,
+      "representation": "magpie_safe",
+      "sha256": "c173e181179d7aba89ba53c18580056249f1903875ea28130262970c1e35f4c3",
+      "training_ids_sha256": "50fb73606a9dc1df85de5358b757903d98ac83765e7332c5ab1f87774df94f00"
+    },
+    "oof_0": {
+      "distinct_training_compositions": 7394,
+      "filename": "oof_0.pkl",
+      "fit_composition_occurrences": 7394,
+      "representation": "magpie_safe",
+      "sha256": "fd899ea6cad94f2deea8f9b00ccbec2ad61fdaa89a8f9e1cb667ccf07c45a1d0",
+      "training_ids_sha256": "a0ef146b8501a7ff57980a3b9e70689213fea017ac5966db5df65dc015149188"
+    },
+    "oof_1": {
+      "distinct_training_compositions": 7144,
+      "filename": "oof_1.pkl",
+      "fit_composition_occurrences": 7144,
+      "representation": "magpie_safe",
+      "sha256": "5d04e835a110b9ed511a322c78a528f0d322c9d1b8e0bd1c0951fbd29c8d00ac",
+      "training_ids_sha256": "37675dfaef9abcbafbd91a7ca628b06aee58b25a8aedcb6ca40f9bef37935b2b"
+    },
+    "oof_2": {
+      "distinct_training_compositions": 7378,
+      "filename": "oof_2.pkl",
+      "fit_composition_occurrences": 7378,
+      "representation": "magpie_safe",
+      "sha256": "4dd371514adec4d0674ac5e8919c98ae5f4624183f6555eab8117478cf7a13af",
+      "training_ids_sha256": "8d4b190aa28dd0173e38d5e79427d2c07906ac38017cd58be89c3d1730613f9c"
+    },
+    "oof_3": {
+      "distinct_training_compositions": 7381,
+      "filename": "oof_3.pkl",
+      "fit_composition_occurrences": 7381,
+      "representation": "magpie_safe",
+      "sha256": "bf92bdaf563e694b74930c93b93f48b14c8db794595427bb70f3a108ca2b6e83",
+      "training_ids_sha256": "7fa005819477c1d960f4981b0f395555bbcdcad03e95cb55e6d1febcf830127f"
+    },
+    "oof_4": {
+      "distinct_training_compositions": 7095,
+      "filename": "oof_4.pkl",
+      "fit_composition_occurrences": 7095,
+      "representation": "magpie_safe",
+      "sha256": "3c6213c41dd9362a91e803dcd6061334602dd16692d06e40be8d771a7bab13dc",
+      "training_ids_sha256": "971472fc7b57031f15e17efbe3b22d78bfb1185915ce324064885327ff352c51"
+    }
+  }
+}

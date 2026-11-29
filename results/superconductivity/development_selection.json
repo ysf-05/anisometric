@@ -1,0 +1,10 @@
+{
+  "analogue_experiment": false,
+  "no_core_model_search": true,
+  "strengths": {
+    "generic": 0.0,
+    "strict": 0.0
+  },
+  "test_outcomes_used": false,
+  "trials": []
+}
