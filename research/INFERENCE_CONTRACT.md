@@ -1,96 +1,44 @@
-# Proposed property-specific inference contract
+# Application-facing scientific inference contract — 1.0.0
 
-Milestone 6 design, 29 November 2026. This specifies M7 work; it is **not an implemented API or deployed prediction service**. Research experiment runners are reference implementations, not the public application interface.
+Implemented in M7; no HTTP server or frontend. The original M6 proposed contract is preserved [here](milestone7/archive/M6_INFERENCE_CONTRACT.md). The machine-readable authority is `inference/schemas/v1.0.0.json` (Draft 2020-12 definitions), with generated `v1.0.0.d.ts` and typed Python requests in `bandgap_engine.schemas`. Use `ScientificService` as the future transport boundary.
 
-## Registry requirements
+## Property and artifact binding
 
-Every versioned property entry must bind: property ID/display name/unit; target estimand; dataset/source/licence and raw hashes; canonicalisation/parser version; exact feature names/order/table checksums; preprocessing; trusted artifact paths/hashes; fitted training identity hash; fixed point model; optional correction/anchor provenance; ensemble members/seeds and ddof; error-scale definition; calibration method/point compatibility; evaluated screening rules/windows/budgets; scientific status/domain limits; software/runtime compatibility and required warnings. Adding a new entry requires real training/evaluation, rather than a new frontend label.
+| Property | Model version | Units / estimand | Capabilities and limits |
+| --- | --- | --- | --- |
+| `experimental_bandgap_eV` | `bandgap-m5-system-v1` | eV; reported experimental-gap benchmark labels, original retained-measurement fitting | Base; twelve members/mean/sample SD; strict grouped-OOF alpha 0.5 correction; pure analogue control; two training distances; OOF error scale; standard base intervals; explicitly secondary adaptive intervals; three classifiers; band-gap ranking |
+| `critical_temperature_K` | `tc-m6-system-v1` | K; median reported Tc within known-superconductor sampling | Base; twelve members/mean/sample SD; two distances; OOF temperature-error scale; no detection, intervals, correction, classifier or discovery ranking |
 
-| Field | `experimental_bandgap_eV` | `critical_temperature_K` |
-| --- | --- | --- |
-| Display/unit | Reported experimental band gap / eV | Median reported superconducting critical temperature / K |
-| Training source | Matbench `matbench_expt_gap`, source Zhuo et al. | UCI 464, Hamidieh; SuperCon-derived known-superconductor sample |
-| Research version | M5 primary chemical-system workflow; bind `results/milestone5/method_freeze.json` | M6 frozen property workflow; bind `results/superconductivity/method_freeze.json` |
-| Identity | Original rational-fraction band-gap parser/policy; do not change validated anchor identities silently | Exact decimal rational wrapper; no tolerance-based identity merging |
-| Features | Fixed Magpie-safe 126, excluding six GSbandgap statistics; fractions 118 for support diagnostics | Same feature ordering/tables, generated independently; own training references/preprocessing |
-| Principal point | Frozen single XGBoost depth 6/200 trees, nonnegative output | Fresh property-specific XGBoost, same fixed architecture; predicts composition median Tc |
-| Preprocessing | Model's fitted training median imputer/indicator policy | Separate fitted training median imputer/indicator policy |
-| Analogue correction | Frozen strict alpha 0.5; grouped OOF residual reference; base fallback | Unavailable when M6 gate fails; never inherit band-gap residuals/alpha |
-| Ensemble | Twelve original system-bootstrap members, seeds 20261210–21, sample SD | Twelve separate Tc system-bootstrap members, same seed policy, sample SD |
-| Error-scale diagnostic | Original OOF predicted-gap bins/floor, separate from SD | Training-OOF predicted-Tc quantile bins, min 50, global fallback, floor 1 K |
-| Intervals | Primary standard levels 80/90/95% for **base point only**; original M4 quantiles | Unavailable; M6 has no calibration population or conformal study |
-| Adaptive interval | Secondary pretest-frozen M5 diagnostic only, explicitly labelled; original M4 rejection retained | Unavailable |
-| Screening | Midpoint, strict-corrected midpoint, three direct classifiers, midpoint +2×SD | None validated; no superconductivity discovery classifier/ranker |
-| Evaluated windows/budgets | Inclusive 0.8–2.5,1–2,0.5–3 eV; K10/20/50, one retrospective pool | No validated Tc target windows or discovery budgets |
-| Required scope warning | Composition/label/phase limitations; protected finite-pool results do not guarantee novel-query performance | Known-superconductor sampling; composition and predicted Tc do not establish superconductivity; missing pressure/structure metadata |
-| Rights status | Raw/derived measurement and hosted-service/model rights unresolved | UCI CC BY 4.0 with credit/licence/change disclosure; underlying provenance/service/model review still required |
+Both provide training-fitted display PCA and structured elemental/candidate metadata. `Engine.registry()` returns feature names/order/table signature, exact runtime versions, native-model hashes, serving/research hashes, canonicalisation, preprocessing policy, ensemble configuration, calibration compatibility, training-reference identity hash, windows, capability lists, scientific scope and licensing. Private numerical training references and files stay in the hash-bound local bundle. Research and serving hashes are deliberately distinct.
 
-An engine version must distinguish a research reference from a later deployment refit. A refit using more labels needs a new ID, new training provenance, appropriate calibration and separate justification of performance claims. It cannot inherit the original held-out metrics merely because the algorithm name is unchanged. Test outcomes consumed in M5/M6 are never new tuning data.
+Band-gap identities retain the original rational policy; supported syntax is bounded explicit positive decimal coefficients and nested parentheses/brackets. The wrapper rejects zero/negative coefficients, unknown elements, variables/charges/hydrate syntax, excessive length/nesting and tiny new distinctions lost by legacy rationalisation. Tc preserves exact decimal rational identities; descriptor resolution may still coincide. No heuristic completion or silent precision merge.
 
-## Inputs, validation and identity status
+## Requests and responses
 
-Accept chemical formula strings or a batch with user-supplied identifiers. Validate property/method/version before featurisation. Retain the original input and canonical mapping, reject unknown elements, negative/nonfinite coefficients, unsupported unspecified variables/charges/hydrate syntax, excessive length and malformed nesting without code execution or heuristic completion. M7 should deliberately test zero coefficients/alternative notations and report compatibility decisions; do not silently change a frozen property parser. Proposed initial limits: 1,000 upload rows, 2,000 characters/formula; these require measured engine tests. No new dependencies are installed in M6 for input services.
+`ScientificService.predict(PredictionRequest) -> PredictionResponse` accepts `property_id`, `candidates[{formula,user_id?}]`, optional `model_version`, `requested_outputs` and `interval_level`. Allowed outputs are base, ensemble, members, error_scale, analogue, intervals, adaptive_intervals, classifiers, support, projection and network. Supported levels are 0.8/0.9/0.95; Tc returns explicit unavailability for intervals. Base remains the compatible required point even when optional fields are omitted.
 
-Different identity statuses must be explicit:
+Every response identifies schema/engine/model versions, `mode`, property, units, target estimand, requested outputs and provenance. Rows preserve original formula/ID/index, canonical identity, fractions/system, separate identity flags, point estimates, uncertainty/interval method/compatibility, support flags, analogue metadata, optional classifier scores/projection/network, unavailable reasons, warnings and errors. Invalid/unfeaturisable rows have null scientific values; valid rows remain aligned. The summary counts inputs, invalids, unique valid compositions and duplicates.
 
-| Status | Interpretation |
-| --- | --- |
-| Training composition | In-sample point prediction; known measurements, where display permitted, are a distinct lookup |
-| Previously evaluated composition | Belongs to a known development/calibration/test cohort; metrics are population summaries, not an individual guarantee |
-| New to dataset, represented elements | Out-of-sample query with composition-only assumptions; not necessarily novel to the literature |
-| Unseen elements/outside feature support | Diagnostic warning; models may parse but have little relevant learned support |
-| Invalid/unsupported input | Structured error tied to that row; no invented prediction |
+A nominal level belongs to a method/model-compatible interval, not a material's probability of success. Base intervals never calibrate a corrected point or ensemble mean. Raw SD reflects bootstrap-model variation; error scales are training-OOF bin medians. Adaptive intervals remain a secondary diagnostic with the historical rejection explicit. Tc inherits none of these band-gap calibration/anchor artifacts.
 
-Distance zero, a close PCA projection or an eligible analogue does not certify reliability. No universal numeric distance threshold has been validated. Show distances/out-of-training-coordinate-support flags as diagnostics; distinguish them from calibrated intervals. Exact identity and approximate numerical feature resolution may differ for extremely small composition changes, which should remain distinct inputs even if floating descriptors coincide.
+`ScientificService.rank(RankingRequest)` accepts band-gap candidates, range, budget, optional strategy/model version. The six strategies are `point`, `strict_corrected`, `pure_strict`, `classifier`, `ensemble_penalty`, `random`. Trained windows are inclusive 0.8–2.5, 1–2 and 0.5–3 eV. Arbitrary nonnegative ranges support exploratory point/penalty/random comparisons. Classifiers and other window-specific strategies cannot be silently substituted. Budgets are positive integers up to the batch limit; each canonical composition occupies one slot. Fixed-score/canonical ties and random seed 20261204 are preserved.
 
-Self-analogue prevention is mandatory. Existing research routines reject query/training canonical overlap. For future known-training queries, the engine must either return an explicitly limited in-sample base prediction without correction, or implement/test leave-self-out anchor lookup as a newly supported inference case. It must not transfer that composition's own measured value/residual as an apparently out-of-sample correction. Batch deduplication preserves source-row mappings while giving each unique canonical candidate one budget slot.
+Ranking returns the full order, score/components/units, selected flags, requested/achieved unique budget, range/window and scientific status, input mappings/errors, identical-pool hash, candidate/selected diversity and provenance. The frozen penalty is abs(base-midpoint)+2×SD. Scores are priorities, not probabilities. Historical K10/20/50 results describe the original finite pool, never a new-pool precision promise.
 
-## Proposed request and response shapes
+`ScientificService.compare(ComparisonRequest)` predicts once and compares strategies on the same valid pool/budget, returning complete ranks, overlaps/Jaccard/shared identities and diversity. `project` returns query-only coordinates and prediction metadata; `network` returns versioned prediction rows with graph data; `Engine.periodic_table` returns Pymatgen element metadata and property-bound training/candidate counts. `evidence(table=None)` returns actual saved aggregate tables with source hashes, optionally a named section. No layout/colour/graph positioning is specified.
 
-Possible future routes (design only): `GET /v1/properties`, `POST /v1/predictions`, `POST /v1/rankings`, `GET /v1/models/{version}/provenance`. Keep the engine callable directly from Python; API transport must not contain scientific logic.
+## Scientific safeguards and error semantics
 
-Prediction request fields: `property_id`, `model_version`, `candidates[{user_id, formula}]`, `requested_outputs`, and supported `interval_level` if available. Ranking additionally needs `target_range` or an approved objective, `strategy` and `budget`; unsupported property/strategy combinations must error instead of silently falling back to a different method.
+Known-training predictions are explicitly in-sample. Their strict correction is disabled, with base fallback and no self residual. A normal out-of-training query without an anchor receives unchanged base correction fallback. Pure copying retains its frozen training-median fallback; its measurement-derived output is restricted local use. Dynamic matching works beyond a static dataset pair table and preserves distance/fraction/canonical anchor ties.
 
-Proposed response field types (schema, **not numerical predictions**):
+Structured request errors include unsupported property/version/output/level, batch/CSV limits, invalid request fields/budget/range/window and unavailable Tc screening. Row errors cover parsing, syntax, precision limits, invalid IDs and unfeaturisable descriptors. Warning codes distinguish property scope, known training, previous cohorts, unseen elements, missing features and numerical support. Distances and coordinate-range flags do not define calibrated confidence. Request errors never trigger fixture or model fallback.
 
-```text
-engine_version: string
-property_id: enum
-model_version: string
-units: enum[eV, K]
-results: list[
-  user_id: string
-  original_formula: string
-  canonical_id: string | null
-  canonicalisation_version: string
-  identity_status: enum
-  point: {base: number, analogue_corrected: number | null,
-          ensemble_mean: number | null} | null
-  uncertainty: {ensemble_sd: number | null,
-                predicted_error_scale: number | null,
-                interval: {lower: number, upper: number, level: number,
-                           method: string, point_model_version: string} | null}
-  chemical_support: {fraction_L1: number | null, robust_RMS: number | null,
-                     strict_available: boolean, anchor_reference: string | null}
-  provenance: {dataset_doi: string, model_hash: string, features_hash: string,
-               training_identity_hash: string, configuration_hash: string}
-  warnings: list[{code: string, explanation: string}]
-  error: {code: string, message: string} | null
-]
-```
+Limits: 1,000 candidate rows; 2,000 characters/formula; nesting 20; 128-character IDs; 2 MB CSV. CSV accepts formula and optional user_id, preserves order/errors, rejects extra/duplicate columns and malformed quoting, and executes nothing. Exports escape spreadsheet-active text while preserving genuine numeric values. No implicit request persistence or cross-user storage exists.
 
-Unavailable values are null with a reason. Response metadata identifies the target estimand and scientific status, and separates known measurements from predicted outputs. Do not return a “probability of meeting the range” from raw SD, an error scale, conformal nominal level or an uncalibrated classifier score.
+Only operator configuration supplies bundle paths and independently trusted manifest digests. Request fields cannot select model files. Startup checks allowlisted native UBJ/JSON/NPZ files, hashes, runtime and feature compatibility; ordinary requests deserialize no pickle, fit no preprocessing/models and load no raw/evaluation CSV. Saved evidence is rechecked when loaded. Original pickles are read only by the separate offline allowlisted exporter. This is local-engine hardening, not production web-security certification.
 
-Ranking output: canonical candidate pool hash, score definition and units, complete deterministic rank order, selected flags, requested/achieved unique budget, window/objective, model/configuration hashes, seed where relevant, list overlap/diversity summaries and scientific-status warning. Preserve identical pools across comparisons. Arbitrary exploratory windows cannot use a classifier trained for another window or inherit historical precision. No outcome-dependent replacement/removal, and no ranking using hidden actual targets.
+## Compatibility and examples
 
-## Artifact and runtime compatibility
+Version 1.0.0 scientific fields are independent of the future design system. Future transports should expose these schemas directly and map `RequestError` to structured client responses. Incompatible fields/methods require a new contract/model version and appropriate validation; a refit cannot inherit the current held-out metrics. UI redesign does not change scientific values or methods.
 
-Load only allowlisted trusted files whose hashes match the approved registry. Never accept user-uploaded pickle/model files. Verify feature names/order, Magpie table hashes, property units, model/calibration compatibility and supported software environment at startup. Fail closed on mismatch; a wrong interval/reference bundle must not be silently accepted. Do not refit preprocessing, error bins, PCA, anchors or models during ordinary requests.
-
-For the band-gap reference, a future package needs the primary base model, twelve members, three classifiers for window modes, training-only canonical/formula/reference features, OOF anchor residuals/median values where licensed, frozen scales, quantiles and provenance. Research KNN/ablation/element-control fits need not be shipped for the MVP. For Tc, base/twelve members/own distance references/error-scale model are relevant; OOF and dummy/fraction/KNN fits remain audit controls, and no analogue/interval/classifier artifacts should be invented.
-
-The [deployment audit](../results/superconductivity/deployment_audit.json) reports actual existing file sizes and local measurements. Exact artifact availability is distinct from an implemented portable engine. M7 must test cold/warm load, single and bounded-batch inference, memory, deterministic ties, invalid rows, self-analogue protection, known-training warnings, supported interval arithmetic, request isolation and no training/data mutation. Independent-platform/fresh-complete-clone reconstruction limitations must be resolved or stated before release. M6 performs research integrity checks only, not production application tests.
-
-## Rights and release requirements
-
-Use the [release-readiness matrix](RELEASE_READINESS.md) before distributing bundles, displaying experimental anchors or running a public prediction service. Original code's MIT licence does not license source measurements. Dataset attribution, derivative disclosures, dependency notices and source-specific hosting/model questions remain separate. User-supplied lists require privacy/retention terms and safe exports in a future hosted implementation. Local execution is the first target; no public API/frontend/cloud deployment is authorised in M6.
+Synthetic example envelopes under `inference/fixtures/v1/` name their exact schema definition and say `synthetic_fixture`. Genuine successful/failed batch examples, ranks and visualisation outputs are generated locally by `make inference-demo`; their hashes are in the public receipt and their records stay ignored. Exact executable Python/CLI examples are in [INFERENCE_DEMO.md](INFERENCE_DEMO.md). Full-population parity and schema validation receipts document tolerances and tested fields. Independent-platform and complete automatic clean-clone reconstruction remain unverified.

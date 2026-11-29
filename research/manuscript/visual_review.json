@@ -1,0 +1,51 @@
+{
+  "no_remaining_layout_defects": true,
+  "pages_inspected": {
+    "output/pdf/BandGapAtlas_Research_Paper.pdf": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "output/pdf/BandGapAtlas_Supplementary_Information.pdf": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ]
+  },
+  "pdf_sha256": {
+    "output/pdf/BandGapAtlas_Research_Paper.pdf": "10f1bbfb02694125e140b89a380a29261ed6e5dc91da19bcc7cdb96fd19ecdb5",
+    "output/pdf/BandGapAtlas_Supplementary_Information.pdf": "46907580e9fe1a0a89aae394ed38f87239fb0740f72fd95fb25e8019258cc13b"
+  },
+  "review_method": "Every final rendered page inspected in numbered contact sheets; main page 10 and supplementary page 13 inspected at full rendering resolution. Text geometry, vector figure bounds and links checked separately by validator.",
+  "reviewer": "Codex visual inspection; independent researcher review remains required"
+}

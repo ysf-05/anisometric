@@ -1,0 +1,36 @@
+{
+  "M6_document_snapshots": {
+    "INFERENCE_CONTRACT.md": {
+      "path": "research/milestone7/archive/M6_INFERENCE_CONTRACT.md",
+      "sha256": "20212c610ae689eadca9300660858def12b73ed28da03abbbd5e017b8972a6d6"
+    },
+    "PLATFORM_SPECIFICATION.md": {
+      "path": "research/milestone7/archive/M6_PLATFORM_SPECIFICATION.md",
+      "sha256": "784c17ab83d2761a60d4d3ed595ecf3585560f18b3616506ae4a93bff6a40c9d"
+    },
+    "RELEASE_READINESS.md": {
+      "path": "research/milestone7/archive/M6_RELEASE_READINESS.md",
+      "sha256": "bb9d83efc3140b95c53f170f483ca22f366f403735b94d7098955dc067893ad6"
+    },
+    "ROADMAP.md": {
+      "path": "research/milestone7/archive/M6_ROADMAP.md",
+      "sha256": "dcc62ccc1b2bcee664f1ae1105ce531f2734898a3d74a87e8bfec50822f704ea"
+    },
+    "report_draft.md": {
+      "path": "research/milestone7/archive/M6_report_draft.md",
+      "sha256": "c068cb4fa127cfb5f23c308a95c127aecb3deb8ab7cde57ec8a3f71c30192171"
+    }
+  },
+  "checkpoint_sections": 38,
+  "checkpoint_sha256": "b44d0f44539945b94af0e462d27405d21aa76a9134f5f1b461f4ba936c36b4f8",
+  "completed_validation_sources_sha256": {
+    "benchmarks": "f0e19e6d9278f057ea616c2c35cca2b74c81fde9125f4bee8117cfeabb7b858b",
+    "bundle_receipt": "feca94be2cc95189d8dd07af9c0e9acf1d8fd79da19b41176730d38694d3bb77",
+    "manuscript_validation": "518c3f25a45b9079a910a77c42f3ee98ba5959a89dfaf3c9922cb02afb8a9d94",
+    "parity": "9ae92555b480542e3178fe5fb84841bf7ef68ff160c6c38c4e6fb0a2d6a31d59",
+    "schema_validation": "afda1b6fcbe869cf5964a212b0d3d61122c858dce327ede5e657fe34eb686103",
+    "tests": "ff87a78179cfb0e141ad5d3cb853199122509b7bcc33c7157cf797c40da3df2f"
+  },
+  "current_report_revision_sha256": "0a6388ff6f8d8dd15d606cc2fdcdcfd3a16c290800ded4c4023eec97ebb5d7a8",
+  "script_sha256": "a1419b2874d1ecd11db5ac087fe768414cd1f34584a551f6de5263c06bdc7c35"
+}

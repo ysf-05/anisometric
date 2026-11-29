@@ -1,0 +1,33 @@
+{
+  "fixture_mode": "synthetic_fixture",
+  "not_scientific_evidence": true,
+  "payload": {
+    "edges": [
+      {
+        "distance": 0.2,
+        "fraction_L1": 1.0,
+        "preserved_shared_fractions": {
+          "Zn": "1/2"
+        },
+        "replaced_element": "S",
+        "replacement_element": "O",
+        "selected": true,
+        "source": "O:1/2|Zn:1/2",
+        "target": "S:1/2|Zn:1/2"
+      }
+    ],
+    "layout": null,
+    "nodes": [
+      {
+        "id": "O:1/2|Zn:1/2",
+        "role": "query"
+      },
+      {
+        "id": "S:1/2|Zn:1/2",
+        "role": "training_analogue"
+      }
+    ],
+    "relationship_only": true
+  },
+  "schema_definition": "AnalogueGraph"
+}

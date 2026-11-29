@@ -1,0 +1,11 @@
+{
+  "fixture_mode": "synthetic_fixture",
+  "not_scientific_evidence": true,
+  "payload": {
+    "edges": [],
+    "layout": null,
+    "nodes": [],
+    "relationship_only": true
+  },
+  "schema_definition": "AnalogueGraph"
+}

@@ -1,0 +1,12 @@
+{
+  "fixture_mode": "synthetic_fixture",
+  "not_scientific_evidence": true,
+  "payload": {
+    "error": {
+      "code": "incompatible_target_window",
+      "message": "Synthetic request-error state."
+    },
+    "schema_version": "1.0.0"
+  },
+  "schema_definition": "ErrorResponse"
+}

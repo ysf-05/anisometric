@@ -1,5 +1,5 @@
 PYTHON = .venv/bin/python
-export PYTHONPATH := src:secondary
+export PYTHONPATH := src:secondary:inference
 export MPLCONFIGDIR := $(CURDIR)/.cache/matplotlib
 export XDG_CACHE_HOME := $(CURDIR)/.cache
 export UV_CACHE_DIR := /private/tmp/bandgapatlas-uv
@@ -45,7 +45,7 @@ test:
 	$(PYTHON) -m pytest -q --junitxml=results/manifests/pytest.xml
 
 lint:
-	.venv/bin/ruff check src secondary tests scripts
+	.venv/bin/ruff check src secondary inference tests scripts
 
 .PHONY: milestone3-smoke milestone3 verify-milestone3 milestone3-figures
 milestone3-smoke:
@@ -185,3 +185,34 @@ audit-deployment-readiness:
 	$(PYTHON) scripts/audit_deployment_readiness.py
 verify-superconductivity:
 	$(PYTHON) scripts/validate_milestone6.py
+
+.PHONY: inference-bundle inference inference-demo inference-parity inference-benchmark inference-schema manuscript manuscript-sources paper-setup verify-application-schema verify-milestone7
+inference-bundle:
+	$(PYTHON) scripts/build_research_evidence.py
+	$(PYTHON) scripts/build_inference_bundle.py
+inference:
+	$(PYTHON) -m bandgap_engine $(ARGS)
+inference-demo:
+	$(PYTHON) scripts/build_inference_fixtures.py
+inference-parity:
+	$(PYTHON) scripts/verify_inference_parity.py
+inference-benchmark:
+	$(PYTHON) scripts/benchmark_inference.py
+inference-schema:
+	$(PYTHON) scripts/build_application_schema.py
+paper-setup:
+	uv venv --python $(PYTHON) --allow-existing .cache/paper-venv
+	uv pip sync --python .cache/paper-venv/bin/python paper/requirements.lock
+manuscript-sources:
+	$(PYTHON) scripts/audit_manuscript_evidence.py
+	$(PYTHON) scripts/build_supplementary.py
+	$(PYTHON) scripts/build_manuscript_figures.py
+manuscript: manuscript-sources
+	.cache/paper-venv/bin/python scripts/compile_manuscript.py
+verify-application-schema:
+	.cache/paper-venv/bin/python scripts/validate_application_schema.py
+verify-milestone7:
+	.cache/paper-venv/bin/python scripts/validate_manuscript.py
+	.cache/paper-venv/bin/python scripts/validate_application_schema.py
+	$(PYTHON) scripts/build_milestone7_documents.py
+	$(PYTHON) scripts/validate_milestone7.py

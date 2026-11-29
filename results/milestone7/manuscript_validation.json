@@ -1,0 +1,66 @@
+{
+  "all_pages_visually_inspected": true,
+  "compiler_sha256": "947ca255ab41c71048c9ec578ac59bf34054de4c8ccecd0bc6b40c5ac71519fd",
+  "documents": [
+    {
+      "all_pages_rendered": true,
+      "pages": 13,
+      "pdf": "output/pdf/BandGapAtlas_Research_Paper.pdf",
+      "reference_links": 36,
+      "sha256": "10f1bbfb02694125e140b89a380a29261ed6e5dc91da19bcc7cdb96fd19ecdb5",
+      "text_bounds_clear": true,
+      "unresolved_markers_or_missing_glyphs": false,
+      "vectors_preserved": true
+    },
+    {
+      "all_pages_rendered": true,
+      "pages": 23,
+      "pdf": "output/pdf/BandGapAtlas_Supplementary_Information.pdf",
+      "reference_links": 8,
+      "sha256": "46907580e9fe1a0a89aae394ed38f87239fb0740f72fd95fb25e8019258cc13b",
+      "text_bounds_clear": true,
+      "unresolved_markers_or_missing_glyphs": false,
+      "vectors_preserved": true
+    }
+  ],
+  "figure_geometry": {
+    "AA": {
+      "native_vector_pdf": true,
+      "text_inside_page": true
+    },
+    "AB": {
+      "native_vector_pdf": true,
+      "text_inside_page": true
+    },
+    "G": {
+      "native_vector_pdf": true,
+      "text_inside_page": true
+    },
+    "S": {
+      "native_vector_pdf": true,
+      "text_inside_page": true
+    },
+    "U": {
+      "native_vector_pdf": true,
+      "text_inside_page": true
+    },
+    "V": {
+      "native_vector_pdf": true,
+      "text_inside_page": true
+    },
+    "W": {
+      "native_vector_pdf": true,
+      "text_inside_page": true
+    },
+    "Z": {
+      "native_vector_pdf": true,
+      "text_inside_page": true
+    }
+  },
+  "figure_source_traceability_verified": true,
+  "main_source_words": 4085,
+  "passed": true,
+  "result_tokens_bound_to_saved_sources": 94,
+  "script_sha256": "edd734fbcb71350f080bf29fc5a0961e6e5138456f1225b9861a09898be1c0f1",
+  "supplementary_full_table_views": 19
+}

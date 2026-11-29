@@ -1,0 +1,42 @@
+{
+  "fixture_mode": "synthetic_fixture",
+  "not_scientific_evidence": true,
+  "payload": {
+    "engine_version": "1.0.0",
+    "mode": "synthetic_fixture",
+    "model_version": "synthetic-interface-v1",
+    "property_id": "experimental_bandgap_eV",
+    "provenance": {
+      "canonicalisation": "synthetic fixture identity",
+      "dataset_doi": "synthetic; no scientific evidence",
+      "feature_signature_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licensing": "Invented development values, not source measurements.",
+      "model_version": "synthetic-interface-v1",
+      "research_freeze_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "scientific_status": "SYNTHETIC INTERFACE FIXTURE; NEVER SCIENTIFIC EVIDENCE",
+      "serving_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "training_identity_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "requested_outputs": [
+      "base",
+      "ensemble",
+      "error_scale",
+      "analogue",
+      "intervals",
+      "support",
+      "projection"
+    ],
+    "results": [],
+    "schema_version": "1.0.0",
+    "summary": {
+      "duplicate_valid_rows": 0,
+      "input_rows": 0,
+      "invalid_rows": 0,
+      "unique_valid_compositions": 0,
+      "valid_rows": 0
+    },
+    "target_estimand": "Synthetic interface state only",
+    "units": "eV"
+  },
+  "schema_definition": "PredictionResponse"
+}

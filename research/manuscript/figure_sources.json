@@ -1,0 +1,125 @@
+{
+  "figures": {
+    "AA": {
+      "caption": "Overall prediction-error associations on separate protected populations. Both distances are negatively correlated with base absolute error, including Tc without exact-zero temperatures. Predicted property and its training-OOF error scale are strong controls. Positive ensemble correlation alone does not establish additional utility beyond these controls or a calibrated error bound. Within-bin associations and saved counts remain supplementary.",
+      "no_new_scientific_outcomes": true,
+      "number": 7,
+      "output_sha256": {
+        "pdf": "f3c5219e664137affad28081882d95ece408d935abe3bb3ac107effaf458e120",
+        "png": "008e00dd4c63f9d8a2d033c1901b5ec8603b44764e19e2a0f23649ea888953aa",
+        "svg": "8fcfde2467ce4d0101a380c0e7522534bcabe6d9ee0e589a128b86a3cbfb0c84"
+      },
+      "source_sha256": {
+        "results/milestone5/reliability_correlations.csv": "abd6f1dd989adf6a6b796ba89d98b537265235b0232a4a37399937d1d718d03c",
+        "results/superconductivity/correlations.csv": "7e2c54fbb938b0277978133e1e4548c43b7d7d4178dfd938dcf0713580aae420"
+      },
+      "stem": "figure_07_cross_property_reliability"
+    },
+    "AB": {
+      "caption": "Primary versus prespecified conditional selective effects. Negative favours ensemble-SD ordering. Bars are saved conditional 95% system-bootstrap intervals, not retraining/selection uncertainty. Neither primary full-pool interval excludes zero. Stratified half retention favours SD in both properties, but changes counts (band gap 462; Tc 1,518) and only partly controls target mixture. The Tc scale is tied within bins; continuous predicted-temperature controls remain in the supplementary tables. Physical units differ between panels.",
+      "no_new_scientific_outcomes": true,
+      "number": 8,
+      "output_sha256": {
+        "pdf": "2ca5b324252a23ded15a783227a79d4a19d6f79574bd4d53f620063f57cf1526",
+        "png": "cd73507ea2080703e30e7f759e9e99b13186784453e977793d13acbc770bd14a",
+        "svg": "dbb69e3ec8627bee40a6b5c7bb4d2bc432065ce1d96e9322f48eb84ca72bfe06"
+      },
+      "source_sha256": {
+        "results/milestone5/selective_comparisons.csv": "2e80694833b80701808d21f5b6fbe305763a587b25452dbae83b0bf744870271",
+        "results/superconductivity/selective_comparisons.csv": "fa2055ad95ae7788ee0825083d34bc5d1778cca0f8fec11199c84a9941784cf2"
+      },
+      "stem": "figure_08_primary_and_conditional_selection"
+    },
+    "G": {
+      "caption": "Controlled chemical generalisation on the same 173 development compositions (174 source records). Points are record-MAE changes relative to the familiar fit; bars are saved conditional 95% chemical-system bootstrap intervals. Three composition-count-matched controls preserve familiar-system support. Training chemistry and target distributions are not fully matched; this is exploratory support evidence, not physical causal isolation.",
+      "no_new_scientific_outcomes": true,
+      "number": 1,
+      "output_sha256": {
+        "pdf": "a1ced0224a395aba360c0c85a4b4d8715ccaeaa6def2f90e2f6909428e616675",
+        "png": "c995a0ef8cc9211f5842dc53ab40fd3015f76f3ecc9632d33c2e9554da5ca9f6",
+        "svg": "255bb27d460bf08433192de8c25cb5cf55e8254872b239ede8c3f91b381dbc08"
+      },
+      "source_sha256": {
+        "results/milestone3/metrics.csv": "4395c2107bad119d7e6297d0401d5c8e4a8fdb5878b710afaeba11eab9bb3db6",
+        "results/milestone3/paired.csv": "29d3a6767a3beb17e3b7ec3817f609f9e072e51c9e6e187f65ad4012eaacf138"
+      },
+      "stem": "figure_01_chemical_generalisation"
+    },
+    "S": {
+      "caption": "Protected primary band-gap analogy. Left: all methods use the same 203 eligible compositions; pure copying and generic neighbours remain controls. Right: saved 95% system/graph/combined dependence intervals for corrected minus base MAE, conditional on frozen fits. Negative favours correction. Only 203 of 921 queries are eligible; about 35% of eligible corrections harm. Substitution establishes a composition relationship, not shared phase or structure.",
+      "no_new_scientific_outcomes": true,
+      "number": 2,
+      "output_sha256": {
+        "pdf": "4388727a7a8437ce931ee25e36b28bc732373f881498807a71bf12c3986de77d",
+        "png": "f70b020c0fe01a9cc6c4b1132ca7a97b5088e3837cb29390fb29e680a1eb4140",
+        "svg": "0b2495fc4e0eedb8ffa4fd91c25805c665359ff08253782b533c5615f653ca34"
+      },
+      "source_sha256": {
+        "results/milestone5/anchor_coverage.csv": "ac6d1c72f0d1d64a759e4a49e38397d56f82268ad81887e06e74fe6b6ce98178",
+        "results/milestone5/metrics.csv": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
+        "results/milestone5/paired.csv": "1d9a20aea5e56b4b4baa5e6b1577c519b8a12f7f0df2b5156f37d41d91edd953"
+      },
+      "stem": "figure_02_chemical_analogy"
+    },
+    "U": {
+      "caption": "Target-mixture-aware selective prediction. Both indicators rank errors of the same frozen base model; lower scores are retained. Left: primary full-pool half retention is inconclusive against predicted gap (461 compositions each). Right: prespecified operational predicted-window selection retains 159 of 318 compositions each and favours SD; its saved system interval is -0.4818 to -0.2481 eV. Rejection changes the population. This secondary effect does not replace the primary result; full curves and target mixtures are supplementary.",
+      "no_new_scientific_outcomes": true,
+      "number": 3,
+      "output_sha256": {
+        "pdf": "290669f5a379ba0238b8785b9f3a51be63df6763b3fb6fc9d6fcc0315fa066dc",
+        "png": "987779cd8fa02f571a654edaa175c2ae479293726fb8a5fd0fdaa0393190f11d",
+        "svg": "60ecbd9af03c71740b5971f583100f8c6d3737d86a24b8bc7176dc7f3d859c26"
+      },
+      "source_sha256": {
+        "results/milestone5/risk_coverage.csv": "1e1927b9c07f44a1828fccf243d9c2c32b066cd7a8d5cef2a1d6046b20a012a2",
+        "results/milestone5/selective_comparisons.csv": "2e80694833b80701808d21f5b6fbe305763a587b25452dbae83b0bf744870271"
+      },
+      "stem": "figure_03_conditional_selection"
+    },
+    "V": {
+      "caption": "Protected band-gap interval coverage and widths. Primary standard intervals use original reserved-calibration quantiles; the adaptive method is a separately frozen secondary diagnostic whose original development rejection remains. Operational coverage is below marginal coverage, and smaller adaptive mean width accompanies larger upper-tail width. No individual membership probabilities, subgroup guarantees or calibration transfer to corrected/Tc points are implied. Full saved coverage/width intervals are supplementary.",
+      "no_new_scientific_outcomes": true,
+      "number": 4,
+      "output_sha256": {
+        "pdf": "199d678000a9a0984c9c9d0c3f48c55edc2dd454a1146cbc7bfe4bfcf2cf2db2",
+        "png": "9e726d5b0ec60a3fba3142fc6d6e082738e37a6e066993610b72e32d25301f33",
+        "svg": "d9caba1e973fef59660bb97bf2f20bca3c35d397e84bab4a74b0240a1bc7ebb6"
+      },
+      "source_sha256": {
+        "results/milestone5/conformal.csv": "bdd2246da5a7c3cddc0e58a67d00232f9be57f7c9ce112cb93d5e1185ec74768"
+      },
+      "stem": "figure_04_conformal_coverage"
+    },
+    "W": {
+      "caption": "Frozen retrospective prioritisation on 921 unique protected compositions. SD penalty selects 18 reported primary-window hits, midpoint 13, strict correction 14 and classification 17. Its classifier advantage is one hit and selected-system diversity is lower. The seeded random list is one realisation; exact expected random hits are 5.2334. Protected memberships are unambiguous. No prospective discovery, experimental success or new-pool precision guarantee follows.",
+      "no_new_scientific_outcomes": true,
+      "number": 5,
+      "output_sha256": {
+        "pdf": "c31e4f90fab7c0d49fd30936777b793dc4d37fb208b0978c2d89aa9b1065272c",
+        "png": "66ef22dd847df44160fea618ff5db0fe955423772a03863424a271cd0e454e85",
+        "svg": "1b243fb499fc9f7fbc0dbe79d42ff6c5b7a8831b983537e7f074f0e217e82fbf"
+      },
+      "source_sha256": {
+        "results/milestone5/screening.csv": "56abd6e81e9c8bca0233f6ca8a7fe33df1298016bd772ef78a12a8e3b2292181"
+      },
+      "stem": "figure_05_experimental_prioritisation"
+    },
+    "Z": {
+      "caption": "Protected point prediction across separate properties and system holdouts. Physical units have separate axes. Magpie improves on fractions for band gaps; this advantage does not reproduce for fixed Tc models. Ensemble-mean point prediction does not improve the principal single model in either property. The two target estimands and populations differ; this is not transfer of trained weights or a pooled benchmark.",
+      "no_new_scientific_outcomes": true,
+      "number": 6,
+      "output_sha256": {
+        "pdf": "5e7cc32052676f46bea45b17bb88ded00c25f121cec5eec1ec8cb2ff6261411e",
+        "png": "3c0c4ba308fa1372069d7af400a1b65a123d44b6ba502199c95a92c937b7c65d",
+        "svg": "269575fba7f9ca024105d09c25b5445513a221492179ea38edea8f12f7febd15"
+      },
+      "source_sha256": {
+        "results/milestone5/metrics.csv": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
+        "results/superconductivity/metrics.csv": "d4ca1c4e9d306b30d1ad9c71c21c34b11c6dd45548d7fa61eb11038cd58898f9"
+      },
+      "stem": "figure_06_cross_property_accuracy"
+    }
+  },
+  "historical_figures_modified": false,
+  "script_sha256": "be832ae5cd13560eea48acb93b85ec272785f7efbd44f79d560bfaa029734eb8"
+}

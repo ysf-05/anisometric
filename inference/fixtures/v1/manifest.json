@@ -1,0 +1,122 @@
+{
+  "fixture_mode": "synthetic_fixture",
+  "fixtures": {
+    "analogue_eligible": {
+      "file": "analogue_eligible.json",
+      "schema_definition": "PredictionResponse",
+      "sha256": "026aa8ebdd65158408f08c429fcb2d1ffff4ef5274c6e44e03741e5f7d6697fa",
+      "source": "explicitly invented interface-development data"
+    },
+    "bandgap_success": {
+      "file": "bandgap_success.json",
+      "schema_definition": "PredictionResponse",
+      "sha256": "b1c9d93c812814b0edc9fdced76e26e2358627713630490cc2d5db8881fbe8c8",
+      "source": "explicitly invented interface-development data"
+    },
+    "batch_limit": {
+      "file": "batch_limit.json",
+      "schema_definition": "ErrorResponse",
+      "sha256": "6115d5817f2143926f5568b2461fa26726a9dc6479c49a311f388d0d41974e5a",
+      "source": "explicitly invented interface-development data"
+    },
+    "candidate_ranking": {
+      "file": "candidate_ranking.json",
+      "schema_definition": "RankingResponse",
+      "sha256": "7a0765dcb7a423b193ab6e6bea89e5c74a3684bfb8945974dc6780935574e462",
+      "source": "explicitly invented interface-development data"
+    },
+    "chemical_space": {
+      "file": "chemical_space.json",
+      "schema_definition": "ProjectionResponse",
+      "sha256": "57d1003c42a358b5fec5752203bb91e6bc2a1df7b56d57bf79465b128195b2b3",
+      "source": "explicitly invented interface-development data"
+    },
+    "conditional_tc_success": {
+      "file": "conditional_tc_success.json",
+      "schema_definition": "PredictionResponse",
+      "sha256": "624df5b8f37cbfdd1b1948b71bd865f19d021992336c194055d6446bb8954a8a",
+      "source": "explicitly invented interface-development data"
+    },
+    "empty_network": {
+      "file": "empty_network.json",
+      "schema_definition": "AnalogueGraph",
+      "sha256": "9cb8cf9b4b504a81f1c4b967ba8570e3c5ca2c1f353ce10449947ab6a6abfd9f",
+      "source": "explicitly invented interface-development data"
+    },
+    "empty_prediction": {
+      "file": "empty_prediction.json",
+      "schema_definition": "PredictionResponse",
+      "sha256": "2832d417cee5590ab8a52791b8e4a8e9a706cac7cf1e8cf4be0ddc5c80610d41",
+      "source": "explicitly invented interface-development data"
+    },
+    "invalid_formula": {
+      "file": "invalid_formula.json",
+      "schema_definition": "PredictionResponse",
+      "sha256": "43d79d444faaaf523628b5b0a5ca0639de4f46977475517a739ae90cf8a08aab",
+      "source": "explicitly invented interface-development data"
+    },
+    "known_training": {
+      "file": "known_training.json",
+      "schema_definition": "PredictionResponse",
+      "sha256": "1c9405472eb6514ea0e10bed5efe0d7d62bd781e82a00973ee7e8bb8af77954c",
+      "source": "explicitly invented interface-development data"
+    },
+    "mixed_validity_batch": {
+      "file": "mixed_validity_batch.json",
+      "schema_definition": "PredictionResponse",
+      "sha256": "8f028cfecb982f2c79415e49dfd920c568ac9c69fcf0d601b69443fe4dc57656",
+      "source": "explicitly invented interface-development data"
+    },
+    "periodic_table": {
+      "file": "periodic_table.json",
+      "schema_definition": "PeriodicTableResponse",
+      "sha256": "3a6364c09e26ece2f95c2fbc0818f9166b3f716ed056b33ea7bbff9078616d40",
+      "source": "explicitly invented interface-development data"
+    },
+    "ranking_comparison": {
+      "file": "ranking_comparison.json",
+      "schema_definition": "ComparisonResponse",
+      "sha256": "76ed5255569039ce49c240b31d9fb9fd0e773af3dfc4a38626a1a72d69774b09",
+      "source": "explicitly invented interface-development data"
+    },
+    "structured_error": {
+      "file": "structured_error.json",
+      "schema_definition": "ErrorResponse",
+      "sha256": "6fd020506c2a2eb9cb03c5566cc344ffb3c9a3f762b11b8907ee26fd1e490659",
+      "source": "explicitly invented interface-development data"
+    },
+    "substitution_network": {
+      "file": "substitution_network.json",
+      "schema_definition": "AnalogueGraph",
+      "sha256": "6f780a0add98135c719a93cc9db03bad433dcc7a01024a575d6dd5b2807d971c",
+      "source": "explicitly invented interface-development data"
+    },
+    "unseen_element": {
+      "file": "unseen_element.json",
+      "schema_definition": "PredictionResponse",
+      "sha256": "3d50fdb9820cacb16c156f25d6e6e0f107f70868fe74764f19a093ff00ecd043",
+      "source": "explicitly invented interface-development data"
+    },
+    "unsupported_classifier_window": {
+      "file": "unsupported_classifier_window.json",
+      "schema_definition": "ErrorResponse",
+      "sha256": "90aff5b2de92bc6ed36e6af10c6b9b033892eacdc9e8505b05d2297b9101f153",
+      "source": "explicitly invented interface-development data"
+    },
+    "unsupported_tc_interval": {
+      "file": "unsupported_tc_interval.json",
+      "schema_definition": "PredictionResponse",
+      "sha256": "624df5b8f37cbfdd1b1948b71bd865f19d021992336c194055d6446bb8954a8a",
+      "source": "explicitly invented interface-development data"
+    },
+    "without_analogue": {
+      "file": "without_analogue.json",
+      "schema_definition": "PredictionResponse",
+      "sha256": "b1c9d93c812814b0edc9fdced76e26e2358627713630490cc2d5db8881fbe8c8",
+      "source": "explicitly invented interface-development data"
+    }
+  },
+  "never_default_live_fallback": true,
+  "schema_version": "1.0.0",
+  "warning": "Every payload is a synthetic interface state. Actual saved inference examples are separate ignored local outputs."
+}

@@ -4,7 +4,30 @@
 
 Can chemical knowledge improve the accuracy, generalisability and reliability of ML-guided materials discovery using reported experimental band-gap data? The project connects composition–property understanding, generalisation, chemical analogy and uncertainty-aware discovery. Applications follow the evidence.
 
-**Status: Milestone 6 complete; stop for independent scientific review before Milestone 7.** This is AI-assisted research software, not a peer-reviewed study. Protected results are committed before outcome evaluation. The separate superconductivity replication and report/specifications are complete; the production inference engine and interactive application remain future work.
+**Status: Milestone 7 complete; stop for independent review before researcher-led Milestone 8A design.** The scientific paper and supplementary information are typeset, and a versioned local inference engine runs actual frozen models on formula inputs. No production API, frontend, hosted application or final visual identity is implemented. This is AI-assisted research and software, not a peer-reviewed or prospective discovery claim.
+
+## Milestone 7 paper and local inference
+
+The [research paper](research/manuscript/BandGapAtlas_Research_Paper.pdf) and [supplementary information](research/manuscript/BandGapAtlas_Supplementary_Information.pdf) use audited saved evidence, eight separately prepared vector figure families and complete relevant numerical table views. Editable sources, verified references and source manifests are under [research/manuscript](research/manuscript/). The [claim audit](research/SCIENTIFIC_CLAIM_AUDIT.md) preserves primary inconclusive comparisons and scientific qualifications; the original M6 draft/plans are archived.
+
+The independent [inference package](inference/bandgap_engine/) exports 29 existing XGBoost models to a private native bundle with preserved preprocessing, references and calibration. It accepts genuine formulas, returns explicit errors/warnings and supports band-gap analogue correction, compatible intervals, deterministic screening/comparison, safe CSV, periodic/network data and a separate display PCA. Tc is conditional median-temperature regression within known-superconductor sampling; no detector, interval, analogue correction, classifier or discovery ranker is provided.
+
+Full prediction-only parity covers 921 band-gap and 3,033 Tc reference compositions, all enabled predictive capabilities, exact selected anchors, complete supported rankings and K10/20/50 identities. Ordinary inference loads no targets/experiment runners/pickle and fits no models. Raw data, references, serving bundles and genuine per-query examples remain local/ignored. Explicitly invented UI fixtures are separate from live inference, which has no fixture fallback.
+
+```bash
+make inference-bundle
+make inference ARGS='predict --formula ZnO --formula GaAs'
+make inference ARGS='predict --property critical_temperature_K --formula MgB2'
+make inference ARGS='rank --formula ZnO --formula GaAs --formula TiO2 --range 0.8 2.5 --budget 2'
+make inference-demo
+make inference-parity
+make verify-application-schema
+make inference-benchmark
+make manuscript
+make verify-milestone7
+```
+
+See the [checkpoint](research/MILESTONE_7_CHECKPOINT.md), [demonstration guide](research/INFERENCE_DEMO.md), [contract](research/INFERENCE_CONTRACT.md), [versioned JSON Schema/TypeScript](inference/schemas/), [explicit synthetic fixtures](inference/fixtures/v1/), [M8 handoff](research/MILESTONE_8_HANDOFF.md), [learning notes](research/MILESTONE_7_LEARNING.md) and [release assessment](research/RELEASE_READINESS.md). `make paper-setup` installs only the isolated PDF toolchain. Packaging requires existing private reference artifacts; a fully automatic M1–M6 clean-clone rebuild and independent-platform operation remain unverified. No public model/service permission is inferred from the MIT code licence.
 
 ## Milestone 6 cross-property findings
 
@@ -149,7 +172,7 @@ Restoration requires the historical M2/M4 models and M3 local development predic
 
 Data: [Zhuo, Mansouri Tehrani & Brgoch (2018)](https://doi.org/10.1021/acs.jpclett.8b00124), curated for [Dunn et al.'s Matbench (2020)](https://doi.org/10.1038/s41524-020-00406-3), retrieved through [Matminer](https://doi.org/10.1016/j.commatsci.2018.05.018). [Chen & Ye (2026)](https://doi.org/10.1016/j.commatsci.2026.115027) establishes closely related chemistry-shift evaluation; [Borg et al. (2023)](https://doi.org/10.1039/D2DD00113F) evaluates materials-discovery performance. These baselines are replication/extension. Strict analogy is a potential empirical contribution, with novelty unestablished. Exact attribution/access limits are in the verified bibliography and literature review.
 
-Original code/documentation use the [MIT licence](LICENSE). Dataset-specific redistribution rights remain unresolved; this software licence grants no rights to upstream data. Raw records, record-level derivatives and model files are excluded even from the authorised private GitHub push. Shared plots use aggregate bins (at least five records); metrics suppress errors for groups below ten records. No public release is authorised.
+Original code/documentation use the [MIT licence](LICENSE). UCI464 identifies its dataset as CC BY 4.0; unresolved upstream band-gap, source-chain, fitted-model and hosted-service rights remain. This software licence grants no rights to upstream data. Raw records, record-level derivatives and model files are excluded even from the authorised private GitHub push. Shared plots use aggregate bins (at least five records); metrics suppress errors for groups below ten records. No public release is authorised.
 
 Codex implemented the pipeline and drafted research explanations under the researcher's specification. Independent researcher review is required; no institutional supervision, affiliation endorsement or independently validated new-material discovery is claimed.
 

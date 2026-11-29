@@ -1,0 +1,108 @@
+{
+  "fixture_mode": "synthetic_fixture",
+  "not_scientific_evidence": true,
+  "payload": {
+    "engine_version": "1.0.0",
+    "mode": "synthetic_fixture",
+    "model_version": "synthetic-interface-v1",
+    "property_id": "critical_temperature_K",
+    "provenance": {
+      "canonicalisation": "synthetic fixture identity",
+      "dataset_doi": "synthetic; no scientific evidence",
+      "feature_signature_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licensing": "Invented development values, not source measurements.",
+      "model_version": "synthetic-interface-v1",
+      "research_freeze_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "scientific_status": "SYNTHETIC INTERFACE FIXTURE; NEVER SCIENTIFIC EVIDENCE",
+      "serving_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "training_identity_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "requested_outputs": [
+      "base",
+      "ensemble",
+      "error_scale",
+      "analogue",
+      "intervals",
+      "support",
+      "projection"
+    ],
+    "results": [
+      {
+        "analogue": null,
+        "atomic_fractions": {
+          "B": 0.6666666666666666,
+          "Mg": 0.3333333333333333
+        },
+        "canonical_id": "B:2/3|Mg:1/3",
+        "chemical_support": {
+          "eligible_anchor_count": 0,
+          "familiar_system": false,
+          "fraction_L1": 0.4,
+          "imputed_feature_indices": [],
+          "outside_training_feature_indices": [],
+          "outside_training_feature_names": [],
+          "robust_RMS": 0.2,
+          "unseen_elements": []
+        },
+        "chemical_system": "B-Mg",
+        "classifiers": null,
+        "error": null,
+        "identity_status": {
+          "cohorts": [],
+          "familiar_chemical_system": false,
+          "known_training": false,
+          "new_to_dataset": true,
+          "previously_evaluated": false,
+          "unseen_elements": []
+        },
+        "network": null,
+        "original_formula": "MgB2",
+        "point": {
+          "analogue_corrected": null,
+          "base": 42.0,
+          "ensemble_mean": 43.0,
+          "pure_strict": null
+        },
+        "projection": {
+          "coordinates": [
+            0.1,
+            -0.2
+          ],
+          "display_only": true,
+          "method": "synthetic display coordinates",
+          "not_a_reliability_score": true,
+          "projection_version": "synthetic-v1"
+        },
+        "row_index": 0,
+        "unavailable": {
+          "intervals": "No Tc calibration exists."
+        },
+        "uncertainty": {
+          "ensemble_members": null,
+          "ensemble_sd": 3.0,
+          "intervals": [],
+          "predicted_bin": 2,
+          "predicted_error_scale": 5.0
+        },
+        "user_id": "toy-0",
+        "warnings": [
+          {
+            "code": "synthetic_fixture",
+            "message": "Invented interface-development values; do not interpret scientifically."
+          }
+        ]
+      }
+    ],
+    "schema_version": "1.0.0",
+    "summary": {
+      "duplicate_valid_rows": 0,
+      "input_rows": 1,
+      "invalid_rows": 0,
+      "unique_valid_compositions": 1,
+      "valid_rows": 1
+    },
+    "target_estimand": "Synthetic interface state only",
+    "units": "K"
+  },
+  "schema_definition": "PredictionResponse"
+}

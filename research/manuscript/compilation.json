@@ -1,0 +1,114 @@
+{
+  "compiler_sha256": "947ca255ab41c71048c9ec578ac59bf34054de4c8ccecd0bc6b40c5ac71519fd",
+  "documents": [
+    {
+      "citation_keys": [
+        "zhuo2018",
+        "dunn2020",
+        "ward2016",
+        "ward2018",
+        "meredig2018",
+        "chen2026",
+        "yang2013",
+        "ramakrishnan2015",
+        "ling2017",
+        "geifman2019",
+        "angelopoulos2023",
+        "borg2023",
+        "hamidieh2018",
+        "stanev2018",
+        "sizochenko2021",
+        "jacobs2024",
+        "hamidieh2018data"
+      ],
+      "figure_placements": [
+        {
+          "height": 206.18307086614175,
+          "page": 3,
+          "path": "research/manuscript/figures/figure_01_chemical_generalisation.pdf",
+          "width": 471.27559055118115,
+          "x": 68.0,
+          "y": 376.506692913386
+        },
+        {
+          "height": 220.91043307086616,
+          "page": 4,
+          "path": "research/manuscript/figures/figure_02_chemical_analogy.pdf",
+          "width": 471.27559055118115,
+          "x": 68.0,
+          "y": 163.17933070866164
+        },
+        {
+          "height": 213.54675196850397,
+          "page": 5,
+          "path": "research/manuscript/figures/figure_03_conditional_selection.pdf",
+          "width": 471.27559055118115,
+          "x": 68.0,
+          "y": 291.1430118110238
+        },
+        {
+          "height": 220.91043307086616,
+          "page": 6,
+          "path": "research/manuscript/figures/figure_04_conformal_coverage.pdf",
+          "width": 471.27559055118115,
+          "x": 68.0,
+          "y": 375.9793307086617
+        },
+        {
+          "height": 220.91043307086616,
+          "page": 7,
+          "path": "research/manuscript/figures/figure_05_experimental_prioritisation.pdf",
+          "width": 471.27559055118115,
+          "x": 68.0,
+          "y": 503.37933070866154
+        },
+        {
+          "height": 213.54675196850397,
+          "page": 8,
+          "path": "research/manuscript/figures/figure_06_cross_property_accuracy.pdf",
+          "width": 471.27559055118115,
+          "x": 68.0,
+          "y": 560.3430118110238
+        },
+        {
+          "height": 220.91043307086616,
+          "page": 8,
+          "path": "research/manuscript/figures/figure_07_cross_property_reliability.pdf",
+          "width": 471.27559055118115,
+          "x": 68.0,
+          "y": 197.63257874015758
+        },
+        {
+          "height": 220.91043307086616,
+          "page": 9,
+          "path": "research/manuscript/figures/figure_08_primary_and_conditional_selection.pdf",
+          "width": 471.27559055118115,
+          "x": 68.0,
+          "y": 439.5793307086616
+        }
+      ],
+      "pages": 13,
+      "pdf": "output/pdf/BandGapAtlas_Research_Paper.pdf",
+      "pdf_sha256": "10f1bbfb02694125e140b89a380a29261ed6e5dc91da19bcc7cdb96fd19ecdb5",
+      "source": "research/manuscript/main.md",
+      "word_count_excluding_references": 4085
+    },
+    {
+      "citation_keys": [
+        "hamidieh2018",
+        "hamidieh2018data",
+        "sizochenko2021",
+        "angelopoulos2023"
+      ],
+      "figure_placements": [],
+      "pages": 23,
+      "pdf": "output/pdf/BandGapAtlas_Supplementary_Information.pdf",
+      "pdf_sha256": "46907580e9fe1a0a89aae394ed38f87239fb0740f72fd95fb25e8019258cc13b",
+      "source": "research/manuscript/supplementary.md",
+      "word_count_excluding_references": 2080
+    }
+  ],
+  "toolchain": "ReportLab paragraphs/tables + embedded STIX fonts + pypdf vector overlays; PyMuPDF render/extraction QA",
+  "toolchain_lock_sha256": "7f50335a520ecca83915a3c54fa4c4f023fa5aa72f885b14d310605315027626",
+  "vector_figures_preserved": true
+}

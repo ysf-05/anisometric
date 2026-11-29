@@ -1,0 +1,51 @@
+{
+  "fixture_mode": "synthetic_fixture",
+  "not_scientific_evidence": true,
+  "payload": {
+    "display_only": true,
+    "mode": "synthetic_fixture",
+    "model_version": "synthetic-interface-v1",
+    "points": [
+      {
+        "analogue": {
+          "alpha": 0.5,
+          "anchor_value_policy": "invented synthetic values only",
+          "applied_point_change": 0.0,
+          "disabled_for_known_training": false,
+          "eligible_count": 0,
+          "experimental_anchor_values_exposed": false,
+          "fallback": true,
+          "relationship": "synthetic single-substitution example",
+          "residual_contribution": 0.0,
+          "selected_anchor": null
+        },
+        "base_prediction": 1.25,
+        "canonical_id": "O:1/2|Zn:1/2",
+        "chemical_system": "O-Zn",
+        "coordinates": [
+          0.1,
+          -0.2
+        ],
+        "ensemble_sd": 0.2,
+        "selection_status": null,
+        "user_id": "toy-0"
+      }
+    ],
+    "property_id": "experimental_bandgap_eV",
+    "provenance": {
+      "canonicalisation": "synthetic fixture identity",
+      "dataset_doi": "synthetic; no scientific evidence",
+      "feature_signature_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licensing": "Invented development values, not source measurements.",
+      "model_version": "synthetic-interface-v1",
+      "research_freeze_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "scientific_status": "SYNTHETIC INTERFACE FIXTURE; NEVER SCIENTIFIC EVIDENCE",
+      "serving_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "training_identity_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "schema_version": "1.0.0",
+    "units": "eV",
+    "warning": "Training-fitted display projection; two-dimensional proximity is not a confidence score."
+  },
+  "schema_definition": "ProjectionResponse"
+}

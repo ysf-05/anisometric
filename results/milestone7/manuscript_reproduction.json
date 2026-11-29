@@ -1,0 +1,9 @@
+{
+  "PDF_sha256": {
+    "output/pdf/BandGapAtlas_Research_Paper.pdf": "10f1bbfb02694125e140b89a380a29261ed6e5dc91da19bcc7cdb96fd19ecdb5",
+    "output/pdf/BandGapAtlas_Supplementary_Information.pdf": "46907580e9fe1a0a89aae394ed38f87239fb0740f72fd95fb25e8019258cc13b"
+  },
+  "passed": true,
+  "repeat_compilation_byte_identical": true,
+  "same_environment": true
+}

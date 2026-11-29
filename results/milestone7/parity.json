@@ -1,0 +1,73 @@
+{
+  "bundle_manifest_sha256": "4555d86e8366a14b826956133f400b90da9452f5057ecc9bb9e01b356cc40f25",
+  "classifier_CSV_tolerance": 1e-07,
+  "engine_code_sha256": {
+    "__init__.py": "802d6a2377e56abcf711b50fada6f3b9fede488b59d324322062acd79ad7062a",
+    "__main__.py": "90669f839bbb1788c2c861b828bda4c7ee00a3995e2b0b65ecf65c026fedc84e",
+    "artifacts.py": "231d6ad824176b67864f9b67dd569d56b3d8a6c80dad3de109ec4c736c33c60e",
+    "engine.py": "71237a6eafd8d41ef046e3bd9f717ee0bb76d63ba430544c344bc2e8a77442bf",
+    "fixtures.py": "6d5f95180018e6ba39039274744f1c6cd4a6ca3744db62f369ad596f88a848d2",
+    "formulas.py": "7d32fd628d8534156ad0e588cac918c24ba60cf714ebcf1adac5f777df460dbb",
+    "io.py": "56ec72a03963ab2f48c284b2ff8952f0e31df260ef509a41c8d99f165fd13008",
+    "ranking.py": "cd145893c8caefc18e5e4909af6a8c1c2687932054a5a0bc420d3c8c75749f7c",
+    "schemas.py": "5127a92b0f761a80b6d70ebbe52f6d408e507892c1168eb6dbdb6154256b7922",
+    "service.py": "9be5ea5e152df68170752a146d211ad6f571323b32310e1f176f4d9bfbd4164a",
+    "support.py": "e51c3e2a80fab3038941a58a802cd2357974fb9425f1cf527e03abc74a001a36",
+    "visualisation.py": "161a63cd6de0437a7695337fbd4231953b146234637c00db4975bb45a385e35e"
+  },
+  "native_classifier_scores_exact_to_trusted_original": true,
+  "other_rtol_atol": 1e-12,
+  "passed": true,
+  "properties": {
+    "critical_temperature_K": {
+      "all_enabled_frozen_capabilities_passed": true,
+      "anchors_complete_rankings_and_K10_K20_K50_exact": false,
+      "compositions": 3033,
+      "maximum_absolute_differences": {
+        "base": 0.0,
+        "ensemble_sd": 0.0,
+        "error_scale": 0.0,
+        "fraction_distance": 0.0,
+        "members": 0.0,
+        "robust_distance": 0.0
+      },
+      "single_batch_parity_verified": true
+    },
+    "experimental_bandgap_eV": {
+      "all_enabled_frozen_capabilities_passed": true,
+      "anchors_complete_rankings_and_K10_K20_K50_exact": true,
+      "compositions": 921,
+      "maximum_absolute_differences": {
+        "base": 0.0,
+        "classifier_broad": 2.9779815724495506e-08,
+        "classifier_narrow": 2.961349487851095e-08,
+        "classifier_primary": 2.9726409889185845e-08,
+        "ensemble_sd": 0.0,
+        "error_scale": 0.0,
+        "fraction_distance": 0.0,
+        "members": 0.0,
+        "pure_strict": 0.0,
+        "robust_distance": 0.0,
+        "secondary_adaptive_base_0.8_lower": 0.0,
+        "secondary_adaptive_base_0.8_upper": 0.0,
+        "secondary_adaptive_base_0.95_lower": 0.0,
+        "secondary_adaptive_base_0.95_upper": 0.0,
+        "secondary_adaptive_base_0.9_lower": 0.0,
+        "secondary_adaptive_base_0.9_upper": 0.0,
+        "standard_base_0.8_lower": 0.0,
+        "standard_base_0.8_upper": 0.0,
+        "standard_base_0.95_lower": 0.0,
+        "standard_base_0.95_upper": 0.0,
+        "standard_base_0.9_lower": 2.220446049250313e-16,
+        "standard_base_0.9_upper": 2.220446049250313e-16,
+        "strict_corrected": 8.881784197001252e-16
+      },
+      "single_batch_parity_verified": true
+    }
+  },
+  "protected_outcomes_loaded": false,
+  "ranking_identity_tolerance": "exact; no tolerance for anchors, order or selected identities",
+  "scientific_evaluation_repeated": false,
+  "script_sha256": "8c7c71caad2789d465c8840e75d80570a447dacb830c6e05708c8a4fcc000b7d",
+  "target_CSV_loaders_pickle_and_fit_methods_blocked": true
+}

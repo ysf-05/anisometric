@@ -3,7 +3,7 @@
 ## Scope and milestones
 - Working title: BandGapAtlas: Chemistry-Aware Machine Learning for Reliable Materials Property Prediction and Discovery.
 - Investigate chemistry, generalisability, chemical analogy and uncertainty using reported experimental band gaps; let evidence determine applications.
-- Current scope: Milestone 5 independently reviewed and approved; implement Milestone 6 under research/protocol_milestone6.md. Preserve immutable band-gap science. Use the separate superconductivity namespace and freeze its protocol/models/rankings before separate protected evaluation. Complete report/platform/inference/release specifications without production implementation. Stop for independent review before Milestone 7.
+- Current scope: Milestone 6 reviewed and approved; implement Milestone 7 paper/SI and local inference foundation in inference/bandgap_engine. Preserve all frozen research source, configurations, results, protocols and checkpoints. No retraining, new dataset, production API, frontend, external candidates or public release. Stop for independent review before Milestone 8.
 - Use the common fold-0 chemical-system calibration/test lockbox and the amended development regimes in configs/baselines.json. Other outer folds are descriptive only; do not pool development tuning over them.
 - Essential later work: baselines, grouped generalisation, ablation, analogy, conformal uncertainty, retrospective screening, report. Extensions require scientific feasibility.
 
@@ -24,4 +24,4 @@
 - Keep tests focused on scientific integrity, schema, identity, splits and pair eligibility. Do not suppress errors.
 - Record environment, configuration, checksums, code revision and output hashes in manifests. Derived data is regenerable; do not commit raw records or record-level derivatives before redistribution terms are resolved.
 - Maintain `research/protocol.md`, `DECISIONS.md`, `RESEARCH_LOG.md`, `limitations.md` and the verified bibliography.
-- No paid services, global installs, public publication or destructive changes without authorisation. The Milestone 2–6 requests authorise a validated local commit and push of code, documentation and permitted aggregate outputs to the existing private origin; raw/record-level derivatives remain excluded. Do not invent a Git identity.
+- No paid services, global installs, public publication or destructive changes without authorisation. The Milestone 2–7 requests authorise a validated local commit and push of code, documentation and permitted aggregate outputs to the existing private origin; raw/record-level derivatives remain excluded. Do not invent a Git identity.

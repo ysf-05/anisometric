@@ -1,0 +1,128 @@
+{
+  "fixture_mode": "synthetic_fixture",
+  "not_scientific_evidence": true,
+  "payload": {
+    "achieved_unique_budget": 1,
+    "candidate_compositions": 1,
+    "candidate_pool_sha256": "9582dec58c7ed8706753304cd17e5b5748c538512c01c54606f031cabc9ab9f8",
+    "historically_evaluated_budgets": [
+      10,
+      20,
+      50
+    ],
+    "inclusive_window": true,
+    "input_mapping": [
+      {
+        "canonical_id": "O:1/2|Zn:1/2",
+        "error": null,
+        "row_index": 0,
+        "user_id": "toy-0"
+      }
+    ],
+    "input_summary": {
+      "duplicate_valid_rows": 0,
+      "input_rows": 1,
+      "invalid_rows": 0,
+      "unique_valid_compositions": 1,
+      "valid_rows": 1
+    },
+    "invalid_rows": [],
+    "lambda": 2.0,
+    "mode": "synthetic_fixture",
+    "model_version": "synthetic-interface-v1",
+    "pool_diversity": {
+      "chemical_systems": 1,
+      "compositions": 1,
+      "elements": [
+        "O",
+        "Zn"
+      ],
+      "mean_pairwise_fraction_L1": null
+    },
+    "property_id": "experimental_bandgap_eV",
+    "provenance": {
+      "canonicalisation": "synthetic fixture identity",
+      "dataset_doi": "synthetic; no scientific evidence",
+      "feature_signature_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licensing": "Invented development values, not source measurements.",
+      "model_version": "synthetic-interface-v1",
+      "research_freeze_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "scientific_status": "SYNTHETIC INTERFACE FIXTURE; NEVER SCIENTIFIC EVIDENCE",
+      "serving_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "training_identity_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "rankings": [
+      {
+        "analogue": {
+          "alpha": 0.5,
+          "anchor_value_policy": "invented synthetic values only",
+          "applied_point_change": 0.0,
+          "disabled_for_known_training": false,
+          "eligible_count": 0,
+          "experimental_anchor_values_exposed": false,
+          "fallback": true,
+          "relationship": "synthetic single-substitution example",
+          "residual_contribution": 0.0,
+          "selected_anchor": null
+        },
+        "atomic_fractions": {
+          "O": 0.5,
+          "Zn": 0.5
+        },
+        "base_prediction": 1.25,
+        "canonical_id": "O:1/2|Zn:1/2",
+        "chemical_system": "O-Zn",
+        "ensemble_sd": 0.2,
+        "formula": "ZnO",
+        "identity_status": {
+          "cohorts": [],
+          "familiar_chemical_system": false,
+          "known_training": false,
+          "new_to_dataset": true,
+          "previously_evaluated": false,
+          "unseen_elements": []
+        },
+        "prediction": 1.25,
+        "rank": 1,
+        "score": 0.7999999999999999,
+        "score_components": {
+          "classifier_score": null,
+          "dispersion_penalty": 0.4,
+          "midpoint_distance": 0.3999999999999999,
+          "random_order": null
+        },
+        "selected": true,
+        "user_id": "toy-0",
+        "warnings": [
+          {
+            "code": "synthetic_fixture",
+            "message": "Invented interface-development values; do not interpret scientifically."
+          }
+        ]
+      }
+    ],
+    "requested_budget": 20,
+    "schema_version": "1.0.0",
+    "scientific_status": "evaluated_rule_new_pool_without_performance_guarantee",
+    "score_units": "eV",
+    "seed": null,
+    "selected_diversity": {
+      "chemical_systems": 1,
+      "compositions": 1,
+      "elements": [
+        "O",
+        "Zn"
+      ],
+      "mean_pairwise_fraction_L1": null
+    },
+    "strategy": "ensemble_penalty",
+    "target_range": [
+      0.8,
+      2.5
+    ],
+    "units": "eV",
+    "warning": "No success probability, synthesizability or inherited precision@K is established for this user-supplied pool.",
+    "window_id": "primary"
+  },
+  "schema_definition": "RankingResponse"
+}
