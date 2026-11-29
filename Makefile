@@ -68,3 +68,38 @@ analyse-milestone3:
 	$(PYTHON) scripts/analyse_milestone3.py
 
 reproduce-milestone3: milestone3-smoke milestone3 verify-milestone3 analyse-milestone3 milestone3-figures
+
+.PHONY: milestone4-smoke milestone4 verify-milestone4 reconstruct-inputs
+milestone4-smoke:
+	$(PYTHON) -m bandgap_atlas.milestone4 smoke
+
+milestone4:
+	$(PYTHON) -m bandgap_atlas.milestone4 run
+
+verify-milestone4:
+	$(PYTHON) -m bandgap_atlas.milestone4 verify
+
+reconstruct-inputs:
+	$(PYTHON) -c 'from pathlib import Path; from bandgap_atlas.reconstruction import reconstruct; print(reconstruct(Path.cwd()))'
+
+.PHONY: verify-reconstruction
+verify-reconstruction:
+	$(PYTHON) scripts/verify_input_reconstruction.py
+
+.PHONY: milestone4-freeze milestone4-calibrate milestone4-figures
+milestone4-freeze:
+	$(PYTHON) -m bandgap_atlas.m4_calibration freeze
+
+milestone4-calibrate:
+	$(PYTHON) -m bandgap_atlas.m4_calibration calibrate
+
+milestone4-figures:
+	$(PYTHON) -m bandgap_atlas.milestone4_figures
+
+.PHONY: repeat-milestone4
+repeat-milestone4:
+	$(PYTHON) scripts/verify_milestone4_reproduction.py
+
+.PHONY: restore-milestone4
+restore-milestone4:
+	$(PYTHON) scripts/restore_milestone4_local.py

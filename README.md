@@ -1,12 +1,22 @@
 # BandGapAtlas
 
-**Chemistry-Aware Machine Learning for Reliable Materials Property Prediction and Discovery**
+**Learning Beyond Familiar Chemistry: Generalisation, Chemical Analogy and Predictive Reliability in Materials Informatics**
 
 Can chemical knowledge improve the accuracy, generalisability and reliability of ML-guided materials discovery using reported experimental band-gap data? The project connects composition–property understanding, generalisation, chemical analogy and uncertainty-aware discovery. Applications follow the evidence.
 
-**Status: Milestone 3 — controlled chemistry experiments complete; independent scientific review required before Milestone 4.** This is AI-assisted research software, not a peer-reviewed study. No final test evaluation, analogue correction, conformal calibration or retrospective screening has been run.
+**Status: Milestone 4 complete; independent scientific review required before Milestone 5.** This is AI-assisted research software, not a peer-reviewed study. Reserved calibration constructed frozen constant-scale quantiles only. No protected test prediction, empirical test coverage or retrospective screening has been run.
 
-## Milestone 3 development findings
+## Milestone 4 development findings
+
+Strict-analogue OOF residual correction lowers eligible composition-balanced MAE from **0.4415 to 0.4099 eV** (random) and **0.4281 to 0.3922 eV** (grouped), using selected strengths 0.25/0.5. Full-pool gains are only **1.35%/1.58%** because strict coverage is about 21%. **Paired system and graph intervals include zero:** these selected-development gains are inconclusive. Pure strict analogues beat metric-matched generic single neighbours, but neither beats conventional XGBoost. Generic residual correction selects α=0 in both workflows.
+
+Ensemble dispersion ranks base-model errors much better than chemical distance: Spearman **0.766/0.785**, versus nearest-fraction distance **−0.200/−0.282**. Retaining the lowest-dispersion half gives MAE **0.121/0.135 eV**. Predicted gap alone is a strong simpler control; within-bin diagnostics show additional ensemble ordering. Ensemble mean point MAE nevertheless worsens. Adaptive intervals are narrower, but both candidates fail the predeclared acceptance rule; **constant-width conformal remains selected**. Delta learning is deferred because fixed OOF fitting populations fail pair-support gates.
+
+See the [Milestone 4 checkpoint](research/MILESTONE_4_CHECKPOINT.md), [learning notes](research/MILESTONE_4_LEARNING.md), [supplementary protocol](research/protocol_milestone4.md) and [frozen method specification](results/milestone4/final_method_freeze.json). All comparisons are exploratory development evidence. Reserved calibration uses 754 records / 753 unique compositions only to construct quantiles after the method freeze; it supplies no independent coverage result.
+
+![Uncertainty risk–coverage comparison](results/milestone4/figures/P_risk_coverage.png)
+
+## Historical Milestone 3 development findings
 
 On **174 identical development records (173 compositions / 136 systems)**, removing same-system training support increases XGBoost/Magpie-safe MAE from **0.425 to 0.522 eV**, a **0.097 eV** increase (95% paired system-block interval **0.033–0.164 eV**). Three composition-count-matched controls preserving that support give **0.425–0.442 eV**. Remaining training-distribution differences limit causal interpretation.
 
@@ -80,9 +90,21 @@ The baseline verifier repeats fits and checks predictions within 1e-12 tolerance
 - `research/`: protocol, bibliography/access notes, decisions, limitations, learning notes and milestone checkpoints.
 - `results/`: permitted aggregate summaries/manifests/figures; raw, cache, roles, models and predictions remain local/ignored.
 
-M3 ran 127 fixed-parameter fits; a complete rerun reproduced all 22,432 prediction rows exactly on this machine. Full source/configuration/partition hashes and runtime evidence are in `results/milestone3/manifest.json` and `reproducibility.json`. The M2 protocol, baseline configuration, freeze and historical aggregates remain unchanged by hash. A post-fit sharing check extended small-population suppression to every risk field; its provenance is recorded separately without replacing fitted results. The composite M3 target uses existing validated M2 inputs. A clean clone lacks ignored data/features/roles/predictions. The historical `make reproduce` regenerates them but also replaces runtime-bearing historical manifests; these must be independently reconciled with archived frozen evidence before M3, whose changed-input guard deliberately rejects drift. Fresh-clone reconstruction without changing historical manifests is not automated here. Do not rerun M2 merely to execute M3 in this existing validated workspace.
+M3 ran 127 fixed-parameter fits; a complete rerun reproduced all 22,432 prediction rows exactly on this machine. Full source/configuration/partition hashes and runtime evidence are in `results/milestone3/manifest.json` and `reproducibility.json`. The M2 protocol, baseline configuration, freeze and historical aggregates remain unchanged by hash. A post-fit sharing check extended small-population suppression to every risk field; its provenance is recorded separately without replacing fitted results. The composite M3 target uses existing validated M2 inputs. Milestone 4 addresses fresh-checkout reconstruction through isolated scratch fits and exact identity checks, preserving all archived manifests:
 
-After independent review, evaluate strict analogue prediction against conventional ML and generic neighbours on identical eligible queries, with explicit fallbacks. Any residual correction needs grouped training-only OOF residuals and dependence checks; delta learning remains conditional. Do not assume that distance-adaptive uncertainty will improve reliability. Conformal calibration, retrospective screening, another dataset and applications remain later work. Stop before Milestone 4.
+```bash
+make setup               # when the pinned environment/runtime is not already present
+make reconstruct-inputs  # reconstruct ignored raw/features/roles/M2 outputs, preserving historical evidence
+make restore-milestone4  # isolated M4 refit if needed; verify frozen artifact bytes before copying missing local files
+make verify-milestone4   # metrics, lineage, output hashes and historical preservation
+make milestone4-calibrate # optional deterministic reconstruction of reserved calibration scores under the existing freeze
+```
+
+A fresh same-machine data destination rebuilt 71 ignored inputs and historical predictions without changing archived evidence; the M4 repeat matched all 79 frozen local artifacts byte-for-byte. Reconstruction refuses changed inputs or artifacts instead of bypassing a freeze. Independent-platform reproduction remains unverified. Run isolated `make repeat-milestone4` for numerical reruns; do not overwrite the frozen M4 experiment in place. Reserved calibration replay verifies identical quantiles/provenance and never evaluates self-coverage.
+
+During unfrozen development the implemented targets are `make milestone4-smoke`, `make milestone4`, `make verify-milestone4`, `make milestone4-figures`, then `make milestone4-freeze` and `make milestone4-calibrate` only after development selection is complete. `make repeat-milestone4` writes into ignored storage and does not use reserved labels. All M4 settings, OOF/ensemble lineage, actual timings, repeated outputs and calibration provenance are documented in its checkpoint/manifests.
+
+After independent review, freeze Milestone 5's confirmatory evaluation and direct-classifier/screening procedures using permitted development data only. Compare point methods on identical eligible/full test populations and evaluate frozen constant-scale intervals independently. Preserve inclusive windows 0.8–2.5, 1–2 and 0.5–3 eV and unique budgets 10/20/50. Ranking precedes hidden outcomes; conflicts yield hit bounds without candidate replacement. No second dataset, protected screening or external materials discovery is authorised by M4.
 
 ## Sources, rights and contribution boundary
 

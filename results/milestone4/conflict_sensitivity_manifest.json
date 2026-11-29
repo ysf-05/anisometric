@@ -1,0 +1,9 @@
+{
+  "analysis": "predetermined common strict-eligible queries; primary strengths unchanged",
+  "new_fits": 0,
+  "output_sha256": "0a86f4ad033c5f555fae55b36ba0c765b76f9b849ebcbfb0730e2cc7d22c5445",
+  "reserved_calibration_used": false,
+  "script_sha256": "77b5d23f2aa1adb64d97c951bf8fcfd41a4ac55a1ff795db0f6fe899075d627c",
+  "selection_performed": false,
+  "source_predictions_sha256": "c0d4856c47232889fd07a1ce1ad9163abafd43bcf3f851cbce6a9f3c0d931f4d"
+}

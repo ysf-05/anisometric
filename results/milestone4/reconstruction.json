@@ -1,0 +1,12 @@
+{
+  "copied_ignored_files": 71,
+  "empty_destination_rebuilt": true,
+  "features_byte_identical": true,
+  "historical_predictions_numerically_reproduced": true,
+  "reconstruction_code_sha256": "aa5e69c89495905c3612218f0a501ecf0baf35e9cad5b25e1d888807bfbe8bc8",
+  "roles_byte_identical": true,
+  "runtime_seconds": 107.72197533299959,
+  "scope": "same-machine fresh data destination with archived metadata; no independent-environment claim",
+  "script_sha256": "1bf46b546efd4a9fca864433c0267d65957504d22e3e6daef016df52cf27cef8",
+  "tracked_historical_bytes_preserved": true
+}

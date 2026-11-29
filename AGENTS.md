@@ -3,7 +3,7 @@
 ## Scope and milestones
 - Working title: BandGapAtlas: Chemistry-Aware Machine Learning for Reliable Materials Property Prediction and Discovery.
 - Investigate chemistry, generalisability, chemical analogy and uncertainty using reported experimental band gaps; let evidence determine applications.
-- Current scope: Milestone 2 independently reviewed and approved; implement Milestone 3 under research/protocol_milestone3.md. Preserve historical freezes/results. Stop for independent review before Milestone 4. No residual correction, delta learning, conformal or screening experiments.
+- Current scope: Milestone 3 independently reviewed and approved; implement Milestone 4 under research/protocol_milestone4.md. Preserve historical freezes/results. Reserve final test evaluation and retrospective screening for Milestone 5 after independent review. Reserved calibration use only after the M4 method freeze.
 - Use the common fold-0 chemical-system calibration/test lockbox and the amended development regimes in configs/baselines.json. Other outer folds are descriptive only; do not pool development tuning over them.
 - Essential later work: baselines, grouped generalisation, ablation, analogy, conformal uncertainty, retrospective screening, report. Extensions require scientific feasibility.
 
@@ -24,4 +24,4 @@
 - Keep tests focused on scientific integrity, schema, identity, splits and pair eligibility. Do not suppress errors.
 - Record environment, configuration, checksums, code revision and output hashes in manifests. Derived data is regenerable; do not commit raw records or record-level derivatives before redistribution terms are resolved.
 - Maintain `research/protocol.md`, `DECISIONS.md`, `RESEARCH_LOG.md`, `limitations.md` and the verified bibliography.
-- No paid services, global installs, public publication or destructive changes without authorisation. The Milestone 2 and Milestone 3 requests authorise a validated local commit and push of code, documentation and permitted aggregate outputs to the existing private origin; raw/record-level derivatives remain excluded. Do not invent a Git identity.
+- No paid services, global installs, public publication or destructive changes without authorisation. The Milestone 2–4 requests authorise a validated local commit and push of code, documentation and permitted aggregate outputs to the existing private origin; raw/record-level derivatives remain excluded. Do not invent a Git identity.

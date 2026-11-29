@@ -1,0 +1,13 @@
+{
+  "all_development_aggregates_reproduced": true,
+  "maximum_prediction_difference_eV": 0.0,
+  "oof_anchors_ensemble_scales_intervals_reproduced": true,
+  "prediction_rows": 28872,
+  "repeat_runtime_seconds": 106.23111729200036,
+  "reserved_calibration_labels_used": false,
+  "same_selected_corrections_and_uncertainty": true,
+  "script_sha256": "0703b3a4159ba6784c320fc2b3e9fb420a4eaf39da582df2458c599d69bb124c",
+  "source_manifest_sha256": "5e109033ce75196053f87238394f368ee7991e0ff889d74cadbe106dbedcdadd",
+  "test_labels_used": false,
+  "tolerance": 1e-12
+}
