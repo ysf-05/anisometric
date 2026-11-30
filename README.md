@@ -4,7 +4,21 @@
 
 Can chemical knowledge improve the accuracy, generalisability and reliability of ML-guided materials discovery using reported experimental band-gap data? The project connects composition–property understanding, generalisation, chemical analogy and uncertainty-aware discovery. Applications follow the evidence.
 
-**Status: Milestone 7 complete; stop for independent review before researcher-led Milestone 8A design.** The scientific paper and supplementary information are typeset, and a versioned local inference engine runs actual frozen models on formula inputs. No production API, frontend, hosted application or final visual identity is implemented. This is AI-assisted research and software, not a peer-reviewed or prospective discovery claim.
+**Status: Milestone 8A local Anisometric design prototype prepared for researcher review.** Milestones 1–7 science and the inference engine remain unchanged. The new frontend uses explicitly synthetic per-material previews and separately verified aggregate research evidence. No live inference transport, production API, public hosting or final default appearance is implemented. This is AI-assisted research/software, not a peer-reviewed or prospective discovery claim.
+
+## Anisometric — local design preview
+
+The application-facing identity is **Anisometric**, built on the BandGapAtlas framework. The repository, Python packages, frozen model identifiers and manuscript title retain their original names. One cohesive prototype supports formula-first investigation, material analysis, candidate-screening scenarios, linked chemical-space/periodic/substitution views, a session shortlist and the research evidence.
+
+```bash
+cd apps/anisometric
+npm ci
+npm run dev
+```
+
+Open **http://127.0.0.1:5173/**. Compare light/dark with the appearance button and provisional forest/blue/violet accents in the small design-control panel. Try ZnO or GaAs for a saved band-gap preview, or select critical temperature and enter MgB2. Unsupported formulas receive no invented prediction. All displayed per-material numbers/ranks are design fixtures; live ScientificService integration belongs to M8B after review.
+
+See [local setup and review walkthrough](apps/anisometric/README.md), [provisional design system](apps/anisometric/DESIGN_SYSTEM.md), [creative direction](research/DESIGN_CONCEPTS.md) and [M8A checkpoint](research/MILESTONE_8A_CHECKPOINT.md). No final appearance or public-release permission follows automatically.
 
 ## Milestone 7 paper and local inference
 

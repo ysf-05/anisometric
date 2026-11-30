@@ -1,0 +1,18 @@
+{
+  "no_restricted_inputs": true,
+  "output_sha256": {
+    "evidence.json": "21af581c96dbec1c85ef6cbe7722319c6201c00abdc850ba63b7b146c6d00eff",
+    "fixtures.json": "31553ef96c40d6ca52a1f78d18e7bac3569593730ad78359363bdbcc1c77b7e4"
+  },
+  "script_sha256": "7359653020dcc71e713b50fda6c81c95dfb42371fbb19c8c653c319709ad8726",
+  "source_sha256": {
+    "inference/fixtures/v1/analogue_eligible.json": "026aa8ebdd65158408f08c429fcb2d1ffff4ef5274c6e44e03741e5f7d6697fa",
+    "inference/fixtures/v1/candidate_ranking.json": "7a0765dcb7a423b193ab6e6bea89e5c74a3684bfb8945974dc6780935574e462",
+    "inference/fixtures/v1/conditional_tc_success.json": "624df5b8f37cbfdd1b1948b71bd865f19d021992336c194055d6446bb8954a8a",
+    "inference/fixtures/v1/periodic_table.json": "3a6364c09e26ece2f95c2fbc0818f9166b3f716ed056b33ea7bbff9078616d40",
+    "inference/fixtures/v1/substitution_network.json": "6f780a0add98135c719a93cc9db03bad433dcc7a01024a575d6dd5b2807d971c",
+    "inference/fixtures/v1/without_analogue.json": "b1c9d93c812814b0edc9fdced76e26e2358627713630490cc2d5db8881fbe8c8",
+    "results/milestone7/claim_values.json": "6ad570521379146189110fe009e35b09d0b8400e8a4be0b5059d49e6953647f0"
+  },
+  "synthetic_values_are_invented": true
+}

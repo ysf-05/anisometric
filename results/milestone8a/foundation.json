@@ -1,0 +1,21 @@
+{
+  "all_serving_bundle_file_hashes_unchanged": 33,
+  "historical_test_receipt_count": 137,
+  "native_models": 29,
+  "original_synthetic_envelopes": 19,
+  "paper_supplement_pages": [
+    13,
+    23
+  ],
+  "passed": true,
+  "schema_definitions": 32,
+  "separate_property_protected_compositions": 3954,
+  "source_receipt_sha256": {
+    "inference/fixtures/v1/manifest.json": "c2b2f2bf85a50be52c1c3aa97c092cc820bc4eb35c3179c2a4ab661880553bfd",
+    "inference/schemas/v1.0.0.json": "b3a93519280f57f5dc66394a6ebec9729bd87882e6b82c9249010fd3752f9c12",
+    "results/milestone7/bundle_receipt.json": "feca94be2cc95189d8dd07af9c0e9acf1d8fd79da19b41176730d38694d3bb77",
+    "results/milestone7/manuscript_validation.json": "518c3f25a45b9079a910a77c42f3ee98ba5959a89dfaf3c9922cb02afb8a9d94",
+    "results/milestone7/tests.json": "ff87a78179cfb0e141ad5d3cb853199122509b7bcc33c7157cf797c40da3df2f"
+  },
+  "source_records": 25867
+}

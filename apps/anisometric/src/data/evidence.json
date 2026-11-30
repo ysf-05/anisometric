@@ -1,0 +1,411 @@
+{
+  "M7": {
+    "models": 29,
+    "pages": [
+      13,
+      23
+    ],
+    "schema_definitions": 32,
+    "tests": 137
+  },
+  "claims": {
+    "bg_base": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Conditional on the frozen fit and evaluated population.",
+      "selector": {
+        "column": "mae_eV",
+        "filters": {
+          "method": "base_xgboost",
+          "regime": "chemical_system",
+          "subgroup": "all",
+          "weighting": "composition"
+        }
+      },
+      "source": "results/milestone5/metrics.csv",
+      "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
+      "status": "protected_primary",
+      "value": 0.47569670681077386,
+      "wording_supported": true
+    },
+    "bg_classifier_systems": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Known reported-label retrospective pool; no novel-material discovery or new-pool precision guarantee.",
+      "selector": {
+        "column": "selected_systems",
+        "filters": {
+          "budget": 20,
+          "method": "classifier",
+          "regime": "chemical_system",
+          "window": "primary"
+        }
+      },
+      "source": "results/milestone5/screening.csv",
+      "source_sha256": "56abd6e81e9c8bca0233f6ca8a7fe33df1298016bd772ef78a12a8e3b2292181",
+      "status": "protected_primary",
+      "value": 20.0,
+      "wording_supported": true
+    },
+    "bg_coverage_pct": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Marginal coverage does not imply conditional/individual guarantees; adaptive rejection unchanged.",
+      "selector": {
+        "column": "composition_coverage",
+        "filters": {
+          "level": 0.9,
+          "measure": "constant_scale",
+          "regime": "chemical_system",
+          "subgroup": "all"
+        }
+      },
+      "source": "results/milestone5/conformal.csv",
+      "source_sha256": "bdd2246da5a7c3cddc0e58a67d00232f9be57f7c9ce112cb93d5e1185ec74768",
+      "status": "primary",
+      "value": 90.66232356134635,
+      "wording_supported": true
+    },
+    "bg_descriptor_gain": {
+      "population": "as stated for component estimates",
+      "qualification": "Derived percentage, not a probability.",
+      "selector": {
+        "formula": "100*(1-bg_base/bg_fractions)"
+      },
+      "source": "results/milestone5/metrics.csv",
+      "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
+      "status": "protected",
+      "value": 21.777552847720305,
+      "wording_supported": true
+    },
+    "bg_eligible_base": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Conditional on the frozen fit and evaluated population.",
+      "selector": {
+        "column": "mae_eV",
+        "filters": {
+          "method": "base_xgboost",
+          "regime": "chemical_system",
+          "subgroup": "strict_eligible",
+          "weighting": "composition"
+        }
+      },
+      "source": "results/milestone5/metrics.csv",
+      "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
+      "status": "protected_primary",
+      "value": 0.4876413207485574,
+      "wording_supported": true
+    },
+    "bg_eligible_corrected": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Conditional on the frozen fit and evaluated population.",
+      "selector": {
+        "column": "mae_eV",
+        "filters": {
+          "method": "strict_selected",
+          "regime": "chemical_system",
+          "subgroup": "strict_eligible",
+          "weighting": "composition"
+        }
+      },
+      "source": "results/milestone5/metrics.csv",
+      "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
+      "status": "protected_primary",
+      "value": 0.42214218401922415,
+      "wording_supported": true
+    },
+    "bg_eligible_n": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Conditional on the frozen fit and evaluated population.",
+      "selector": {
+        "column": "compositions",
+        "filters": {
+          "method": "base_xgboost",
+          "regime": "chemical_system",
+          "subgroup": "strict_eligible",
+          "weighting": "composition"
+        }
+      },
+      "source": "results/milestone5/metrics.csv",
+      "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
+      "status": "protected_primary",
+      "value": 203.0,
+      "wording_supported": true
+    },
+    "bg_fractions": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Conditional on the frozen fit and evaluated population.",
+      "selector": {
+        "column": "mae_eV",
+        "filters": {
+          "method": "fractions_xgboost",
+          "regime": "chemical_system",
+          "subgroup": "all",
+          "weighting": "composition"
+        }
+      },
+      "source": "results/milestone5/metrics.csv",
+      "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
+      "status": "protected_primary",
+      "value": 0.6081332457992658,
+      "wording_supported": true
+    },
+    "bg_full_gain": {
+      "population": "as stated for component estimates",
+      "qualification": "Derived percentage, not a probability.",
+      "selector": {
+        "formula": "100*(1-bg_corrected_full/bg_base)"
+      },
+      "source": "results/milestone5/metrics.csv",
+      "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
+      "status": "protected",
+      "value": 3.0348822033932077,
+      "wording_supported": true
+    },
+    "bg_harmed_pct": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Conditional on the frozen fit and evaluated population.",
+      "selector": {
+        "column": "harmed_fraction",
+        "filters": {
+          "block_kind": "chemical_system",
+          "comparison": "strict_selected",
+          "reference": "base_xgboost",
+          "regime": "chemical_system",
+          "subgroup": "strict_eligible",
+          "weighting": "composition"
+        }
+      },
+      "source": "results/milestone5/paired.csv",
+      "source_sha256": "1d9a20aea5e56b4b4baa5e6b1577c519b8a12f7f0df2b5156f37d41d91edd953",
+      "status": "protected_primary",
+      "value": 34.97536945812808,
+      "wording_supported": true
+    },
+    "bg_hits_classifier": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Known reported-label retrospective pool; no novel-material discovery or new-pool precision guarantee.",
+      "selector": {
+        "column": "hits_low",
+        "filters": {
+          "budget": 20,
+          "method": "classifier",
+          "regime": "chemical_system",
+          "window": "primary"
+        }
+      },
+      "source": "results/milestone5/screening.csv",
+      "source_sha256": "56abd6e81e9c8bca0233f6ca8a7fe33df1298016bd772ef78a12a8e3b2292181",
+      "status": "protected_primary",
+      "value": 17.0,
+      "wording_supported": true
+    },
+    "bg_hits_ensemble": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Known reported-label retrospective pool; no novel-material discovery or new-pool precision guarantee.",
+      "selector": {
+        "column": "hits_low",
+        "filters": {
+          "budget": 20,
+          "method": "ensemble_penalty",
+          "regime": "chemical_system",
+          "window": "primary"
+        }
+      },
+      "source": "results/milestone5/screening.csv",
+      "source_sha256": "56abd6e81e9c8bca0233f6ca8a7fe33df1298016bd772ef78a12a8e3b2292181",
+      "status": "protected_primary",
+      "value": 18.0,
+      "wording_supported": true
+    },
+    "bg_hits_point": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Known reported-label retrospective pool; no novel-material discovery or new-pool precision guarantee.",
+      "selector": {
+        "column": "hits_low",
+        "filters": {
+          "budget": 20,
+          "method": "point",
+          "regime": "chemical_system",
+          "window": "primary"
+        }
+      },
+      "source": "results/milestone5/screening.csv",
+      "source_sha256": "56abd6e81e9c8bca0233f6ca8a7fe33df1298016bd772ef78a12a8e3b2292181",
+      "status": "protected_primary",
+      "value": 13.0,
+      "wording_supported": true
+    },
+    "bg_records": {
+      "population": "source audit",
+      "qualification": "Reported source labels; descriptive, not predictive validation.",
+      "selector": "records",
+      "source": "results/audits/summary.json",
+      "source_sha256": "5df9b73eea013d3600176f2cb5e785d4882fb838fc132b949831c05352ac2ef1",
+      "status": "descriptive",
+      "value": 4604.0,
+      "wording_supported": true
+    },
+    "bg_selected_systems": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Known reported-label retrospective pool; no novel-material discovery or new-pool precision guarantee.",
+      "selector": {
+        "column": "selected_systems",
+        "filters": {
+          "budget": 20,
+          "method": "ensemble_penalty",
+          "regime": "chemical_system",
+          "window": "primary"
+        }
+      },
+      "source": "results/milestone5/screening.csv",
+      "source_sha256": "56abd6e81e9c8bca0233f6ca8a7fe33df1298016bd772ef78a12a8e3b2292181",
+      "status": "protected_primary",
+      "value": 16.0,
+      "wording_supported": true
+    },
+    "bg_test_n": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Conditional on the frozen fit and evaluated population.",
+      "selector": {
+        "column": "compositions",
+        "filters": {
+          "method": "base_xgboost",
+          "regime": "chemical_system",
+          "subgroup": "all",
+          "weighting": "composition"
+        }
+      },
+      "source": "results/milestone5/metrics.csv",
+      "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
+      "status": "protected_primary",
+      "value": 921.0,
+      "wording_supported": true
+    },
+    "bg_width": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Marginal coverage does not imply conditional/individual guarantees; adaptive rejection unchanged.",
+      "selector": {
+        "column": "mean_width_eV",
+        "filters": {
+          "level": 0.9,
+          "measure": "constant_scale",
+          "regime": "chemical_system",
+          "subgroup": "all"
+        }
+      },
+      "source": "results/milestone5/conformal.csv",
+      "source_sha256": "bdd2246da5a7c3cddc0e58a67d00232f9be57f7c9ce112cb93d5e1185ec74768",
+      "status": "primary",
+      "value": 2.0782401183373715,
+      "wording_supported": true
+    },
+    "tc_base": {
+      "population": "Tc composition-median system holdout",
+      "qualification": "Conditional on the frozen fit and evaluated population.",
+      "selector": {
+        "column": "MAE_K",
+        "filters": {
+          "estimand": "composition_median_label",
+          "method": "base_K",
+          "subgroup": "all"
+        }
+      },
+      "source": "results/superconductivity/metrics.csv",
+      "source_sha256": "d4ca1c4e9d306b30d1ad9c71c21c34b11c6dd45548d7fa61eb11038cd58898f9",
+      "status": "protected_primary",
+      "value": 9.531534861619463,
+      "wording_supported": true
+    },
+    "tc_fractions": {
+      "population": "Tc composition-median system holdout",
+      "qualification": "Conditional on the frozen fit and evaluated population.",
+      "selector": {
+        "column": "MAE_K",
+        "filters": {
+          "estimand": "composition_median_label",
+          "method": "fractions_K",
+          "subgroup": "all"
+        }
+      },
+      "source": "results/superconductivity/metrics.csv",
+      "source_sha256": "d4ca1c4e9d306b30d1ad9c71c21c34b11c6dd45548d7fa61eb11038cd58898f9",
+      "status": "protected_primary",
+      "value": 9.317287919250171,
+      "wording_supported": true
+    },
+    "tc_primary_delta": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Conditional system-bootstrap interval; no retraining/selection uncertainty or causal mixture isolation.",
+      "selector": {
+        "column": "delta_MAE_K",
+        "filters": {
+          "reference": "error_scale",
+          "subgroup": "all"
+        }
+      },
+      "source": "results/superconductivity/selective_comparisons.csv",
+      "source_sha256": "fa2055ad95ae7788ee0825083d34bc5d1778cca0f8fec11199c84a9941784cf2",
+      "status": "primary",
+      "value": 0.1055787179402472,
+      "wording_supported": true
+    },
+    "tc_primary_high": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Conditional system-bootstrap interval; no retraining/selection uncertainty or causal mixture isolation.",
+      "selector": {
+        "column": "ci_high_K",
+        "filters": {
+          "reference": "error_scale",
+          "subgroup": "all"
+        }
+      },
+      "source": "results/superconductivity/selective_comparisons.csv",
+      "source_sha256": "fa2055ad95ae7788ee0825083d34bc5d1778cca0f8fec11199c84a9941784cf2",
+      "status": "primary",
+      "value": 0.6407050400401806,
+      "wording_supported": true
+    },
+    "tc_primary_low": {
+      "population": "primary chemical-system workflow",
+      "qualification": "Conditional system-bootstrap interval; no retraining/selection uncertainty or causal mixture isolation.",
+      "selector": {
+        "column": "ci_low_K",
+        "filters": {
+          "reference": "error_scale",
+          "subgroup": "all"
+        }
+      },
+      "source": "results/superconductivity/selective_comparisons.csv",
+      "source_sha256": "fa2055ad95ae7788ee0825083d34bc5d1778cca0f8fec11199c84a9941784cf2",
+      "status": "primary",
+      "value": -0.2354620971524732,
+      "wording_supported": true
+    },
+    "tc_records": {
+      "population": "source audit",
+      "qualification": "Reported source labels; descriptive, not predictive validation.",
+      "selector": "records",
+      "source": "results/superconductivity/audit.json",
+      "source_sha256": "a42bfdd1b2266f90f814ff4f1310ff8a92bf5e80a8aa916accb85c3b9b0b43f8",
+      "status": "descriptive",
+      "value": 21263.0,
+      "wording_supported": true
+    },
+    "tc_test_n": {
+      "population": "Tc composition-median system holdout",
+      "qualification": "Conditional on the frozen fit and evaluated population.",
+      "selector": {
+        "column": "compositions",
+        "filters": {
+          "estimand": "composition_median_label",
+          "method": "base_K",
+          "subgroup": "all"
+        }
+      },
+      "source": "results/superconductivity/metrics.csv",
+      "source_sha256": "d4ca1c4e9d306b30d1ad9c71c21c34b11c6dd45548d7fa61eb11038cd58898f9",
+      "status": "protected_primary",
+      "value": 3033.0,
+      "wording_supported": true
+    }
+  },
+  "mode": "verified_aggregate_evidence"
+}

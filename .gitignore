@@ -34,3 +34,8 @@ results/superconductivity/local/
 results/superconductivity/smoke/
 artifacts/local/
 results/milestone7/local/
+# Anisometric local application
+apps/anisometric/node_modules/
+apps/anisometric/dist/
+apps/anisometric/.vite/
+results/milestone8a/local/

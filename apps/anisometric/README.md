@@ -1,0 +1,81 @@
+# Anisometric — local M8A design prototype
+
+One editable React application, built on the completed BandGapAtlas scientific framework. This milestone is a design preview. **All per-material values, PCA coordinates, residual examples and candidate rankings are explicitly invented fixtures.** Research pages use separately source-bound, saved aggregate evidence. No Python inference transport, production API, hosted service, external candidate database or new scientific calculation is implemented.
+
+## Run locally
+
+From the existing repository root:
+
+```bash
+cd apps/anisometric
+npm ci
+npm run dev
+```
+
+Open **http://127.0.0.1:5173/**. The server binds loopback only and refuses a busy port. Vite supplies React hot reload. Stop with Ctrl-C. Node 24.12 or later within the Node 24 line is the tested configuration (actual development runtime: 24.20.0). No global installation is required.
+
+Useful local routes share one session and one application:
+
+- `http://127.0.0.1:5173/#home` — formula-first entry.
+- `http://127.0.0.1:5173/#analysis` — saved material analysis, default ZnO.
+- `http://127.0.0.1:5173/#discover` — authored candidate-screening scenario.
+- `http://127.0.0.1:5173/#explore` — linked projection, elements and substitutions.
+- `http://127.0.0.1:5173/#planner` — transient manual shortlist.
+- `http://127.0.0.1:5173/#research` — verified aggregates, qualifications and PDFs.
+
+```bash
+npm test             # adapter/scientific honesty tests; no inference
+npm run build        # TypeScript + production-bundle validation; not deployment
+npm run format:check
+npm run test:browser  # isolated headless installed Chrome; never your active profile
+npm run preview      # optional built preview: http://127.0.0.1:4173/
+```
+
+The build includes public aggregate manuscript PDFs imported from existing approved output paths. It includes no models, raw records, private reference arrays or genuine per-query outputs. `dist/` and `node_modules/` are ignored.
+
+## Review the core journey
+
+1. Compare light and dark with the header appearance button. Initial appearance follows your system unless a previous local choice exists. The small design-control panel previews forest, blue and violet accents. None is final.
+2. Open a saved band-gap formula: ZnO, GaAs, CdSe or TiO2. Other band-gap fixtures also exist for ZnS, In2O3, ZnSe and CdS. Zn2O2 is an explicitly saved alias for the ZnO preview; there is no JavaScript canonicalisation algorithm.
+3. Inspect the illustrative point, base-compatible interval, composition and strict-substitution example. Expand technical evidence when useful. Select an element in the periodic table.
+4. Switch property to critical temperature and open MgB2. The known-superconductor sampling qualification is visible; no Tc interval is manufactured.
+5. Enter Fe2O3 or any unsupported input. The interface must state that no saved preview exists and must show no invented result for it.
+6. Open Discover. The fixed example pool contains eight compositions. Budget 1/3/5 and three strategy controls switch **authored saved scenarios**, not live calculations.
+7. Select a candidate from the table or projection; the selected identity is shared with the detail panel and Explore. Sorting/filtering are display operations only.
+8. Edit the pool or import a small local simple CSV. Unsupported pools/ranges produce explicit limitations. Restoring the exact example enables the saved screen. User IDs are not retained by this formula-only prototype; full identifier/CSV semantics remain in the Python service.
+9. Add candidates to the manual shortlist and export a clearly labelled synthetic-preview CSV. The shortlist and candidate input live in memory only; only appearance preference is stored locally.
+10. Read the actual scientific evidence. Primary nulls, adverse analogue outcomes, conditional coverage and retrospective limits are retained.
+
+## Source boundaries
+
+| Layer | Location | Responsibility |
+| --- | --- | --- |
+| Frozen scientific engine | `inference/bandgap_engine`, outside this workspace | Authoritative future scientific calculations; unchanged |
+| Existing application contract | `inference/schemas/v1.0.0.json` and `.d.ts` | Scientific DTO semantics; unchanged |
+| Fixture adapter | `src/data/adapter.ts` | Explicit saved lookup, scenario compatibility, transient input/export formatting |
+| Invented fixtures | `src/data/fixtures.json` | Clearly labelled design-only values; never a live fallback |
+| Aggregate evidence | `src/data/evidence.json` | Exact selected M7 claims, populations, qualifications and source hashes |
+| Application state | `src/App.tsx` | Navigation, selections, appearance and shortlist |
+| Scientific views | `src/components/` | Layout and interactions, not scientific algorithms |
+| Visual system | `src/styles.css`, `src/brand.ts` | Replaceable tokens, typography, geometry, motion and naming |
+
+No synthetic response may be relabelled `live`. M8B should replace the adapter boundary with calls to `ScientificService` through a thin local API after design approval. Production code must not silently fall back to fixtures.
+
+Offline fixture/evidence regeneration and schema validation, from the repository root:
+
+```bash
+.venv/bin/python apps/anisometric/scripts/prepare_preview.py
+.cache/paper-venv/bin/python apps/anisometric/scripts/validate_preview.py
+```
+
+Regeneration reads only existing public synthetic envelopes and approved aggregate receipts, never model/reference/raw paths. Additional M8A numbers and ranking orders are explicitly authored inventions; `source_manifest.json` records their inputs. The nineteen M8A DTOs (nine prediction examples, nine ranking scenarios, one periodic response) are separate from the original nineteen unchanged M7 fixture envelopes.
+
+## Editing and review
+
+Read [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) and the repository's `research/DESIGN_CONCEPTS.md`. Change brand metadata in `src/brand.ts`, colour/spacing/geometry/motion in CSS tokens, and composition in the view components. Keep scientific warnings, units and source distinctions intact. A cosmetic revision must not touch the inference engine or frozen results. Save a Git checkpoint before a major redesign.
+
+Geist and Geist Mono are locally bundled under SIL OFL 1.1; exact notices ship in `public/FONT_LICENSES.txt`. The application's MIT code licence does not clear dataset/model/service or Anisometric naming rights. No public deployment is authorised.
+
+Browser checks use Playwright with a fresh non-persistent headless Chrome context for each test. They use the installed Google Chrome channel; there is no connection to the researcher's active Chrome profile or tabs. On another machine, install Google Chrome from its official source or deliberately configure a separately installed Playwright Chromium runtime. Screenshots are actual browser renders, not generated mockups. Tests cover 1440×1000 and 390×844 viewports; cross-browser and production accessibility/security certification remain future work.
+
+The semantic text-token contrast check can be repeated from the repository root with `.venv/bin/python apps/anisometric/scripts/validate_contrast.py`. It checks all six provisional appearances against WCAG text ratios, not complete accessibility certification. Restart the dev server after `npm ci`; a process retaining pre-install dependency state can fail to render even when installation and build succeed.

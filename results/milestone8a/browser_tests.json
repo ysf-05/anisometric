@@ -1,0 +1,85 @@
+{
+  "browser": "Isolated installed Chrome, headless, fresh context per test; no user profile attachment",
+  "cases": [
+    {
+      "duration_ms": 2005,
+      "name": "light/dark landing and accent studies remain one application",
+      "status": "expected"
+    },
+    {
+      "duration_ms": 1759,
+      "name": "formula lookup, unsupported inputs, keyboard submission and interval distinctions",
+      "status": "expected"
+    },
+    {
+      "duration_ms": 755,
+      "name": "Tc stays conditional and never inherits band-gap intervals",
+      "status": "expected"
+    },
+    {
+      "duration_ms": 1748,
+      "name": "discovery coordinates points, candidates, filters, saved budgets and unsupported configurations",
+      "status": "expected"
+    },
+    {
+      "duration_ms": 2112,
+      "name": "periodic selection, substitution detail, chemical-space zoom and research evidence",
+      "status": "expected"
+    },
+    {
+      "duration_ms": 977,
+      "name": "small viewports, keyboard focus, no document overflow and reduced motion",
+      "status": "expected"
+    }
+  ],
+  "code_sha256": {
+    "apps/anisometric/src/App.tsx": "2b4e0aa48e5032529b835aed9dfc30b54d47fbc7c31bcfb4fb41fe334309cc7c",
+    "apps/anisometric/src/brand.ts": "7f7cd96633b80d5d51d0f9c9cedc154899cbeec87d734d76d69bc17d9364fa9e",
+    "apps/anisometric/src/components/Analysis.tsx": "22f80a234b916cc647a9e85d5d6cc7d9694ed7d8e39950f477a52e3336e7206c",
+    "apps/anisometric/src/components/Backdrop.tsx": "f488eb701a484c5a57c6b0aa54fcb511c1720cc2cdc7da7548f3fac44e4021a7",
+    "apps/anisometric/src/components/Discovery.tsx": "98e71f7f8fa3c3b5e615b6b8d79a71255bafe1a4882e932975516fb465cf1931",
+    "apps/anisometric/src/components/Research.tsx": "ddd7e7751ac20c2b8b00ea8747a52b1b5303225e05cdb5bc97811086946cb283",
+    "apps/anisometric/src/components/Visuals.tsx": "fb52631d79d45cd9a993a935f8e67bb557348c6b0def798bf141e3dfa54546ce",
+    "apps/anisometric/src/components/ui.tsx": "6767eefc604c5ea706538158ed51cdc904a4d932ab7f3b8953a7e7e2a1d0f13d",
+    "apps/anisometric/src/data/adapter.ts": "e0bd82f6441e1e161998c05d93422015c45c8706d091252007a97d2b96e7fa7a",
+    "apps/anisometric/src/data/evidence.json": "21af581c96dbec1c85ef6cbe7722319c6201c00abdc850ba63b7b146c6d00eff",
+    "apps/anisometric/src/data/fixtures.json": "31553ef96c40d6ca52a1f78d18e7bac3569593730ad78359363bdbcc1c77b7e4",
+    "apps/anisometric/src/data/source_manifest.json": "a71ada32dd5dc21e241975638716a556abe4585102464ccdeb7c6dccded6966a",
+    "apps/anisometric/src/main.tsx": "c3ccfade32a9529bef84c9146a3538102db558c9bdc6281cc37ffa29c809123b",
+    "apps/anisometric/src/session.ts": "6f0dbdd232ebadbb6588db08f3c65013b0fec8903d9628bdbe29045f0f40606f",
+    "apps/anisometric/src/styles.css": "3f3a140a4d67bd686f8e80c57fec12170da82a28d979146a97e651db1589d23f",
+    "apps/anisometric/tests/adapter.test.mjs": "9dc378d31857679a9a17013142a18e872c1e877d70a7e9bba48f962bea70a3d0",
+    "apps/anisometric/tests/browser/prototype.spec.ts": "1ef24fea2782fa654830e964f817026a8c4546ea3794d1ab05293a7bd2c56789",
+    "apps/anisometric/tests/components.test.mjs": "dad201c9b05ad0d182cabfd44f9e95ad9489125bb7269724a69d50257b682cbe"
+  },
+  "command": "npm run test:browser",
+  "corrective_runs": "Initial browser run exposed ambiguous labels and mobile overflow; corrected controls and scroll region, with unchanged scientific DTOs. Post-npm-ci rerun using old Vite server failed to render: two tests failed, one was interrupted, three did not run. Restarting the owned Vite server resolved this; final full run passes without retries. No test timeout or scientific assertion was weakened.",
+  "failures": 0,
+  "page_errors": 0,
+  "passed": true,
+  "raw_report_sha256": "d1217e39f3cb862ace1857b4313e37899569c6677c841465866bafc081b0a9c0",
+  "skipped": 0,
+  "stats": {
+    "duration": 12628.607,
+    "expected": 6,
+    "flaky": 0,
+    "skipped": 0,
+    "startTime": "2026-11-30T22:24:47.042Z",
+    "unexpected": 0
+  },
+  "test_config_sha256": "5a3547c7fb9278fb6ad591fed17566a4620215ae586603639992d9db3a0a099d",
+  "tests": 6,
+  "viewports": [
+    [
+      1440,
+      1000
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "warnings": [
+    "Node NO_COLOR ignored because FORCE_COLOR is set (runner environment)"
+  ]
+}

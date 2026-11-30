@@ -1,0 +1,110 @@
+{
+  "count": 12,
+  "screenshots": [
+    {
+      "capture": "Actual isolated Playwright Chrome full-page render; animations disabled; no browser chrome or personal tabs",
+      "height": 1264,
+      "path": "research/milestone8a/screenshots/analogue-network.png",
+      "sha256": "96674affff807d8d50dc5769f05d9f4d1602d1028d3c4484bb61d88fbbc7c187",
+      "width": 1440
+    },
+    {
+      "capture": "Actual isolated Playwright Chrome full-page render; animations disabled; no browser chrome or personal tabs",
+      "height": 2515,
+      "path": "research/milestone8a/screenshots/analysis-light.png",
+      "sha256": "7315fc725992cc183efbff1f04dfe600d856e0d1647008500fddfce23ce18478",
+      "width": 1440
+    },
+    {
+      "capture": "Actual isolated Playwright Chrome full-page render; animations disabled; no browser chrome or personal tabs",
+      "height": 3501,
+      "path": "research/milestone8a/screenshots/analysis-mobile.png",
+      "sha256": "e645e7bf8d7312b614bcfe4ade257f95bcf045c33e73fef8f2745402cf7365b3",
+      "width": 390
+    },
+    {
+      "capture": "Actual isolated Playwright Chrome full-page render; animations disabled; no browser chrome or personal tabs",
+      "height": 1408,
+      "path": "research/milestone8a/screenshots/chemical-space.png",
+      "sha256": "a2ed641a5346d61bb409d8586081b716119cee66e41c7c2defb998cd7f84e951",
+      "width": 1440
+    },
+    {
+      "capture": "Actual isolated Playwright Chrome full-page render; animations disabled; no browser chrome or personal tabs",
+      "height": 2406,
+      "path": "research/milestone8a/screenshots/conditional-tc.png",
+      "sha256": "78fc777eba547aa96d735e46daf8fbf2d8a82e8a66327c741782d38b698b8ba0",
+      "width": 1440
+    },
+    {
+      "capture": "Actual isolated Playwright Chrome full-page render; animations disabled; no browser chrome or personal tabs",
+      "height": 2497,
+      "path": "research/milestone8a/screenshots/discovery-dark.png",
+      "sha256": "e032731e6f63360b61ae5080cb6136ea0be51ccb1bf27db7b6fdb6ad952ed566",
+      "width": 1440
+    },
+    {
+      "capture": "Actual isolated Playwright Chrome full-page render; animations disabled; no browser chrome or personal tabs",
+      "height": 3518,
+      "path": "research/milestone8a/screenshots/discovery-mobile.png",
+      "sha256": "f91c82bc76b07786fa199d138010ae6a1f7aefa794ab90caeab43d51e18ad309",
+      "width": 390
+    },
+    {
+      "capture": "Actual isolated Playwright Chrome full-page render; animations disabled; no browser chrome or personal tabs",
+      "height": 1000,
+      "path": "research/milestone8a/screenshots/landing-dark.png",
+      "sha256": "3a0f0bbdd50a3c30ce93ee6c63f52c1b2517ca5717b7cbbf2f23ebf20dd73fb9",
+      "width": 1440
+    },
+    {
+      "capture": "Actual isolated Playwright Chrome full-page render; animations disabled; no browser chrome or personal tabs",
+      "height": 1000,
+      "path": "research/milestone8a/screenshots/landing-light.png",
+      "sha256": "2062eb445708724d047ceb280d0e718a5acb90e7116a8fe8f9ae2bdc317fd028",
+      "width": 1440
+    },
+    {
+      "capture": "Actual isolated Playwright Chrome full-page render; animations disabled; no browser chrome or personal tabs",
+      "height": 1048,
+      "path": "research/milestone8a/screenshots/landing-mobile.png",
+      "sha256": "eb376ad512d571aed5058e56a5ad8563990f9edf067dfdc04af22623f6dfcff7",
+      "width": 390
+    },
+    {
+      "capture": "Actual isolated Playwright Chrome full-page render; animations disabled; no browser chrome or personal tabs",
+      "height": 1401,
+      "path": "research/milestone8a/screenshots/periodic-table.png",
+      "sha256": "718460b62785400a1d8dbda6a814d4184df3fc6dbb3a5883d8d34cb07ed321f9",
+      "width": 1440
+    },
+    {
+      "capture": "Actual isolated Playwright Chrome full-page render; animations disabled; no browser chrome or personal tabs",
+      "height": 2016,
+      "path": "research/milestone8a/screenshots/research-evidence.png",
+      "sha256": "011c1daa96bbaa6291be13128734ddb524a7a702637adccd86321e7dee5f58af",
+      "width": 1440
+    }
+  ],
+  "source_code_sha256": {
+    "apps/anisometric/src/App.tsx": "2b4e0aa48e5032529b835aed9dfc30b54d47fbc7c31bcfb4fb41fe334309cc7c",
+    "apps/anisometric/src/brand.ts": "7f7cd96633b80d5d51d0f9c9cedc154899cbeec87d734d76d69bc17d9364fa9e",
+    "apps/anisometric/src/components/Analysis.tsx": "22f80a234b916cc647a9e85d5d6cc7d9694ed7d8e39950f477a52e3336e7206c",
+    "apps/anisometric/src/components/Backdrop.tsx": "f488eb701a484c5a57c6b0aa54fcb511c1720cc2cdc7da7548f3fac44e4021a7",
+    "apps/anisometric/src/components/Discovery.tsx": "98e71f7f8fa3c3b5e615b6b8d79a71255bafe1a4882e932975516fb465cf1931",
+    "apps/anisometric/src/components/Research.tsx": "ddd7e7751ac20c2b8b00ea8747a52b1b5303225e05cdb5bc97811086946cb283",
+    "apps/anisometric/src/components/Visuals.tsx": "fb52631d79d45cd9a993a935f8e67bb557348c6b0def798bf141e3dfa54546ce",
+    "apps/anisometric/src/components/ui.tsx": "6767eefc604c5ea706538158ed51cdc904a4d932ab7f3b8953a7e7e2a1d0f13d",
+    "apps/anisometric/src/data/adapter.ts": "e0bd82f6441e1e161998c05d93422015c45c8706d091252007a97d2b96e7fa7a",
+    "apps/anisometric/src/data/evidence.json": "21af581c96dbec1c85ef6cbe7722319c6201c00abdc850ba63b7b146c6d00eff",
+    "apps/anisometric/src/data/fixtures.json": "31553ef96c40d6ca52a1f78d18e7bac3569593730ad78359363bdbcc1c77b7e4",
+    "apps/anisometric/src/data/source_manifest.json": "a71ada32dd5dc21e241975638716a556abe4585102464ccdeb7c6dccded6966a",
+    "apps/anisometric/src/main.tsx": "c3ccfade32a9529bef84c9146a3538102db558c9bdc6281cc37ffa29c809123b",
+    "apps/anisometric/src/session.ts": "6f0dbdd232ebadbb6588db08f3c65013b0fec8903d9628bdbe29045f0f40606f",
+    "apps/anisometric/src/styles.css": "3f3a140a4d67bd686f8e80c57fec12170da82a28d979146a97e651db1589d23f",
+    "apps/anisometric/tests/adapter.test.mjs": "9dc378d31857679a9a17013142a18e872c1e877d70a7e9bba48f962bea70a3d0",
+    "apps/anisometric/tests/browser/prototype.spec.ts": "1ef24fea2782fa654830e964f817026a8c4546ea3794d1ab05293a7bd2c56789",
+    "apps/anisometric/tests/components.test.mjs": "dad201c9b05ad0d182cabfd44f9e95ad9489125bb7269724a69d50257b682cbe"
+  },
+  "test_source_sha256": "1ef24fea2782fa654830e964f817026a8c4546ea3794d1ab05293a7bd2c56789"
+}

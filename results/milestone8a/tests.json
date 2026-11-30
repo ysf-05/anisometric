@@ -1,0 +1,23 @@
+{
+  "console_seconds": 37.58,
+  "errors": 0,
+  "failures": 0,
+  "historical_fits_or_outcome_analysis_changed": false,
+  "junit_sha256": "73f094d55bfd72a2133e6dec1e7f1696b983df13228c07f8f0cb1f9a3f6d2cf5",
+  "npm_audit_vulnerabilities": {
+    "critical": 0,
+    "high": 0,
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "total": 0
+  },
+  "passed": true,
+  "scientific_tests": 137,
+  "skipped": 0,
+  "upstream_warnings": [
+    "Matminer future imputation default (17)",
+    "Pymatgen missing He electronegativity (1)"
+  ],
+  "visible_warnings": 18
+}
