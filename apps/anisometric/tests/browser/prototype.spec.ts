@@ -32,7 +32,7 @@ test("light/dark landing and accent studies remain one application", async ({
   await page.goto("/");
   await capture(page, "landing-dark");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Anisometric",
+    "anisometric.",
   );
   await page
     .getByRole("button", { name: "Switch to light appearance" })
@@ -300,9 +300,34 @@ test("search-first landing keeps its boundaries visible and responds without imp
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator(".backdrop-caption")).toContainText(
-    "NOT MATERIAL STRUCTURE OR PREDICTION DATA",
+  await expect(page.locator(".backdrop-caption")).toHaveCount(0);
+  await expect(page.locator(".app-footer")).toHaveCount(0);
+  await expect(
+    page.getByRole("img", { name: /Abstract unequal-coordinate branding/ }),
+  ).toBeVisible();
+  await expect(page.locator(".landing-disclosure")).toContainText(
+    "No live predictions",
   );
+  await page
+    .getByRole("button", { name: "Pause background animation" })
+    .click();
+  await expect(page.locator(".backdrop")).toHaveAttribute("data-motion", "off");
+  expect(
+    await page
+      .locator(".coordinate-form")
+      .first()
+      .evaluate((e) => getComputedStyle(e).animationPlayState),
+  ).toBe("paused");
+  await page
+    .getByRole("button", { name: "Resume background animation" })
+    .click();
+  await page.getByRole("button", { name: "Pause background animation" }).blur();
+  expect(
+    await page
+      .locator(".coordinate-form")
+      .first()
+      .evaluate((e) => getComputedStyle(e).animationPlayState),
+  ).toBe("running");
   await page.mouse.move(80, 450);
   await expect(page.locator(".backdrop")).toHaveAttribute("data-plane", "left");
   await expect(page.locator(".backdrop")).not.toHaveAttribute(
@@ -322,7 +347,7 @@ test("search-first landing keeps its boundaries visible and responds without imp
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await page.getByRole("textbox", { name: "Chemical formula" }).blur();
-    await expect(page.locator("h1")).toHaveText("Anisometric");
+    await expect(page.locator("h1")).toHaveText("anisometric.");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -337,10 +362,64 @@ test("search-first landing keeps its boundaries visible and responds without imp
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.mouse.move(80, 450);
+  expect(
+    await page
+      .locator(".coordinate-form")
+      .first()
+      .evaluate((e) => getComputedStyle(e).animationName),
+  ).toBe("none");
   await expect(page.locator(".backdrop")).toHaveAttribute("data-plane", "");
   expect(
     await page
       .locator(".coordinate-mesh")
       .evaluate((e) => getComputedStyle(e).transform),
   ).toBe("none");
+});
+test("researcher can compare wordmark typography and punctuation without changing scientific views", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Provisional design controls" })
+    .click();
+  for (const [label, value] of [
+    ["Editorial serif", "serif"],
+    ["Modern sans", "sans"],
+    ["Technical mono", "mono"],
+  ]) {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    await expect(page.locator(".app")).toHaveAttribute("data-wordmark", value);
+    await page.getByRole("button", { name: "Close design controls" }).click();
+    await capture(page, `type-${value}-light`);
+    await page
+      .getByRole("button", { name: "Switch to dark appearance" })
+      .click();
+    await capture(page, `type-${value}-dark`);
+    await page
+      .getByRole("button", { name: "Switch to light appearance" })
+      .click();
+    await page.setViewportSize({ width: 320, height: 844 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page
+      .getByRole("button", { name: "Provisional design controls" })
+      .click();
+  }
+  await page.getByRole("button", { name: "anisometric", exact: true }).click();
+  await expect(page.locator("h1")).toHaveText("anisometric");
+  await page.getByRole("button", { name: "anisometric.", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Editorial serif", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Close design controls" }).click();
+  await page.getByRole("button", { name: "ZnO", exact: true }).click();
+  await expect(page.locator(".hero-number")).toHaveText("1.25eV");
+  await expect(page.locator(".fixture-banner")).toContainText(
+    "invented fixtures",
+  );
+  await expect(page.locator(".app-footer")).toBeVisible();
 });

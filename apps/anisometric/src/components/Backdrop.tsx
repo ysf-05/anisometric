@@ -1,14 +1,54 @@
 import { useState } from "react";
 import type { Vars } from "./ui";
 
-export default function Backdrop() {
+const forms = [
+  {
+    side: "left",
+    x: 205,
+    y: 185,
+    height: 395,
+    radius: 170,
+    lean: 25,
+    twist: 0.7,
+    slices: 9,
+    vertices: 6,
+  },
+  {
+    side: "right",
+    x: 1250,
+    y: 90,
+    height: 440,
+    radius: 160,
+    lean: 40,
+    twist: -1.15,
+    slices: 11,
+    vertices: 5,
+  },
+].map((form) => ({
+  ...form,
+  rings: Array.from({ length: form.slices }, (_, i) => {
+    const t = i / (form.slices - 1);
+    const radius = 24 + Math.sin(t * Math.PI) * form.radius;
+    return Array.from({ length: form.vertices }, (_, j) => {
+      const angle = (j * Math.PI * 2) / form.vertices + t * form.twist;
+      return [
+        form.x + Math.sin(t * Math.PI) * form.lean + Math.cos(angle) * radius,
+        form.y + t * form.height + Math.sin(angle) * radius * 0.42,
+      ];
+    });
+  }),
+}));
+
+export default function Backdrop({ motion = true }: { motion?: boolean }) {
   const [cursor, setCursor] = useState({ x: 0, y: 0, plane: "" });
   return (
     <div
       className="backdrop"
       data-plane={cursor.plane}
+      data-motion={motion ? "on" : "off"}
       onPointerMove={(event) => {
         if (
+          !motion ||
           event.pointerType !== "mouse" ||
           window.matchMedia("(prefers-reduced-motion: reduce)").matches
         )
@@ -56,21 +96,34 @@ export default function Backdrop() {
             />
           ))}
         </g>
-        <g className="coordinate-plane coordinate-plane-left">
-          <path d="M-50 660 220 160 420 530-50 660 224 390 220 160M224 390 420 530" />
-          <path className="plane-seam" d="M224 390 320 353M224 390 93 394" />
-          <circle cx="224" cy="390" r="4" />
-        </g>
-        <g className="coordinate-plane coordinate-plane-right">
-          <path d="m1090 255 235-185 95 400-330-215 226 58 9-243m-9 243 104 157" />
-          <path className="plane-seam" d="m1316 313-100 47m100-47 48-85" />
-          <circle cx="1316" cy="313" r="4" />
-        </g>
+        {forms.map((form) => (
+          <g
+            key={form.side}
+            className={`coordinate-plane coordinate-plane-${form.side}`}
+          >
+            <g className="coordinate-form">
+              {form.rings.map((ring, i) => (
+                <polygon
+                  key={i}
+                  points={ring.map((point) => point.join(",")).join(" ")}
+                />
+              ))}
+              {Array.from({ length: form.vertices }, (_, j) => (
+                <polyline
+                  key={j}
+                  className="form-spine"
+                  points={form.rings.map((ring) => ring[j].join(",")).join(" ")}
+                />
+              ))}
+              <polyline
+                className="form-trace"
+                pathLength="1"
+                points={form.rings.map((ring) => ring[0].join(",")).join(" ")}
+              />
+            </g>
+          </g>
+        ))}
       </svg>
-      <p className="backdrop-caption">
-        ABSTRACT COORDINATE BRANDING
-        <span>NOT MATERIAL STRUCTURE OR PREDICTION DATA</span>
-      </p>
     </div>
   );
 }

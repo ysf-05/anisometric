@@ -14,6 +14,13 @@
   src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2")
     format("woff2");
 }
+@font-face {
+  font-family: "Newsreader Variable";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/newsreader-latin-wght-normal.woff2") format("woff2");
+}
 :root {
   font-family: "Geist Variable", system-ui, sans-serif;
   font-synthesis: none;
@@ -94,6 +101,32 @@ body {
 }
 .view-home {
   min-width: 0;
+  --bg: #eef1ee;
+  --fg: #172c38;
+  --muted: #526570;
+  --surface: #fff;
+  --line: #c9d4d7;
+  --line-strong: #9aafb9;
+}
+:root[data-theme="dark"] .view-home {
+  --bg: #0f1515;
+  --fg: #e6ece7;
+  --muted: #9caaa2;
+  --surface: #151d1c;
+  --line: #2b3731;
+  --line-strong: #526359;
+}
+.app[data-wordmark="serif"] {
+  --wordmark-font: "Newsreader Variable", Georgia, serif;
+  --wordmark-tracking: -0.055em;
+}
+.app[data-wordmark="sans"] {
+  --wordmark-font: "Geist Variable", sans-serif;
+  --wordmark-tracking: -0.065em;
+}
+.app[data-wordmark="mono"] {
+  --wordmark-font: "Geist Mono Variable", monospace;
+  --wordmark-tracking: -0.075em;
 }
 body:has(.view-home) {
   min-width: 0;
@@ -226,7 +259,8 @@ sub {
   padding: 0;
   font-size: 1.5rem;
   font-weight: 520;
-  letter-spacing: -0.055em;
+  font-family: var(--wordmark-font);
+  letter-spacing: var(--wordmark-tracking);
 }
 .brand-mark {
   width: 31px;
@@ -386,6 +420,8 @@ textarea::placeholder {
   box-shadow: 0 16px 65px #0002;
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  max-height: calc(100svh - 100px);
+  overflow-y: auto;
 }
 .design-controls > div:first-child {
   display: flex;
@@ -455,6 +491,32 @@ textarea::placeholder {
 .accent-options [data-colour="violet"] i {
   background: #8b75aa;
 }
+.type-options {
+  display: grid;
+  gap: 7px;
+}
+.type-options button {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  text-align: left;
+  font-size: 0.9375rem;
+}
+.type-options [data-type="serif"] {
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-size: 1.125rem;
+}
+.type-options [data-type="mono"] {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+.type-options [aria-pressed="true"] {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+}
+.design-controls .segmented button {
+  text-transform: none;
+}
 .fixture-banner {
   min-height: 36px;
   padding: 9px 4%;
@@ -473,14 +535,17 @@ textarea::placeholder {
 .view-home .app-header {
   border-color: var(--line);
 }
-.view-home .wordmark {
-  letter-spacing: -0.06em;
-}
 .landing-main {
   flex: 1;
   position: relative;
   min-height: 690px;
   overflow: hidden;
+  background:
+    radial-gradient(ellipse at 12% 44%, #548fac20, transparent 54%), var(--bg);
+}
+:root[data-theme="dark"] .landing-main {
+  background:
+    radial-gradient(ellipse at 12% 44%, #548fac0a, transparent 54%), var(--bg);
 }
 .landing-content {
   position: relative;
@@ -504,9 +569,10 @@ textarea::placeholder {
   margin-bottom: 16px;
 }
 .landing-content h1 {
-  font-size: clamp(3.5rem, 6.1vw, 6rem);
+  font-family: var(--wordmark-font);
+  font-size: clamp(3.5rem, 7vw, 7rem);
   line-height: 1.12;
-  letter-spacing: -0.065em;
+  letter-spacing: var(--wordmark-tracking);
   font-weight: 430;
 }
 .landing-description {
@@ -533,6 +599,7 @@ textarea::placeholder {
   display: flex;
   flex-direction: column;
   padding: 14px 18px;
+  box-shadow: 0 12px 36px #1d455b0a;
 }
 .landing-search .property-field label {
   font-size: 0.6875rem;
@@ -630,6 +697,19 @@ textarea::placeholder {
 .landing-secondary .button {
   font-size: 0.8125rem;
 }
+.landing-motion {
+  margin-top: 24px;
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.landing-motion span {
+  display: inline-block;
+  margin-right: 7px;
+}
+.landing-motion:hover {
+  color: var(--accent-text);
+}
 .hairline {
   height: 14px;
   width: 1px;
@@ -676,42 +756,60 @@ textarea::placeholder {
   stroke: currentColor;
   fill: none;
   stroke-width: 0.7;
-  opacity: 0.16;
+  opacity: 0.24;
 }
 .coordinate-plane {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.1;
-  opacity: 0.38;
+  stroke-width: 0.8;
+  opacity: 0.72;
   transition: opacity 240ms var(--ease);
 }
-.coordinate-plane circle {
-  fill: currentColor;
+.coordinate-form {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: coordinate-drift 26s ease-in-out infinite alternate;
 }
-.plane-seam {
-  opacity: 0.3;
+.coordinate-plane-right .coordinate-form {
+  animation-direction: alternate-reverse;
+  animation-duration: 32s;
+}
+.coordinate-form polygon {
+  fill: var(--accent-wash);
+  fill-opacity: 0.12;
+}
+.form-spine {
+  opacity: 0.4;
+}
+.form-trace {
+  stroke-width: 1.7;
+  stroke-dasharray: 0.22 0.78;
+  animation: coordinate-trace 16s linear infinite;
+}
+.backdrop[data-motion="off"] *,
+.landing-main:has(.search-form:focus-within) .coordinate-form,
+.landing-main:has(.search-form:focus-within) .form-trace {
+  animation-play-state: paused;
+}
+@keyframes coordinate-drift {
+  from {
+    transform: translateY(-7px) rotate(-7deg) skewY(-2deg);
+  }
+  to {
+    transform: translateY(7px) rotate(7deg) skewY(2deg);
+  }
+}
+@keyframes coordinate-trace {
+  to {
+    stroke-dashoffset: -1;
+  }
 }
 .backdrop[data-plane="left"] .coordinate-plane-left,
 .backdrop[data-plane="right"] .coordinate-plane-right {
   opacity: 0.8;
 }
-.landing-main:focus-within .coordinate-mesh {
+.landing-main:has(.search-form:focus-within) .coordinate-mesh {
   opacity: 0.32;
-}
-.backdrop-caption {
-  position: absolute;
-  bottom: 28px;
-  left: 4%;
-  right: 4%;
-  text-align: center;
-  color: var(--muted);
-  font: 10px/1.7 var(--font-mono);
-  letter-spacing: 0.06em;
-  pointer-events: none;
-}
-.backdrop-caption span {
-  display: block;
-  margin-top: 5px;
 }
 .app-footer {
   display: flex;
@@ -1933,6 +2031,7 @@ tbody tr:last-child > * {
     right: 5%;
     top: 105px;
     width: min(340px, 90%);
+    max-height: calc(100svh - 125px);
   }
   .landing-main {
     min-height: 610px;
@@ -1947,7 +2046,13 @@ tbody tr:last-child > * {
     margin-bottom: 16px;
   }
   .landing-content h1 {
-    font-size: clamp(2.65rem, 12.2vw, 4.5rem);
+    font-size: clamp(2.5rem, 12vw, 4.5rem);
+  }
+  .app[data-wordmark="mono"] .landing-content h1 {
+    font-size: clamp(2.1rem, 10vw, 4rem);
+  }
+  .app[data-wordmark="mono"] .wordmark {
+    font-size: 1.05rem;
   }
   .landing-description {
     font-size: 0.9375rem;
@@ -2002,11 +2107,7 @@ tbody tr:last-child > * {
     inset: 0;
   }
   .coordinate-mesh {
-    opacity: 0.28;
-  }
-  .backdrop-caption {
-    font-size: 9px;
-    bottom: 24px;
+    opacity: 0.42;
   }
   .view-home .header-actions {
     gap: 6px;
@@ -2318,6 +2419,9 @@ tbody tr:last-child > * {
   }
   .coordinate-mesh {
     transform: none;
+  }
+  .landing-motion {
+    display: none;
   }
 }
 /* Keep identity and synthetic/aggregate context visible during deep analysis. */

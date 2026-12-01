@@ -95,9 +95,14 @@ test("scientific components render explicit compatibility, qualifications and ac
         const shell = renderToStaticMarkup(React.createElement(App));
         assert.ok(shell.includes("Anisometric"), route);
         if (route === "home") {
-          assert.match(shell, /<h1>Anisometric<\/h1>/);
+          assert.match(shell, /<h1>anisometric\.<\/h1>/);
           assert.match(shell, /Begin with a composition/);
-          assert.match(shell, /NOT MATERIAL STRUCTURE OR PREDICTION DATA/);
+          assert.match(
+            shell,
+            /not material structure, scientific data or a prediction landscape/,
+          );
+          assert.ok(!shell.includes('class="backdrop-caption"'));
+          assert.ok(!shell.includes('class="app-footer"'));
           assert.ok(
             shell.indexOf("SYNTHETIC DESIGN PREVIEW") <
               shell.indexOf("Start with a candidate list"),

@@ -8,6 +8,13 @@ synthetic boundary before secondary actions. Blue is the provisional starting
 accent for this review; forest and violet remain selectable. Analysis and
 discovery layouts, scientific fixtures and adapter semantics are unchanged.
 
+The latest researcher iteration uses lowercase `anisometric.` with selectable
+serif/sans/mono wordmark studies and an optional full stop in the design panel.
+The layered abstract wireframes have slow drift and edge traces, plus pause,
+search-focus and reduced-motion handling. The landing's bottom captions/footer
+are removed; the synthetic notice by search and all analytical warnings remain.
+Light mode has more blue-grey contrast and a brighter search surface.
+
 ## Run locally
 
 From the existing repository root:
@@ -81,6 +88,12 @@ Regeneration reads only existing public synthetic envelopes and approved aggrega
 Read [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) and the repository's `research/DESIGN_CONCEPTS.md`. Change brand metadata in `src/brand.ts`, colour/spacing/geometry/motion in CSS tokens, and composition in the view components. Keep scientific warnings, units and source distinctions intact. A cosmetic revision must not touch the inference engine or frozen results. Save a Git checkpoint before a major redesign.
 
 Geist and Geist Mono are locally bundled under SIL OFL 1.1; exact notices ship in `public/FONT_LICENSES.txt`. The application's MIT code licence does not clear dataset/model/service or Anisometric naming rights. No public deployment is authorised.
+
+The wordmark serif study adds one unmodified self-hosted Newsreader WOFF2
+asset (from `@fontsource-variable/newsreader` 5.3.0), with its full SIL OFL
+notice in `public/fonts/NEWSREADER-LICENSE.txt`. It adds no npm runtime
+dependency or external font request. Body text, formulas and scientific values
+retain the original fonts.
 
 Browser checks use Playwright with a fresh non-persistent headless Chrome context for each test. They use the installed Google Chrome channel; there is no connection to the researcher's active Chrome profile or tabs. On another machine, install Google Chrome from its official source or deliberately configure a separately installed Playwright Chromium runtime. Screenshots are actual browser renders, not generated mockups. Tests cover 1440×1000 and 390×844 viewports; cross-browser and production accessibility/security certification remain future work.
 

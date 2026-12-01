@@ -1,5 +1,6 @@
 export const brand = {
   name: "Anisometric",
+  wordmark: "anisometric",
   subtitle: "Predictive Materials Informatics",
   tagline: "Beyond familiar chemistry.",
   proposition:

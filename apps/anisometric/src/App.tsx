@@ -54,6 +54,10 @@ export default function App() {
     [theme, setTheme] = useState<Theme>(initialTheme),
     [accent, setAccent] = useState<Accent>("blue"),
     [design, setDesign] = useState(false);
+  const [wordmarkStyle, setWordmarkStyle] = useState("serif"),
+    [wordmarkDot, setWordmarkDot] = useState(true),
+    [motion, setMotion] = useState(true);
+  const wordmark = brand.wordmark + (wordmarkDot ? "." : "");
   const [formula, setFormula] = useState(""),
     [property, setProperty] = useState<PropertyId>("experimental_bandgap_eV"),
     [error, setError] = useState(""),
@@ -202,7 +206,7 @@ export default function App() {
     </form>
   );
   return (
-    <div className={`app view-${view}`}>
+    <div className={`app view-${view}`} data-wordmark={wordmarkStyle}>
       <a
         href="#main"
         className="skip-link"
@@ -223,7 +227,7 @@ export default function App() {
           onClick={() => navigate("home")}
         >
           <Mark />
-          <span>{brand.name}</span>
+          <span>{wordmark}</span>
         </button>
         <nav aria-label="Main navigation">
           <button
@@ -327,6 +331,42 @@ export default function App() {
               ))}
             </div>
           </fieldset>
+          <fieldset>
+            <legend>Wordmark type</legend>
+            <div className="type-options">
+              {[
+                ["serif", "Editorial serif"],
+                ["sans", "Modern sans"],
+                ["mono", "Technical mono"],
+              ].map(([value, label]) => (
+                <button
+                  key={value}
+                  data-type={value}
+                  aria-pressed={wordmarkStyle === value}
+                  onClick={() => setWordmarkStyle(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Wordmark punctuation</legend>
+            <div className="segmented">
+              <button
+                aria-pressed={wordmarkDot}
+                onClick={() => setWordmarkDot(true)}
+              >
+                anisometric.
+              </button>
+              <button
+                aria-pressed={!wordmarkDot}
+                onClick={() => setWordmarkDot(false)}
+              >
+                anisometric
+              </button>
+            </div>
+          </fieldset>
           <p className="micro-copy">
             System appearance is used on first visit; your theme choice is
             remembered locally. No final default has been selected.
@@ -361,10 +401,10 @@ export default function App() {
       >
         {view === "home" ? (
           <>
-            <Backdrop />
+            <Backdrop motion={motion} />
             <div className="landing-content">
               <p className="eyebrow">{brand.subtitle}</p>
-              <h1>{brand.name}</h1>
+              <h1>{wordmark}</h1>
               <p className="landing-description">Begin with a composition.</p>
               <div className="search-block">
                 {searchForm(true)}
@@ -398,6 +438,18 @@ export default function App() {
                   Explore the scientific evidence
                 </Button>
               </div>
+              <button
+                className="landing-motion"
+                aria-label={
+                  motion
+                    ? "Pause background animation"
+                    : "Resume background animation"
+                }
+                onClick={() => setMotion(!motion)}
+              >
+                <span aria-hidden="true">{motion ? "Ⅱ" : "▷"}</span>
+                {motion ? "Pause motion" : "Resume motion"}
+              </button>
             </div>
           </>
         ) : (
@@ -599,13 +651,15 @@ export default function App() {
           </>
         )}
       </main>
-      <footer className="app-footer">
-        <span>Built on the BandGapAtlas research framework</span>
-        <span>Local development · {brand.phase}</span>
-        <button onClick={() => navigate("research")}>
-          Evidence & limitations
-        </button>
-      </footer>
+      {view !== "home" && (
+        <footer className="app-footer">
+          <span>Built on the BandGapAtlas research framework</span>
+          <span>Local development · {brand.phase}</span>
+          <button onClick={() => navigate("research")}>
+            Evidence & limitations
+          </button>
+        </footer>
+      )}
     </div>
   );
 }
