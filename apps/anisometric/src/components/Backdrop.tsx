@@ -1,108 +1,76 @@
 import { useState } from "react";
 import type { Vars } from "./ui";
-/** Abstract identity graphic: the geometry is authored, never a material representation. */
+
 export default function Backdrop() {
-  const [cursor, setCursor] = useState({ x: 0, y: 0 });
-  const nodes = Array.from({ length: 70 }, (_, i) => {
-    const col = i % 10,
-      row = Math.floor(i / 10);
-    return {
-      x: 85 + col * 66 + row * 20,
-      y: 370 - row * 43 + Math.sin(col * 0.48 + row * 0.55) * 48 - col * 10,
-    };
-  });
+  const [cursor, setCursor] = useState({ x: 0, y: 0, plane: "" });
   return (
     <div
       className="backdrop"
+      data-plane={cursor.plane}
       onPointerMove={(event) => {
-        const r = event.currentTarget.getBoundingClientRect();
-        setCursor({
-          x: (event.clientX - r.left) / r.width - 0.5,
-          y: (event.clientY - r.top) / r.height - 0.5,
-        });
+        if (
+          event.pointerType !== "mouse" ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        setCursor({ x, y, plane: x < 0 ? "left" : "right" });
       }}
-      onPointerLeave={() => setCursor({ x: 0, y: 0 })}
+      onPointerLeave={() => setCursor({ x: 0, y: 0, plane: "" })}
       style={
         {
           "--pointer-x": `${cursor.x * 12}px`,
-          "--pointer-y": `${cursor.y * 12}px`,
+          "--pointer-y": `${cursor.y * 10}px`,
         } as Vars
       }
     >
       <svg
         className="coordinate-mesh"
-        viewBox="0 0 900 610"
-        aria-label="Abstract asymmetric coordinate lattice; brand graphic, not scientific data"
+        viewBox="0 0 1440 760"
+        preserveAspectRatio="xMidYMid slice"
+        aria-label="Abstract unequal-coordinate branding; not material structure, scientific data or a prediction landscape"
         role="img"
       >
         <defs>
-          <radialGradient id="latticeFade">
-            <stop stopColor="white" offset=".35" />
-            <stop stopColor="black" offset="1" />
+          <radialGradient id="coordinateOpening">
+            <stop offset=".3" stopColor="black" />
+            <stop offset="1" stopColor="white" />
           </radialGradient>
-          <mask id="meshMask">
-            <rect width="900" height="610" fill="url(#latticeFade)" />
+          <mask id="coordinateFrame">
+            <rect width="1440" height="760" fill="url(#coordinateOpening)" />
           </mask>
         </defs>
-        <g className="mesh-axes">
-          <path d="M55 485 815 352M136 535 757 69M488 558 441 26" />
-          <path d="m805 349 10 3-8 7M749 71l8-2-1 9M437 33l4-7 5 8" />
-          <text x="820" y="359">
-            δ₁
-          </text>
-          <text x="766" y="65">
-            δ₂
-          </text>
-          <text x="430" y="20">
-            δ₃
-          </text>
-        </g>
-        <g mask="url(#meshMask)">
-          {nodes.map((point, i) => (
-            <g key={i}>
-              {i % 10 < 9 && (
-                <path
-                  className="mesh-line"
-                  d={`M${point.x} ${point.y} L${nodes[i + 1].x} ${nodes[i + 1].y}`}
-                />
-              )}
-              {i < 60 && (
-                <>
-                  <path
-                    className="mesh-line"
-                    d={`M${point.x} ${point.y} L${nodes[i + 10].x} ${nodes[i + 10].y}`}
-                  />
-                  {i % 10 < 9 && (
-                    <path
-                      className="mesh-diagonal"
-                      d={`M${point.x} ${point.y} L${nodes[i + 11].x} ${nodes[i + 11].y}`}
-                    />
-                  )}
-                </>
-              )}
-              <circle
-                className={`mesh-point ${[14, 27, 44, 52].includes(i) ? "featured" : ""}`}
-                cx={point.x}
-                cy={point.y}
-                r={[14, 27, 44, 52].includes(i) ? 4 : 1.7}
-              />
-            </g>
+        <g className="coordinate-grid" mask="url(#coordinateFrame)">
+          {Array.from({ length: 14 }, (_, i) => (
+            <path
+              key={`r${i}`}
+              d={`M-160 ${170 + i * 67} 1600 ${-290 + i * 67}`}
+            />
+          ))}
+          {Array.from({ length: 12 }, (_, i) => (
+            <path
+              key={`c${i}`}
+              d={`M${-500 + i * 180} 800 ${250 + i * 130} -40`}
+            />
           ))}
         </g>
-        <g className="mesh-focus">
-          <path
-            d={`M${nodes[27].x} ${nodes[27].y} V486M${nodes[27].x} 486l-7-5m7 5 7-5`}
-          />
-          <circle cx={nodes[27].x} cy={nodes[27].y} r="17" />
-          <circle cx={nodes[27].x} cy={nodes[27].y} r="38" />
-          <text x={nodes[27].x + 24} y={nodes[27].y - 15}>
-            representation / 03
-          </text>
+        <g className="coordinate-plane coordinate-plane-left">
+          <path d="M-50 660 220 160 420 530-50 660 224 390 220 160M224 390 420 530" />
+          <path className="plane-seam" d="M224 390 320 353M224 390 93 394" />
+          <circle cx="224" cy="390" r="4" />
+        </g>
+        <g className="coordinate-plane coordinate-plane-right">
+          <path d="m1090 255 235-185 95 400-330-215 226 58 9-243m-9 243 104 157" />
+          <path className="plane-seam" d="m1316 313-100 47m100-47 48-85" />
+          <circle cx="1316" cy="313" r="4" />
         </g>
       </svg>
-      <span className="backdrop-caption">
-        ABSTRACT COORDINATE STUDY <span>NOT MATERIAL DATA</span>
-      </span>
+      <p className="backdrop-caption">
+        ABSTRACT COORDINATE BRANDING
+        <span>NOT MATERIAL STRUCTURE OR PREDICTION DATA</span>
+      </p>
     </div>
   );
 }

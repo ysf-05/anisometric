@@ -12,7 +12,7 @@ The provisional mark is a skewed coordinate figure with unequal triangular plane
 
 Geist Variable for controls, narrative and chemical formulas; Geist Mono Variable for numerical values, axes and technical metadata. Both are self-hosted local WOFF2 files under SIL OFL 1.1. Full notices accompany the app. Neither font requires an external font request.
 
-Base body size is 16 px and respects browser zoom. The principal landing heading is fluid, approximately 66–112 px on desktop and 59–80 px on smaller screens. Workspace headings are about 32–44 px; material identities have their own prominent formula scale. Regular controls and important labels should remain at least 14 px. Smaller text is limited to secondary captions, provenance and compact periodic atomic numbers. Numerical displays use tabular monospace. Formula digits render as subscripts with a full plain-formula accessible label.
+Base body size is 16 px and respects browser zoom. The principal landing heading is fluid, approximately 56–96 px on desktop and 42–72 px on smaller screens. Workspace headings are about 32–44 px; material identities have their own prominent formula scale. Regular controls and important labels should remain at least 14 px. Smaller text is limited to secondary captions, provenance and compact periodic atomic numbers. Numerical displays use tabular monospace. Formula digits render as subscripts with a full plain-formula accessible label.
 
 ## Appearance and colour
 
@@ -27,7 +27,7 @@ Semantic CSS variables are the source of truth:
 
 Light uses cool, near-white editorial neutrals. Dark uses deep charcoal-green surfaces. Three provisional accent studies are forest, scientific blue and restrained violet. Dark accents are deliberately lighter than their light-theme counterparts. Status and scientific meaning must never rely on colour alone.
 
-Initial appearance follows `prefers-color-scheme`, then the locally remembered choice. The preview implementation starts with the forest accent, purely as a provisional review starting point; this is not researcher approval of a permanent default. Accent controls are tucked into the researcher design panel, not a large production settings feature.
+Initial appearance follows `prefers-color-scheme`, then the locally remembered choice. The M8A.1 preview starts with the blue accent as a provisional review study, replacing M8A's forest starting point; this is not approval of a permanent default. Accent controls are tucked into the researcher design panel, not a large production settings feature.
 
 ## Geometry, spacing and components
 
@@ -39,7 +39,7 @@ Candidate tables preserve numerical alignment, explicit budget selection, a sepa
 
 ## Scientific graphics
 
-- **Backdrop:** authored lattice, axes, sparse nodes and a focus ring. Pointer movement produces a small translation. It represents no compound or predictive confidence.
+- **Backdrop:** authored unequal-coordinate planes and a sparse framing grid, with no axes, pseudo-data labels or focus rings. Pointer movement produces a bounded translation and nearer-plane emphasis. It represents no compound or predictive confidence.
 - **Intervals:** conventional point, compatible bounds and explicit nominal level. No violin plot, density curve or invented individual probability.
 - **Projection:** saved synthetic PCA coordinates, pan/zoom/reset, candidate labels, colour by already supplied point or SD, selected and shortlisted states. A numerical display-domain legend states saturation. Proximity is not reliability or physical position.
 - **Periodic table:** all 118 verified elemental identities/positions, composition highlighting, selectable cells and an inspector. Membership/fraction is meaningful; fixture training metadata remain explicitly invented. The table scrolls within its own region on small screens.
@@ -57,3 +57,26 @@ Desktop/laptop composition is primary. Below 1,100 px, controls reflow; below 76
 ## Decisions for researcher feedback
 
 Priority order: landing composition and lattice; wordmark/mark; light versus dark preference; accent direction; scientific information density; analysis/uncertainty hierarchy; candidate workflow and selection affordances; periodic table and analogue integration. All are provisional. Major visual revisions should preserve a Git checkpoint and stable DTO/scientific boundaries.
+
+## M8A.1 landing-only review prototype
+
+The researcher approved implementing the search-first visual proposal, not a
+wholesale redesign or final palette. The landing now centres the product name,
+one supporting sentence and formula search. Synthetic status precedes secondary
+actions. Blue is the provisional starting accent; all three existing studies
+and both appearances still share the same token system.
+
+The refined unequal-plane mark is shared by the header and favicon. The landing
+backdrop uses the same open-plane construction, with an authored coordinate
+grid framing a quiet central reading area. It contains no axes, pseudo-data
+annotations, scientific points or formula-dependent geometry. Its visible
+caption excludes material structure and prediction data. Mouse movement shifts
+the graphic by at most 6 px horizontally and 5 px vertically and emphasises the
+nearer plane; pointer exit resets it. Search focus quiets the backdrop. Touch
+and reduced-motion users receive the static composition, with no lost content.
+
+Landing reflow extends to 320 px without changing the analytical workspaces'
+existing minimum-width policy. The synthetic disclosure remains near search,
+and the abstract-branding caption remains visible on mobile. Shared scientific
+views, outputs, warnings and adapter interfaces are not redesigned in this
+iteration.

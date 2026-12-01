@@ -94,12 +94,12 @@ export function Mark({ large = false }: { large?: boolean }) {
       aria-hidden="true"
     >
       <path
-        d="m5 28 12-25 14 27-14-9-12 7Zm12-7V3m0 18 14 9"
+        d="M4 30 13 4 32 28 4 30 16 20 13 4m3 16 16 8"
         stroke="currentColor"
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
-      <circle cx="17" cy="21" r="2.4" fill="currentColor" />
+      <circle cx="16" cy="20" r="1.8" fill="currentColor" />
     </svg>
   );
 }

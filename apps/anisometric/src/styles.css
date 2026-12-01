@@ -92,6 +92,12 @@ body {
   margin: 0;
   min-width: 360px;
 }
+.view-home {
+  min-width: 0;
+}
+body:has(.view-home) {
+  min-width: 0;
+}
 button,
 input,
 select,
@@ -465,19 +471,23 @@ textarea::placeholder {
   font-weight: 550;
 }
 .view-home .app-header {
-  border-color: transparent;
+  border-color: var(--line);
+}
+.view-home .wordmark {
+  letter-spacing: -0.06em;
 }
 .landing-main {
   flex: 1;
   position: relative;
-  min-height: 720px;
+  min-height: 690px;
   overflow: hidden;
 }
 .landing-content {
   position: relative;
   z-index: 2;
-  width: min(780px, 66%);
-  margin: 92px 0 116px 10.4%;
+  width: min(640px, 88%);
+  margin: clamp(70px, 10vh, 120px) auto 150px;
+  text-align: center;
   pointer-events: none;
 }
 .landing-content button,
@@ -488,29 +498,26 @@ textarea::placeholder {
   pointer-events: auto;
 }
 .landing-content > .eyebrow {
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
   color: var(--accent-text);
-  margin-bottom: 25px;
+  margin-bottom: 16px;
 }
 .landing-content h1 {
-  font-size: clamp(4.1rem, 6.4vw, 7rem);
-  line-height: 0.99;
+  font-size: clamp(3.5rem, 6.1vw, 6rem);
+  line-height: 1.12;
   letter-spacing: -0.065em;
   font-weight: 430;
 }
-.landing-content h1 span {
-  color: var(--accent-text);
-}
 .landing-description {
-  margin-top: 26px;
+  margin-top: 14px;
   font-size: 1.0625rem;
   color: var(--muted);
   line-height: 1.7;
 }
 .search-block {
-  margin-top: 40px;
-  max-width: 700px;
+  margin-top: 32px;
+  text-align: left;
 }
 .search-form {
   background: var(--surface);
@@ -525,7 +532,16 @@ textarea::placeholder {
 .landing-search {
   display: flex;
   flex-direction: column;
-  padding: 15px 18px 12px;
+  padding: 14px 18px;
+}
+.landing-search .property-field label {
+  font-size: 0.6875rem;
+}
+.landing-search .search-submit {
+  min-height: 44px;
+}
+.landing-search .formula-field input {
+  font-size: 1.0625rem;
 }
 .property-field {
   display: flex;
@@ -584,6 +600,7 @@ textarea::placeholder {
 .example-formulas {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 16px;
   margin-top: 15px;
@@ -595,7 +612,8 @@ textarea::placeholder {
 }
 .example-formulas button {
   border-bottom: 1px solid var(--line-strong);
-  padding: 0 0 3px;
+  min-height: 32px;
+  padding: 5px 2px;
   font-size: 0.8125rem;
 }
 .example-formulas button:hover {
@@ -606,7 +624,8 @@ textarea::placeholder {
   display: flex;
   align-items: center;
   gap: 18px;
-  margin-top: 24px;
+  justify-content: center;
+  margin-top: 20px;
 }
 .landing-secondary .button {
   font-size: 0.8125rem;
@@ -617,14 +636,16 @@ textarea::placeholder {
   background: var(--line-strong);
 }
 .landing-disclosure {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--muted);
-  margin-top: 30px;
+  margin: 24px auto 0;
+  max-width: 520px;
 }
 .landing-disclosure span {
+  display: block;
   font-family: var(--font-mono);
   color: var(--accent-text);
-  margin-right: 9px;
+  margin-bottom: 4px;
   letter-spacing: 0.05em;
 }
 .form-error {
@@ -638,92 +659,59 @@ textarea::placeholder {
 }
 .backdrop {
   position: absolute;
-  inset: 15px -130px 70px 37%;
+  inset: 0;
   z-index: 0;
   color: var(--accent-text);
 }
 .coordinate-mesh {
   width: 100%;
   height: 100%;
-  opacity: 0.8;
+  opacity: 0.7;
   transform: translate(var(--pointer-x), var(--pointer-y));
-  transition: transform 800ms var(--ease);
+  transition:
+    transform 400ms var(--ease),
+    opacity 240ms var(--ease);
 }
-.mesh-axes {
-  stroke: var(--line-strong);
+.coordinate-grid {
+  stroke: currentColor;
   fill: none;
-  stroke-width: 0.65;
+  stroke-width: 0.7;
+  opacity: 0.16;
 }
-.mesh-axes text {
-  fill: var(--muted);
-  stroke: none;
-  font: 11px var(--font-mono);
-}
-.mesh-line {
+.coordinate-plane {
   fill: none;
-  stroke: var(--accent-text);
-  stroke-width: 0.6;
-  opacity: 0.45;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  opacity: 0.38;
+  transition: opacity 240ms var(--ease);
 }
-.mesh-diagonal {
-  fill: none;
-  stroke: var(--accent-text);
-  stroke-width: 0.4;
-  opacity: 0.2;
+.coordinate-plane circle {
+  fill: currentColor;
 }
-.mesh-point {
-  fill: var(--accent-text);
-  opacity: 0.55;
-}
-.mesh-point.featured {
-  opacity: 0.9;
-}
-.mesh-focus {
-  fill: none;
-  stroke: var(--accent-text);
-  stroke-width: 0.6;
-}
-.mesh-focus path {
-  stroke-dasharray: 3 5;
-  opacity: 0.4;
-}
-.mesh-focus circle {
+.plane-seam {
   opacity: 0.3;
 }
-.mesh-focus text {
-  stroke: none;
-  fill: var(--accent-text);
-  font: 9px var(--font-mono);
-  letter-spacing: 1px;
+.backdrop[data-plane="left"] .coordinate-plane-left,
+.backdrop[data-plane="right"] .coordinate-plane-right {
+  opacity: 0.8;
+}
+.landing-main:focus-within .coordinate-mesh {
+  opacity: 0.32;
 }
 .backdrop-caption {
   position: absolute;
-  bottom: 6%;
-  right: 22%;
-  font: 9px var(--font-mono);
-  letter-spacing: 0.09em;
-  opacity: 0.65;
+  bottom: 28px;
+  left: 4%;
+  right: 4%;
+  text-align: center;
+  color: var(--muted);
+  font: 10px/1.7 var(--font-mono);
+  letter-spacing: 0.06em;
+  pointer-events: none;
 }
 .backdrop-caption span {
   display: block;
   margin-top: 5px;
-}
-.landing-index {
-  position: absolute;
-  right: 4%;
-  top: 54%;
-  writing-mode: vertical-rl;
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  font: 9px var(--font-mono);
-  letter-spacing: 0.16em;
-  color: var(--muted);
-}
-.landing-index i {
-  width: 1px;
-  height: 26px;
-  background: var(--line-strong);
 }
 .app-footer {
   display: flex;
@@ -1835,15 +1823,10 @@ tbody tr:last-child > * {
 }
 @media (min-width: 1700px) {
   .landing-content {
-    margin-left: 14%;
     margin-top: 120px;
   }
   .landing-main {
-    min-height: 820px;
-  }
-  .backdrop {
-    right: -3%;
-    left: 38%;
+    min-height: 760px;
   }
 }
 @media (max-width: 1100px) {
@@ -1858,18 +1841,6 @@ tbody tr:last-child > * {
     margin-left: 6px;
   }
   .preview-label {
-    display: none;
-  }
-  .landing-content {
-    margin-left: 7%;
-    width: 77%;
-  }
-  .backdrop {
-    left: 28%;
-    right: -240px;
-    opacity: 0.6;
-  }
-  .landing-index {
     display: none;
   }
   .discovery-controls {
@@ -1964,25 +1935,26 @@ tbody tr:last-child > * {
     width: min(340px, 90%);
   }
   .landing-main {
-    min-height: 720px;
+    min-height: 610px;
   }
   .landing-content {
-    margin: 70px 6% 65px;
+    margin: 48px auto 130px;
     width: 88%;
   }
   .landing-content > .eyebrow {
     font-size: 0.625rem;
-    margin-bottom: 26px;
+    letter-spacing: 0.09em;
+    margin-bottom: 16px;
   }
   .landing-content h1 {
-    font-size: clamp(3.7rem, 11vw, 5rem);
+    font-size: clamp(2.65rem, 12.2vw, 4.5rem);
   }
   .landing-description {
     font-size: 0.9375rem;
-    margin-top: 24px;
+    margin-top: 12px;
   }
   .search-block {
-    margin-top: 35px;
+    margin-top: 26px;
   }
   .landing-search {
     padding: 14px;
@@ -2010,11 +1982,12 @@ tbody tr:last-child > * {
   }
   .example-formulas > span {
     width: 100%;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
+    text-align: center;
   }
   .landing-secondary {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 5px;
     margin-top: 24px;
   }
@@ -2026,14 +1999,20 @@ tbody tr:last-child > * {
     margin-bottom: 6px;
   }
   .backdrop {
-    left: 7%;
-    right: -330px;
-    top: 35px;
-    bottom: 270px;
-    opacity: 0.35;
+    inset: 0;
+  }
+  .coordinate-mesh {
+    opacity: 0.28;
   }
   .backdrop-caption {
-    display: none;
+    font-size: 9px;
+    bottom: 24px;
+  }
+  .view-home .header-actions {
+    gap: 6px;
+  }
+  .view-home .wordmark {
+    gap: 7px;
   }
   .app-footer {
     padding: 22px 6%;

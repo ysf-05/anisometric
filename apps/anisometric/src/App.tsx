@@ -52,7 +52,7 @@ function initialTheme(): Theme {
 export default function App() {
   const [view, setView] = useState<View>(initialView),
     [theme, setTheme] = useState<Theme>(initialTheme),
-    [accent, setAccent] = useState<Accent>("forest"),
+    [accent, setAccent] = useState<Accent>("blue"),
     [design, setDesign] = useState(false);
   const [formula, setFormula] = useState(""),
     [property, setProperty] = useState<PropertyId>("experimental_bandgap_eV"),
@@ -364,16 +364,8 @@ export default function App() {
             <Backdrop />
             <div className="landing-content">
               <p className="eyebrow">{brand.subtitle}</p>
-              <h1>
-                Beyond familiar
-                <br />
-                <span>chemistry.</span>
-              </h1>
-              <p className="landing-description">
-                Predict material properties. Explore chemical space.
-                <br />
-                Prioritise experiments.
-              </p>
+              <h1>{brand.name}</h1>
+              <p className="landing-description">Begin with a composition.</p>
               <div className="search-block">
                 {searchForm(true)}
                 {error && (
@@ -392,6 +384,10 @@ export default function App() {
                     ))}
                 </div>
               </div>
+              <p className="landing-disclosure">
+                <span>SYNTHETIC DESIGN PREVIEW</span>
+                Saved examples only. No live predictions or experimental claims.
+              </p>
               <div className="landing-secondary">
                 <Button kind="ghost" onClick={() => navigate("discover")}>
                   <Icon name="upload" size={17} />
@@ -402,17 +398,6 @@ export default function App() {
                   Explore the scientific evidence
                 </Button>
               </div>
-              <p className="landing-disclosure">
-                <span>SYNTHETIC DESIGN PREVIEW</span> Saved examples only. No
-                live predictions or experimental claims.
-              </p>
-            </div>
-            <div className="landing-index">
-              <span>COMPOSITION</span>
-              <i />
-              <span>REPRESENTATION</span>
-              <i />
-              <span>DECISION</span>
             </div>
           </>
         ) : (

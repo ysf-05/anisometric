@@ -12,7 +12,10 @@ export default defineConfig({
   ],
   use: {
     baseURL: "http://127.0.0.1:5173",
-    channel: "chrome",
+    channel: process.env.ANISOMETRIC_BROWSER_EXECUTABLE ? undefined : "chrome",
+    launchOptions: process.env.ANISOMETRIC_BROWSER_EXECUTABLE
+      ? { executablePath: process.env.ANISOMETRIC_BROWSER_EXECUTABLE }
+      : {},
     headless: true,
     viewport: { width: 1440, height: 1000 },
     trace: "retain-on-failure",

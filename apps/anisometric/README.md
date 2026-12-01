@@ -2,6 +2,12 @@
 
 One editable React application, built on the completed BandGapAtlas scientific framework. This milestone is a design preview. **All per-material values, PCA coordinates, residual examples and candidate rankings are explicitly invented fixtures.** Research pages use separately source-bound, saved aggregate evidence. No Python inference transport, production API, hosted service, external candidate database or new scientific calculation is implemented.
 
+The researcher-approved M8A.1 landing prototype puts the product identity and
+formula search first, with abstract unequal-coordinate branding and a visible
+synthetic boundary before secondary actions. Blue is the provisional starting
+accent for this review; forest and violet remain selectable. Analysis and
+discovery layouts, scientific fixtures and adapter semantics are unchanged.
+
 ## Run locally
 
 From the existing repository root:
@@ -77,5 +83,14 @@ Read [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) and the repository's `research/DESIGN_
 Geist and Geist Mono are locally bundled under SIL OFL 1.1; exact notices ship in `public/FONT_LICENSES.txt`. The application's MIT code licence does not clear dataset/model/service or Anisometric naming rights. No public deployment is authorised.
 
 Browser checks use Playwright with a fresh non-persistent headless Chrome context for each test. They use the installed Google Chrome channel; there is no connection to the researcher's active Chrome profile or tabs. On another machine, install Google Chrome from its official source or deliberately configure a separately installed Playwright Chromium runtime. Screenshots are actual browser renders, not generated mockups. Tests cover 1440×1000 and 390×844 viewports; cross-browser and production accessibility/security certification remain future work.
+
+For an existing compatible Chromium executable, run
+`ANISOMETRIC_BROWSER_EXECUTABLE=/absolute/path/to/chromium npm run test:browser`.
+Otherwise the Google Chrome channel remains the default. Browser screenshots
+now go to ignored `results/milestone8a/local/screenshots/`, preserving the
+committed M8A review images. The landing regression also checks 320 px reflow,
+early search/disclosure placement, bounded pointer response, focus quieting and
+reduced motion. Keep the app on loopback if preview access cannot be verified
+as private; do not expose repository content through a public endpoint.
 
 The semantic text-token contrast check can be repeated from the repository root with `.venv/bin/python apps/anisometric/scripts/validate_contrast.py`. It checks all six provisional appearances against WCAG text ratios, not complete accessibility certification. Restart the dev server after `npm ci`; a process retaining pre-install dependency state can fail to render even when installation and build succeed.

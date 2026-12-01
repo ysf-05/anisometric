@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import fs from "node:fs/promises";
 import path from "node:path";
-const screenshots = path.resolve("../../research/milestone8a/screenshots");
+const screenshots = path.resolve("../../results/milestone8a/local/screenshots");
 async function ready(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("main h1")).toBeVisible();
@@ -32,7 +32,7 @@ test("light/dark landing and accent studies remain one application", async ({
   await page.goto("/");
   await capture(page, "landing-dark");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Beyond familiarchemistry.",
+    "Anisometric",
   );
   await page
     .getByRole("button", { name: "Switch to light appearance" })
@@ -294,5 +294,53 @@ test("small viewports, keyboard focus, no document overflow and reduced motion",
     await page
       .locator(".page-enter")
       .evaluate((e) => getComputedStyle(e).animationName),
+  ).toBe("none");
+});
+test("search-first landing keeps its boundaries visible and responds without implying data", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator(".backdrop-caption")).toContainText(
+    "NOT MATERIAL STRUCTURE OR PREDICTION DATA",
+  );
+  await page.mouse.move(80, 450);
+  await expect(page.locator(".backdrop")).toHaveAttribute("data-plane", "left");
+  await expect(page.locator(".backdrop")).not.toHaveAttribute(
+    "style",
+    /--pointer-x: 0px/,
+  );
+  await page.getByRole("textbox", { name: "Chemical formula" }).focus();
+  await expect
+    .poll(() =>
+      page
+        .locator(".coordinate-mesh")
+        .evaluate((e) => getComputedStyle(e).opacity),
+    )
+    .toBe("0.32");
+  await page.mouse.move(20, 20);
+  await expect(page.locator(".backdrop")).toHaveAttribute("data-plane", "");
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.getByRole("textbox", { name: "Chemical formula" }).blur();
+    await expect(page.locator("h1")).toHaveText("Anisometric");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const search = await page.locator(".landing-search").boundingBox();
+    const disclosure = await page.locator(".landing-disclosure").boundingBox();
+    expect(search!.y + search!.height).toBeLessThan(600);
+    expect(disclosure!.y + disclosure!.height).toBeLessThan(700);
+    await capture(page, `landing-${width}`);
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.mouse.move(80, 450);
+  await expect(page.locator(".backdrop")).toHaveAttribute("data-plane", "");
+  expect(
+    await page
+      .locator(".coordinate-mesh")
+      .evaluate((e) => getComputedStyle(e).transform),
   ).toBe("none");
 });
