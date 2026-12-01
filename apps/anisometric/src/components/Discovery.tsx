@@ -394,9 +394,8 @@ export default function Discovery({
                 Scroll the table horizontally for budget and shortlist controls.
               </p>
               <p className="micro-copy">
-                Click a composition or projected point to coordinate the detail
-                panel. Sorting and element filtering are presentation
-                operations, not a new ranking.
+                Sorting and element filtering are presentation operations, not a
+                new ranking.
               </p>
             </section>
             {detail && (

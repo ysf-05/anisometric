@@ -34,24 +34,50 @@ test("light/dark landing and accent studies remain one application", async ({
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "anisometric.",
   );
-  await page
-    .getByRole("button", { name: "Switch to light appearance" })
-    .click();
+  await expect(page.locator(".header-actions button")).toHaveCount(2);
+  await expect(page.locator(".preview-label")).toHaveCount(0);
+  await page.getByRole("button", { name: "Personalise", exact: true }).click();
+  const panel = page.getByRole("complementary", { name: "Personalise" });
+  await expect(panel.getByRole("heading")).toHaveText("Personalise");
+  await expect(panel).toContainText("Choose an appearance and accent colour.");
+  await expect(panel).not.toContainText(
+    /RESEARCHER|Make it your space|remembered locally|serif wordmark|Light|Dark/,
+  );
+  for (const mode of ["Light", "Dark"]) {
+    await expect(
+      panel.getByRole("button", { name: `${mode} appearance` }).locator("svg"),
+    ).toHaveCount(1);
+  }
+  await expect(
+    panel.getByRole("button", { name: "Dark appearance" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await panel.getByRole("button", { name: "Light appearance" }).click();
+  await expect(
+    panel.getByRole("button", { name: "Light appearance" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await capture(page, "personalise-light");
+  await page.getByRole("button", { name: "Close personalisation" }).click();
   await capture(page, "landing-light");
-  await page
-    .getByRole("button", { name: "Provisional design controls" })
-    .click();
+  await page.getByRole("button", { name: "Personalise", exact: true }).click();
   await page.getByRole("button", { name: "blue accent palette" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-accent", "blue");
   await page.getByRole("button", { name: "purple accent palette" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-accent", "violet");
-  await page.getByRole("button", { name: "Close design controls" }).click();
+  await page.getByRole("button", { name: "Close personalisation" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 test("formula lookup, unsupported inputs, keyboard submission and interval distinctions", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
+  await expect(
+    page.getByRole("option", { name: "Electronic band gap (eV)", exact: true }),
+  ).toHaveCount(1);
+  await expect(
+    page.getByRole("option", { name: "Critical temperature (K)", exact: true }),
+  ).toHaveCount(1);
   await page.getByRole("textbox", { name: "Chemical formula" }).fill("Fe2O3");
   await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
   await expect(page.getByRole("alert")).toContainText(
@@ -376,20 +402,38 @@ test("search-first landing has clear spacing, fixed serif and motion preferences
   await page.waitForTimeout(140);
   expect(await geometry()).toBe(reduced);
 });
-test("forms rotate independently with pointer and keyboard and their connections follow", async ({
+test("hover keeps forms moving and direct rotation gently moves the connected form", async ({
   page,
 }) => {
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Pause background animation" })
-    .click();
   const left = page.getByRole("button", { name: "Rotate left abstract form" });
   const right = page.getByRole("button", {
     name: "Rotate right abstract form",
   });
+  await left.hover();
+  await expect(left).toHaveAttribute("data-active", "true");
+  await expect(left).toHaveCSS("opacity", "1");
+  await expect(page.locator(".form-hint, .coordinate-mesh text")).toHaveCount(
+    0,
+  );
+  const leftGeometry = () =>
+    left.locator("polygon").first().getAttribute("points");
+  const rightGeometry = () =>
+    right.locator("polygon").first().getAttribute("points");
+  const hoveredLeft = await leftGeometry();
+  const movingRight = await rightGeometry();
+  await expect.poll(leftGeometry).not.toBe(hoveredLeft);
+  await expect.poll(rightGeometry).not.toBe(movingRight);
+  await left.focus();
+  const focusedLeft = await leftGeometry();
+  await expect.poll(leftGeometry).not.toBe(focusedLeft);
+  await page
+    .getByRole("button", { name: "Pause background animation" })
+    .click();
   const connections = () =>
     page.locator(".form-connections path").first().getAttribute("d");
   const before = await connections();
+  const neighbourBefore = await rightGeometry();
   const target = await left.locator(".form-hit-target").boundingBox();
   await page.mouse.move(
     target!.x + target!.width / 2,
@@ -405,6 +449,7 @@ test("forms rotate independently with pointer and keyboard and their connections
   await expect(left).toHaveAttribute("data-yaw", "0.720");
   await expect(left).toHaveAttribute("data-pitch", "0.320");
   await expect(right).toHaveAttribute("data-yaw", "0.000");
+  expect(await rightGeometry()).not.toBe(neighbourBefore);
   expect(await connections()).not.toBe(before);
   await right.focus();
   await page.keyboard.press("ArrowRight");
@@ -423,7 +468,7 @@ test("forms rotate independently with pointer and keyboard and their connections
   await expect(page.locator(".form-trace")).toHaveCount(0);
   await capture(page, "independent-forms");
 });
-test("touch rotates a mobile form without changing its neighbour or intercepting search", async ({
+test("touch rotates linked mobile forms without intercepting search", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -464,9 +509,7 @@ test("serif identity stays fixed with blue and purple accents and unchanged scie
   page,
 }) => {
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Provisional design controls" })
-    .click();
+  await page.getByRole("button", { name: "Personalise", exact: true }).click();
   await expect(
     page.getByRole("button", {
       name: /Editorial serif|Modern sans|Technical mono|forest accent/,
@@ -480,35 +523,115 @@ test("serif identity stays fixed with blue and purple accents and unchanged scie
   ]) {
     await page.getByRole("button", { name: label }).click();
     await expect(page.locator("html")).toHaveAttribute("data-accent", value);
-    await page.getByRole("button", { name: "Close design controls" }).click();
+    await page.getByRole("button", { name: "Close personalisation" }).click();
     expect(
       await page.locator("h1").evaluate((e) => getComputedStyle(e).fontFamily),
     ).toContain("Newsreader");
     await capture(page, `serif-${value}-light`);
     await page
-      .getByRole("button", { name: "Switch to dark appearance" })
+      .getByRole("button", { name: "Personalise", exact: true })
       .click();
+    await page.getByRole("button", { name: "Dark appearance" }).click();
+    await page.getByRole("button", { name: "Close personalisation" }).click();
     await capture(page, `serif-${value}-dark`);
     await page
-      .getByRole("button", { name: "Switch to light appearance" })
+      .getByRole("button", { name: "Personalise", exact: true })
       .click();
+    await page.getByRole("button", { name: "Light appearance" }).click();
+    await page.getByRole("button", { name: "Close personalisation" }).click();
     await page.setViewportSize({ width: 320, height: 844 });
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await page.setViewportSize({ width: 1440, height: 1000 });
     await page
-      .getByRole("button", { name: "Provisional design controls" })
+      .getByRole("button", { name: "Personalise", exact: true })
       .click();
+    await expect(
+      page.getByRole("heading", { name: "Personalise" }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await capture(page, `personalise-${value}-320`);
+    await page.setViewportSize({ width: 1440, height: 1000 });
   }
   await expect(page.locator("h1")).toHaveText("anisometric.");
-  await page.getByRole("button", { name: "Close design controls" }).click();
+  await page.getByRole("button", { name: "Close personalisation" }).click();
   await page.getByRole("button", { name: "ZnO", exact: true }).click();
   await expect(page.locator(".hero-number")).toHaveText("1.25eV");
   await expect(page.locator(".fixture-banner")).toContainText(
     "invented fixtures",
   );
   await expect(page.locator(".app-footer")).toBeVisible();
+});
+test("themed currents flow through the title and connected forms and respect motion preferences", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const title = page.locator("main h1");
+  const current = page.locator(".form-current").first();
+  const connection = page.locator(".connection-current").first();
+  await expect(page.locator(".form-current")).toHaveCount(4);
+  await expect(page.locator(".connection-current")).toHaveCount(3);
+  await expect(title).toHaveCSS("animation-name", "wordmark-current");
+  const titlePosition = () =>
+    title.evaluate((node) => getComputedStyle(node).backgroundPosition);
+  const strokeOffset = () =>
+    current.evaluate((node) => getComputedStyle(node).strokeDashoffset);
+  const titleBefore = await titlePosition();
+  const strokeBefore = await strokeOffset();
+  await expect.poll(titlePosition).not.toBe(titleBefore);
+  await expect.poll(strokeOffset).not.toBe(strokeBefore);
+  const blue = await current.evaluate((node) => getComputedStyle(node).stroke);
+  await page.getByRole("button", { name: "Personalise", exact: true }).click();
+  await page.getByRole("button", { name: "purple accent palette" }).click();
+  await page.getByRole("button", { name: "Close personalisation" }).click();
+  const purple = await current.evaluate(
+    (node) => getComputedStyle(node).stroke,
+  );
+  expect(purple).not.toBe(blue);
+  expect(
+    await connection.evaluate((node) => getComputedStyle(node).stroke),
+  ).toBe(purple);
+  expect(
+    await title.evaluate((node) => getComputedStyle(node).backgroundImage),
+  ).toContain(purple);
+  await page
+    .getByRole("button", { name: "Pause background animation" })
+    .click();
+  await expect(title).toHaveCSS("animation-play-state", "paused");
+  await expect(current).toHaveCSS("animation-play-state", "paused");
+  await expect(connection).toHaveCSS("animation-play-state", "paused");
+  const stillTitle = await titlePosition();
+  const stillStroke = await strokeOffset();
+  await page.waitForTimeout(140);
+  expect(await titlePosition()).toBe(stillTitle);
+  expect(await strokeOffset()).toBe(stillStroke);
+  await ready(page);
+  await title.evaluate((node) => {
+    for (const animation of node.getAnimations()) animation.currentTime = 3500;
+  });
+  await page.screenshot({
+    path: path.join(screenshots, "purple-current-paused.png"),
+    fullPage: true,
+    animations: "allow",
+  });
+  await page
+    .getByRole("button", { name: "Resume background animation" })
+    .click();
+  await page.getByRole("textbox", { name: "Chemical formula" }).focus();
+  await expect(title).toHaveCSS("animation-play-state", "paused");
+  await expect(current).toHaveCSS("animation-play-state", "paused");
+  await page.getByRole("textbox", { name: "Chemical formula" }).blur();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(title).toHaveCSS("animation-name", "none");
+  await expect(current).toHaveCSS("display", "none");
+  await expect(connection).toHaveCSS("display", "none");
+  expect(await title.evaluate((node) => getComputedStyle(node).color)).not.toBe(
+    "rgba(0, 0, 0, 0)",
+  );
 });

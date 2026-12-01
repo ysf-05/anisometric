@@ -289,16 +289,6 @@ sub {
   gap: 12px;
   margin-left: 24px;
 }
-.preview-label {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--muted);
-  padding-right: 12px;
-  border-right: 1px solid var(--line);
-  white-space: nowrap;
-}
 .icon-button {
   width: 32px;
   height: 34px;
@@ -420,16 +410,20 @@ textarea::placeholder {
 }
 .design-controls h2 {
   font-size: 1.2rem;
-  margin: 12px 0 8px;
+  margin: 0;
 }
 .design-controls p {
   font-size: 0.875rem;
   color: var(--muted);
+  margin-top: 8px;
 }
 .design-controls fieldset {
   border: 0;
   padding: 0;
   margin: 20px 0;
+}
+.design-controls fieldset:last-child {
+  margin-bottom: 0;
 }
 .design-controls legend {
   font-size: 0.875rem;
@@ -483,7 +477,9 @@ textarea::placeholder {
   background: #8b75aa;
 }
 .design-controls .segmented button {
-  text-transform: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .fixture-banner {
   min-height: 36px;
@@ -546,6 +542,27 @@ textarea::placeholder {
   line-height: 1.05;
   letter-spacing: var(--wordmark-tracking);
   font-weight: 430;
+  background-image: linear-gradient(
+    110deg,
+    var(--fg) 44%,
+    var(--accent) 48%,
+    var(--accent-text) 50%,
+    var(--accent) 52%,
+    var(--fg) 56%
+  );
+  background-size: 250% 100%;
+  background-position: 100% 50%;
+  background-clip: text;
+  color: transparent;
+  animation: wordmark-current 7s linear infinite;
+}
+@keyframes wordmark-current {
+  to {
+    background-position: 0% 50%;
+  }
+}
+.landing-main[data-motion="off"] .landing-content h1 {
+  animation-play-state: paused;
 }
 .landing-description {
   margin: 16px auto 0;
@@ -773,23 +790,44 @@ textarea::placeholder {
 .coordinate-plane[data-active="true"] {
   opacity: 1;
 }
-.form-hint {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.025em;
-  fill: currentColor;
-  stroke: none;
-  opacity: 0;
-  pointer-events: none;
-}
-.coordinate-plane[data-active="true"] .form-hint {
-  opacity: 0.85;
-}
 .form-connections {
   stroke: currentColor;
   fill: none;
-  stroke-width: 0.7;
-  opacity: 0.28;
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.form-current,
+.connection-current {
+  stroke: var(--accent-text);
+  stroke-width: 1.8;
+  stroke-dasharray: 0.08 0.92;
+  animation: mesh-current 6s linear infinite;
+  pointer-events: none;
+}
+.connection-current {
+  stroke-width: 2;
+  stroke-dasharray: 0.1 0.9;
+  animation-duration: 7s;
+}
+@keyframes mesh-current {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+.backdrop[data-motion="off"] .form-current,
+.backdrop[data-motion="off"] .connection-current {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-content h1 {
+    background: none;
+    color: var(--fg);
+    animation: none;
+  }
+  .form-current,
+  .connection-current {
+    display: none;
+  }
 }
 .landing-main:has(.search-form:focus-within) .coordinate-mesh {
   opacity: 0.32;
@@ -797,14 +835,12 @@ textarea::placeholder {
 .app-footer {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 24px;
   padding: 22px 3.1%;
   border-top: 1px solid var(--line);
   font-size: 0.6875rem;
   color: var(--muted);
-}
-.app-footer > span:nth-child(2) {
-  margin-left: auto;
 }
 .app-footer button {
   font-size: inherit;
@@ -1921,9 +1957,6 @@ tbody tr:last-child > * {
     gap: 6px;
     margin-left: 6px;
   }
-  .preview-label {
-    display: none;
-  }
   .discovery-controls {
     grid-template-columns: 1fr 1fr;
   }
@@ -2095,10 +2128,6 @@ tbody tr:last-child > * {
   .coordinate-mesh {
     opacity: 0.65;
   }
-  .form-hint {
-    font-size: 10px;
-    opacity: 0.65;
-  }
   .view-home .header-actions {
     gap: 6px;
   }
@@ -2113,9 +2142,6 @@ tbody tr:last-child > * {
   .app-footer > * {
     display: block;
     margin: 6px 0;
-  }
-  .app-footer > span:nth-child(2) {
-    margin-left: 0;
   }
   .fixture-banner {
     font-size: 0.6875rem;

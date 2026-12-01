@@ -10,15 +10,21 @@ discovery layouts, scientific fixtures and adapter semantics are unchanged.
 
 The researcher-selected lowercase `anisometric.` identity uses fixed Newsreader
 serif typography. There are no font or punctuation switches. The appearance
-panel offers blue and purple accents in light and dark mode. A short descriptor
+panel, titled Personalise, is the single appearance control: sun/moon symbols
+switch light/dark, with blue and purple accents below. A short descriptor
 sits beneath the name; the upper tagline is removed. Landing gaps follow an
 8 px rhythm, with related copy closer together than the search/action groups.
 
 The abstract wireframes use perspective-projected decorative geometry,
 cross-ribs and three curved connections. Drag each form independently to turn
 it; keyboard users can focus either form, use arrow keys to rotate and Home
-to reset. Hovering/focusing holds that form's ambient rotation; the other keeps
-moving. Pause, search focus, hidden-tab and reduced-motion handling stop ambient
+to reset. Hover/focus highlights a form without stopping ambient rotation;
+direct manipulation gently turns its neighbour in response. Accent-coloured
+currents travel along the ribs and stronger connections, and through the main
+serif title. Visible interaction instructions and developer-facing shell copy
+are removed; screen-reader instructions and scientific qualifications remain.
+Property selectors show Electronic band gap (eV) and Critical temperature (K).
+Pause, search focus, hidden-tab and reduced-motion handling stop ambient
 motion. Explicit manual rotation remains available while paused or under
 reduced motion. On narrow screens the forms move below the primary content.
 They represent no material, structure, scientific relationship or prediction.
@@ -57,7 +63,7 @@ The build includes public aggregate manuscript PDFs imported from existing appro
 
 ## Review the core journey
 
-1. Compare light and dark with the header appearance button. Initial appearance follows your system unless a previous local choice exists. The small design-control panel offers blue and purple accents; the selected serif wordmark stays fixed. Try each decorative form with drag or arrow keys; Home resets its orientation.
+1. Open Personalise in the header. Compare light/dark using the sun/moon symbols and blue/purple accents; the serif wordmark stays fixed. Initial appearance follows your system unless a previous local choice exists. Try each decorative form with drag or arrow keys; Home resets its orientation. Hover keeps the forms moving, and dragging one gently influences the other.
 2. Open a saved band-gap formula: ZnO, GaAs, CdSe or TiO2. Other band-gap fixtures also exist for ZnS, In2O3, ZnSe and CdS. Zn2O2 is an explicitly saved alias for the ZnO preview; there is no JavaScript canonicalisation algorithm.
 3. Inspect the illustrative point, base-compatible interval, composition and strict-substitution example. Expand technical evidence when useful. Select an element in the periodic table.
 4. Switch property to critical temperature and open MgB2. The known-superconductor sampling qualification is visible; no Tc interval is manufactured.

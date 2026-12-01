@@ -86,7 +86,9 @@ export default function Backdrop({ motion = true }: { motion?: boolean }) {
         const step = Math.min(elapsed, 100) * 0.00006;
         setPhase((current) =>
           current.map((value, i) =>
-            i === active ? value : value + step * (i === 0 ? 1 : -0.8),
+            i === drag.current?.index
+              ? value
+              : value + step * (i === 0 ? 1 : -0.8),
           ),
         );
         previous = time;
@@ -95,7 +97,7 @@ export default function Backdrop({ motion = true }: { motion?: boolean }) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [motion, reduced, visible, active]);
+  }, [motion, reduced, visible]);
 
   const compact = size.width <= 760;
   const scale = compact
@@ -107,9 +109,15 @@ export default function Backdrop({ motion = true }: { motion?: boolean }) {
       ? size.height - 170 + index * 8
       : size.height * (index === 0 ? 0.43 : 0.38);
     const pitch =
-      -0.2 + rotations[index].pitch + Math.sin(phase[index] * 0.6) * 0.08;
+      -0.2 +
+      rotations[index].pitch -
+      rotations[1 - index].pitch * 0.22 +
+      Math.sin(phase[index] * 0.6) * 0.08;
     const yaw =
-      (index === 0 ? 0.45 : -0.6) + rotations[index].yaw + phase[index];
+      (index === 0 ? 0.45 : -0.6) +
+      rotations[index].yaw -
+      rotations[1 - index].yaw * 0.28 +
+      phase[index];
     const tilt = index === 0 ? 0.14 : -0.16;
     const rings = form.rings.map((ring) =>
       ring.map(([px, py, pz]) => {
@@ -132,13 +140,13 @@ export default function Backdrop({ motion = true }: { motion?: boolean }) {
     <div
       ref={container}
       className="backdrop"
-      data-motion={motion && !reduced ? "on" : "off"}
+      data-motion={motion && !reduced && visible ? "on" : "off"}
       data-dragging={dragging}
     >
       <p id="shape-controls-help" className="sr-only">
-        Drag each form independently to rotate it. Arrow keys turn it; Home
-        resets its orientation. These are decorative forms, not material
-        structures or scientific data.
+        Drag either form to rotate it; the connected form responds gently. Arrow
+        keys turn the focused form; Home resets its orientation. These are
+        decorative forms, not material structures or scientific data.
       </p>
       <svg
         className="coordinate-mesh"
@@ -192,11 +200,17 @@ export default function Backdrop({ motion = true }: { motion?: boolean }) {
               ),
             );
             const span = (right[0] - left[0]) * 0.34;
+            const connection = `M${left[0]},${left[1]} C${left[0] + span},${left[1] - 70} ${right[0] - span},${right[1] + 70} ${right[0]},${right[1]}`;
             return (
-              <path
-                key={t}
-                d={`M${left[0]},${left[1]} C${left[0] + span},${left[1] - 70} ${right[0] - span},${right[1] + 70} ${right[0]},${right[1]}`}
-              />
+              <g key={t}>
+                <path d={connection} />
+                <path
+                  className="connection-current"
+                  d={connection}
+                  pathLength="1"
+                  style={{ animationDelay: `-${t * 7}s` }}
+                />
+              </g>
             );
           })}
         </g>
@@ -335,18 +349,16 @@ export default function Backdrop({ motion = true }: { motion?: boolean }) {
                   />
                 </g>
               ))}
+              {[0, Math.floor(form.vertices / 2)].map((j) => (
+                <polyline
+                  key={`current-${j}`}
+                  className="form-current"
+                  pathLength="1"
+                  points={points(form.rings.map((ring) => ring[j]))}
+                  style={{ animationDelay: `-${index * 1.5 + j}s` }}
+                />
+              ))}
             </g>
-            <text
-              className="form-hint"
-              x={form.x}
-              y={form.y + 270 * scale}
-              textAnchor="middle"
-              aria-hidden="true"
-            >
-              {compact
-                ? "Drag to rotate"
-                : "Drag · arrows to turn · Home to reset"}
-            </text>
           </g>
         ))}
       </svg>

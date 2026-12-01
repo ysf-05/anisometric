@@ -104,6 +104,12 @@ test("scientific components render explicit compatibility, qualifications and ac
           assert.ok(!shell.includes("Begin with a composition"));
           assert.ok(!shell.includes("Wordmark type"));
           assert.match(shell, /Material property/);
+          assert.ok(shell.includes("Electronic band gap (eV)"));
+          assert.ok(shell.includes("Critical temperature (K)"));
+          assert.ok(shell.includes('aria-label="Personalise"'));
+          assert.ok(!shell.includes("Provisional design controls"));
+          assert.ok(!shell.includes('class="form-hint"'));
+          assert.ok(!shell.includes('class="preview-label"'));
           assert.match(shell, /Rotate left abstract form/);
           assert.match(shell, /Rotate right abstract form/);
           assert.match(
@@ -128,6 +134,16 @@ test("scientific components render explicit compatibility, qualifications and ac
           ),
           route,
         );
+        assert.ok(
+          !shell.includes("Built on the BandGapAtlas research framework"),
+        );
+        assert.ok(!shell.includes("Local development ·"));
+        assert.ok(
+          !shell.includes(
+            "One candidate selection, three complementary views.",
+          ),
+        );
+        assert.ok(!shell.includes("Click a composition or projected point"));
       }
     } finally {
       for (const [key, value] of Object.entries(originals)) {

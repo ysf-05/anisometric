@@ -171,7 +171,7 @@ export default function App() {
         >
           {properties.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.label}
+              {p.label} ({p.units})
             </option>
           ))}
         </select>
@@ -262,7 +262,6 @@ export default function App() {
           </button>
         </nav>
         <div className="header-actions">
-          <span className="preview-label">Design preview</span>
           <button
             className={`icon-button ${view === "planner" ? "active" : ""}`}
             aria-label={`Experimental shortlist, ${shortlist.length} compositions`}
@@ -274,15 +273,9 @@ export default function App() {
             )}
           </button>
           <button
-            className="icon-button"
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} appearance`}
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          >
-            <Icon name={theme === "dark" ? "sun" : "moon"} />
-          </button>
-          <button
             className={`icon-button ${design ? "active" : ""}`}
-            aria-label="Provisional design controls"
+            aria-label="Personalise"
+            aria-controls="personalise-panel"
             aria-expanded={design}
             onClick={() => setDesign(!design)}
           >
@@ -291,18 +284,21 @@ export default function App() {
         </div>
       </header>
       {design && (
-        <aside className="design-controls">
+        <aside
+          className="design-controls"
+          id="personalise-panel"
+          aria-labelledby="personalise-title"
+        >
           <div>
-            <p className="eyebrow">RESEARCHER DESIGN REVIEW</p>
+            <h2 id="personalise-title">Personalise</h2>
             <button
               className="icon-button"
-              aria-label="Close design controls"
+              aria-label="Close personalisation"
               onClick={() => setDesign(false)}
             >
               <Icon name="close" size={16} />
             </button>
           </div>
-          <h2>Make it your space.</h2>
           <p>Choose an appearance and accent colour.</p>
           <fieldset>
             <legend>Appearance</legend>
@@ -311,9 +307,10 @@ export default function App() {
                 <button
                   key={t}
                   onClick={() => setTheme(t)}
+                  aria-label={`${t === "light" ? "Light" : "Dark"} appearance`}
                   aria-pressed={theme === t}
                 >
-                  {t}
+                  <Icon name={t === "light" ? "sun" : "moon"} />
                 </button>
               ))}
             </div>
@@ -340,10 +337,6 @@ export default function App() {
               ))}
             </div>
           </fieldset>
-          <p className="micro-copy">
-            System appearance is used on first visit; your theme choice is
-            remembered locally. The serif wordmark is fixed.
-          </p>
         </aside>
       )}
       {view !== "home" && (
@@ -371,6 +364,7 @@ export default function App() {
         ref={heading}
         tabIndex={-1}
         className={view === "home" ? "landing-main" : "workspace"}
+        data-motion={motion && !searchFocused ? "on" : "off"}
       >
         {view === "home" ? (
           <>
@@ -462,7 +456,6 @@ export default function App() {
                   <div>
                     <p className="eyebrow">EXPLORE / CONNECTED CHEMISTRY</p>
                     <h1>Change your perspective.</h1>
-                    <p>One candidate selection, three complementary views.</p>
                   </div>
                   <Button onClick={() => navigate("discover")}>
                     Open candidate table
@@ -625,8 +618,6 @@ export default function App() {
       </main>
       {view !== "home" && (
         <footer className="app-footer">
-          <span>Built on the BandGapAtlas research framework</span>
-          <span>Local development · {brand.phase}</span>
           <button onClick={() => navigate("research")}>
             Evidence & limitations
           </button>
