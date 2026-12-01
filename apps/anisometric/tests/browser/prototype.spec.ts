@@ -43,7 +43,7 @@ test("light/dark landing and accent studies remain one application", async ({
     .click();
   await page.getByRole("button", { name: "blue accent palette" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-accent", "blue");
-  await page.getByRole("button", { name: "violet accent palette" }).click();
+  await page.getByRole("button", { name: "purple accent palette" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-accent", "violet");
   await page.getByRole("button", { name: "Close design controls" }).click();
 });
@@ -296,14 +296,14 @@ test("small viewports, keyboard focus, no document overflow and reduced motion",
       .evaluate((e) => getComputedStyle(e).animationName),
   ).toBe("none");
 });
-test("search-first landing keeps its boundaries visible and responds without implying data", async ({
+test("search-first landing has clear spacing, fixed serif and motion preferences without implying data", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(page.locator(".backdrop-caption")).toHaveCount(0);
   await expect(page.locator(".app-footer")).toHaveCount(0);
   await expect(
-    page.getByRole("img", { name: /Abstract unequal-coordinate branding/ }),
+    page.getByRole("group", { name: /Abstract unequal-coordinate branding/ }),
   ).toBeVisible();
   await expect(page.locator(".landing-disclosure")).toContainText(
     "No live predictions",
@@ -312,29 +312,38 @@ test("search-first landing keeps its boundaries visible and responds without imp
     .getByRole("button", { name: "Pause background animation" })
     .click();
   await expect(page.locator(".backdrop")).toHaveAttribute("data-motion", "off");
-  expect(
-    await page
-      .locator(".coordinate-form")
-      .first()
-      .evaluate((e) => getComputedStyle(e).animationPlayState),
-  ).toBe("paused");
+  const geometry = () =>
+    page.locator(".coordinate-form polygon").first().getAttribute("points");
+  const paused = await geometry();
+  await page.waitForTimeout(140);
+  expect(await geometry()).toBe(paused);
   await page
     .getByRole("button", { name: "Resume background animation" })
     .click();
   await page.getByRole("button", { name: "Pause background animation" }).blur();
-  expect(
-    await page
-      .locator(".coordinate-form")
-      .first()
-      .evaluate((e) => getComputedStyle(e).animationPlayState),
-  ).toBe("running");
-  await page.mouse.move(80, 450);
-  await expect(page.locator(".backdrop")).toHaveAttribute("data-plane", "left");
-  await expect(page.locator(".backdrop")).not.toHaveAttribute(
-    "style",
-    /--pointer-x: 0px/,
+  await expect.poll(geometry).not.toBe(paused);
+  await expect(page.locator(".landing-content > .eyebrow")).toHaveCount(0);
+  await expect(page.locator(".landing-description")).toHaveText(
+    "Explore material properties and discover promising compositions.",
   );
+  const spacing = await page.locator(".landing-content").evaluate((element) => {
+    const style = (selector: string) =>
+      getComputedStyle(element.querySelector(selector)!);
+    return {
+      descriptor: style(".landing-description").marginTop,
+      search: style(".search-block").marginTop,
+      disclosure: style(".landing-disclosure").marginTop,
+      actions: style(".landing-secondary").marginTop,
+    };
+  });
+  expect(spacing).toEqual({
+    descriptor: "16px",
+    search: "40px",
+    disclosure: "24px",
+    actions: "24px",
+  });
   await page.getByRole("textbox", { name: "Chemical formula" }).focus();
+  await expect(page.locator(".backdrop")).toHaveAttribute("data-motion", "off");
   await expect
     .poll(() =>
       page
@@ -342,8 +351,9 @@ test("search-first landing keeps its boundaries visible and responds without imp
         .evaluate((e) => getComputedStyle(e).opacity),
     )
     .toBe("0.32");
-  await page.mouse.move(20, 20);
-  await expect(page.locator(".backdrop")).toHaveAttribute("data-plane", "");
+  const focused = await geometry();
+  await page.waitForTimeout(140);
+  expect(await geometry()).toBe(focused);
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await page.getByRole("textbox", { name: "Chemical formula" }).blur();
@@ -361,40 +371,124 @@ test("search-first landing keeps its boundaries visible and responds without imp
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.mouse.move(80, 450);
-  expect(
-    await page
-      .locator(".coordinate-form")
-      .first()
-      .evaluate((e) => getComputedStyle(e).animationName),
-  ).toBe("none");
-  await expect(page.locator(".backdrop")).toHaveAttribute("data-plane", "");
-  expect(
-    await page
-      .locator(".coordinate-mesh")
-      .evaluate((e) => getComputedStyle(e).transform),
-  ).toBe("none");
+  await expect(page.locator(".backdrop")).toHaveAttribute("data-motion", "off");
+  const reduced = await geometry();
+  await page.waitForTimeout(140);
+  expect(await geometry()).toBe(reduced);
 });
-test("researcher can compare wordmark typography and punctuation without changing scientific views", async ({
+test("forms rotate independently with pointer and keyboard and their connections follow", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Pause background animation" })
+    .click();
+  const left = page.getByRole("button", { name: "Rotate left abstract form" });
+  const right = page.getByRole("button", {
+    name: "Rotate right abstract form",
+  });
+  const connections = () =>
+    page.locator(".form-connections path").first().getAttribute("d");
+  const before = await connections();
+  const target = await left.locator(".form-hit-target").boundingBox();
+  await page.mouse.move(
+    target!.x + target!.width / 2,
+    target!.y + target!.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    target!.x + target!.width / 2 + 90,
+    target!.y + target!.height / 2 + 40,
+    { steps: 8 },
+  );
+  await page.mouse.up();
+  await expect(left).toHaveAttribute("data-yaw", "0.720");
+  await expect(left).toHaveAttribute("data-pitch", "0.320");
+  await expect(right).toHaveAttribute("data-yaw", "0.000");
+  expect(await connections()).not.toBe(before);
+  await right.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowUp");
+  await expect(right).toHaveAttribute("data-yaw", "0.150");
+  await expect(right).toHaveAttribute("data-pitch", "-0.150");
+  await expect(left).toHaveAttribute("data-yaw", "0.720");
+  await page.keyboard.press("Home");
+  await expect(right).toHaveAttribute("data-yaw", "0.000");
+  await expect(right).toHaveAttribute("data-pitch", "0.000");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await left.focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowLeft");
+  await expect(left).toHaveAttribute("data-yaw", "-0.150");
+  await expect(page.locator(".form-trace")).toHaveCount(0);
+  await capture(page, "independent-forms");
+});
+test("touch rotates a mobile form without changing its neighbour or intercepting search", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Pause background animation" })
+    .click();
+  const left = page.getByRole("button", { name: "Rotate left abstract form" });
+  const right = page.getByRole("button", {
+    name: "Rotate right abstract form",
+  });
+  await left.scrollIntoViewIfNeeded();
+  const box = await left.locator(".form-hit-target").boundingBox();
+  const x = box!.x + box!.width / 2;
+  const y = box!.y + box!.height / 2;
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y }],
+  });
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x: x + 50, y: y - 20 }],
+  });
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect(left).toHaveAttribute("data-yaw", "0.400");
+  await expect(left).toHaveAttribute("data-pitch", "-0.160");
+  await expect(right).toHaveAttribute("data-yaw", "0.000");
+  await page.getByRole("textbox", { name: "Chemical formula" }).fill("ZnO");
+  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await expect(page.locator(".hero-number")).toHaveText("1.25eV");
+});
+test("serif identity stays fixed with blue and purple accents and unchanged scientific views", async ({
   page,
 }) => {
   await page.goto("/");
   await page
     .getByRole("button", { name: "Provisional design controls" })
     .click();
+  await expect(
+    page.getByRole("button", {
+      name: /Editorial serif|Modern sans|Technical mono|forest accent/,
+    }),
+  ).toHaveCount(0);
+  await expect(page.locator(".type-options")).toHaveCount(0);
+  await expect(page.locator(".accent-options button")).toHaveCount(2);
   for (const [label, value] of [
-    ["Editorial serif", "serif"],
-    ["Modern sans", "sans"],
-    ["Technical mono", "mono"],
+    ["blue accent palette", "blue"],
+    ["purple accent palette", "violet"],
   ]) {
-    await page.getByRole("button", { name: label, exact: true }).click();
-    await expect(page.locator(".app")).toHaveAttribute("data-wordmark", value);
+    await page.getByRole("button", { name: label }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-accent", value);
     await page.getByRole("button", { name: "Close design controls" }).click();
-    await capture(page, `type-${value}-light`);
+    expect(
+      await page.locator("h1").evaluate((e) => getComputedStyle(e).fontFamily),
+    ).toContain("Newsreader");
+    await capture(page, `serif-${value}-light`);
     await page
       .getByRole("button", { name: "Switch to dark appearance" })
       .click();
-    await capture(page, `type-${value}-dark`);
+    await capture(page, `serif-${value}-dark`);
     await page
       .getByRole("button", { name: "Switch to light appearance" })
       .click();
@@ -409,12 +503,7 @@ test("researcher can compare wordmark typography and punctuation without changin
       .getByRole("button", { name: "Provisional design controls" })
       .click();
   }
-  await page.getByRole("button", { name: "anisometric", exact: true }).click();
-  await expect(page.locator("h1")).toHaveText("anisometric");
-  await page.getByRole("button", { name: "anisometric.", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Editorial serif", exact: true })
-    .click();
+  await expect(page.locator("h1")).toHaveText("anisometric.");
   await page.getByRole("button", { name: "Close design controls" }).click();
   await page.getByRole("button", { name: "ZnO", exact: true }).click();
   await expect(page.locator(".hero-number")).toHaveText("1.25eV");

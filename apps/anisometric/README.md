@@ -5,15 +5,24 @@ One editable React application, built on the completed BandGapAtlas scientific f
 The researcher-approved M8A.1 landing prototype puts the product identity and
 formula search first, with abstract unequal-coordinate branding and a visible
 synthetic boundary before secondary actions. Blue is the provisional starting
-accent for this review; forest and violet remain selectable. Analysis and
+accent for this review; purple is the alternative. Analysis and
 discovery layouts, scientific fixtures and adapter semantics are unchanged.
 
-The latest researcher iteration uses lowercase `anisometric.` with selectable
-serif/sans/mono wordmark studies and an optional full stop in the design panel.
-The layered abstract wireframes have slow drift and edge traces, plus pause,
-search-focus and reduced-motion handling. The landing's bottom captions/footer
-are removed; the synthetic notice by search and all analytical warnings remain.
-Light mode has more blue-grey contrast and a brighter search surface.
+The researcher-selected lowercase `anisometric.` identity uses fixed Newsreader
+serif typography. There are no font or punctuation switches. The appearance
+panel offers blue and purple accents in light and dark mode. A short descriptor
+sits beneath the name; the upper tagline is removed. Landing gaps follow an
+8 px rhythm, with related copy closer together than the search/action groups.
+
+The abstract wireframes use perspective-projected decorative geometry,
+cross-ribs and three curved connections. Drag each form independently to turn
+it; keyboard users can focus either form, use arrow keys to rotate and Home
+to reset. Hovering/focusing holds that form's ambient rotation; the other keeps
+moving. Pause, search focus, hidden-tab and reduced-motion handling stop ambient
+motion. Explicit manual rotation remains available while paused or under
+reduced motion. On narrow screens the forms move below the primary content.
+They represent no material, structure, scientific relationship or prediction.
+The synthetic notice by search and all analytical warnings remain.
 
 ## Run locally
 
@@ -48,7 +57,7 @@ The build includes public aggregate manuscript PDFs imported from existing appro
 
 ## Review the core journey
 
-1. Compare light and dark with the header appearance button. Initial appearance follows your system unless a previous local choice exists. The small design-control panel previews forest, blue and violet accents. None is final.
+1. Compare light and dark with the header appearance button. Initial appearance follows your system unless a previous local choice exists. The small design-control panel offers blue and purple accents; the selected serif wordmark stays fixed. Try each decorative form with drag or arrow keys; Home resets its orientation.
 2. Open a saved band-gap formula: ZnO, GaAs, CdSe or TiO2. Other band-gap fixtures also exist for ZnS, In2O3, ZnSe and CdS. Zn2O2 is an explicitly saved alias for the ZnO preview; there is no JavaScript canonicalisation algorithm.
 3. Inspect the illustrative point, base-compatible interval, composition and strict-substitution example. Expand technical evidence when useful. Select an element in the periodic table.
 4. Switch property to critical temperature and open MgB2. The known-superconductor sampling qualification is visible; no Tc interval is manufactured.

@@ -54,10 +54,9 @@ export default function App() {
     [theme, setTheme] = useState<Theme>(initialTheme),
     [accent, setAccent] = useState<Accent>("blue"),
     [design, setDesign] = useState(false);
-  const [wordmarkStyle, setWordmarkStyle] = useState("serif"),
-    [wordmarkDot, setWordmarkDot] = useState(true),
-    [motion, setMotion] = useState(true);
-  const wordmark = brand.wordmark + (wordmarkDot ? "." : "");
+  const [motion, setMotion] = useState(true),
+    [searchFocused, setSearchFocused] = useState(false);
+  const wordmark = brand.wordmark + ".";
   const [formula, setFormula] = useState(""),
     [property, setProperty] = useState<PropertyId>("experimental_bandgap_eV"),
     [error, setError] = useState(""),
@@ -151,10 +150,15 @@ export default function App() {
     <form
       className={`search-form ${landing ? "landing-search" : "compact-search"}`}
       onSubmit={submit}
+      onFocus={() => setSearchFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget))
+          setSearchFocused(false);
+      }}
     >
       <div className="property-field">
         <label htmlFor={landing ? "landing-property" : "workspace-property"}>
-          PROPERTY
+          Material property
         </label>
         <select
           id={landing ? "landing-property" : "workspace-property"}
@@ -206,7 +210,7 @@ export default function App() {
     </form>
   );
   return (
-    <div className={`app view-${view}`} data-wordmark={wordmarkStyle}>
+    <div className={`app view-${view}`}>
       <a
         href="#main"
         className="skip-link"
@@ -298,8 +302,8 @@ export default function App() {
               <Icon name="close" size={16} />
             </button>
           </div>
-          <h2>One direction. Open decisions.</h2>
-          <p>Appearance and accents are provisional.</p>
+          <h2>Make it your space.</h2>
+          <p>Choose an appearance and accent colour.</p>
           <fieldset>
             <legend>Appearance</legend>
             <div className="segmented">
@@ -315,61 +319,30 @@ export default function App() {
             </div>
           </fieldset>
           <fieldset>
-            <legend>Accent study</legend>
+            <legend>Accent colour</legend>
             <div className="accent-options">
-              {(["forest", "blue", "violet"] as const).map((a) => (
-                <button
-                  key={a}
-                  data-colour={a}
-                  aria-label={`${a} accent palette`}
-                  aria-pressed={accent === a}
-                  onClick={() => setAccent(a)}
-                >
-                  <i />
-                  {a}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>Wordmark type</legend>
-            <div className="type-options">
-              {[
-                ["serif", "Editorial serif"],
-                ["sans", "Modern sans"],
-                ["mono", "Technical mono"],
-              ].map(([value, label]) => (
+              {(
+                [
+                  ["blue", "Blue"],
+                  ["violet", "Purple"],
+                ] as const
+              ).map(([value, label]) => (
                 <button
                   key={value}
-                  data-type={value}
-                  aria-pressed={wordmarkStyle === value}
-                  onClick={() => setWordmarkStyle(value)}
+                  data-colour={value}
+                  aria-label={`${label.toLowerCase()} accent palette`}
+                  aria-pressed={accent === value}
+                  onClick={() => setAccent(value)}
                 >
+                  <i />
                   {label}
                 </button>
               ))}
             </div>
           </fieldset>
-          <fieldset>
-            <legend>Wordmark punctuation</legend>
-            <div className="segmented">
-              <button
-                aria-pressed={wordmarkDot}
-                onClick={() => setWordmarkDot(true)}
-              >
-                anisometric.
-              </button>
-              <button
-                aria-pressed={!wordmarkDot}
-                onClick={() => setWordmarkDot(false)}
-              >
-                anisometric
-              </button>
-            </div>
-          </fieldset>
           <p className="micro-copy">
             System appearance is used on first visit; your theme choice is
-            remembered locally. No final default has been selected.
+            remembered locally. The serif wordmark is fixed.
           </p>
         </aside>
       )}
@@ -401,11 +374,10 @@ export default function App() {
       >
         {view === "home" ? (
           <>
-            <Backdrop motion={motion} />
+            <Backdrop motion={motion && !searchFocused} />
             <div className="landing-content">
-              <p className="eyebrow">{brand.subtitle}</p>
               <h1>{wordmark}</h1>
-              <p className="landing-description">Begin with a composition.</p>
+              <p className="landing-description">{brand.description}</p>
               <div className="search-block">
                 {searchForm(true)}
                 {error && (

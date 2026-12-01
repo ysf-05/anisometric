@@ -6,22 +6,20 @@ This is an initial reviewable direction, not a final aesthetic or default theme.
 
 A restrained computational instrument with an editorial entry point. The landing experience gives typography and formula input priority. An asymmetric coordinate lattice suggests relationships in representations; it is explicitly abstract branding, not a physical structure or scientific property landscape. Analytical views trade the landing's whitespace for divided columns, compact figures, aligned numerical tables and contextual detail.
 
-The provisional mark is a skewed coordinate figure with unequal triangular planes. It avoids atom or AI iconography. The lowercase wordmark is `anisometric.` by default; the researcher can compare it without a full stop. Naming, subtitle and tagline are centralised in `src/brand.ts`; `public/mark.svg` supplies the matching tab mark. The name does not imply directional/anisotropic prediction. Public naming clearance remains outstanding.
+The provisional mark is a skewed coordinate figure with unequal triangular planes. It avoids atom or AI iconography. The researcher-selected wordmark is fixed as `anisometric.` in Newsreader serif. Naming and the short landing descriptor are centralised in `src/brand.ts`; `public/mark.svg` supplies the matching tab mark. The upper tagline is removed. The name does not imply directional/anisotropic prediction. Public naming clearance remains outstanding.
 
 ## Typography
 
 Geist Variable for controls, narrative and chemical formulas; Geist Mono Variable for numerical values, axes and technical metadata. Both are self-hosted local WOFF2 files under SIL OFL 1.1. Full notices accompany the app. Neither font requires an external font request.
 
-Wordmark studies use self-hosted Newsreader Variable (editorial serif), Geist
-(modern sans) or Geist Mono (technical mono), selectable in the existing
-researcher controls. Only the wordmark changes family; scientific values and
-interface text keep their established typography. Newsreader defaults to a
-restrained serif study, not a final identity decision. Its unmodified Latin
+The selected wordmark uses self-hosted Newsreader Variable (editorial serif).
+There is no font or punctuation switch. Scientific values and interface text
+keep their established Geist/Geist Mono typography. Its unmodified Latin
 weight-variable WOFF2 comes from `@fontsource-variable/newsreader` 5.3.0, under
 SIL OFL 1.1; the full notice is in `public/fonts/NEWSREADER-LICENSE.txt`.
 Asset SHA-256: `62981321d9a3cc7a61a73792729043703fd6112da86e8ec848bb57f088578757`.
 
-Base body size is 16 px and respects browser zoom. The principal landing heading is fluid, approximately 56–112 px on desktop and 40–72 px on smaller screens, with a smaller 34–64 px range for the wider mobile mono study. Workspace headings are about 32–44 px; material identities have their own prominent formula scale. Regular controls and important labels should remain at least 14 px. Smaller text is limited to secondary captions, provenance and compact periodic atomic numbers. Numerical displays use tabular monospace. Formula digits render as subscripts with a full plain-formula accessible label.
+Base body size is 16 px and respects browser zoom. The principal landing heading is fluid, approximately 56–112 px on desktop and 40–72 px on smaller screens. Workspace headings are about 32–44 px; material identities have their own prominent formula scale. Regular controls and important labels should remain at least 14 px. Smaller text is limited to secondary captions, provenance and compact periodic atomic numbers. Numerical displays use tabular monospace. Formula digits render as subscripts with a full plain-formula accessible label.
 
 ## Appearance and colour
 
@@ -34,13 +32,13 @@ Semantic CSS variables are the source of truth:
 - `--chart`: scientific emphasis; visual encodings derive from approved/synthetic numerical outputs only.
 - `--warning`, `--warning-bg`: contextual scientific and preview information.
 
-Light landing uses mineral blue-grey surfaces, darker blue-ink text, a white search surface and a restrained blue wash. Dark retains its deep charcoal-green foundation. Analytical surfaces are unchanged. Three provisional accent studies are forest, scientific blue and restrained violet. Dark accents are deliberately lighter than their light-theme counterparts. Status and scientific meaning must never rely on colour alone.
+Light landing uses mineral blue-grey surfaces, darker blue-ink text, a white search surface and a restrained accent-colour wash. Dark retains its deep charcoal-green foundation. Analytical surfaces are unchanged. The two available accents are blue and purple (internal token name `violet`). Dark accents are deliberately lighter than their light-theme counterparts. Status and scientific meaning must never rely on colour alone.
 
 Initial appearance follows `prefers-color-scheme`, then the locally remembered choice. The M8A.1 preview starts with the blue accent as a provisional review study, replacing M8A's forest starting point; this is not approval of a permanent default. Accent controls are tucked into the researcher design panel, not a large production settings feature.
 
 ## Geometry, spacing and components
 
-Use an 8 px spacing rhythm and thin rules. Most analytical sections are divided surfaces rather than collections of equal cards. The base control radius is 7 px, while scientific tables remain largely rectilinear. The workspace max width is 1,352 px. Navigation, buttons, selectors, formula rendering, headings, notices and empty states are reusable primitives.
+Use an 8 px spacing rhythm and thin rules. On the landing, the heading and descriptor are 16 px apart, the search group starts 40 px below the descriptor (32 px on mobile), examples sit 16 px below search, and disclosure/action groups are separated by 24 px. These unequal gaps express grouping rather than arbitrary distribution. Most analytical sections are divided surfaces rather than collections of equal cards. The base control radius is 7 px, while scientific tables remain largely rectilinear. The workspace max width is 1,352 px. Navigation, buttons, selectors, formula rendering, headings, notices and empty states are reusable primitives.
 
 The main prediction receives one prominent numerical display. SD/error scale are compact secondary rows. The compatible interval is a horizontal range around the conventional point. Correction has its own diamond position; it does not inherit the base interval. Elemental fractions are horizontal composition bars. Technical provenance expands below the main interpretation.
 
@@ -48,7 +46,7 @@ Candidate tables preserve numerical alignment, explicit budget selection, a sepa
 
 ## Scientific graphics
 
-- **Backdrop:** authored layered polygon wireframes and a framing grid, with no axes, pseudo-data labels or scientific points. Slow drift and traced edges add ambient motion; pointer movement adds a bounded translation and nearer-form emphasis. It represents no compound or predictive confidence. Its accessible image description retains that distinction without visible corner captions.
+- **Backdrop:** authored perspective-projected polygon wireframes, cross-ribs, three curved connections and a framing grid, with no axes, pseudo-data labels or scientific points. Each form has independent pitch/yaw controls; the connections follow their facing edges. Depth and projection are decorative drawing operations, not a material model. It represents no compound, scientific relationship or predictive confidence. Its accessible group description retains that distinction without visible corner captions.
 - **Intervals:** conventional point, compatible bounds and explicit nominal level. No violin plot, density curve or invented individual probability.
 - **Projection:** saved synthetic PCA coordinates, pan/zoom/reset, candidate labels, colour by already supplied point or SD, selected and shortlisted states. A numerical display-domain legend states saturation. Proximity is not reliability or physical position.
 - **Periodic table:** all 118 verified elemental identities/positions, composition highlighting, selectable cells and an inspector. Membership/fraction is meaningful; fixture training metadata remain explicitly invented. The table scrolls within its own region on small screens.
@@ -57,7 +55,7 @@ Candidate tables preserve numerical alignment, explicit budget selection, a sepa
 
 ## Motion and accessibility
 
-Use short, quiet transitions: approximately 160 ms control feedback and 240 ms content entry. The revised backdrop uses slow 26/32-second alternating drift and 16-second edge traces, with a visible pause/resume control. Search focus pauses and quiets it. `prefers-reduced-motion` removes all animation, transitions and pointer transforms and hides the unnecessary motion control.
+Use short, quiet transitions: approximately 160 ms control feedback and 240 ms content entry. The backdrop slowly rotates its two forms independently, updating at no more than roughly 30 frames per second. Hover/focus holds only the selected form. Drag changes pitch/yaw directly; arrow keys turn the focused form and Home resets it. Enter/Space also reset. A visible pause/resume control and search focus stop ambient rotation; hidden tabs suspend the update loop. `prefers-reduced-motion` removes automatic motion and hides the unnecessary pause control. Explicit manual rotation remains available; there is no momentum or spinning after release.
 
 Provide visible focus, a skip link, native labelled controls, semantic tables, textual chart summaries and named candidate buttons as an alternative to graphic points. Selection uses text, borders and icons as well as colour. Synthetic status remains in a persistent contextual bar during analytical browsing. Error states explain the prototype boundary without calling a chemically valid absent formula invalid.
 
@@ -72,18 +70,20 @@ Priority order: landing composition and lattice; wordmark/mark; light versus dar
 The researcher approved implementing the search-first visual proposal, not a
 wholesale redesign or final palette. The landing now centres the product name,
 one supporting sentence and formula search. Synthetic status precedes secondary
-actions. Blue is the provisional starting accent; all three existing studies
-and both appearances still share the same token system.
+actions. Blue is the starting accent; blue/purple and both appearances still
+share the same token system. The serif wordmark is the selected direction, not
+a user-adjustable study.
 
 The refined unequal-plane mark is shared by the header and favicon. Following
-researcher feedback, the backdrop uses more detailed polygon sections with
-connected ribs and slow ambient motion. The coordinate grid frames a quiet
-central reading area. It contains no axes, pseudo-data annotations, scientific
-points or formula-dependent geometry. Mouse movement shifts the graphic by at
-most 6 px horizontally and 5 px vertically and emphasises the nearer form;
-pointer exit resets it. Search focus quiets and pauses the backdrop. Touch does
-not trigger pointer effects. The pause control and reduced-motion preference
-provide a static composition without losing content.
+researcher feedback, the backdrop uses detailed polygon sections, diagonal
+ribs and curved connections, with independent direct manipulation instead of a
+line travelling through the mesh. The coordinate grid frames a quiet central
+reading area. It contains no axes, pseudo-data annotations, scientific points
+or formula-dependent geometry. Native SVG pointer capture supports mouse,
+pen and touch rotation; the hit regions stay separate from search. On mobile,
+the forms sit below the main content rather than being cropped offscreen.
+The pause control and reduced-motion preference provide a static composition
+without losing content or keyboard/manual controls.
 
 Landing reflow extends to 320 px without changing the analytical workspaces'
 existing minimum-width policy. The synthetic disclosure remains near search

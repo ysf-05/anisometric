@@ -33,14 +33,16 @@
   --muted: #61706a;
   --line: #d9dfd9;
   --line-strong: #b4c0b7;
-  --accent: #255d4a;
-  --accent-text: #1f6149;
-  --accent-wash: #e2eee5;
+  --accent: #245f87;
+  --accent-text: #245f87;
+  --accent-wash: #e2ecf3;
   --on-accent: #fff;
-  --chart: #297654;
+  --chart: #367ca9;
   --warning: #775d24;
   --warning-bg: #f1eddf;
   --font-mono: "Geist Mono Variable", monospace;
+  --wordmark-font: "Newsreader Variable", Georgia, serif;
+  --wordmark-tracking: -0.055em;
   --radius: 7px;
   --fast: 160ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -58,11 +60,11 @@
   --muted: #9caaa2;
   --line: #2b3731;
   --line-strong: #526359;
-  --accent: #b3d9b0;
-  --accent-text: #b3d9b0;
-  --accent-wash: #21392e;
-  --on-accent: #14251a;
-  --chart: #b3d9b0;
+  --accent: #a2cfe9;
+  --accent-text: #a2cfe9;
+  --accent-wash: #1c303e;
+  --on-accent: #0b2639;
+  --chart: #a2cfe9;
   --warning: #d0bf90;
   --warning-bg: #28271e;
 }
@@ -115,18 +117,6 @@ body {
   --surface: #151d1c;
   --line: #2b3731;
   --line-strong: #526359;
-}
-.app[data-wordmark="serif"] {
-  --wordmark-font: "Newsreader Variable", Georgia, serif;
-  --wordmark-tracking: -0.055em;
-}
-.app[data-wordmark="sans"] {
-  --wordmark-font: "Geist Variable", sans-serif;
-  --wordmark-tracking: -0.065em;
-}
-.app[data-wordmark="mono"] {
-  --wordmark-font: "Geist Mono Variable", monospace;
-  --wordmark-tracking: -0.075em;
 }
 body:has(.view-home) {
   min-width: 0;
@@ -467,6 +457,7 @@ textarea::placeholder {
   gap: 5px;
 }
 .accent-options button {
+  flex: 1;
   padding: 8px;
   font-size: 0.8125rem;
   text-transform: capitalize;
@@ -483,36 +474,13 @@ textarea::placeholder {
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: #548365;
+  background: #5484aa;
 }
 .accent-options [data-colour="blue"] i {
   background: #5484aa;
 }
 .accent-options [data-colour="violet"] i {
   background: #8b75aa;
-}
-.type-options {
-  display: grid;
-  gap: 7px;
-}
-.type-options button {
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  text-align: left;
-  font-size: 0.9375rem;
-}
-.type-options [data-type="serif"] {
-  font-family: "Newsreader Variable", Georgia, serif;
-  font-size: 1.125rem;
-}
-.type-options [data-type="mono"] {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-}
-.type-options [aria-pressed="true"] {
-  background: var(--accent-wash);
-  border-color: var(--accent);
 }
 .design-controls .segmented button {
   text-transform: none;
@@ -538,20 +506,30 @@ textarea::placeholder {
 .landing-main {
   flex: 1;
   position: relative;
-  min-height: 690px;
+  min-height: 760px;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 12% 44%, #548fac20, transparent 54%), var(--bg);
+    radial-gradient(
+      ellipse at 12% 44%,
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent 54%
+    ),
+    var(--bg);
 }
 :root[data-theme="dark"] .landing-main {
   background:
-    radial-gradient(ellipse at 12% 44%, #548fac0a, transparent 54%), var(--bg);
+    radial-gradient(
+      ellipse at 12% 44%,
+      color-mix(in srgb, var(--accent) 4%, transparent),
+      transparent 54%
+    ),
+    var(--bg);
 }
 .landing-content {
   position: relative;
   z-index: 2;
   width: min(640px, 88%);
-  margin: clamp(70px, 10vh, 120px) auto 150px;
+  margin: clamp(96px, 13vh, 144px) auto 96px;
   text-align: center;
   pointer-events: none;
 }
@@ -562,27 +540,21 @@ textarea::placeholder {
 .landing-content a {
   pointer-events: auto;
 }
-.landing-content > .eyebrow {
-  font-size: 0.6875rem;
-  letter-spacing: 0.18em;
-  color: var(--accent-text);
-  margin-bottom: 16px;
-}
 .landing-content h1 {
   font-family: var(--wordmark-font);
   font-size: clamp(3.5rem, 7vw, 7rem);
-  line-height: 1.12;
+  line-height: 1.05;
   letter-spacing: var(--wordmark-tracking);
   font-weight: 430;
 }
 .landing-description {
-  margin-top: 14px;
+  margin: 16px auto 0;
   font-size: 1.0625rem;
   color: var(--muted);
-  line-height: 1.7;
+  line-height: 1.6;
 }
 .search-block {
-  margin-top: 32px;
+  margin-top: 40px;
   text-align: left;
 }
 .search-form {
@@ -598,7 +570,7 @@ textarea::placeholder {
 .landing-search {
   display: flex;
   flex-direction: column;
-  padding: 14px 18px;
+  padding: 16px 24px;
   box-shadow: 0 12px 36px #1d455b0a;
 }
 .landing-search .property-field label {
@@ -618,7 +590,9 @@ textarea::placeholder {
 .property-field label {
   font-family: var(--font-mono);
   font-size: 0.625rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--muted);
 }
 .property-field select {
@@ -632,7 +606,7 @@ textarea::placeholder {
   gap: 12px;
 }
 .landing-search .formula-field {
-  margin-top: 12px;
+  margin-top: 16px;
 }
 .formula-field > svg {
   color: var(--muted);
@@ -670,7 +644,7 @@ textarea::placeholder {
   justify-content: center;
   flex-wrap: wrap;
   gap: 16px;
-  margin-top: 15px;
+  margin-top: 16px;
   font-size: 0.8125rem;
 }
 .example-formulas > span {
@@ -690,9 +664,9 @@ textarea::placeholder {
 .landing-secondary {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 24px;
   justify-content: center;
-  margin-top: 20px;
+  margin-top: 24px;
 }
 .landing-secondary .button {
   font-size: 0.8125rem;
@@ -725,7 +699,7 @@ textarea::placeholder {
   display: block;
   font-family: var(--font-mono);
   color: var(--accent-text);
-  margin-bottom: 4px;
+  margin-bottom: 8px;
   letter-spacing: 0.05em;
 }
 .form-error {
@@ -747,10 +721,8 @@ textarea::placeholder {
   width: 100%;
   height: 100%;
   opacity: 0.7;
-  transform: translate(var(--pointer-x), var(--pointer-y));
-  transition:
-    transform 400ms var(--ease),
-    opacity 240ms var(--ease);
+  pointer-events: none;
+  transition: opacity 240ms var(--ease);
 }
 .coordinate-grid {
   stroke: currentColor;
@@ -761,52 +733,63 @@ textarea::placeholder {
 .coordinate-plane {
   fill: none;
   stroke: currentColor;
-  stroke-width: 0.8;
+  stroke-width: 0.85;
   opacity: 0.72;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
   transition: opacity 240ms var(--ease);
 }
-.coordinate-form {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: coordinate-drift 26s ease-in-out infinite alternate;
-}
-.coordinate-plane-right .coordinate-form {
-  animation-direction: alternate-reverse;
-  animation-duration: 32s;
+.coordinate-plane:focus {
+  outline: none;
 }
 .coordinate-form polygon {
   fill: var(--accent-wash);
-  fill-opacity: 0.12;
+  fill-opacity: 0.035;
+  pointer-events: none;
 }
 .form-spine {
-  opacity: 0.4;
+  opacity: 0.7;
+  pointer-events: none;
 }
-.form-trace {
-  stroke-width: 1.7;
-  stroke-dasharray: 0.22 0.78;
-  animation: coordinate-trace 16s linear infinite;
+.form-diagonal {
+  opacity: 0.22;
+  stroke-width: 0.6;
+  pointer-events: none;
 }
-.backdrop[data-motion="off"] *,
-.landing-main:has(.search-form:focus-within) .coordinate-form,
-.landing-main:has(.search-form:focus-within) .form-trace {
-  animation-play-state: paused;
+.form-hit-target {
+  fill: transparent;
+  stroke: transparent;
+  pointer-events: all;
 }
-@keyframes coordinate-drift {
-  from {
-    transform: translateY(-7px) rotate(-7deg) skewY(-2deg);
-  }
-  to {
-    transform: translateY(7px) rotate(7deg) skewY(2deg);
-  }
+.coordinate-plane:focus-visible .form-hit-target {
+  stroke: currentColor;
+  stroke-dasharray: 3 8;
+  stroke-opacity: 0.5;
 }
-@keyframes coordinate-trace {
-  to {
-    stroke-dashoffset: -1;
-  }
+.backdrop[data-dragging="true"] .coordinate-plane {
+  cursor: grabbing;
 }
-.backdrop[data-plane="left"] .coordinate-plane-left,
-.backdrop[data-plane="right"] .coordinate-plane-right {
-  opacity: 0.8;
+.coordinate-plane[data-active="true"] {
+  opacity: 1;
+}
+.form-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.025em;
+  fill: currentColor;
+  stroke: none;
+  opacity: 0;
+  pointer-events: none;
+}
+.coordinate-plane[data-active="true"] .form-hint {
+  opacity: 0.85;
+}
+.form-connections {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 0.7;
+  opacity: 0.28;
 }
 .landing-main:has(.search-form:focus-within) .coordinate-mesh {
   opacity: 0.32;
@@ -1921,7 +1904,7 @@ tbody tr:last-child > * {
 }
 @media (min-width: 1700px) {
   .landing-content {
-    margin-top: 120px;
+    margin-top: 144px;
   }
   .landing-main {
     min-height: 760px;
@@ -2034,35 +2017,24 @@ tbody tr:last-child > * {
     max-height: calc(100svh - 125px);
   }
   .landing-main {
-    min-height: 610px;
+    min-height: 960px;
   }
   .landing-content {
-    margin: 48px auto 130px;
+    margin: 64px auto 280px;
     width: 88%;
-  }
-  .landing-content > .eyebrow {
-    font-size: 0.625rem;
-    letter-spacing: 0.09em;
-    margin-bottom: 16px;
   }
   .landing-content h1 {
     font-size: clamp(2.5rem, 12vw, 4.5rem);
   }
-  .app[data-wordmark="mono"] .landing-content h1 {
-    font-size: clamp(2.1rem, 10vw, 4rem);
-  }
-  .app[data-wordmark="mono"] .wordmark {
-    font-size: 1.05rem;
-  }
   .landing-description {
     font-size: 0.9375rem;
-    margin-top: 12px;
+    margin-top: 16px;
   }
   .search-block {
-    margin-top: 26px;
+    margin-top: 32px;
   }
   .landing-search {
-    padding: 14px;
+    padding: 16px;
   }
   .formula-field input {
     font-size: 1rem;
@@ -2080,10 +2052,24 @@ tbody tr:last-child > * {
     display: block;
   }
   .landing-search .formula-field {
-    margin-top: 12px;
+    margin-top: 16px;
+  }
+  .landing-search .property-field {
+    gap: 8px;
+  }
+  .landing-search .property-field label {
+    max-width: 70px;
+    font-size: 0.6875rem;
+    letter-spacing: 0.025em;
+    line-height: 1.4;
+    white-space: normal;
+  }
+  .landing-search .property-field select {
+    min-width: 0;
+    font-size: 0.8125rem;
   }
   .example-formulas {
-    gap: 13px;
+    gap: 16px;
   }
   .example-formulas > span {
     width: 100%;
@@ -2093,7 +2079,7 @@ tbody tr:last-child > * {
   .landing-secondary {
     flex-direction: column;
     align-items: center;
-    gap: 5px;
+    gap: 8px;
     margin-top: 24px;
   }
   .landing-secondary .hairline {
@@ -2101,13 +2087,17 @@ tbody tr:last-child > * {
   }
   .landing-disclosure span {
     display: block;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
   .backdrop {
     inset: 0;
   }
   .coordinate-mesh {
-    opacity: 0.42;
+    opacity: 0.65;
+  }
+  .form-hint {
+    font-size: 10px;
+    opacity: 0.65;
   }
   .view-home .header-actions {
     gap: 6px;

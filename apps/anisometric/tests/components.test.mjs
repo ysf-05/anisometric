@@ -96,7 +96,16 @@ test("scientific components render explicit compatibility, qualifications and ac
         assert.ok(shell.includes("Anisometric"), route);
         if (route === "home") {
           assert.match(shell, /<h1>anisometric\.<\/h1>/);
-          assert.match(shell, /Begin with a composition/);
+          assert.match(
+            shell,
+            /Explore material properties and discover promising compositions/,
+          );
+          assert.ok(!shell.includes("Predictive Materials Informatics"));
+          assert.ok(!shell.includes("Begin with a composition"));
+          assert.ok(!shell.includes("Wordmark type"));
+          assert.match(shell, /Material property/);
+          assert.match(shell, /Rotate left abstract form/);
+          assert.match(shell, /Rotate right abstract form/);
           assert.match(
             shell,
             /not material structure, scientific data or a prediction landscape/,
