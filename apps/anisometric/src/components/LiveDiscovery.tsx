@@ -1,3 +1,6 @@
+import CandidateSources, { CandidateProvenance } from "./CandidateSources";
+import { checkPopulationPrediction, originForRow } from "../data/discovery";
+import type { Population } from "../data/discovery";
 import { useEffect, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { PropertyId } from "../brand";
@@ -21,6 +24,7 @@ import type {
 } from "../data/live";
 
 export type LiveSession = {
+  population: Population | null;
   text: string;
   format: "formulas" | "csv";
   property: PropertyId;
@@ -34,6 +38,7 @@ export type LiveSession = {
   comparison: ComparisonResponse | null;
 };
 export const createLiveSession = (): LiveSession => ({
+  population: null,
   text: "ZnO\nGaAs\nTiO2",
   format: "formulas",
   property: "experimental_bandgap_eV",
@@ -100,6 +105,7 @@ export default function LiveDiscovery({
     setError("");
     setSession((current) => ({
       ...current,
+      population: null,
       ...update,
       response: null,
       candidates: null,
@@ -123,11 +129,15 @@ export default function LiveDiscovery({
       selectedRowIndex: null,
       comparison: null,
     }));
-    const { text, format, property } = session;
+    const { text, format, property, population } = session;
     void gate.current.run(
       async (signal) => {
-        const candidates =
-          format === "csv"
+        const candidates = population
+          ? population.candidates.map(({ formula, user_id }) => ({
+              formula,
+              user_id,
+            }))
+          : format === "csv"
             ? await live.parseCsv(text, signal)
             : text
                 .split(/\r?\n/)
@@ -142,6 +152,7 @@ export default function LiveDiscovery({
           },
           signal,
         );
+        if (population) checkPopulationPrediction(response, population);
         return { candidates, response };
       },
       ({ candidates, response }) => {
@@ -300,6 +311,20 @@ export default function LiveDiscovery({
           }}
         />
       </div>
+      {session.property === "experimental_bandgap_eV" ? (
+        <CandidateSources
+          pool={session.population}
+          text={session.text}
+          format={session.format}
+          onInvalidate={() => edit({})}
+          onPool={(population) => edit({ population })}
+        />
+      ) : (
+        <Notice>
+          Candidate sourcing and hypothetical generation are unavailable for Tc.
+          Manual conditional predictions remain available.
+        </Notice>
+      )}
       <section className="pool-editor">
         <div className="inline-actions">
           <label>
@@ -330,6 +355,14 @@ export default function LiveDiscovery({
             </select>
           </label>
         </div>
+        {session.population && (
+          <Notice>
+            Inference will use exactly {session.population.candidates.length}{" "}
+            reviewed compositions from {session.population.population_id}.
+            Editing manual input clears that source population; source controls
+            do not send the text below externally.
+          </Notice>
+        )}
         <label htmlFor="live-candidate-pool">Candidate formulas or CSV</label>
         <textarea
           id="live-candidate-pool"
@@ -339,7 +372,15 @@ export default function LiveDiscovery({
           onChange={(e) => edit({ text: e.target.value })}
         />
         <div className="inline-actions">
-          <Button kind="primary" onClick={run} disabled={loading || !entry}>
+          <Button
+            kind="primary"
+            onClick={run}
+            disabled={
+              loading ||
+              !entry ||
+              (!!session.population && !session.population.candidates.length)
+            }
+          >
             Predict candidate pool
           </Button>
           {response && <Button onClick={exportBatch}>Export batch CSV</Button>}
@@ -356,8 +397,9 @@ export default function LiveDiscovery({
           Local Python processing, transient memory only. Maximum 128 input rows
           per complete HTTP pool; CSV up to 2 MB. CSV preserves supplied user
           IDs and row errors. Canonical equivalents share a scientific identity;
-          duplicates remain visible here. No external search or generated
-          candidates.
+          duplicates remain visible in direct manual inference. Prepared
+          populations instead use Python deduplication with original source
+          associations.
         </p>
       </section>
       <section
@@ -593,6 +635,9 @@ export default function LiveDiscovery({
                   {detail.point.base.toFixed(3)} <small>{response.units}</small>
                 </div>
                 <p>Conventional point · live local</p>
+                <CandidateProvenance
+                  origin={originForRow(session.population, detail)}
+                />
                 <p className="micro-copy">{detail.canonical_id}</p>
                 <p>
                   Ensemble SD:{" "}

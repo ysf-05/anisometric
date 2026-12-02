@@ -229,6 +229,7 @@ export function downloadCsv(content: string, name: string) {
   URL.revokeObjectURL(url);
 }
 export type SavedMaterial = {
+  origin?: import("./discovery").CandidateOrigin;
   row: PredictionRow;
   response: PredictionResponse;
 };

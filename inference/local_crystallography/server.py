@@ -9,13 +9,19 @@ from local_scientific_api.server import Handler as ScientificHandler
 from local_scientific_api.server import LocalServer
 
 from .contracts import CONTRACT, MAX_JSON, ORIGINS, StructureError, encoded
+from .discovery import CONTRACT as DISCOVERY_CONTRACT
+from .discovery import Discovery, DiscoveryError
 
 ROUTES = {'/structures/v1/search': 'search', '/structures/v1/records': 'record', '/structures/v1/import': 'import_cif', '/structures/v1/cache': 'cache_list', '/structures/v1/export': 'export_cif'}
+
+
+DISCOVERY_ROUTES = {'/discovery/v1/'+name: name for name in ['manual', 'generate', 'documented', 'cached', 'review', 'export']}
 
 
 class StructureServer(LocalServer):
     def __init__(self, port, app):
         self.app = app
+        self.app.discovery = Discovery(app)
         self.connections = threading.BoundedSemaphore(8)
         ThreadingHTTPServer.__init__(self, ('127.0.0.1', port), StructureHandler)
 
@@ -27,6 +33,8 @@ class StructureHandler(ScientificHandler):
         self.respond(code, StructureError('http_request', 'Unsupported structural HTTP request.').as_dict())
 
     def respond(self, status, value, media='application/json', filename=None):
+        if getattr(self, 'path', '').startswith('/discovery/') and isinstance(value, dict) and value.get('contract') == CONTRACT:
+            value = {**value, 'contract': DISCOVERY_CONTRACT}
         data = encoded(value) if media == 'application/json' else value
         if len(data) > 4_000_000:
             data, status, media = encoded(StructureError('response_limit', 'Structural response exceeds its local bound.', 503).as_dict()), 503, 'application/json'
@@ -60,10 +68,13 @@ class StructureHandler(ScientificHandler):
             if self.command == 'OPTIONS':
                 self.respond(200, {'contract': CONTRACT})
                 return
+            if self.command == 'GET' and self.path == '/discovery/v1/status':
+                self.respond(200, self.server.app.discovery.status())
+                return
             if self.command == 'GET' and self.path == '/structures/v1/status':
                 self.respond(200, self.server.app.status())
                 return
-            if self.command != 'POST' or self.path not in ROUTES:
+            if self.command != 'POST' or self.path not in {*ROUTES, *DISCOVERY_ROUTES}:
                 raise StructureError('not_found', 'Unknown local structural route.', 404)
             if self.headers.get('Content-Type', '').split(';')[0].strip() != 'application/json':
                 raise StructureError('content_type', 'Use application/json.', 415)
@@ -83,12 +94,14 @@ class StructureHandler(ScientificHandler):
             acquired = self.server.app.worker.acquire(blocking=False)
             if not acquired:
                 raise StructureError('busy', 'The independent structural worker is busy; scientific inference remains separate.', 429)
-            value = getattr(self.server.app, ROUTES[self.path])(body)
+            value = getattr(self.server.app.discovery, DISCOVERY_ROUTES[self.path])(body) if self.path in DISCOVERY_ROUTES else getattr(self.server.app, ROUTES[self.path])(body)
             if self.path == '/structures/v1/export':
                 self.respond(200, value[0], 'chemical/x-cif', value[1])
             else:
                 self.respond(200, value)
         except StructureError as exc:
+            if self.path.startswith('/discovery/') and not isinstance(exc, DiscoveryError):
+                exc = DiscoveryError(exc.code, exc.message, exc.status)
             self.respond(exc.status, exc.as_dict())
         except (TimeoutError, socket.timeout):
             self.respond(408, StructureError('request_timeout', 'Local structural request timed out.', 408).as_dict())

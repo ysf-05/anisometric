@@ -10,7 +10,13 @@ const cif = (id: string) =>
 const tools = (page: Page) => page.locator(".structural-tools");
 async function forward(route: any) {
   return route.fetch({
-    url: route.request().url().replace(":8770/", `:${port}/`),
+    url: route
+      .request()
+      .url()
+      .replace(
+        `:${process.env.VITE_STRUCTURE_API_PORT ?? "8770"}/`,
+        `:${port}/`,
+      ),
   });
 }
 test.beforeAll(async () => {

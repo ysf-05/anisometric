@@ -1,0 +1,74 @@
+/* Functional candidate preparation uses the established workspace tokens. */
+.candidate-sources {
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+  min-width: 0;
+}
+.candidate-sources p,
+.candidate-provenance {
+  overflow-wrap: anywhere;
+}
+.candidate-parameters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.candidate-sources label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+.candidate-sources input,
+.candidate-sources select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  border-radius: 4px;
+}
+.candidate-sources input[type="checkbox"] {
+  width: auto;
+}
+.candidate-provenance {
+  margin: 16px 0;
+  font-size: 0.875rem;
+}
+.candidate-provenance > div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.prepared-population {
+  margin-top: 20px;
+  min-width: 0;
+}
+.prepared-population table {
+  width: 100%;
+}
+@media (max-width: 700px) {
+  .candidate-parameters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Prepared-population hashes must wrap inside the existing flex notice. */
+.discovery .pool-editor .notice > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body:has(.mode-live.view-discover) {
+  min-width: 320px;
+}
+@media (max-width: 700px) {
+  .discovery .pool-editor .inline-actions > label {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .discovery .pool-editor label select {
+    min-width: 0;
+    width: 100%;
+  }
+}

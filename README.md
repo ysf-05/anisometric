@@ -4,38 +4,44 @@
 
 Can chemical knowledge improve the accuracy, generalisability and reliability of ML-guided materials discovery using reported experimental band-gap data? The project connects composition–property understanding, generalisation, chemical analogy and uncertainty-aware discovery. Applications follow the evidence.
 
-**Status: M8C.4 presentation is integrated and M8D.1 adds independent dynamic crystallography on `codex/m8d-functional-development`.** It starts from unified `401d24fb225be2ae68cbaab69192a98b301d8805`, incorporates reviewed refinement `d27a964296a984723a3a463685f9b8dfd8379cc2`, and preserves previous branches/worktrees. ScientificService, models, schemas, artifacts and historical evidence remain frozen. No main merge, PR closure, public deployment/release or M8D.2.
+**Status: M8D.2 adds bounded materials candidate sourcing, hypothetical suggestions and provenance-aware population review on `codex/m8d2-materials-discovery`, from published M8D.1 `cdb0de19beffe174ccb472e339b82d4c41e01370`.** Frozen scientific methods, models, schemas, artifacts and historical evidence remain unchanged. Previous branches/worktrees are preserved. No main merge, PR closure, public deployment/release or M8D.3.
 
 ## Anisometric — complete local application
 
-Worktree: `/Users/yusufsami/Pythonprojects/BandGapAtlas-m8d-functional-development`.
-Application: **http://127.0.0.1:4173/**; scientific API: **http://127.0.0.1:8769**;
-independent structural API: **http://127.0.0.1:8770**.
+Worktree: `/Users/yusufsami/Pythonprojects/BandGapAtlas-m8d2-materials-discovery`.
+Application: **http://127.0.0.1:4173/**; scientific API: **http://127.0.0.1:8771**;
+independent structural/candidate API: **http://127.0.0.1:8772**.
 Use the preserved scientific runtime/bundle without copying or reconstructing artifacts.
-Install the separate pinned display parser into an ignored directory:
+Install the separate display parser into an ignored directory:
 
 ```bash
-cd /Users/yusufsami/Pythonprojects/BandGapAtlas-m8d-functional-development
+cd /Users/yusufsami/Pythonprojects/BandGapAtlas-m8d2-materials-discovery
 npm --prefix apps/anisometric ci
 UV_CACHE_DIR="$PWD/.cache/uv-structures" uv pip install \
   --python /Users/yusufsami/Pythonprojects/BandGapAtlas/.venv/bin/python \
   --target .cache/structural-deps --no-deps \
   -r inference/local_crystallography/requirements.lock
-python3 scripts/run_anisometric.py --science-root /Users/yusufsami/Pythonprojects/BandGapAtlas
+python3 scripts/run_anisometric.py --science-root /Users/yusufsami/Pythonprojects/BandGapAtlas \
+  --api-port 8771 --structural-port 8772
 ```
 
-See [complete launch and workflow guide](apps/anisometric/README.md),
-[current instructions](research/MILESTONE_8D1_INSTRUCTIONS.md),
-[M8D.1 checkpoint](research/MILESTONE_8D1_CHECKPOINT.md),
-[provider and licensing investigation](research/MILESTONE_8D1_STRUCTURAL_PROVIDERS.md)
+See [launch and workflows](apps/anisometric/README.md),
+[current instructions](research/MILESTONE_8D2_INSTRUCTIONS.md),
+[checkpoint](research/MILESTONE_8D2_CHECKPOINT.md),
+[candidate methodology/provider assessment](research/MILESTONE_8D2_METHODOLOGY.md)
 and [interface ownership](apps/anisometric/REPLIT_INTERFACE.md).
-Genuine prediction, CSV, complete-pool ranking, exploration, research and shortlists
-remain integrated. Investigation adds controlled COD search, actual CIF validation,
-multiple-record selection, local import, bounded offline cache and original CIF export.
-The five verified offline references remain available. Structures are independent
-composition matches, not model inputs, stable-phase assignments or structure-specific
-predictions. Failures are shown honestly, without synthetic substitution. Only
-explicitly activated development modes use synthetic property fixtures.
+Discover supports documented COD composition metadata, verified cached CIF
+compositions, hypothetical same-group suggestions and existing user/CSV inputs.
+Python retains source associations, canonicalises/deduplicates, applies explicit
+constraints/limits, and prepares one complete reviewable population for unchanged
+frozen inference/ranking. Source provenance follows Investigation, Explore and
+shortlists, with separate manifests accompanying Python scientific CSV exports.
+Source records are not new materials discoveries or guaranteed experimental
+materials; suggestions establish no charge balance, stability, synthesis
+feasibility, structural similarity or novelty. Tc discovery remains unavailable.
+Independent crystallography, Research evidence and all existing scientific
+qualifications persist. Explicit synthetic development modes stay separate;
+no failure activates fixtures or a substitute candidate source.
 
 ## Milestone 7 paper and local inference
 

@@ -8,6 +8,9 @@ import Research from "./components/Research";
 import LiveAnalysis from "./components/LiveAnalysis";
 import LiveExplore from "./components/LiveExplore";
 import { candidateInputCsv, sourceCandidates } from "./data/exploration";
+import { CandidateProvenance } from "./components/CandidateSources";
+import { discovery, originForRow, downloadProvenance } from "./data/discovery";
+import type { Population } from "./data/discovery";
 import LiveDiscovery, { createLiveSession } from "./components/LiveDiscovery";
 import {
   live,
@@ -68,6 +71,14 @@ export default function LiveApp() {
     gate = useRef(new RequestGate()),
     exportGate = useRef(new RequestGate());
   const [discoverySession, setDiscoverySession] = useState(createLiveSession);
+  const sourcePopulations = useRef(
+    new WeakMap<PredictionResponse, Population>(),
+  );
+  if (discoverySession.response && discoverySession.population)
+    sourcePopulations.current.set(
+      discoverySession.response,
+      discoverySession.population,
+    );
   const [analysisIndex, setAnalysisIndex] = useState(0);
   const activeRow = response?.results.find(
     (row) => row.row_index === analysisIndex,
@@ -261,6 +272,7 @@ export default function LiveApp() {
       selected: exploreRow?.canonical_id ?? null,
       selectedRowIndex: exploreRow?.row_index ?? null,
       comparison: null,
+      population: sourcePopulations.current.get(exploreResponse) ?? null,
     }));
     setExploreSource("discover");
     navigate("discover");
@@ -273,7 +285,12 @@ export default function LiveApp() {
     setShortlist((current) => {
       const next = { ...current };
       if (next[key]) delete next[key];
-      else next[key] = { row, response };
+      else
+        next[key] = {
+          row,
+          response,
+          origin: originForRow(sourcePopulations.current.get(response), row),
+        };
       return next;
     });
   }
@@ -303,6 +320,40 @@ export default function LiveApp() {
           "Exported scientific shortlist with provenance. Local use only.",
         );
       },
+      (error) => setExportError(failureText(error)),
+    );
+  }
+  function exportShortlistProvenance() {
+    const groups = new Map<string, string[]>();
+    for (const item of Object.values(shortlist))
+      if (item.origin) {
+        const ids = groups.get(item.origin.population_id) ?? [];
+        ids.push(item.origin.candidate.canonical_id);
+        groups.set(item.origin.population_id, ids);
+      }
+    setExportError("");
+    void exportGate.current.run(
+      async (signal) => {
+        const populations = [];
+        for (const [id, canonical] of groups)
+          populations.push(await discovery.export(id, signal, canonical));
+        return {
+          contract: "anisometric-shortlist-source-manifest-v1",
+          populations,
+          manual_without_prepared_provenance: Object.values(shortlist)
+            .filter((item) => !item.origin)
+            .map((item) => ({
+              property_id: item.response.property_id,
+              model_version: item.response.model_version,
+              canonical_id: item.row.canonical_id,
+              original_formula: item.row.original_formula,
+              original_user_id: item.row.user_id,
+              source_kind: "user_composition",
+            })),
+        };
+      },
+      (value) =>
+        downloadProvenance(value, "anisometric_shortlist_provenance.json"),
       (error) => setExportError(failureText(error)),
     );
   }
@@ -615,6 +666,14 @@ export default function LiveApp() {
                     onShortlist={() => toggleMaterial(response, activeRow!)}
                   />
                 )}
+                {response && activeRow && (
+                  <CandidateProvenance
+                    origin={originForRow(
+                      sourcePopulations.current.get(response),
+                      activeRow,
+                    )}
+                  />
+                )}
                 {response && (
                   <div className="inline-actions">
                     <Button
@@ -720,6 +779,9 @@ export default function LiveApp() {
                   </Empty>
                 ) : (
                   <>
+                    <Button onClick={exportShortlistProvenance}>
+                      Export shortlist provenance JSON
+                    </Button>
                     {[
                       ...new Set(
                         Object.values(shortlist).map(
@@ -746,11 +808,12 @@ export default function LiveApp() {
                         </thead>
                         <tbody>
                           {Object.entries(shortlist).map(
-                            ([key, { row, response }]) => (
+                            ([key, { row, response, origin }]) => (
                               <tr key={key}>
                                 <td>
                                   <Formula value={row.original_formula!} />
                                   <p>{row.user_id}</p>
+                                  <CandidateProvenance origin={origin} />
                                 </td>
                                 <td>{response.property_id}</td>
                                 <td>

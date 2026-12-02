@@ -176,3 +176,45 @@ New cache/CIF/private outputs are not frontend static content or Git assets.
 Source selection changes no prediction, interval, source-population or shortlist.
 Source/conditions/rights qualifications remain visible. Unsupported files and
 provider/cache failures must remain honest errors. Stop before M8D.2.
+
+## M8D.2 current ownership and source-population boundary
+
+The researcher explicitly advances materials candidate preparation on
+codex/m8d2-materials-discovery from cdb0de19beffe174ccb472e339b82d4c41e01370.
+Codex owns substantive functional engineering. Replit remains reserved for final
+frontend refinement; no remote task or aesthetic redesign is part of this work.
+
+Current application4173, frozen scientific API8771, independent sidecar8772.
+The new `anisometric-discovery-v1` routes share the sidecar's fixed provider,
+pacing/worker/security/cache, while scientific `/v1` and structural `/structures/v1`
+contracts/ownership remain separate. GET `/discovery/v1/status`; POST routes
+`manual`, `generate`, `documented`, `cached`, `review`, `export`. Source inputs are
+bounded composition constraints/explicit recipes; review/export reference only
+server-retained source population IDs and original row/canonical IDs. No body
+can assert arbitrary provenance, provide model paths, target measurements or URLs.
+The sidecar imports the frozen formula policy, not scientific models/catalogues.
+
+Codex owns `local_crystallography/discovery.py`, the server's new dispatch,
+`src/data/discovery.ts`, `CandidateSources.tsx`, LiveDiscovery/LiveApp provenance
+integration, request gates and export state. Python prepares canonical identities,
+source deduplication and stable evaluated row IDs; JavaScript presents supplied
+values and selections only. Prepared populations enter existing ScientificService
+as one complete <=128-row candidate list. No property/scoring logic moves to JS.
+No independent batch ranks are combined. Source parameter/pool/property changes
+invalidate pending inference/ranking/export and stale source responses.
+
+The independent source-population ID tracks provenance; scientific pool hashes
+track frozen ranking populations. They are not interchangeable. Python prediction/
+ranking CSVs stay unchanged; source manifests are separately returned by the
+sidecar and joined by user_id/canonical_id. Original user IDs/formula aliases and
+multiple COD records survive in source associations. Provenance follows source
+response objects through Investigation/Explore and saved shortlist entries;
+manual unsourced entries are labelled user input in shortlist manifests.
+No numerical scientific result is accepted in candidate-preparation bodies.
+
+A later viewer/design pass consumes supplied display-only structural metadata and
+read-only candidate provenance. It must not infer a phase/site from a suggestion,
+change models, treat a source label as verified experimental evidence, call a
+ranking score a success probability, or create synthetic/source fallbacks.
+No source record, file or private prediction becomes a public/static Git asset.
+Stop before M8D.3, merge, PR closure or deployment.
