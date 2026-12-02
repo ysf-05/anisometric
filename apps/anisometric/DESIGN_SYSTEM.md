@@ -1,6 +1,11 @@
 # Anisometric — provisional design system, M8A
 
-This is an initial reviewable direction, not a final aesthetic or default theme. All decisions can change after researcher feedback. One application and one component set support both appearances and all accent studies.
+The researcher provisionally approved the current M8A.1 landing direction for
+GitHub handoff. Preserve the lowercase Newsreader `anisometric.` identity,
+blue starting accent, asymmetric animated wireframes, central formula search,
+refined navigation and both appearances. Further aesthetic changes belong to
+later milestones, not this handoff. One application and component set support
+both appearances and the existing blue/purple choices.
 
 ## Visual premise
 

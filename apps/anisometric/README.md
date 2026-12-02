@@ -122,3 +122,55 @@ reduced motion. Keep the app on loopback if preview access cannot be verified
 as private; do not expose repository content through a public endpoint.
 
 The semantic text-token contrast check can be repeated from the repository root with `.venv/bin/python apps/anisometric/scripts/validate_contrast.py`. It checks all six provisional appearances against WCAG text ratios, not complete accessibility certification. Restart the dev server after `npm ci`; a process retaining pre-install dependency state can fail to render even when installation and build succeed.
+
+## M8A.1 completion and Codex handoff
+
+The researcher provisionally approved the current landing design. Preserve the
+lowercase Newsreader `anisometric.` wordmark, current blue starting accent,
+asymmetric animated wireframes and currents, central formula search, refined
+navigation and existing light/dark appearances. No further aesthetic changes
+are included in this handoff.
+
+The Milestone 8A baseline is
+`81a6babe11f698139226f26ffdc4fb7b08f31c62`. The approved visual implementation is
+`3b69e2f14c20f5d3105e58dfdc6a2942f8b77618`; subsequent handoff edits only update
+documentation. The isolated design branch is `design/8a1-replit`, targeting
+`main`. Review the final PR head before continuing in Codex; do not assume a
+merge has occurred.
+
+All baseline-to-handoff changes stay under `apps/anisometric`. The scientific
+engine, frozen artifacts, schemas, fixture adapter and fixture bytes,
+source-bound research evidence, historical review images, dependency manifest,
+lockfile and Vite configuration remain unchanged. Newsreader is a bundled,
+licensed static asset, not a new runtime dependency.
+
+The application requires no Replit SDK, account, environment variable or hosted
+service. From a normal repository checkout, use Node 24.12 or later within the
+24.x line, then `cd apps/anisometric`, `npm ci` and `npm run dev`.
+Development remains strictly `127.0.0.1:5173`; built preview remains
+`127.0.0.1:4173`, both with strict port selection. No public binding, deployment
+or production backend is part of this work.
+
+Verification on the approved source:
+
+- Node 24.20.0 on macOS: 13 frontend tests, TypeScript, production build and
+  formatting checks passed.
+- Node 24.23.0 with Chromium on Linux: all 11 browser workflows passed on a
+  byte-matched frontend snapshot, using loopback without a public endpoint.
+- Browser coverage includes 1440×1000 desktop, 390×844 mobile and 320 px landing
+  reflow; light/dark and blue/purple choices; pointer, keyboard and touch shape
+  control; linked geometry; themed currents; pause, search-focus and
+  reduced-motion handling; and existing scientific fixture workflows.
+
+Known limitations: the Desktop macOS sandbox could not launch an automated
+Chromium process because of Mach bootstrap permissions; this was not an
+application test failure. Safari, Firefox, physical mobile devices and complete
+accessibility/security certification have not been verified. The prototype
+still displays explicit synthetic per-material fixtures, not live inference;
+the research view retains separately verified aggregate evidence. Public
+naming, deployment readiness and data/model rights remain outside this approval.
+
+The next planned workstream is an interactive 3D crystallographic structure
+viewer and refinement of the material investigation workspace. Neither is
+implemented or authorised to begin by this handoff. Do not merge automatically,
+publish, deploy, alter the scientific engine or begin the next milestone.
