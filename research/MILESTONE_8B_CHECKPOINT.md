@@ -160,3 +160,53 @@ are byte-identical; these new operational decisions are recorded here separately
 Final remote recheck: main and PR #1 remain at their reviewed revisions; the PR
 is open and unmerged. No commits were pushed, main merged, PR closed, deployment
 performed or public content published. Stop for researcher review.
+
+## Exact local revisions and changed paths
+
+- Design consolidation: `21f501094f05e49143cf63d2c722a4dcff84730a`.
+- Genuine single/batch increment: `ef7989a4f4524a91afb41edbd355d8fc33018547`.
+- Complete implementation and tests: `a3e03dd381c938e4424e3b7d5cf7c70fc253df86`.
+
+The following audit-only commit adds integrity/validation/visual receipts and this
+revision/file inventory; it changes no application, transport or test code. Its
+final SHA is reported in the delivery message. Receipts bind the implementation
+revision above; no self-referential commit hash is invented.
+
+Changed paths from the reviewed head (before the final audit-only files):
+
+```text
+M	.gitignore
+M	apps/anisometric/DESIGN_SYSTEM.md
+M	apps/anisometric/README.md
+A	apps/anisometric/REPLIT_INTERFACE.md
+M	apps/anisometric/playwright.config.ts
+M	apps/anisometric/scripts/validate_contrast.py
+M	apps/anisometric/src/App.tsx
+A	apps/anisometric/src/LiveApp.tsx
+A	apps/anisometric/src/SyntheticApp.tsx
+A	apps/anisometric/src/components/LiveAnalysis.tsx
+A	apps/anisometric/src/components/LiveDiscovery.tsx
+M	apps/anisometric/src/components/Research.tsx
+A	apps/anisometric/src/data/live.ts
+A	apps/anisometric/src/integration/structureDisplay.ts
+M	apps/anisometric/src/styles.css
+A	apps/anisometric/tests/browser/contrast.spec.ts
+A	apps/anisometric/tests/browser/live.spec.ts
+M	apps/anisometric/tests/browser/prototype.spec.ts
+M	apps/anisometric/tests/components.test.mjs
+A	apps/anisometric/tests/live.test.mjs
+A	inference/local_scientific_api/__init__.py
+A	inference/local_scientific_api/__main__.py
+A	inference/local_scientific_api/requirements.lock
+A	inference/local_scientific_api/server.py
+A	research/MILESTONE_8B_CHECKPOINT.md
+A	results/milestone8b/design_contrast.json
+A	results/milestone8b/design_integrity.json
+A	results/milestone8b/integration_contrast.json
+A	scripts/verify_milestone8b_integrity.py
+A	tests/test_local_http.py
+```
+
+Final audit-only additions: `results/milestone8b/integration_integrity.json`,
+`results/milestone8b/validation.json`, `results/milestone8b/visual_review.json`,
+and this checkpoint update.
