@@ -1,0 +1,1910 @@
+{
+  "method": "Browser-computed semantic and representative text colours; landing gradient endpoints; WCAG relative luminance, normal text AA; not full accessibility certification",
+  "css_sha256": "39f0a5b5cc233ca7b79a9cdf702123fb3e926789582a913d71641ebfd5e917fd",
+  "checks": [
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "fg",
+      "foreground": [
+        23,
+        44,
+        56
+      ],
+      "background": [
+        238,
+        241,
+        238
+      ],
+      "ratio": 12.692281574512679
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "fg",
+      "foreground": [
+        23,
+        44,
+        56
+      ],
+      "background": [
+        217.8,
+        226.4,
+        227.70000000000002
+      ],
+      "ratio": 11.01518782856645
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "fg",
+      "foreground": [
+        23,
+        44,
+        56
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 14.444810867485398
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "muted",
+      "foreground": [
+        82,
+        101,
+        112
+      ],
+      "background": [
+        238,
+        241,
+        238
+      ],
+      "ratio": 5.341932140497065
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "muted",
+      "foreground": [
+        82,
+        101,
+        112
+      ],
+      "background": [
+        217.8,
+        226.4,
+        227.70000000000002
+      ],
+      "ratio": 4.636076307445966
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "muted",
+      "foreground": [
+        82,
+        101,
+        112
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 6.07953731434486
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "accent-text",
+      "foreground": [
+        36,
+        95,
+        135
+      ],
+      "background": [
+        238,
+        241,
+        238
+      ],
+      "ratio": 6.026667729192353
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "accent-text",
+      "foreground": [
+        36,
+        95,
+        135
+      ],
+      "background": [
+        217.8,
+        226.4,
+        227.70000000000002
+      ],
+      "ratio": 5.230334406598812
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "accent-text",
+      "foreground": [
+        36,
+        95,
+        135
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 6.858820063066849
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "warning/warning-bg",
+      "foreground": [
+        119,
+        93,
+        36
+      ],
+      "background": [
+        241,
+        237,
+        223
+      ],
+      "ratio": 5.308495082300082
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "on-accent/accent",
+      "foreground": [
+        255,
+        255,
+        255
+      ],
+      "background": [
+        36,
+        95,
+        135
+      ],
+      "ratio": 6.858820063066849
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": ".landing-description",
+      "foreground": [
+        82,
+        101,
+        112
+      ],
+      "background": [
+        238,
+        241,
+        238
+      ],
+      "ratio": 5.341932140497065
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": ".property-field label",
+      "foreground": [
+        82,
+        101,
+        112
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 6.07953731434486
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": ".search-submit",
+      "foreground": [
+        255,
+        255,
+        255
+      ],
+      "background": [
+        36,
+        95,
+        135
+      ],
+      "ratio": 6.858820063066849
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": ".landing-disclosure span",
+      "foreground": [
+        36,
+        95,
+        135
+      ],
+      "background": [
+        238,
+        241,
+        238
+      ],
+      "ratio": 6.026667729192353
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "fg",
+      "foreground": [
+        27,
+        39,
+        37
+      ],
+      "background": [
+        246,
+        247,
+        244
+      ],
+      "ratio": 14.32259279539053
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "fg",
+      "foreground": [
+        27,
+        39,
+        37
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 15.401266313702147
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "fg",
+      "foreground": [
+        27,
+        39,
+        37
+      ],
+      "background": [
+        237,
+        239,
+        235
+      ],
+      "ratio": 13.30899509093576
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "muted",
+      "foreground": [
+        93,
+        108,
+        102
+      ],
+      "background": [
+        246,
+        247,
+        244
+      ],
+      "ratio": 5.136130934520641
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "muted",
+      "foreground": [
+        93,
+        108,
+        102
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 5.52294696041726
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "muted",
+      "foreground": [
+        93,
+        108,
+        102
+      ],
+      "background": [
+        237,
+        239,
+        235
+      ],
+      "ratio": 4.772651318826707
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "accent-text",
+      "foreground": [
+        36,
+        95,
+        135
+      ],
+      "background": [
+        246,
+        247,
+        244
+      ],
+      "ratio": 6.378442189053177
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "accent-text",
+      "foreground": [
+        36,
+        95,
+        135
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 6.858820063066849
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "accent-text",
+      "foreground": [
+        36,
+        95,
+        135
+      ],
+      "background": [
+        237,
+        239,
+        235
+      ],
+      "ratio": 5.927045263009
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "warning/warning-bg",
+      "foreground": [
+        119,
+        93,
+        36
+      ],
+      "background": [
+        241,
+        237,
+        223
+      ],
+      "ratio": 5.308495082300082
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "on-accent/accent",
+      "foreground": [
+        255,
+        255,
+        255
+      ],
+      "background": [
+        36,
+        95,
+        135
+      ],
+      "ratio": 6.858820063066849
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": ".fixture-banner",
+      "foreground": [
+        119,
+        93,
+        36
+      ],
+      "background": [
+        241,
+        237,
+        223
+      ],
+      "ratio": 5.308495082300082
+    },
+    {
+      "theme": "light",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": ".workspace-intro h1",
+      "foreground": [
+        27,
+        39,
+        37
+      ],
+      "background": [
+        246,
+        247,
+        244
+      ],
+      "ratio": 14.32259279539053
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "fg",
+      "foreground": [
+        23,
+        44,
+        56
+      ],
+      "background": [
+        238,
+        241,
+        238
+      ],
+      "ratio": 12.692281574512679
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "fg",
+      "foreground": [
+        23,
+        44,
+        56
+      ],
+      "background": [
+        224.10000000000002,
+        225.20000000000002,
+        227.9
+      ],
+      "ratio": 11.063045577758626
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "fg",
+      "foreground": [
+        23,
+        44,
+        56
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 14.444810867485398
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "muted",
+      "foreground": [
+        82,
+        101,
+        112
+      ],
+      "background": [
+        238,
+        241,
+        238
+      ],
+      "ratio": 5.341932140497065
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "muted",
+      "foreground": [
+        82,
+        101,
+        112
+      ],
+      "background": [
+        224.10000000000002,
+        225.20000000000002,
+        227.9
+      ],
+      "ratio": 4.656218694540096
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "muted",
+      "foreground": [
+        82,
+        101,
+        112
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 6.07953731434486
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "accent-text",
+      "foreground": [
+        99,
+        83,
+        137
+      ],
+      "background": [
+        238,
+        241,
+        238
+      ],
+      "ratio": 5.897026939545388
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "accent-text",
+      "foreground": [
+        99,
+        83,
+        137
+      ],
+      "background": [
+        224.10000000000002,
+        225.20000000000002,
+        227.9
+      ],
+      "ratio": 5.140059131406872
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "accent-text",
+      "foreground": [
+        99,
+        83,
+        137
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 6.711278687139425
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "warning/warning-bg",
+      "foreground": [
+        119,
+        93,
+        36
+      ],
+      "background": [
+        241,
+        237,
+        223
+      ],
+      "ratio": 5.308495082300082
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "on-accent/accent",
+      "foreground": [
+        255,
+        255,
+        255
+      ],
+      "background": [
+        99,
+        83,
+        137
+      ],
+      "ratio": 6.711278687139425
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": ".landing-description",
+      "foreground": [
+        82,
+        101,
+        112
+      ],
+      "background": [
+        238,
+        241,
+        238
+      ],
+      "ratio": 5.341932140497065
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": ".property-field label",
+      "foreground": [
+        82,
+        101,
+        112
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 6.07953731434486
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": ".search-submit",
+      "foreground": [
+        255,
+        255,
+        255
+      ],
+      "background": [
+        99,
+        83,
+        137
+      ],
+      "ratio": 6.711278687139425
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": ".landing-disclosure span",
+      "foreground": [
+        99,
+        83,
+        137
+      ],
+      "background": [
+        238,
+        241,
+        238
+      ],
+      "ratio": 5.897026939545388
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "fg",
+      "foreground": [
+        27,
+        39,
+        37
+      ],
+      "background": [
+        246,
+        247,
+        244
+      ],
+      "ratio": 14.32259279539053
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "fg",
+      "foreground": [
+        27,
+        39,
+        37
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 15.401266313702147
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "fg",
+      "foreground": [
+        27,
+        39,
+        37
+      ],
+      "background": [
+        237,
+        239,
+        235
+      ],
+      "ratio": 13.30899509093576
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "muted",
+      "foreground": [
+        93,
+        108,
+        102
+      ],
+      "background": [
+        246,
+        247,
+        244
+      ],
+      "ratio": 5.136130934520641
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "muted",
+      "foreground": [
+        93,
+        108,
+        102
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 5.52294696041726
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "muted",
+      "foreground": [
+        93,
+        108,
+        102
+      ],
+      "background": [
+        237,
+        239,
+        235
+      ],
+      "ratio": 4.772651318826707
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "accent-text",
+      "foreground": [
+        99,
+        83,
+        137
+      ],
+      "background": [
+        246,
+        247,
+        244
+      ],
+      "ratio": 6.241234312451493
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "accent-text",
+      "foreground": [
+        99,
+        83,
+        137
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 6.711278687139425
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "accent-text",
+      "foreground": [
+        99,
+        83,
+        137
+      ],
+      "background": [
+        237,
+        239,
+        235
+      ],
+      "ratio": 5.799547471078671
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "warning/warning-bg",
+      "foreground": [
+        119,
+        93,
+        36
+      ],
+      "background": [
+        241,
+        237,
+        223
+      ],
+      "ratio": 5.308495082300082
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "on-accent/accent",
+      "foreground": [
+        255,
+        255,
+        255
+      ],
+      "background": [
+        99,
+        83,
+        137
+      ],
+      "ratio": 6.711278687139425
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": ".fixture-banner",
+      "foreground": [
+        119,
+        93,
+        36
+      ],
+      "background": [
+        241,
+        237,
+        223
+      ],
+      "ratio": 5.308495082300082
+    },
+    {
+      "theme": "light",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": ".workspace-intro h1",
+      "foreground": [
+        27,
+        39,
+        37
+      ],
+      "background": [
+        246,
+        247,
+        244
+      ],
+      "ratio": 14.32259279539053
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "fg",
+      "foreground": [
+        230,
+        236,
+        231
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 15.387022448282053
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "fg",
+      "foreground": [
+        230,
+        236,
+        231
+      ],
+      "background": [
+        20.88,
+        28.439999999999998,
+        29.48
+      ],
+      "ratio": 14.356164157898787
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "fg",
+      "foreground": [
+        230,
+        236,
+        231
+      ],
+      "background": [
+        21,
+        29,
+        28
+      ],
+      "ratio": 14.30634249545828
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "muted",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 7.629262598095655
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "muted",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        20.88,
+        28.439999999999998,
+        29.48
+      ],
+      "ratio": 7.118137809320426
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "muted",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        21,
+        29,
+        28
+      ],
+      "ratio": 7.093435008820206
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "accent-text",
+      "foreground": [
+        162,
+        207,
+        233
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 11.1015229124079
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "accent-text",
+      "foreground": [
+        162,
+        207,
+        233
+      ],
+      "background": [
+        20.88,
+        28.439999999999998,
+        29.48
+      ],
+      "ratio": 10.3577729784229
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "accent-text",
+      "foreground": [
+        162,
+        207,
+        233
+      ],
+      "background": [
+        21,
+        29,
+        28
+      ],
+      "ratio": 10.32182734118369
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "warning/warning-bg",
+      "foreground": [
+        208,
+        191,
+        144
+      ],
+      "background": [
+        40,
+        39,
+        30
+      ],
+      "ratio": 8.245570300812114
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": "on-accent/accent",
+      "foreground": [
+        11,
+        38,
+        57
+      ],
+      "background": [
+        162,
+        207,
+        233
+      ],
+      "ratio": 9.35765822475944
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": ".landing-description",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 7.629262598095655
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": ".property-field label",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        21,
+        29,
+        28
+      ],
+      "ratio": 7.093435008820206
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": ".search-submit",
+      "foreground": [
+        11,
+        38,
+        57
+      ],
+      "background": [
+        162,
+        207,
+        233
+      ],
+      "ratio": 9.35765822475944
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "landing",
+      "pair": ".landing-disclosure span",
+      "foreground": [
+        162,
+        207,
+        233
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 11.1015229124079
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "fg",
+      "foreground": [
+        230,
+        236,
+        231
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 15.387022448282053
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "fg",
+      "foreground": [
+        230,
+        236,
+        231
+      ],
+      "background": [
+        21,
+        29,
+        28
+      ],
+      "ratio": 14.30634249545828
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "fg",
+      "foreground": [
+        230,
+        236,
+        231
+      ],
+      "background": [
+        27,
+        37,
+        34
+      ],
+      "ratio": 13.1277187741187
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "muted",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 7.629262598095655
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "muted",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        21,
+        29,
+        28
+      ],
+      "ratio": 7.093435008820206
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "muted",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        27,
+        37,
+        34
+      ],
+      "ratio": 6.509044500216748
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "accent-text",
+      "foreground": [
+        162,
+        207,
+        233
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 11.1015229124079
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "accent-text",
+      "foreground": [
+        162,
+        207,
+        233
+      ],
+      "background": [
+        21,
+        29,
+        28
+      ],
+      "ratio": 10.32182734118369
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "accent-text",
+      "foreground": [
+        162,
+        207,
+        233
+      ],
+      "background": [
+        27,
+        37,
+        34
+      ],
+      "ratio": 9.47146670178528
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "warning/warning-bg",
+      "foreground": [
+        208,
+        191,
+        144
+      ],
+      "background": [
+        40,
+        39,
+        30
+      ],
+      "ratio": 8.245570300812114
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": "on-accent/accent",
+      "foreground": [
+        11,
+        38,
+        57
+      ],
+      "background": [
+        162,
+        207,
+        233
+      ],
+      "ratio": 9.35765822475944
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": ".fixture-banner",
+      "foreground": [
+        208,
+        191,
+        144
+      ],
+      "background": [
+        40,
+        39,
+        30
+      ],
+      "ratio": 8.245570300812114
+    },
+    {
+      "theme": "dark",
+      "accent": "blue",
+      "surface": "workspace",
+      "pair": ".workspace-intro h1",
+      "foreground": [
+        230,
+        236,
+        231
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 15.387022448282053
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "fg",
+      "foreground": [
+        230,
+        236,
+        231
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 15.387022448282053
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "fg",
+      "foreground": [
+        230,
+        236,
+        231
+      ],
+      "background": [
+        22.4,
+        27.48,
+        29.48
+      ],
+      "ratio": 14.423401471529496
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "fg",
+      "foreground": [
+        230,
+        236,
+        231
+      ],
+      "background": [
+        21,
+        29,
+        28
+      ],
+      "ratio": 14.30634249545828
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "muted",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 7.629262598095655
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "muted",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        22.4,
+        27.48,
+        29.48
+      ],
+      "ratio": 7.1514757162353835
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "muted",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        21,
+        29,
+        28
+      ],
+      "ratio": 7.093435008820206
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "accent-text",
+      "foreground": [
+        200,
+        183,
+        233
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 10.019185922035481
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "accent-text",
+      "foreground": [
+        200,
+        183,
+        233
+      ],
+      "background": [
+        22.4,
+        27.48,
+        29.48
+      ],
+      "ratio": 9.391728741355587
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "accent-text",
+      "foreground": [
+        200,
+        183,
+        233
+      ],
+      "background": [
+        21,
+        29,
+        28
+      ],
+      "ratio": 9.315506350113703
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "warning/warning-bg",
+      "foreground": [
+        208,
+        191,
+        144
+      ],
+      "background": [
+        40,
+        39,
+        30
+      ],
+      "ratio": 8.245570300812114
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": "on-accent/accent",
+      "foreground": [
+        33,
+        22,
+        46
+      ],
+      "background": [
+        200,
+        183,
+        233
+      ],
+      "ratio": 9.35767990093249
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": ".landing-description",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 7.629262598095655
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": ".property-field label",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        21,
+        29,
+        28
+      ],
+      "ratio": 7.093435008820206
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": ".search-submit",
+      "foreground": [
+        33,
+        22,
+        46
+      ],
+      "background": [
+        200,
+        183,
+        233
+      ],
+      "ratio": 9.35767990093249
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "landing",
+      "pair": ".landing-disclosure span",
+      "foreground": [
+        200,
+        183,
+        233
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 10.019185922035481
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "fg",
+      "foreground": [
+        230,
+        236,
+        231
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 15.387022448282053
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "fg",
+      "foreground": [
+        230,
+        236,
+        231
+      ],
+      "background": [
+        21,
+        29,
+        28
+      ],
+      "ratio": 14.30634249545828
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "fg",
+      "foreground": [
+        230,
+        236,
+        231
+      ],
+      "background": [
+        27,
+        37,
+        34
+      ],
+      "ratio": 13.1277187741187
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "muted",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 7.629262598095655
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "muted",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        21,
+        29,
+        28
+      ],
+      "ratio": 7.093435008820206
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "muted",
+      "foreground": [
+        156,
+        170,
+        162
+      ],
+      "background": [
+        27,
+        37,
+        34
+      ],
+      "ratio": 6.509044500216748
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "accent-text",
+      "foreground": [
+        200,
+        183,
+        233
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 10.019185922035481
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "accent-text",
+      "foreground": [
+        200,
+        183,
+        233
+      ],
+      "background": [
+        21,
+        29,
+        28
+      ],
+      "ratio": 9.315506350113703
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "accent-text",
+      "foreground": [
+        200,
+        183,
+        233
+      ],
+      "background": [
+        27,
+        37,
+        34
+      ],
+      "ratio": 8.548051162736561
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "warning/warning-bg",
+      "foreground": [
+        208,
+        191,
+        144
+      ],
+      "background": [
+        40,
+        39,
+        30
+      ],
+      "ratio": 8.245570300812114
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": "on-accent/accent",
+      "foreground": [
+        33,
+        22,
+        46
+      ],
+      "background": [
+        200,
+        183,
+        233
+      ],
+      "ratio": 9.35767990093249
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": ".fixture-banner",
+      "foreground": [
+        208,
+        191,
+        144
+      ],
+      "background": [
+        40,
+        39,
+        30
+      ],
+      "ratio": 8.245570300812114
+    },
+    {
+      "theme": "dark",
+      "accent": "violet",
+      "surface": "workspace",
+      "pair": ".workspace-intro h1",
+      "foreground": [
+        230,
+        236,
+        231
+      ],
+      "background": [
+        15,
+        21,
+        21
+      ],
+      "ratio": 15.387022448282053
+    }
+  ]
+}

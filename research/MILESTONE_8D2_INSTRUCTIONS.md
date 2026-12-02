@@ -54,3 +54,14 @@ code/docs/evidence to the existing private origin on the isolated branch.
 
 Stop for researcher review. No main merge, existing PR closure, public deployment
 or M8D.3. Omit and explain unsupported or unestablished mechanisms/providers.
+
+## Validated source and next boundary
+
+Functional source is1987c4e76f1f8520db71ab8a823e02eb3fec0930, following the
+main application increment e66f832e0338c4cb45e28630754b61eddf1ed013. See the
+[completion checkpoint](MILESTONE_8D2_CHECKPOINT.md),
+[methodology/provider assessment](MILESTONE_8D2_METHODOLOGY.md) and
+[launch guide](../apps/anisometric/README.md). New aggregate receipts are under
+results/milestone8d2; genuine query/source/capture data stays ignored/local.
+Only documentation and aggregate receipts follow this validated source.
+Stop for researcher review; no M8D.3, merge, PR closure or deployment.
