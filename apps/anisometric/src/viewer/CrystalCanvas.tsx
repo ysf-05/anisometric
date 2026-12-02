@@ -27,6 +27,7 @@ export type CanvasProps = {
 
 export default function CrystalCanvas(props: CanvasProps) {
   const host = useRef<HTMLDivElement>(null);
+  const basis = useRef<SVGSVGElement>(null);
   const current = useRef(props);
   current.current = props;
   const update = useRef<(() => void) | null>(null);
@@ -158,6 +159,23 @@ export default function CrystalCanvas(props: CanvasProps) {
       if (disposed || failed) return;
       try {
         renderer.render(scene, camera);
+        const inverseCamera = camera.quaternion.clone().invert();
+        basis.current!.querySelectorAll("g").forEach((axis, index) => {
+          const direction = new THREE.Vector3(
+            ...props.structure.cellVectorsAngstrom[index],
+          )
+            .normalize()
+            .applyQuaternion(root.quaternion)
+            .applyQuaternion(inverseCamera);
+          const x = 42 + direction.x * 27;
+          const y = 42 - direction.y * 27;
+          axis.querySelector("line")!.setAttribute("x2", String(x));
+          axis.querySelector("line")!.setAttribute("y2", String(y));
+          axis
+            .querySelector("text")!
+            .setAttribute("x", String(x + (direction.x < 0 ? -7 : 7)));
+          axis.querySelector("text")!.setAttribute("y", String(y + 4));
+        });
         canvas.dataset.camera = [
           ...camera.position.toArray(),
           ...controls.target.toArray(),
@@ -315,6 +333,10 @@ export default function CrystalCanvas(props: CanvasProps) {
     };
     const sync = () => {
       const settings = current.current;
+      cellMaterial.opacity = settings.theme === "light" ? 0.72 : 0.52;
+      ambient.intensity = settings.theme === "light" ? 1.3 : 1.8;
+      key.intensity = settings.theme === "light" ? 2 : 3;
+      fill.intensity = settings.theme === "light" ? 1 : 1.6;
       meshes.forEach((mesh) => {
         mesh.visible = settings.visible.includes(mesh.userData.element);
         const material = mesh.material as THREE.MeshStandardMaterial;
@@ -392,5 +414,23 @@ export default function CrystalCanvas(props: CanvasProps) {
   useEffect(() => {
     if (props.command) cameraCommand.current?.(props.command.type);
   }, [props.command]);
-  return <div className="crystal-canvas" ref={host} />;
+  return (
+    <div className="crystal-canvas" ref={host}>
+      <svg
+        className="crystal-basis"
+        ref={basis}
+        viewBox="0 0 84 84"
+        role="img"
+        aria-label="Lattice orientation: a, b and c follow the supplied cell vectors, not orthogonal world axes."
+      >
+        {["a", "b", "c"].map((axis) => (
+          <g key={axis}>
+            <line x1="42" y1="42" x2="42" y2="42" />
+            <text textAnchor="middle">{axis}</text>
+          </g>
+        ))}
+        <circle cx="42" cy="42" r="2" />
+      </svg>
+    </div>
+  );
 }

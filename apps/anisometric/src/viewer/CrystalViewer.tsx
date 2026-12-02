@@ -134,6 +134,7 @@ function AvailableViewer({
           </button>
           <button
             aria-pressed={representation === "wireframe"}
+            title="Wireframe atomic sites, not bonds"
             onClick={() => setRepresentation("wireframe")}
           >
             Wireframe
@@ -223,35 +224,76 @@ function AvailableViewer({
             {repeats} × {repeats} × {repeats} / {sites.length} sites
           </span>
         </div>
-        {!failure && (
-          <div
-            className="crystal-camera"
-            role="group"
-            aria-label="Camera controls"
-          >
-            <button aria-label="Rotate left" onClick={() => act("left")}>
+      </div>
+      {!failure && (
+        <div
+          className="crystal-camera"
+          role="group"
+          aria-label="Camera controls"
+        >
+          <div role="group" aria-label="Orbit">
+            <button
+              aria-label="Rotate left"
+              title="Rotate left"
+              onClick={() => act("left")}
+            >
               ↶
             </button>
-            <button aria-label="Rotate right" onClick={() => act("right")}>
+            <button
+              aria-label="Rotate right"
+              title="Rotate right"
+              onClick={() => act("right")}
+            >
               ↷
             </button>
-            <button aria-label="Zoom in" onClick={() => act("zoom-in")}>
+          </div>
+          <div role="group" aria-label="Zoom">
+            <button
+              aria-label="Zoom in"
+              title="Zoom in"
+              onClick={() => act("zoom-in")}
+            >
               +
             </button>
-            <button aria-label="Zoom out" onClick={() => act("zoom-out")}>
+            <button
+              aria-label="Zoom out"
+              title="Zoom out"
+              onClick={() => act("zoom-out")}
+            >
               −
             </button>
-            <button aria-label="Pan left" onClick={() => act("pan-left")}>
+          </div>
+          <div role="group" aria-label="Pan">
+            <button
+              aria-label="Pan left"
+              title="Pan left"
+              onClick={() => act("pan-left")}
+            >
               ←
             </button>
-            <button aria-label="Pan right" onClick={() => act("pan-right")}>
+            <button
+              aria-label="Pan right"
+              title="Pan right"
+              onClick={() => act("pan-right")}
+            >
               →
             </button>
-            <button aria-label="Reset camera" onClick={() => act("reset")}>
+          </div>
+          <div role="group" aria-label="Reset and motion">
+            <button
+              aria-label="Reset camera"
+              title="Reset camera"
+              onClick={() => act("reset")}
+            >
               ⌂
             </button>
             <button
               aria-label="Auto-rotation"
+              title={
+                reducedMotion
+                  ? "Automatic rotation disabled by reduced motion"
+                  : "Toggle automatic rotation"
+              }
               disabled={reducedMotion}
               aria-pressed={autoRotate && !reducedMotion}
               onClick={() => setAutoRotate(!autoRotate)}
@@ -259,8 +301,8 @@ function AvailableViewer({
               ⟳
             </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
       <div
         className="crystal-legend"
         role="group"

@@ -190,3 +190,18 @@ See the [unified checkpoint](../../research/MILESTONE_8C3_UNIFIED_CHECKPOINT.md)
 [structure sources](public/structures/README.md) and
 [release readiness](../../research/RELEASE_READINESS.md).
 Stop for researcher review: no main merge, PR closure, deployment or M8D.
+
+## M8C.4 Investigation/viewer design review
+
+The researcher approved the creative direction and a first workspace pass on
+`design/m8c-creative-refinement`. The existing `/crystal-preview.html` now
+demonstrates wider evidence, readable interval graphics, evidence-first mobile
+reading order and compact unavailable states using labelled synthetic values.
+The actual shared viewer has grouped larger controls, a supplied-lattice
+orientation key and refined light-appearance contrast.
+
+The Codex-owned live containers and outer Investigation layout are unchanged.
+The prototype's layout/interval changes require Codex coordination before live
+adoption. This is not a completed live-page redesign or a fallback mode.
+See [the refinement handoff](INVESTIGATION_REFINEMENT_HANDOFF.md) for exact scope,
+portable loopback review commands, test results, integration steps and limits.

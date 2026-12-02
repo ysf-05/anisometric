@@ -110,3 +110,30 @@ Long returned identities/hashes wrap and wide scientific tables scroll. No
 structure can be inferred from the landing wireframes or composition-only
 outputs. Richer periodic/network/PCA interaction and a structure viewer are
 outside M8B. See `REPLIT_INTERFACE.md` for the separate display-only contract.
+
+## M8C.4 approved creative direction — first workspace proposal
+
+The researcher approved the direction, not yet the completed implementation.
+Preserve the existing identity and refine scientific hierarchy workspace by
+workspace. Investigation and the actual viewer come first; no other workspace
+or landing redesign is included in this first pass.
+
+The independent viewer preview demonstrates roughly 60/40 structure/evidence
+columns. Evidence is first in DOM order and first on narrow screens. Technical
+provenance is disclosed without hiding source conditions or scientific limits.
+Unavailable crystallography becomes a compact state after the usable evidence,
+never an invented lattice. The preview's 320px shell rule remains scoped.
+
+The new scalar-prop interval presenter puts ticks and legend outside SVG so
+their 12px caption size survives reflow. Conventional points, supplied compatible
+base intervals and separate correction markers retain distinct meanings.
+This presenter and layout are not wired into the Codex-owned live page yet.
+
+The shared viewer groups camera actions separately from representation, cell
+and element controls. Regular viewer controls use 14px type and camera targets
+are 44px. A quiet a/b/c key follows the supplied lattice directions through the
+camera, rather than suggesting orthogonal axes. Stronger light-mode cell edges
+and adjusted lighting change display only, not source geometry or physical
+interpretation. Rotation remains optional and reduced motion remains respected.
+
+See `INVESTIGATION_REFINEMENT_HANDOFF.md` for the Codex integration boundary.

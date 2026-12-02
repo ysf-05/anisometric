@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client";
 import "../styles.css";
 import "./viewer.css";
 import { Formula, Icon, Mark } from "../components/ui";
-import { PredictionGraphic } from "../components/Visuals";
+import PredictionInterval from "../components/PredictionInterval";
 import { fixtures } from "../data/adapter";
 import type { Accent, Theme } from "../brand";
 import type { StructureDisplayState } from "../integration/structureDisplay";
@@ -37,7 +37,10 @@ function ViewerPreview() {
   const row = response.results[0];
   const tc = response.units === "K";
   const interval = row.uncertainty?.intervals.find(
-    (i) => i.compatible_point === "base",
+    (i) =>
+      i.method === "standard_base" &&
+      i.compatible_point === "base" &&
+      i.model_version === response.model_version,
   );
   let structuralState: StructureDisplayState = record?.state ?? {
     status: "unavailable",
@@ -191,6 +194,84 @@ function ViewerPreview() {
           </p>
         )}
         <div className="viewer-layout">
+          <aside
+            className="viewer-prediction"
+            aria-label="Synthetic composition prediction"
+          >
+            <div className="viewer-prediction-heading">
+              <p className="eyebrow">COMPOSITION MODEL</p>
+              <span>SYNTHETIC</span>
+            </div>
+            <p className="viewer-prediction-label">Conventional point</p>
+            <div className="viewer-value" data-testid="prediction-point">
+              {row.point?.base.toFixed(2)}
+              <span>{response.units}</span>
+            </div>
+            <p className="viewer-estimand">
+              {tc
+                ? "Conditional median reported Tc"
+                : "Reported band-gap estimand"}
+            </p>
+            <p className="viewer-fixture-warning">
+              Invented development value, not scientific inference.
+            </p>
+            <div className="viewer-interval">
+              <p className="eyebrow">PREDICTION CONTEXT</p>
+              {interval ? (
+                <>
+                  <h3>
+                    {interval.lower.toFixed(2)}–{interval.upper.toFixed(2)}{" "}
+                    <small>{response.units}</small>
+                  </h3>
+                  <p>
+                    Standard nominal {interval.level * 100}% base interval ·
+                    synthetic
+                  </p>
+                  <PredictionInterval
+                    point={row.point!.base}
+                    corrected={row.point!.analogue_corrected}
+                    interval={interval}
+                    units={response.units}
+                    description="Synthetic development values, not scientific inference."
+                  />
+                  <p className="viewer-qualification">
+                    Compatible with the conventional base point only. Marginal
+                    coverage is not guaranteed under chemical shift. Analogue
+                    correction does not inherit this interval.
+                  </p>
+                </>
+              ) : (
+                <p>
+                  No calibrated Tc interval exists. A band-gap interval must not
+                  be inherited.
+                </p>
+              )}
+            </div>
+            <div className="viewer-diagnostics">
+              <p className="eyebrow">ENSEMBLE DIAGNOSTICS · SYNTHETIC</p>
+              <dl>
+                <div>
+                  <dt>Ensemble sample SD</dt>
+                  <dd>
+                    {row.uncertainty?.ensemble_sd?.toFixed(2) ?? "Unavailable"}{" "}
+                    {response.units}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Predicted-error scale</dt>
+                  <dd>
+                    {row.uncertainty?.predicted_error_scale?.toFixed(2) ??
+                      "Unavailable"}{" "}
+                    {response.units}
+                  </dd>
+                </div>
+              </dl>
+              <p className="viewer-qualification">
+                Model variability and error-scale diagnostics, not an individual
+                success probability.
+              </p>
+            </div>
+          </aside>
           <section
             className="viewer-structure"
             aria-label="Independent crystallographic structure"
@@ -234,6 +315,9 @@ function ViewerPreview() {
               Display reference only. Changing the structure does not change the
               composition prediction.
             </p>
+            {record && (
+              <p className="viewer-record-condition">{record.qualification}</p>
+            )}
             {reviewState === "load-failure" ? (
               <div className="crystal-empty" role="alert">
                 <span>STRUCTURE-LOADING FAILURE · STATE STUDY</span>
@@ -286,7 +370,6 @@ function ViewerPreview() {
                   Structural source & experimental details <span>↗</span>
                 </summary>
                 <div>
-                  <p>{record.qualification}</p>
                   {record.crystalSystem && (
                     <p>Crystal system: {record.crystalSystem}.</p>
                   )}
@@ -318,74 +401,6 @@ function ViewerPreview() {
               </details>
             )}
           </section>
-          <aside
-            className="viewer-prediction"
-            aria-label="Synthetic composition prediction"
-          >
-            <div className="viewer-prediction-heading">
-              <p className="eyebrow">COMPOSITION MODEL</p>
-              <span>SYNTHETIC</span>
-            </div>
-            <p className="viewer-prediction-label">Conventional point</p>
-            <div className="viewer-value" data-testid="prediction-point">
-              {row.point?.base.toFixed(2)}
-              <span>{response.units}</span>
-            </div>
-            <p className="viewer-estimand">
-              {tc
-                ? "Conditional median reported Tc"
-                : "Reported band-gap estimand"}
-            </p>
-            <p className="viewer-fixture-warning">
-              Invented development value, not scientific inference.
-            </p>
-            <div className="viewer-interval">
-              <p className="eyebrow">PREDICTION CONTEXT</p>
-              {interval ? (
-                <>
-                  <h3>
-                    {interval.lower.toFixed(2)}–{interval.upper.toFixed(2)}{" "}
-                    <small>eV</small>
-                  </h3>
-                  <p>Standard nominal 90% base interval · synthetic</p>
-                  <PredictionGraphic row={row} units={response.units} />
-                  <p className="viewer-qualification">
-                    Compatible with the conventional base point only. Marginal
-                    coverage is not guaranteed under chemical shift.
-                  </p>
-                </>
-              ) : (
-                <p>
-                  No calibrated Tc interval exists. A band-gap interval must not
-                  be inherited.
-                </p>
-              )}
-            </div>
-            <div className="viewer-diagnostics">
-              <p className="eyebrow">ENSEMBLE DIAGNOSTICS · SYNTHETIC</p>
-              <dl>
-                <div>
-                  <dt>Ensemble sample SD</dt>
-                  <dd>
-                    {row.uncertainty?.ensemble_sd?.toFixed(2) ?? "Unavailable"}{" "}
-                    {response.units}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Predicted-error scale</dt>
-                  <dd>
-                    {row.uncertainty?.predicted_error_scale?.toFixed(2) ??
-                      "Unavailable"}{" "}
-                    {response.units}
-                  </dd>
-                </div>
-              </dl>
-              <p className="viewer-qualification">
-                Model variability and error-scale diagnostics, not an individual
-                success probability.
-              </p>
-            </div>
-          </aside>
         </div>
         <div className="viewer-context">
           <section>

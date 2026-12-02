@@ -177,3 +177,19 @@ Switching a display source does not call inference or change its prediction.
 The structure record remains independent of the original measurement and model.
 Both original branches/worktrees and PRs remain preserved; no main merge or
 release follows from local integration.
+
+## M8C.4 first refinement annotation
+
+The researcher approved the creative direction and first Investigation/viewer
+pass on the exact unified baseline. The shared viewer now has grouped 44px camera
+controls, 14px regular control text, a camera-linked supplied-lattice a/b/c key
+and stronger light-appearance display contrast. Validated geometry helpers,
+structure contract, source records/CIFs, repeat/selection semantics, default-off
+rotation and disposal/request boundaries remain unchanged.
+
+The existing independent preview demonstrates the proposed 60/40 evidence
+balance, true evidence-first narrow-screen DOM order, readable interval labels,
+visible source conditions and compact unavailable states. Those layout and
+interval changes are deliberately not applied to Codex-owned live containers.
+See `INVESTIGATION_REFINEMENT_HANDOFF.md` for the precise integration checklist,
+actual checks and remaining private-environment limitations.
