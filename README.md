@@ -4,38 +4,38 @@
 
 Can chemical knowledge improve the accuracy, generalisability and reliability of ML-guided materials discovery using reported experimental band-gap data? The project connects composition–property understanding, generalisation, chemical analogy and uncertainty-aware discovery. Applications follow the evidence.
 
-**Status: Milestone 8C.3 unifies genuine Anisometric scientific workflows and the reviewed crystal viewer on `codex/m8c-unified`.** Exact workstream parents are `c255595b920369744172f17ca435e48421b6a481` (live exploration) and `34a43a04cf11c9a85b1756027e69c0c76f3447cb` (viewer/design). Both original branches/worktrees are preserved. Main and PRs #1/#2 remain unmerged. ScientificService, model logic, schemas, serving files and historical scientific evidence remain frozen. Stop for researcher review before deployment, public release or M8D.
+**Status: M8C.4 presentation is integrated and M8D.1 adds independent dynamic crystallography on `codex/m8d-functional-development`.** It starts from unified `401d24fb225be2ae68cbaab69192a98b301d8805`, incorporates reviewed refinement `d27a964296a984723a3a463685f9b8dfd8379cc2`, and preserves previous branches/worktrees. ScientificService, models, schemas, artifacts and historical evidence remain frozen. No main merge, PR closure, public deployment/release or M8D.2.
 
-## Anisometric — unified local application
+## Anisometric — complete local application
 
-Worktree: `/Users/yusufsami/Pythonprojects/BandGapAtlas-m8c-unified`.
-Authoritative application: **http://127.0.0.1:4173/**; API: **http://127.0.0.1:8767**.
-Use the existing preserved private runtime/bundle without copying or reconstructing
-artifacts. A prerequisite-checking launcher starts the owned API and frontend:
+Worktree: `/Users/yusufsami/Pythonprojects/BandGapAtlas-m8d-functional-development`.
+Application: **http://127.0.0.1:4173/**; scientific API: **http://127.0.0.1:8769**;
+independent structural API: **http://127.0.0.1:8770**.
+Use the preserved scientific runtime/bundle without copying or reconstructing artifacts.
+Install the separate pinned display parser into an ignored directory:
 
 ```bash
-cd /Users/yusufsami/Pythonprojects/BandGapAtlas-m8c-unified
+cd /Users/yusufsami/Pythonprojects/BandGapAtlas-m8d-functional-development
 npm --prefix apps/anisometric ci
+UV_CACHE_DIR="$PWD/.cache/uv-structures" uv pip install \
+  --python /Users/yusufsami/Pythonprojects/BandGapAtlas/.venv/bin/python \
+  --target .cache/structural-deps --no-deps \
+  -r inference/local_crystallography/requirements.lock
 python3 scripts/run_anisometric.py --science-root /Users/yusufsami/Pythonprojects/BandGapAtlas
 ```
 
-See [launch instructions and functional status](apps/anisometric/README.md),
-[current authority](research/MILESTONE_8C3_UNIFIED_INSTRUCTIONS.md),
-[unified checkpoint](research/MILESTONE_8C3_UNIFIED_CHECKPOINT.md) and
-[interface boundary](apps/anisometric/REPLIT_INTERFACE.md).
-Investigation now pairs genuine composition-only prediction/evidence with an
-independent verified structure display. Discover retains complete-pool predictions,
-CSV identities/errors, band-gap ranking/comparisons and Python-safe exports.
-Explore retains genuine PCA, elemental summaries and compositional analogue networks.
-Research evidence stays separate and source-bound. No live failure activates fixtures.
-
-Only the explicitly curated ZnO/GaAs/MgB2/two TiO2 COD records are associated using
-frozen Python canonical identities. Structure is not predicted or a model input;
-source selection changes no scientific value/request. Other compositions show an
-honest catalogue-unavailable state. The independent `/crystal-preview.html`
-harness and explicitly activated `?mode=synthetic` app remain labelled development
-surfaces, separate from live inference. Tc limitations and all scientific caveats
-are preserved. The approved identity, landing, themes and accents remain intact.
+See [complete launch and workflow guide](apps/anisometric/README.md),
+[current instructions](research/MILESTONE_8D1_INSTRUCTIONS.md),
+[M8D.1 checkpoint](research/MILESTONE_8D1_CHECKPOINT.md),
+[provider and licensing investigation](research/MILESTONE_8D1_STRUCTURAL_PROVIDERS.md)
+and [interface ownership](apps/anisometric/REPLIT_INTERFACE.md).
+Genuine prediction, CSV, complete-pool ranking, exploration, research and shortlists
+remain integrated. Investigation adds controlled COD search, actual CIF validation,
+multiple-record selection, local import, bounded offline cache and original CIF export.
+The five verified offline references remain available. Structures are independent
+composition matches, not model inputs, stable-phase assignments or structure-specific
+predictions. Failures are shown honestly, without synthetic substitution. Only
+explicitly activated development modes use synthetic property fixtures.
 
 ## Milestone 7 paper and local inference
 

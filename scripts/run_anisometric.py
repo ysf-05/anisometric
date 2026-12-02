@@ -95,13 +95,25 @@ def stop_owned(children):
 def launch(args):
     python, bundle, digest, env = configuration(args.science_root.resolve(), args.api_port)
     verify_runtime(python, bundle, digest, env)
+    structural_env = env.copy()
+    structural_env['PYTHONPATH'] = str(ROOT / '.cache/structural-deps') + os.pathsep + env['PYTHONPATH']
+    env['VITE_STRUCTURE_API_PORT'] = str(args.structural_port)
+    if not args.no_structures:
+        check = "import gemmi; assert gemmi.__version__ == '0.7.5'"
+        try:
+            subprocess.run([str(python), '-c', check], env=structural_env, cwd=ROOT, check=True, capture_output=True)
+        except subprocess.CalledProcessError:
+            raise ValueError('Missing pinned structural parser. Install inference/local_crystallography/requirements.lock into .cache/structural-deps, or explicitly use --no-structures for scientific-only operation.') from None
     if args.check:
         print('Local prerequisites ready. Check-only mode started no servers.')
         return
-    if args.api_port == args.frontend_port:
-        raise ValueError('API and frontend ports must differ.')
+    selected_ports = [args.api_port, args.frontend_port] + ([] if args.no_structures else [args.structural_port])
+    if len(set(selected_ports)) != len(selected_ports):
+        raise ValueError('Scientific, structural and frontend ports must differ.')
     ensure_free(args.frontend_port)
     ensure_free(args.api_port)
+    if not args.no_structures:
+        ensure_free(args.structural_port)
     children = []
     try:
         api = subprocess.Popen([str(python), '-m', 'local_scientific_api', '--bundle', str(bundle), '--trusted-manifest-sha256', digest, '--port', str(args.api_port)], cwd=ROOT, env=env, start_new_session=os.name == 'posix')
@@ -120,11 +132,34 @@ def launch(args):
                 if time.monotonic() >= deadline:
                     raise ValueError('Owned scientific API did not become ready; inspect its startup diagnostic. No frontend or fixture fallback started.') from None
                 time.sleep(.1)
+        structural = None
+        if not args.no_structures:
+            structural = subprocess.Popen([str(python), '-m', 'local_crystallography', '--port', str(args.structural_port), '--provider', args.provider, '--cache-dir', str(args.structure_cache)], cwd=ROOT, env=structural_env, start_new_session=os.name == 'posix')
+            children.append(structural)
+            deadline = time.monotonic() + 15
+            while structural.poll() is None:
+                try:
+                    with urlopen(f'http://127.0.0.1:{args.structural_port}/structures/v1/status', timeout=1) as response:
+                        if json.load(response).get('contract') != 'anisometric-structures-v1':
+                            raise ValueError('Owned structural service returned an incompatible contract.')
+                    break
+                except (URLError, TimeoutError):
+                    if time.monotonic() > deadline:
+                        print('Structural startup is unavailable; scientific prediction and offline catalogue remain separate.', flush=True)
+                        break
+                    time.sleep(.1)
+            if structural.poll() is not None:
+                print('Structural service is unavailable; scientific prediction and offline catalogue remain usable.', flush=True)
         frontend = subprocess.Popen(['npm', 'exec', 'vite', '--', '--host', '127.0.0.1', '--port', str(args.frontend_port), '--strictPort'], cwd=APP, env=env, start_new_session=os.name == 'posix')
         children.append(frontend)
         print(f'Unified LIVE application: http://127.0.0.1:{args.frontend_port}/', flush=True)
         print(f'Scientific API: http://127.0.0.1:{args.api_port}; Ctrl-C stops only this launcher\'s processes.', flush=True)
-        while all(child.poll() is None for child in children):
+        print(f'Independent structural API: http://127.0.0.1:{args.structural_port}' if not args.no_structures else 'Independent structural API disabled explicitly by operator.', flush=True)
+        structural_reported = False
+        while api.poll() is None and frontend.poll() is None:
+            if structural is not None and structural.poll() is not None and not structural_reported:
+                print('Structural service exited; scientific API/frontend remain running without fixture fallback.', flush=True)
+                structural_reported = True
             time.sleep(.2)
         raise ValueError('An owned local server exited; stopping its companion process.')
     finally:
@@ -135,7 +170,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--science-root', type=Path, default=ROOT, help='Operator checkout holding the existing .venv, native bundle and OpenMP; no artifact copies are made.')
     parser.add_argument('--frontend-port', type=int, choices=[4173, 5173], default=4173, help='Existing allowlisted loopback browser origin only.')
-    parser.add_argument('--api-port', type=port, default=8767)
+    parser.add_argument('--api-port', type=port, default=8769)
+    parser.add_argument('--structural-port', type=port, default=8770)
+    parser.add_argument('--provider', choices=['granada', 'cod'], default='granada', help='Fixed COD destination; no URL input.')
+    parser.add_argument('--structure-cache', type=Path, default=Path.home() / '.cache/anisometric/structures-v1', help='Bounded structural cache outside the repository/static workspace.')
+    parser.add_argument('--no-structures', action='store_true', help='Explicit scientific-only operation; no structural service or fixture substitution.')
     parser.add_argument('--check', action='store_true', help='Validate dependencies, serving hashes and pinned runtime without starting servers.')
     args = parser.parse_args()
     try:

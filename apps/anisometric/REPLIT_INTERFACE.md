@@ -143,3 +143,36 @@ the design 5173/exploration API 8766 services were retained.
 
 No further viewer branch/main merge, PR closure, deployment or M8D is implied.
 See research/MILESTONE_8C3_UNIFIED_CHECKPOINT.md and the application README.
+
+## M8C.4 / M8D.1 current functional ownership
+
+The researcher's functional-development brief supersedes earlier milestone stops
+only for reviewed refinement integration and dynamic crystallography. Codex owns
+substantive application engineering now; Replit is reserved for a comprehensive
+frontend/design pass after the planned functionality. No remote Replit task,
+message, deployment or new aesthetic redesign is part of this delivery.
+
+Current application is loopback4173, scientific API8769 and independent
+structural API8770 on `codex/m8d-functional-development`. Reviewed refinement
+`d27a964296a984723a3a463685f9b8dfd8379cc2` was integrated into genuine Investigation
+and verified before dynamic work in `e993224dd371e63ae1b8175f69070fa4f78e841a`.
+
+Codex owns `inference/local_crystallography/`, `src/data/structures.ts`,
+`DynamicStructures.tsx`, `CuratedCrystal.tsx` integration, source/context/selection
+request gates, cache/import/export and launcher. The separate structural contract
+is `anisometric-structures-v1`; scientific v1.0.0 DTOs remain unchanged. Future
+presentation work receives supplied `StructureDisplayState` and provenance.
+It must not fetch scientific data, canonicalise formulas, invent geometry, change
+model inputs, replace selected records after stale requests or blend synthetic
+and live results. Manual camera/coordinate transforms remain display-only.
+
+Structural routes (POST `/structures/v1/`): `search` accepts formula/property plus
+optional offline/refresh/limit; `records` accepts exact COD ID or opaque verified
+record key; `cache` lists matching local records; `import` accepts bounded local
+CIF base64 and a path-free display filename; `export` returns original verified
+CIF bytes for a key. GET status exposes only capabilities/limits. Model paths,
+scientific targets, trusted hashes, arbitrary paths and URLs are never accepted.
+New cache/CIF/private outputs are not frontend static content or Git assets.
+Source selection changes no prediction, interval, source-population or shortlist.
+Source/conditions/rights qualifications remain visible. Unsupported files and
+provider/cache failures must remain honest errors. Stop before M8D.2.
