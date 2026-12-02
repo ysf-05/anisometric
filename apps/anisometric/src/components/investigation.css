@@ -1,6 +1,7 @@
 /* Unified investigation only; approved landing and shared styles are unchanged. */
 .live-investigation .analysis-primary {
-  grid-template-columns: minmax(0, 1fr) 350px;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
   gap: 0;
 }
 .live-investigation .viewer-prediction .prediction-summary {
@@ -57,7 +58,7 @@
 }
 @media (max-width: 1100px) {
   .live-investigation .analysis-primary {
-    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 }
 @media (max-width: 850px) {
@@ -84,4 +85,65 @@
    Investigation so the approved landing and other workstreams stay intact. */
 body:has(.mode-live.view-analysis) {
   min-width: 0;
+}
+
+/* Reviewed M8C.4 evidence-first DOM order and desktop 60/40 placement. */
+.live-investigation .analysis-primary > .viewer-prediction {
+  grid-column: 2;
+  grid-row: 1;
+}
+.live-investigation .analysis-primary > .viewer-structure,
+.live-investigation .analysis-primary > .crystal-empty {
+  grid-column: 1;
+  grid-row: 1;
+}
+.live-investigation .viewer-structure > .crystal-empty,
+.live-investigation .analysis-primary > .crystal-empty {
+  min-height: 0;
+  padding: 24px;
+  margin: 0 28px 24px 0;
+  border: 1px solid var(--line);
+}
+.live-investigation .analysis-primary:has(.viewer-structure > .crystal-empty),
+.live-investigation .analysis-primary:has(> .crystal-empty),
+.live-investigation .analysis-primary:has(.is-expanded) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.live-investigation
+  .analysis-primary:has(.viewer-structure > .crystal-empty)
+  > .viewer-prediction,
+.live-investigation
+  .analysis-primary:has(> .crystal-empty)
+  > .viewer-prediction,
+.live-investigation .analysis-primary:has(.is-expanded) > .viewer-prediction {
+  grid-column: 1;
+  grid-row: 1;
+  border-left: 0;
+  padding-left: 0;
+  max-width: 640px;
+}
+.live-investigation
+  .analysis-primary:has(.viewer-structure > .crystal-empty)
+  > .viewer-structure,
+.live-investigation .analysis-primary:has(> .crystal-empty) > .crystal-empty,
+.live-investigation .analysis-primary:has(.is-expanded) > .viewer-structure {
+  grid-column: 1;
+  grid-row: 2;
+}
+@media (max-width: 850px) {
+  .live-investigation .analysis-primary > .viewer-prediction {
+    grid-column: 1;
+    grid-row: 1;
+    border-top: 0;
+    padding-top: 24px;
+  }
+  .live-investigation .analysis-primary > .viewer-structure,
+  .live-investigation .analysis-primary > .crystal-empty {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .live-investigation .viewer-structure > .crystal-empty,
+  .live-investigation .analysis-primary > .crystal-empty {
+    margin-right: 0;
+  }
 }

@@ -1,3 +1,4 @@
+import PredictionInterval from "./PredictionInterval";
 import type { Theme, Accent } from "../brand";
 import { Component, lazy, Suspense } from "react";
 import type { ReactNode } from "react";
@@ -58,14 +59,6 @@ export default function LiveAnalysis({
       i.model_version === response.model_version,
   );
   const tc = response.units === "K";
-  const max =
-    Math.max(
-      1,
-      row.point.base,
-      row.point.analogue_corrected ?? 0,
-      interval?.upper ?? 0,
-    ) * 1.15;
-  const x = (n: number) => 40 + (n / max) * 580;
   return (
     <div className="analysis page-enter live-investigation">
       <div className="workspace-intro">
@@ -89,22 +82,6 @@ export default function LiveAnalysis({
         </Notice>
       )}
       <div className="viewer-layout analysis-primary">
-        <StructureBoundary key={`${response.property_id}:${row.canonical_id}`}>
-          <Suspense
-            fallback={
-              <section className="crystal-empty" role="status">
-                Loading independent structure display…
-              </section>
-            }
-          >
-            <CuratedCrystal
-              response={response}
-              row={row}
-              theme={theme}
-              accent={accent}
-            />
-          </Suspense>
-        </StructureBoundary>
         <aside
           className="viewer-prediction"
           aria-label="Live composition prediction"
@@ -144,60 +121,13 @@ export default function LiveAnalysis({
               title="A point, with context"
               eyebrow="PREDICTION PROFILE"
             />
-            <div className="prediction-graphic">
-              <svg
-                viewBox="0 0 660 170"
-                role="img"
-                aria-label={`Conventional point ${row.point.base} ${response.units}. ${interval ? `Standard nominal ${interval.level * 100}% interval ${interval.lower} to ${interval.upper}; compatible with base only.` : "No calibrated interval available."}`}
-              >
-                <path className="chart-axis" d="M40 125H620" />
-                {[0, 1, 2, 3, 4].map((n) => (
-                  <text
-                    key={n}
-                    className="chart-tick"
-                    x={40 + n * 145}
-                    y="151"
-                    textAnchor="middle"
-                  >
-                    {((n * max) / 4).toFixed(1)}
-                  </text>
-                ))}
-                {interval && (
-                  <>
-                    <rect
-                      className="interval-fill"
-                      x={x(interval.lower)}
-                      y="57"
-                      width={x(interval.upper) - x(interval.lower)}
-                      height="38"
-                    />
-                    <path
-                      className="interval-stroke"
-                      d={`M${x(interval.lower)} 76H${x(interval.upper)}`}
-                    />
-                  </>
-                )}
-                <path
-                  className="point-line"
-                  d={`M${x(row.point.base)} 47v59`}
-                />
-                <circle
-                  className="base-point"
-                  cx={x(row.point.base)}
-                  cy="76"
-                  r="6"
-                />
-                {row.point.analogue_corrected !== null && (
-                  <path
-                    className="corrected-point"
-                    d={`m${x(row.point.analogue_corrected) - 5} 112 5-5 5 5-5 5Z`}
-                  />
-                )}
-              </svg>
-              <p className="chart-legend">
-                ● Conventional point · ◇ Analogue correction (when available)
-              </p>
-            </div>
+            <PredictionInterval
+              point={row.point.base}
+              corrected={row.point.analogue_corrected}
+              interval={interval}
+              units={response.units}
+              description="Live composition-only prediction; supplied scientific values."
+            />
             {interval ? (
               <div className="interval-explanation">
                 <div>
@@ -222,6 +152,22 @@ export default function LiveAnalysis({
             )}
           </section>
         </aside>
+        <StructureBoundary key={`${response.property_id}:${row.canonical_id}`}>
+          <Suspense
+            fallback={
+              <section className="crystal-empty" role="status">
+                Loading independent structure display…
+              </section>
+            }
+          >
+            <CuratedCrystal
+              response={response}
+              row={row}
+              theme={theme}
+              accent={accent}
+            />
+          </Suspense>
+        </StructureBoundary>
       </div>
       <div className="analysis-secondary">
         <section>

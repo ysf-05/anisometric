@@ -286,6 +286,7 @@ test("mobile and narrow layouts reflow; touch rotation and resize remain usable"
     path: path.join(captures, "zno-mobile-320.png"),
     fullPage: true,
   });
+  await canvas(page).scrollIntoViewIfNeeded();
   const start = await canvas(page).getAttribute("data-camera");
   const box = (await canvas(page).boundingBox())!;
   const client = await context.newCDPSession(page);
