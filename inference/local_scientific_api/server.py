@@ -1,5 +1,6 @@
 """Bounded local HTTP transport. No static files, fitting, uploads or record logs."""
 
+import copy
 import json
 import socket
 import threading
@@ -18,6 +19,9 @@ METHODS = {
     '/v1/predictions': ('predict', 'PredictionRequest', 'PredictionResponse'),
     '/v1/rankings': ('rank', 'RankingRequest', 'RankingResponse'),
     '/v1/comparisons': ('compare', 'ComparisonRequest', 'ComparisonResponse'),
+    '/v1/projections': ('project', 'PredictionRequest', 'ProjectionResponse'),
+    '/v1/analogue-networks': ('network', 'PredictionRequest', 'PredictionResponse'),
+    '/v1/periodic-summary': ('periodic', 'PredictionRequest', 'PeriodicTableResponse'),
 }
 
 
@@ -48,7 +52,7 @@ class Application:
             return {'schema_version': '1.0.0', 'candidates': candidates}, 'application/json'
         exporting = path.startswith('/v1/exports/')
         route = '/v1/' + path.rsplit('/', 1)[-1] if exporting else path
-        if route not in METHODS or (exporting and route == '/v1/comparisons'):
+        if route not in METHODS or (exporting and route not in {'/v1/predictions', '/v1/rankings'}):
             raise RequestError('not_found', 'Unknown local API route.')
         operation, definition, response_definition = METHODS[route]
         # The v1 ranking schema is band-gap-only. Let the authoritative service
@@ -59,7 +63,26 @@ class Application:
         validate(body, definition)
         if len(body['candidates']) > MAX_ROWS:
             raise RequestError('workload_limit', 'Local HTTP accepts at most 128 rows in a complete pool.')
-        response = getattr(self.service, operation)(body)
+        if operation in {'project', 'network', 'periodic'}:
+            self.service._fields(body, {'property_id', 'candidates'}, {'model_version'})
+        if operation == 'periodic':
+            # ScientificService has no periodic wrapper. The existing documented
+            # Engine.periodic_table consumes a service-validated compatible pool.
+            validated = self.service.predict({**body, 'requested_outputs': ['base']})
+            response = self.service.engine.periodic_table(body['property_id'], validated)
+        else:
+            response = getattr(self.service, operation)(body)
+        if operation == 'network':
+            # Retain the frozen DTO, relationships and correction; withhold the
+            # measurement-derived pure-copy value from this exploration route.
+            # Never mutate the authoritative service's object or frozen logic.
+            response = copy.deepcopy(response)
+            for row in response['results']:
+                if row['point'] is not None:
+                    row['point']['pure_strict'] = None
+                if row['analogue'] is not None:
+                    row['analogue']['experimental_anchor_values_exposed'] = False
+                    row['analogue']['anchor_value_policy'] = 'Private measurement-derived pure-copy values withheld from exploration transport; composition relationships and applied correction only.'
         # Response drift/failure is a service failure, never data to fabricate.
         schema = {'$defs': SCHEMA['$defs'], '$ref': '#/$defs/' + response_definition}
         if not Draft202012Validator(schema).is_valid(response) or response['mode'] != 'live':

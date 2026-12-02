@@ -1,0 +1,212 @@
+/* Scoped live exploration only. Shared branding and Replit's viewer are untouched. */
+.live-explore {
+  min-width: 0;
+}
+.live-explore-source {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.live-explore-source select {
+  max-width: 100%;
+}
+.live-explore .explore-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 20px 0;
+}
+.live-explore .explore-toolbar label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  max-width: 100%;
+}
+.live-explore select {
+  max-width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  padding: 8px 12px;
+}
+.live-explore .exploration-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.live-explore .exploration-main {
+  min-width: 0;
+  padding: 24px 28px 24px 0;
+}
+.live-explore .exploration-detail {
+  min-width: 0;
+  padding: 24px 0 24px 24px;
+  border-left: 1px solid var(--line);
+}
+.live-explore .exploration-detail h2 {
+  font-size: 2.25rem;
+  margin: 16px 0;
+}
+.live-explore .exploration-detail p {
+  margin: 10px 0;
+}
+.live-explore .exploration-detail ul {
+  padding-left: 20px;
+  font-size: 0.875rem;
+}
+.live-explore .exploration-detail li {
+  margin: 8px 0;
+}
+.live-explore p,
+.live-explore dd,
+.live-explore li {
+  overflow-wrap: anywhere;
+}
+.live-explore .projection-scroll {
+  max-width: 100%;
+  overflow: auto;
+}
+.live-explore .projection-scroll svg {
+  width: 100%;
+  min-width: 600px;
+  max-height: 510px;
+  touch-action: none;
+}
+.live-explore .exploration-plot-background {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+.live-explore .exploration-grid {
+  stroke: var(--line);
+  fill: none;
+}
+.live-explore .exploration-axis {
+  fill: var(--muted);
+  font: 14px var(--font-mono);
+}
+.live-explore .exploration-hit {
+  fill: transparent;
+  stroke: none;
+}
+.live-explore .exploration-data-point {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.live-explore .exploration-point {
+  cursor: pointer;
+}
+.live-explore .exploration-point.selected .exploration-data-point {
+  stroke: var(--fg);
+  stroke-width: 3;
+}
+.live-explore .exploration-shortlist-ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2;
+  stroke-dasharray: 4 2;
+}
+.live-explore .exploration-point.shortlisted .exploration-shortlist-ring {
+  stroke: var(--accent);
+}
+.live-explore .exploration-hover {
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+.live-explore .exploration-candidates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+.live-explore .exploration-candidates .button {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.live-explore .periodic-grid {
+  min-width: 780px;
+  grid-template-columns: repeat(18, minmax(36px, 1fr));
+}
+.live-explore .periodic-scroll {
+  margin: 24px 0;
+  overflow: auto;
+}
+.live-explore .element {
+  min-height: 44px;
+}
+.live-explore .exploration-element-inspector,
+.live-explore .exploration-anchor-inspector {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.live-explore .compact-facts {
+  max-width: 100%;
+}
+.live-explore .compact-facts > div {
+  flex-wrap: wrap;
+}
+.live-explore .compact-facts dd {
+  margin-left: 0;
+}
+.live-explore .exploration-network-edge {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.live-explore .exploration-network-edge.model-anchor {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+.live-explore .exploration-anchor {
+  cursor: pointer;
+}
+.live-explore .exploration-anchor circle {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+.live-explore .exploration-anchor.model-anchor circle {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.live-explore .exploration-anchor.inspected circle {
+  fill: var(--accent-wash);
+  stroke: var(--fg);
+}
+.live-explore .exploration-anchor text {
+  fill: var(--fg);
+  font-size: 13px;
+}
+.live-explore .exploration-query {
+  fill: var(--accent-wash);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.live-explore .technical-details p {
+  padding: 8px 0;
+  font-size: 0.875rem;
+}
+@media (max-width: 1050px) {
+  .live-explore .exploration-layout {
+    grid-template-columns: 1fr;
+  }
+  .live-explore .exploration-main {
+    padding-right: 0;
+  }
+  .live-explore .exploration-detail {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding-left: 0;
+  }
+}

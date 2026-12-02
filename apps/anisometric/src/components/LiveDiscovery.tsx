@@ -27,6 +27,7 @@ export type LiveSession = {
   candidates: Candidate[] | null;
   response: PredictionResponse | null;
   selected: string | null;
+  selectedRowIndex: number | null;
   range: [number, number];
   budget: number;
   strategy: string;
@@ -39,6 +40,7 @@ export const createLiveSession = (): LiveSession => ({
   candidates: null,
   response: null,
   selected: null,
+  selectedRowIndex: null,
   range: [0.8, 2.5],
   budget: 3,
   strategy: "ensemble_penalty",
@@ -52,6 +54,7 @@ export default function LiveDiscovery({
   shortlist,
   onShortlist,
   onAnalyse,
+  onExplore,
 }: {
   session: LiveSession;
   setSession: Dispatch<SetStateAction<LiveSession>>;
@@ -59,6 +62,7 @@ export default function LiveDiscovery({
   shortlist: Record<string, SavedMaterial>;
   onShortlist: (response: PredictionResponse, row: PredictionRow) => void;
   onAnalyse: (response: PredictionResponse, row: PredictionRow) => void;
+  onExplore?: () => void;
 }) {
   const [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
@@ -100,6 +104,7 @@ export default function LiveDiscovery({
       response: null,
       candidates: null,
       selected: null,
+      selectedRowIndex: null,
       comparison: null,
     }));
   }
@@ -115,6 +120,7 @@ export default function LiveDiscovery({
       response: null,
       candidates: null,
       selected: null,
+      selectedRowIndex: null,
       comparison: null,
     }));
     const { text, format, property } = session;
@@ -145,6 +151,8 @@ export default function LiveDiscovery({
           response,
           selected:
             response.results.find((row) => !row.error)?.canonical_id ?? null,
+          selectedRowIndex:
+            response.results.find((row) => !row.error)?.row_index ?? null,
         }));
         setLoading(false);
       },
@@ -257,9 +265,16 @@ export default function LiveDiscovery({
     );
   }
   const response = session.response;
-  const detail = response?.results.find(
-    (row) => !row.error && row.canonical_id === session.selected,
-  );
+  const detail =
+    response?.results.find(
+      (row) =>
+        !row.error &&
+        row.canonical_id === session.selected &&
+        row.row_index === session.selectedRowIndex,
+    ) ??
+    response?.results.find(
+      (row) => !row.error && row.canonical_id === session.selected,
+    );
   return (
     <div className="discovery page-enter">
       <div className="workspace-intro">
@@ -328,6 +343,14 @@ export default function LiveDiscovery({
             Predict candidate pool
           </Button>
           {response && <Button onClick={exportBatch}>Export batch CSV</Button>}
+          {onExplore && (
+            <Button
+              disabled={!response?.summary.valid_rows}
+              onClick={onExplore}
+            >
+              Explore candidate pool
+            </Button>
+          )}
         </div>
         <p className="micro-copy">
           Local Python processing, transient memory only. Maximum 128 input rows
@@ -520,6 +543,7 @@ export default function LiveDiscovery({
                                 setSession((current) => ({
                                   ...current,
                                   selected: row.canonical_id,
+                                  selectedRowIndex: row.row_index,
                                 }))
                               }
                             >
@@ -562,6 +586,9 @@ export default function LiveDiscovery({
                   <Formula value={detail.original_formula!} />
                 </h2>
                 <p>{detail.chemical_system}</p>
+                <p>
+                  Input row {detail.row_index} · user {detail.user_id}
+                </p>
                 <div className="detail-number">
                   {detail.point.base.toFixed(3)} <small>{response.units}</small>
                 </div>
@@ -689,6 +716,14 @@ export default function LiveDiscovery({
                                   setSession((current) => ({
                                     ...current,
                                     selected: row.canonical_id,
+                                    selectedRowIndex:
+                                      response.results.find(
+                                        (item) =>
+                                          !item.error &&
+                                          item.canonical_id ===
+                                            row.canonical_id &&
+                                          item.user_id === row.user_id,
+                                      )?.row_index ?? null,
                                   }))
                                 }
                               >

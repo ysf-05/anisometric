@@ -1,0 +1,295 @@
+import { useRef, useState } from "react";
+import type { ProjectionResponse } from "../../data/exploration";
+import { Button } from "../ui";
+
+type Point = ProjectionResponse["points"][number];
+export default function ProjectionView({
+  projection,
+  visibleIds,
+  selected,
+  shortlisted,
+  label,
+  onSelect,
+}: {
+  projection: ProjectionResponse;
+  visibleIds: Set<string>;
+  selected: string | null;
+  shortlisted: Set<string>;
+  label: (point: Point) => string;
+  onSelect: (point: Point) => void;
+}) {
+  const [camera, setCamera] = useState({ x: 0, y: 0, zoom: 1 }),
+    [colour, setColour] = useState<"property" | "sd">("property"),
+    [hover, setHover] = useState<Point | null>(null);
+  const drag = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    startX: number;
+    startY: number;
+  } | null>(null);
+  const all = projection.points,
+    visible = all.filter((point) => visibleIds.has(point.canonical_id));
+  const xs = all.map((p) => p.coordinates[0]),
+    ys = all.map((p) => p.coordinates[1]);
+  const xmin = Math.min(...xs),
+    xmax = Math.max(...xs),
+    ymin = Math.min(...ys),
+    ymax = Math.max(...ys);
+  const x = (value: number) => 70 + ((value - xmin) / (xmax - xmin || 1)) * 760;
+  const y = (value: number) =>
+    440 - ((value - ymin) / (ymax - ymin || 1)) * 370;
+  const value = (point: Point) =>
+    colour === "property" ? point.base_prediction : point.ensemble_sd;
+  const values = all
+    .map(value)
+    .filter((n): n is number => n !== null && Number.isFinite(n));
+  const low = Math.min(...values),
+    high = Math.max(...values);
+  const zoom = (factor: number) =>
+    setCamera((c) => ({
+      ...c,
+      zoom: Math.max(0.5, Math.min(8, c.zoom * factor)),
+    }));
+  const pan = (dx: number, dy: number) =>
+    setCamera((c) => ({ ...c, x: c.x + dx, y: c.y + dy }));
+  if (!all.length)
+    return <p role="status">No valid projection points were returned.</p>;
+  return (
+    <section
+      className="live-projection"
+      aria-label="Live chemical-space projection"
+    >
+      <div className="explore-toolbar">
+        <label>
+          Colour by
+          <select
+            aria-label="Projection colour"
+            value={colour}
+            onChange={(event) => setColour(event.target.value as typeof colour)}
+          >
+            <option value="property">Conventional property point</option>
+            <option value="sd">Ensemble sample SD</option>
+          </select>
+        </label>
+        <Button onClick={() => zoom(1.3)} label="Zoom projection in">
+          Zoom in
+        </Button>
+        <Button onClick={() => zoom(1 / 1.3)} label="Zoom projection out">
+          Zoom out
+        </Button>
+        <Button onClick={() => setCamera({ x: 0, y: 0, zoom: 1 })}>
+          Reset projection
+        </Button>
+        <Button onClick={() => pan(35, 0)} label="Pan projection right">
+          →
+        </Button>
+        <Button onClick={() => pan(-35, 0)} label="Pan projection left">
+          ←
+        </Button>
+        <Button onClick={() => pan(0, -35)} label="Pan projection up">
+          ↑
+        </Button>
+        <Button onClick={() => pan(0, 35)} label="Pan projection down">
+          ↓
+        </Button>
+      </div>
+      <p className="micro-copy">
+        {values.length
+          ? `${colour === "property" ? "Conventional point" : "Ensemble sample SD"} colour range ${low.toPrecision(3)}–${high.toPrecision(3)} ${projection.units}.`
+          : "No values are available for this colour encoding."}{" "}
+        SD describes model variability, not calibrated uncertainty. Ring:
+        shortlisted. Solid outline: selected.
+      </p>
+      <div className="projection-scroll">
+        <svg
+          viewBox="0 0 900 510"
+          tabIndex={0}
+          role="group"
+          aria-label="Display-only PCA candidate plot. Arrow keys pan; plus/minus zoom; Home resets. Projection proximity is not confidence."
+          onKeyDown={(event) => {
+            const shifts: Record<string, [number, number]> = {
+              ArrowRight: [35, 0],
+              ArrowLeft: [-35, 0],
+              ArrowUp: [0, -35],
+              ArrowDown: [0, 35],
+            };
+            if (event.target !== event.currentTarget) return;
+            if (shifts[event.key]) {
+              event.preventDefault();
+              pan(...shifts[event.key]);
+            }
+            if (["+", "="].includes(event.key)) zoom(1.3);
+            if (event.key === "-") zoom(1 / 1.3);
+            if (event.key === "Home") setCamera({ x: 0, y: 0, zoom: 1 });
+          }}
+          onPointerDown={(event) => {
+            if ((event.target as Element).closest("[data-candidate]")) return;
+            drag.current = {
+              id: event.pointerId,
+              x: event.clientX,
+              y: event.clientY,
+              startX: camera.x,
+              startY: camera.y,
+            };
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={(event) => {
+            const start = drag.current;
+            if (!start || start.id !== event.pointerId) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            setCamera((c) => ({
+              ...c,
+              x: start.startX + ((event.clientX - start.x) * 900) / rect.width,
+              y: start.startY + ((event.clientY - start.y) * 510) / rect.height,
+            }));
+          }}
+          onPointerUp={(event) => {
+            drag.current = null;
+            if (event.currentTarget.hasPointerCapture(event.pointerId))
+              event.currentTarget.releasePointerCapture(event.pointerId);
+          }}
+          onPointerCancel={() => {
+            drag.current = null;
+          }}
+        >
+          <defs>
+            <clipPath id="live-projection-clip">
+              <rect x="40" y="35" width="820" height="430" />
+            </clipPath>
+          </defs>
+          <rect
+            className="exploration-plot-background"
+            x="40"
+            y="35"
+            width="820"
+            height="430"
+          />
+          {[0, 1, 2, 3, 4].map((n) => (
+            <g key={n} className="exploration-grid">
+              <path d={`M${70 + n * 190} 50V450M55 ${70 + n * 92.5}H845`} />
+            </g>
+          ))}
+          <g clipPath="url(#live-projection-clip)">
+            <g
+              data-testid="projection-camera"
+              transform={`translate(${camera.x} ${camera.y}) translate(450 255) scale(${camera.zoom}) translate(-450 -255)`}
+            >
+              {visible.map((point) => {
+                const n = value(point),
+                  percent =
+                    n === null
+                      ? null
+                      : high === low
+                        ? 65
+                        : 30 + ((n - low) / (high - low)) * 65;
+                return (
+                  <g
+                    key={point.canonical_id}
+                    data-candidate={point.canonical_id}
+                    className={`exploration-point ${selected === point.canonical_id ? "selected" : ""} ${shortlisted.has(point.canonical_id) ? "shortlisted" : ""}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Select projected candidate ${label(point)}, user ${point.user_id}${shortlisted.has(point.canonical_id) ? ", shortlisted" : ""}`}
+                    aria-pressed={selected === point.canonical_id}
+                    onClick={() => onSelect(point)}
+                    onKeyDown={(event) => {
+                      if (["Enter", " "].includes(event.key)) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        onSelect(point);
+                      }
+                    }}
+                    onMouseEnter={() => setHover(point)}
+                    onMouseLeave={() => setHover(null)}
+                    onFocus={() => setHover(point)}
+                    onBlur={() => setHover(null)}
+                  >
+                    <title>
+                      {label(point)}; {point.chemical_system}; base{" "}
+                      {point.base_prediction} {projection.units}; SD{" "}
+                      {point.ensemble_sd ?? "unavailable"}; user {point.user_id}
+                    </title>
+                    <circle
+                      className="exploration-hit"
+                      cx={x(point.coordinates[0])}
+                      cy={y(point.coordinates[1])}
+                      r="19"
+                    />
+                    <circle
+                      className="exploration-shortlist-ring"
+                      cx={x(point.coordinates[0])}
+                      cy={y(point.coordinates[1])}
+                      r="12"
+                    />
+                    <circle
+                      className="exploration-data-point"
+                      cx={x(point.coordinates[0])}
+                      cy={y(point.coordinates[1])}
+                      r="7"
+                      style={{
+                        fill:
+                          percent === null
+                            ? "var(--surface-2)"
+                            : `color-mix(in srgb, var(--accent) ${percent}%, var(--surface))`,
+                      }}
+                    />
+                  </g>
+                );
+              })}
+            </g>
+          </g>
+          <text
+            className="exploration-axis"
+            x="450"
+            y="495"
+            textAnchor="middle"
+          >
+            PC1 — display coordinate
+          </text>
+          <text
+            className="exploration-axis"
+            transform="translate(20 250) rotate(-90)"
+            textAnchor="middle"
+          >
+            PC2 — display coordinate
+          </text>
+        </svg>
+      </div>
+      {hover && (
+        <p className="exploration-hover" role="tooltip">
+          {label(hover)} · {hover.chemical_system} · user {hover.user_id} · base{" "}
+          {hover.base_prediction.toFixed(3)} {projection.units} · sample SD{" "}
+          {hover.ensemble_sd?.toFixed(3) ?? "unavailable"} {projection.units}
+        </p>
+      )}
+      <p className="micro-copy">
+        {projection.warning} These are training-fitted display coordinates, not
+        physical spatial positions. Filters change visibility only. Showing{" "}
+        {visible.length} of {all.length} canonical compositions; no points or
+        confidence surfaces are invented.
+      </p>
+      {!visible.length && (
+        <p role="status">No candidates match the display filters.</p>
+      )}
+      <div
+        className="exploration-candidates"
+        role="group"
+        aria-label="Projected candidates, textual alternative"
+      >
+        {visible.map((point) => (
+          <button
+            type="button"
+            className="button secondary"
+            key={point.canonical_id}
+            aria-pressed={selected === point.canonical_id}
+            onClick={() => onSelect(point)}
+          >
+            {label(point)} · {point.user_id}
+            {shortlisted.has(point.canonical_id) ? " · shortlisted" : ""}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}

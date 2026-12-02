@@ -73,3 +73,39 @@ development app. Appearance state may be stored locally; candidate/shortlist
 state is transient. Late successes and failures are invalidated after edits and
 unmounts. No mixed live/fixture result, automatic artifact reconstruction,
 refitting, public exposure or release follows from this boundary.
+
+## M8C.2 live exploration coordination update
+
+The researcher now authorises Codex's live Explore work only; Replit independently
+owns the viewer and investigation-layout proposal. This supersedes the prior
+M8B-only stop boundary for live exploration, not for the viewer. No Replit branch
+is merged or implemented by this workstream. StructureDisplayState stays exact.
+
+Codex adds LiveExplore.tsx, components/exploration/* and data/exploration.ts.
+Shared-file overlaps are LiveApp.tsx (population source/selected row/navigation),
+LiveDiscovery.tsx (row-index identity and Explore entry), data/live.ts (thin
+clients and operator loopback port), playwright.config.ts and server.py (three
+routes). LiveAnalysis.tsx, shared styles.css, branding/backdrop/fonts and the
+structure contract remain untouched to limit overlap with Replit's layout work.
+A future merge must preserve the live context/source, original row/user IDs,
+selectedRowIndex, complete-pool semantics, request guards and explicit modes.
+Do not replace these with a fixed fixture pool or a single-compound viewer state.
+
+New POST /v1/projections delegates to ScientificService.project; POST
+/v1/analogue-networks delegates to ScientificService.network with only declared
+privacy redaction of pure-copy values; POST /v1/periodic-summary consumes a
+ScientificService-validated base response through existing Engine.periodic_table.
+Request fields are property_id, candidates and optional model_version only.
+Frozen DTOs/service/engine stay unchanged. No scientific calculation is recreated
+in JavaScript. The exploration network excludes pure-copy measurements and
+training row positions; graph identities/formulas are composition metadata only.
+
+Viewer integrations must continue to use separate verified StructureDisplayState
+metadata. Neither PCA coordinates, elemental counts, strict substitution edges nor
+landing wireframes establish a crystal structure. A viewer should not initiate
+scientific requests or mutate the live scientific selection/request state.
+
+Isolation: the original design checkout and 5173/8765 processes remain untouched.
+The separate worktree can use VITE_SCIENTIFIC_API_PORT=8766 and dev port 4173,
+which is already an allowed browser origin. The default 8765 API endpoint and
+5173 frontend behaviour remain compatible; no public host is configurable.

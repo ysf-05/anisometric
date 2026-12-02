@@ -1,0 +1,478 @@
+import { useEffect, useRef, useState } from "react";
+import type {
+  RegistryResponse,
+  PredictionResponse,
+  PredictionRow,
+  SavedMaterial,
+} from "../data/live";
+import { live, RequestGate, failureText, materialKey } from "../data/live";
+import {
+  sourceCandidates,
+  explorationKey,
+  checkProjection,
+  checkPeriodic,
+  checkNetwork,
+  scheduleRequest,
+} from "../data/exploration";
+import type {
+  ProjectionResponse,
+  PeriodicTableResponse,
+} from "../data/exploration";
+import type { PropertyId } from "../brand";
+import { Button, Empty, Formula, Notice } from "./ui";
+import ProjectionView from "./exploration/ProjectionView";
+import PeriodicView from "./exploration/PeriodicView";
+import NetworkView from "./exploration/NetworkView";
+import "./exploration/exploration.css";
+
+type Load<T> = {
+  key: string;
+  status: "loading" | "ready" | "error";
+  data?: T;
+  error?: string;
+};
+type Packet = {
+  projection: ProjectionResponse;
+  periodic: PeriodicTableResponse;
+};
+export default function LiveExplore({
+  source,
+  selectedIndex,
+  registry,
+  shortlist,
+  onSelect,
+  onInspect,
+  onShortlist,
+  onDiscover,
+  onUseInDiscover,
+}: {
+  source: PredictionResponse | null;
+  selectedIndex: number;
+  registry: RegistryResponse | null;
+  shortlist: Record<string, SavedMaterial>;
+  onSelect: (row: PredictionRow) => void;
+  onInspect: (row: PredictionRow) => void;
+  onShortlist: (response: PredictionResponse, row: PredictionRow) => void;
+  onDiscover: () => void;
+  onUseInDiscover: () => void;
+}) {
+  const [tab, setTab] = useState("space"),
+    [element, setElement] = useState<string | null>(null),
+    [system, setSystem] = useState("");
+  const [pool, setPool] = useState<Load<Packet> | null>(null),
+    [network, setNetwork] = useState<Load<PredictionRow> | null>(null),
+    [retry, setRetry] = useState(0),
+    [networkRetry, setNetworkRetry] = useState(0);
+  const poolGate = useRef(new RequestGate()),
+    networkGate = useRef(new RequestGate());
+  const key = source ? explorationKey(source) : "";
+  const valid =
+    source?.results.filter(
+      (row) => !row.error && row.point && row.canonical_id,
+    ) ?? [];
+  const selected =
+    valid.find((row) => row.row_index === selectedIndex) ?? valid[0];
+  const entry = registry?.properties.find(
+    (entry) => entry.property_id === source?.property_id,
+  );
+  const capabilityKey = entry
+    ? JSON.stringify([
+        entry.property_id,
+        entry.model_version,
+        entry.capabilities,
+      ])
+    : "";
+  const packet = pool?.key === key ? pool : null;
+  const networkKey = selected
+    ? `${key}:${selected.row_index}:${selected.canonical_id}`
+    : "";
+  const activeNetwork = network?.key === networkKey ? network : null;
+  useEffect(() => {
+    setElement(null);
+    setSystem("");
+  }, [key]);
+  useEffect(() => {
+    poolGate.current.invalidate();
+    networkGate.current.invalidate();
+    setNetwork(null);
+    if (!source) {
+      setPool(null);
+      return;
+    }
+    if (!entry?.capabilities.includes("projection")) {
+      setPool({
+        key,
+        status: "error",
+        error:
+          "unavailable: A supported projection capability and registry are required. Retry the local registry connection or submit a supported property.",
+      });
+      return;
+    }
+    setPool({ key, status: "loading" });
+    return scheduleRequest(
+      poolGate.current,
+      async (signal) => {
+        const body = {
+          property_id: source.property_id as PropertyId,
+          model_version: source.model_version,
+          candidates: sourceCandidates(source),
+        };
+        // One scientific POST worker: never race independent inference requests.
+        const projection = checkProjection(
+          await live.project(body, signal),
+          source,
+        );
+        const periodic = checkPeriodic(
+          await live.periodic(body, signal),
+          source,
+        );
+        return { projection, periodic };
+      },
+      (data) => setPool({ key, status: "ready", data }),
+      (error) => setPool({ key, status: "error", error: failureText(error) }),
+    );
+  }, [key, capabilityKey, retry]);
+  useEffect(() => {
+    networkGate.current.invalidate();
+    if (
+      !source ||
+      !selected ||
+      tab !== "analogue" ||
+      packet?.status !== "ready" ||
+      !entry?.capabilities.includes("network")
+    ) {
+      setNetwork(null);
+      return;
+    }
+    setNetwork({ key: networkKey, status: "loading" });
+    return scheduleRequest(
+      networkGate.current,
+      async (signal) => {
+        const response = await live.network(
+          {
+            property_id: source.property_id as PropertyId,
+            model_version: source.model_version,
+            candidates: [
+              {
+                formula: selected.original_formula!,
+                user_id: selected.user_id,
+              },
+            ],
+          },
+          signal,
+        );
+        return checkNetwork(response, source, selected);
+      },
+      (data) => setNetwork({ key: networkKey, status: "ready", data }),
+      (error) =>
+        setNetwork({
+          key: networkKey,
+          status: "error",
+          error: failureText(error),
+        }),
+    );
+  }, [networkKey, tab, packet?.status, capabilityKey, networkRetry]);
+  useEffect(
+    () => () => {
+      poolGate.current.invalidate();
+      networkGate.current.invalidate();
+    },
+    [],
+  );
+  if (!source)
+    return (
+      <div className="live-explore">
+        <Empty title="No validated exploration population">
+          Submit a genuine formula or candidate pool in Investigate or Discover.
+          An edited or unavailable pool is never replaced with saved fixtures.
+        </Empty>
+        <Button onClick={onDiscover}>Open Discover</Button>
+      </div>
+    );
+  const rowsById = (id: string) =>
+    valid.filter((row) => row.canonical_id === id);
+  const rowFor = (point: ProjectionResponse["points"][number]) =>
+    valid.find(
+      (row) =>
+        row.canonical_id === point.canonical_id &&
+        row.user_id === point.user_id,
+    ) ?? rowsById(point.canonical_id)[0];
+  const visible = valid.filter(
+    (row) =>
+      (!system || row.chemical_system === system) &&
+      (!element || row.atomic_fractions?.[element]),
+  );
+  const visibleIds = new Set(visible.map((row) => row.canonical_id!));
+  const shortlistIds = new Set(
+    valid
+      .filter((row) => shortlist[materialKey(source, row)])
+      .map((row) => row.canonical_id!),
+  );
+  const systems = [...new Set(valid.map((row) => row.chemical_system!))].sort();
+  return (
+    <div className="live-explore page-enter">
+      <div className="explore-toolbar">
+        <label>
+          Selected input row
+          <select
+            aria-label="Explore selected input row"
+            value={selected?.row_index ?? ""}
+            onChange={(event) => {
+              const row = valid.find(
+                (row) => row.row_index === Number(event.target.value),
+              );
+              if (row) onSelect(row);
+            }}
+          >
+            <option value="" disabled>
+              No valid composition selected
+            </option>
+            {valid.map((row) => (
+              <option key={row.row_index} value={row.row_index}>
+                Row {row.row_index} · {row.original_formula} · {row.user_id}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button onClick={onUseInDiscover}>
+          Use this population in Discover
+        </Button>
+        <Button onClick={onDiscover}>
+          Open Discover without replacing its pool
+        </Button>
+      </div>
+      <p className="micro-copy">
+        {source.units === "K" ? "Conditional Tc" : "Band gap"} ·{" "}
+        {source.model_version} · {source.summary.input_rows} original rows /{" "}
+        {source.summary.unique_valid_compositions} valid canonical compositions.
+        Equivalent rows and original user IDs remain available in the row
+        selector. Display filters never change the validated pool or ranking.
+      </p>
+      <div
+        className="view-tabs"
+        role="group"
+        aria-label="Live exploration view"
+      >
+        {[
+          ["space", "Chemical space"],
+          ["elements", "Periodic table"],
+          ["analogue", "Analogue network"],
+        ].map(([id, label]) => (
+          <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="explore-toolbar">
+        <label>
+          Chemical-system display filter
+          <select
+            aria-label="Chemical-system display filter"
+            value={system}
+            onChange={(event) => setSystem(event.target.value)}
+          >
+            <option value="">All chemical systems</option>
+            {systems.map((system) => (
+              <option key={system}>{system}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Element display filter
+          <select
+            aria-label="Element display filter"
+            value={element ?? ""}
+            onChange={(event) => setElement(event.target.value || null)}
+          >
+            <option value="">All elements</option>
+            {packet?.data?.periodic.elements.map((element) => (
+              <option key={element.symbol} value={element.symbol}>
+                {element.symbol} · {element.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button
+          onClick={() => {
+            setElement(null);
+            setSystem("");
+          }}
+        >
+          Clear display filters
+        </Button>
+      </div>
+      {packet?.status === "loading" && (
+        <p role="status">
+          Loading genuine projection and elemental summary for the complete
+          population…
+        </p>
+      )}
+      {packet?.status === "error" && (
+        <div role="alert">
+          <Notice>
+            {packet.error} A busy scientific worker is not forcibly cancelled;
+            retry after the earlier request completes.
+          </Notice>
+          <Button onClick={() => setRetry((value) => value + 1)}>
+            Retry exploration data
+          </Button>
+        </div>
+      )}
+      {packet?.status === "ready" && packet.data && (
+        <div className="exploration-layout">
+          <section className="exploration-main">
+            {tab === "space" && (
+              <ProjectionView
+                projection={packet.data.projection}
+                visibleIds={visibleIds}
+                selected={selected?.canonical_id ?? null}
+                shortlisted={shortlistIds}
+                label={(point) =>
+                  rowFor(point)?.original_formula ?? point.canonical_id
+                }
+                onSelect={(point) => {
+                  const row = rowFor(point);
+                  if (row) onSelect(row);
+                }}
+              />
+            )}
+            {tab === "elements" && (
+              <PeriodicView
+                data={packet.data.periodic}
+                row={selected}
+                selected={element}
+                onElement={setElement}
+              />
+            )}
+            {tab === "analogue" &&
+              (!entry?.capabilities.includes("network") ? (
+                <Notice>
+                  Composition analogue networks and analogue correction are
+                  unavailable for conditional Tc. This model does not detect
+                  superconductivity and has no calibrated Tc intervals.
+                </Notice>
+              ) : !selected ? (
+                <Empty title="No valid query selected">
+                  Select a valid candidate before requesting an analogue
+                  network.
+                </Empty>
+              ) : activeNetwork?.status === "loading" ? (
+                <p role="status">
+                  Loading genuine compositional analogue relationships…
+                </p>
+              ) : activeNetwork?.status === "error" ? (
+                <div role="alert">
+                  <Notice>{activeNetwork.error}</Notice>
+                  <Button onClick={() => setNetworkRetry((value) => value + 1)}>
+                    Retry analogue network
+                  </Button>
+                </div>
+              ) : activeNetwork?.data ? (
+                <NetworkView
+                  key={networkKey}
+                  row={activeNetwork.data}
+                  units={source.units}
+                />
+              ) : (
+                <p role="status">
+                  Waiting for the selected query's scientific response.
+                </p>
+              ))}
+          </section>
+          {selected && (
+            <aside className="exploration-detail" aria-live="polite">
+              <p className="eyebrow">Selected candidate</p>
+              <h2>
+                <Formula value={selected.original_formula!} />
+              </h2>
+              <p>
+                Input row {selected.row_index} · user {selected.user_id}
+              </p>
+              <p className="micro-copy">{selected.canonical_id}</p>
+              <div className="detail-number">
+                {selected.point!.base.toFixed(3)} <small>{source.units}</small>
+              </div>
+              <p>Conventional point · composition-only</p>
+              <p>
+                Ensemble sample SD:{" "}
+                {selected.uncertainty?.ensemble_sd?.toFixed(3) ?? "Unavailable"}{" "}
+                {source.units}. Model variability only.
+              </p>
+              <p>{selected.chemical_system}</p>
+              {!visibleIds.has(selected.canonical_id!) && (
+                <Notice compact>
+                  Selected candidate is hidden by display filters. Its identity
+                  and selection are preserved.
+                </Notice>
+              )}
+              <div className="exploration-candidates">
+                <Button kind="primary" onClick={() => onInspect(selected)}>
+                  Inspect selected material
+                </Button>
+                <Button onClick={() => onShortlist(source, selected)}>
+                  {shortlist[materialKey(source, selected)]
+                    ? "In shortlist"
+                    : "Add selected to shortlist"}
+                </Button>
+              </div>
+              <p className="micro-copy">
+                Original rows sharing this canonical identity:
+              </p>
+              <ul>
+                {rowsById(selected.canonical_id!).map((row) => (
+                  <li key={row.row_index}>
+                    <button onClick={() => onSelect(row)}>
+                      Row {row.row_index} · {row.original_formula} ·{" "}
+                      {row.user_id}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {selected.warnings.map((warning, i) => (
+                <Notice compact key={`${warning.code}:${i}`}>
+                  {warning.code}: {warning.message}
+                </Notice>
+              ))}
+            </aside>
+          )}
+        </div>
+      )}
+      {!!source.summary.invalid_rows && (
+        <details className="technical-details">
+          <summary>
+            Input validation: {source.summary.invalid_rows} invalid rows
+          </summary>
+          {source.results
+            .filter((row) => row.error)
+            .map((row) => (
+              <p key={row.row_index}>
+                Row {row.row_index} · user {row.user_id} ·{" "}
+                {row.original_formula ?? "missing formula"}: {row.error!.code} —{" "}
+                {row.error!.message}
+              </p>
+            ))}
+        </details>
+      )}
+      <details className="technical-details">
+        <summary>Exploration provenance and scientific limits</summary>
+        <p>
+          Model: {source.model_version}; DOI: {source.provenance.dataset_doi}
+        </p>
+        <p>
+          Serving manifest SHA-256: {source.provenance.serving_manifest_sha256}
+        </p>
+        <p>
+          Training identity SHA-256:{" "}
+          {source.provenance.training_identity_sha256}
+        </p>
+        <p>{source.provenance.licensing}</p>
+        <p>
+          Display-only PCA proximity and elemental frequencies are not
+          calibrated confidence, physical coordinates or importance scores.
+          Composition-only analogue relationships imply no structure, phase,
+          oxidation state or mechanism. No crystal viewer is implemented here.
+        </p>
+      </details>
+    </div>
+  );
+}

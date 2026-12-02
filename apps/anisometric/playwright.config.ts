@@ -3,6 +3,9 @@ import path from "node:path";
 const results = path.resolve(
   process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/milestone8b/local",
 );
+const baseURL = process.env.ANISOMETRIC_BASE_URL ?? "http://127.0.0.1:5173";
+if (!["http://127.0.0.1:5173", "http://127.0.0.1:4173"].includes(baseURL))
+  throw new Error("Use an existing allowlisted loopback origin.");
 export default defineConfig({
   testDir: "./tests/browser",
   fullyParallel: false,
@@ -15,7 +18,7 @@ export default defineConfig({
     ["json", { outputFile: path.join(results, "playwright.json") }],
   ],
   use: {
-    baseURL: "http://127.0.0.1:5173",
+    baseURL,
     channel: process.env.ANISOMETRIC_BROWSER_EXECUTABLE ? undefined : "chrome",
     launchOptions: process.env.ANISOMETRIC_BROWSER_EXECUTABLE
       ? { executablePath: process.env.ANISOMETRIC_BROWSER_EXECUTABLE }
@@ -26,8 +29,10 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   webServer: {
-    command: "npm run dev",
-    url: "http://127.0.0.1:5173",
+    command: baseURL.endsWith(":4173")
+      ? "npm exec vite -- --host 127.0.0.1 --port 4173 --strictPort"
+      : "npm run dev",
+    url: baseURL,
     reuseExistingServer: true,
     timeout: 20000,
   },

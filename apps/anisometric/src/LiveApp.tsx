@@ -6,6 +6,8 @@ import { Button, Empty, Formula, Icon, Mark } from "./components/ui";
 import Backdrop from "./components/Backdrop";
 import Research from "./components/Research";
 import LiveAnalysis from "./components/LiveAnalysis";
+import LiveExplore from "./components/LiveExplore";
+import { candidateInputCsv, sourceCandidates } from "./data/exploration";
 import LiveDiscovery, { createLiveSession } from "./components/LiveDiscovery";
 import {
   live,
@@ -70,12 +72,39 @@ export default function LiveApp() {
   const activeRow = response?.results.find(
     (row) => row.row_index === analysisIndex,
   );
-  const exploreResponse = discoverySession.response ?? response;
-  const exploreRow = discoverySession.response
-    ? discoverySession.response.results.find(
-        (row) => !row.error && row.canonical_id === discoverySession.selected,
-      )
-    : activeRow;
+  const [exploreSource, setExploreSource] = useState<
+    "investigate" | "discover"
+  >("investigate");
+  const previousDiscovery = useRef(discoverySession.response);
+  const exploreResponse =
+    exploreSource === "discover" ? discoverySession.response : response;
+  const exploreValid =
+    exploreResponse?.results.filter((row) => !row.error && row.point) ?? [];
+  const preferred =
+    exploreSource === "discover"
+      ? discoverySession.selected
+      : activeRow?.canonical_id;
+  const preferredIndex =
+    exploreSource === "discover"
+      ? discoverySession.selectedRowIndex
+      : analysisIndex;
+  const exploreRow =
+    exploreValid.find(
+      (row) =>
+        row.row_index === preferredIndex && row.canonical_id === preferred,
+    ) ??
+    exploreValid.find((row) => row.canonical_id === preferred) ??
+    exploreValid[0];
+  useEffect(() => {
+    const previous = previousDiscovery.current;
+    if (
+      previous &&
+      previous !== discoverySession.response &&
+      response === previous
+    )
+      setResponse(null);
+    previousDiscovery.current = discoverySession.response;
+  }, [discoverySession.response]);
   const entry = registry?.properties.find((p) => p.property_id === property);
   useEffect(() => {
     const controller = new AbortController();
@@ -128,6 +157,9 @@ export default function LiveApp() {
   );
   function navigate(next: View) {
     if (view === next) return;
+    if (next === "explore" && view === "discover") setExploreSource("discover");
+    if (next === "explore" && view === "analysis")
+      setExploreSource("investigate");
     exportGate.current.invalidate();
     gate.current.invalidate();
     setLoading(false);
@@ -143,6 +175,7 @@ export default function LiveApp() {
   function analyse(input: string, prop = property) {
     const spec = registry?.properties.find((p) => p.property_id === prop);
     clearRequest();
+    setExploreSource("investigate");
     setFormula(input);
     setProperty(prop);
     if (!spec) {
@@ -191,11 +224,46 @@ export default function LiveApp() {
   }
   function openMaterial(value: PredictionResponse, row: PredictionRow) {
     clearRequest();
+    setExploreSource(
+      value === discoverySession.response ? "discover" : "investigate",
+    );
     navigate("analysis");
     setFormula(row.original_formula!);
     setProperty(value.property_id as PropertyId);
     setAnalysisIndex(row.row_index);
     setResponse(value);
+  }
+  function selectExplorationRow(row: PredictionRow) {
+    if (!exploreResponse || row.error || !row.canonical_id) return;
+    gate.current.invalidate();
+    exportGate.current.invalidate();
+    setLoading(false);
+    setResponse(exploreResponse);
+    setAnalysisIndex(row.row_index);
+    setFormula(row.original_formula!);
+    setProperty(exploreResponse.property_id as PropertyId);
+    if (exploreResponse === discoverySession.response)
+      setDiscoverySession((current) => ({
+        ...current,
+        selected: row.canonical_id,
+        selectedRowIndex: row.row_index,
+      }));
+  }
+  function usePopulationInDiscover() {
+    if (!exploreResponse) return;
+    setDiscoverySession((current) => ({
+      ...current,
+      property: exploreResponse.property_id as PropertyId,
+      text: candidateInputCsv(exploreResponse),
+      format: "csv",
+      candidates: sourceCandidates(exploreResponse),
+      response: exploreResponse,
+      selected: exploreRow?.canonical_id ?? null,
+      selectedRowIndex: exploreRow?.row_index ?? null,
+      comparison: null,
+    }));
+    setExploreSource("discover");
+    navigate("discover");
   }
   function toggleMaterial(response: PredictionResponse, row: PredictionRow) {
     if (row.error || !row.point || !row.canonical_id) return;
@@ -545,6 +613,16 @@ export default function LiveApp() {
                     onShortlist={() => toggleMaterial(response, activeRow!)}
                   />
                 )}
+                {response && (
+                  <div className="inline-actions">
+                    <Button
+                      onClick={() => navigate("explore")}
+                      disabled={!response.summary.valid_rows}
+                    >
+                      Explore this validated population
+                    </Button>
+                  </div>
+                )}
                 {!loading && !error && !response && (
                   <Empty title="Enter a composition">
                     Submit a formula to request a genuine local prediction.
@@ -560,32 +638,61 @@ export default function LiveApp() {
                 shortlist={shortlist}
                 onShortlist={toggleMaterial}
                 onAnalyse={openMaterial}
+                onExplore={() => navigate("explore")}
               />
             )}
             {view === "explore" && (
               <>
                 <div className="workspace-intro">
                   <div>
-                    <h1>Composition context</h1>
+                    <p className="eyebrow">
+                      EXPLORE / LIVE COMPOSITION RELATIONSHIPS
+                    </p>
+                    <h1>Explore the validated population.</h1>
                     <p>
-                      Use Investigate or Discover for live composition-only
-                      predictions. Richer periodic, network and PCA interactions
-                      remain later review work.
+                      Elemental context, display-only chemical space and strict
+                      composition analogues.
                     </p>
                   </div>
+                  <label className="live-explore-source">
+                    Population source
+                    <select
+                      aria-label="Exploration population"
+                      value={exploreSource}
+                      onChange={(event) =>
+                        setExploreSource(
+                          event.target.value as typeof exploreSource,
+                        )
+                      }
+                    >
+                      <option value="investigate" disabled={!response}>
+                        Investigate population (
+                        {response?.summary.input_rows ?? 0} rows)
+                      </option>
+                      <option
+                        value="discover"
+                        disabled={!discoverySession.response}
+                      >
+                        Discover candidate pool (
+                        {discoverySession.response?.summary.input_rows ?? 0}{" "}
+                        rows)
+                      </option>
+                    </select>
+                  </label>
                 </div>
-                {exploreResponse && exploreRow?.point && (
-                  <LiveAnalysis
-                    response={exploreResponse}
-                    row={exploreRow}
-                    added={
-                      !!shortlist[materialKey(exploreResponse, exploreRow)]
-                    }
-                    onShortlist={() =>
-                      toggleMaterial(exploreResponse, exploreRow)
-                    }
-                  />
-                )}
+                <LiveExplore
+                  source={exploreResponse}
+                  selectedIndex={exploreRow?.row_index ?? -1}
+                  registry={registry}
+                  shortlist={shortlist}
+                  onSelect={selectExplorationRow}
+                  onInspect={(row) => {
+                    if (exploreResponse) openMaterial(exploreResponse, row);
+                  }}
+                  onShortlist={toggleMaterial}
+                  onDiscover={() => navigate("discover")}
+                  onUseInDiscover={usePopulationInDiscover}
+                />
               </>
             )}
             {view === "research" && <Research />}

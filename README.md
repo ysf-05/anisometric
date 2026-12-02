@@ -4,30 +4,32 @@
 
 Can chemical knowledge improve the accuracy, generalisability and reliability of ML-guided materials discovery using reported experimental band-gap data? The project connects composition–property understanding, generalisation, chemical analogy and uncertainty-aware discovery. Applications follow the evidence.
 
-**Status: Milestone 8B local Anisometric scientific integration is complete; verification and private-branch delivery are recorded in the M8B checkpoint.** The approved Replit design from PR #1 is included on `codex/m8b-local-integration`; main and the open PR are unchanged. Genuine inference runs through the frozen Python `ScientificService`, with no silent fixture fallback. Milestones 1–7 scientific source, schemas, artifacts and results remain frozen. No production hosting, public release, Milestone 8C or 3D crystal viewer is authorised.
+**Status: Milestone 8C.2 live scientific exploration is implemented on `codex/m8c-live-explore`, from exact M8B baseline `6d4b25be9cd95be0bb743a1cd94ace679dc81c97`.** The approved PR #1 design remains included. Genuine inference uses the frozen Python scientific boundary; failures never activate synthetic fixtures. Milestones 1–7 science, schemas, serving files and historical receipts remain frozen. Replit independently owns the crystal viewer/layout proposal; this workstream does not implement it. Stop for researcher review before merging main, closing PR #1, deployment or M8D.
 
-## Anisometric — complete local application
+## Anisometric — local application
 
-Run both the local scientific HTTP service at **http://127.0.0.1:8765** and the
-React frontend at **http://127.0.0.1:5173/**. The existing privately preserved
-serving bundle, independently trusted digest and pinned runtime are required;
-startup never rebuilds missing scientific artifacts.
+The isolated worktree is `/Users/yusufsami/Pythonprojects/BandGapAtlas-m8c-live-explore`.
+Its scientific API is **http://127.0.0.1:8766** and frontend is
+**http://127.0.0.1:4173/**, preserving the original checkout's 5173/8765 services.
+The private serving bundle, independently trusted digest and pinned runtime are
+required; startup never rebuilds missing scientific artifacts.
 
 Use the [exact two-terminal launch instructions and workflow status](apps/anisometric/README.md),
-[current M8B instructions](research/MILESTONE_8B_INSTRUCTIONS.md),
-[M8B checkpoint](research/MILESTONE_8B_CHECKPOINT.md) and
+[current instructions](research/MILESTONE_8C_LIVE_EXPLORE_INSTRUCTIONS.md),
+[M8C.2 checkpoint](research/MILESTONE_8C_LIVE_EXPLORE_CHECKPOINT.md),
+[historical M8B checkpoint](research/MILESTONE_8B_CHECKPOINT.md) and
 [Replit/Codex interface boundary](apps/anisometric/REPLIT_INTERFACE.md).
-Investigate and Discover provide live single/batch prediction, CSV identity/error
-handling, supported band-gap ranges/budgets/comparisons and explicit safe exports.
-Research uses separately source-bound aggregate evidence. Explore currently
-shows composition context; richer live periodic/PCA/network interaction and the
-crystal viewer remain incomplete and outside M8B.
+Investigate and Discover retain genuine single/batch prediction, CSV identities/errors,
+band-gap ranges/budgets/comparisons and explicit Python-safe exports. Explore adds
+live display PCA, elemental summaries/filters and band-gap compositional analogue
+inspection with linked row selection and shortlists. Tc networks/ranking remain
+explicitly unsupported. Research evidence stays separate and source-bound.
 
-The approved lowercase Newsreader identity, blue starting accent, blue/purple
-choices, light/dark appearances, abstract wireframes, central search and
-navigation are preserved. Synthetic development mode requires explicit
-`?mode=synthetic` activation and is never a service-failure fallback. This remains
-AI-assisted research/software, not a peer-reviewed or prospective discovery claim.
+The lowercase Newsreader identity, blue starting accent, blue/purple choices,
+light/dark appearances, abstract wireframes, central search and navigation are
+preserved. Synthetic development mode requires explicit `?mode=synthetic`
+activation. This remains AI-assisted research/software, not a peer-reviewed or
+prospective discovery claim.
 
 ## Milestone 7 paper and local inference
 

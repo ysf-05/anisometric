@@ -6,6 +6,8 @@ import type {
   RankingRequest,
   RegistryEntry,
   RegistryResponse,
+  ProjectionResponse,
+  PeriodicTableResponse,
 } from "../../../../inference/schemas/v1.0.0";
 import type { PredictionResponse, PredictionRow } from "./adapter.ts";
 export type {
@@ -26,13 +28,24 @@ export class ApiError extends Error {
     this.status = status;
   }
 }
-const endpoint = "http://127.0.0.1:8765";
+/** Operator-selected port only: host/protocol cannot be redirected by input. */
+export function operatorEndpoint(
+  value = import.meta.env?.VITE_SCIENTIFIC_API_PORT ?? "8765",
+) {
+  if (!/^\d{1,5}$/.test(value) || Number(value) < 1 || Number(value) > 65535)
+    throw new ApiError(
+      "operator_configuration",
+      "Scientific API port must be an integer from 1 to 65535 on loopback.",
+    );
+  return `http://127.0.0.1:${Number(value)}`;
+}
 async function call<T>(
   path: string,
   body?: unknown,
   signal?: AbortSignal,
   csv = false,
 ): Promise<T> {
+  const endpoint = operatorEndpoint();
   let response: Response;
   try {
     response = await fetch(endpoint + path, {
@@ -113,6 +126,39 @@ export const live = {
       throw new ApiError(
         "incompatible_response",
         "Ranking comparisons require the same complete validated population and request.",
+      );
+    return response;
+  },
+  project: (
+    body: Pick<
+      PredictionRequest,
+      "property_id" | "model_version" | "candidates"
+    >,
+    signal?: AbortSignal,
+  ) => call<ProjectionResponse>("/v1/projections", body, signal),
+  periodic: (
+    body: Pick<
+      PredictionRequest,
+      "property_id" | "model_version" | "candidates"
+    >,
+    signal?: AbortSignal,
+  ) => call<PeriodicTableResponse>("/v1/periodic-summary", body, signal),
+  async network(
+    body: Pick<
+      PredictionRequest,
+      "property_id" | "model_version" | "candidates"
+    >,
+    signal?: AbortSignal,
+  ) {
+    const response = await call<PredictionResponse>(
+      "/v1/analogue-networks",
+      body,
+      signal,
+    );
+    if (response.results.some((row) => row.point?.pure_strict != null))
+      throw new ApiError(
+        "unsafe_exploration_response",
+        "Measurement-derived pure-copy values are not permitted in exploration responses.",
       );
     return response;
   },
