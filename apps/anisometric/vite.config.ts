@@ -8,5 +8,13 @@ export default defineConfig({
     strictPort: true,
     fs: { strict: true },
   },
-  build: { sourcemap: false },
+  build: {
+    sourcemap: false,
+    rollupOptions: {
+      input: {
+        app: "index.html",
+        crystalPreview: "crystal-preview.html",
+      },
+    },
+  },
 });

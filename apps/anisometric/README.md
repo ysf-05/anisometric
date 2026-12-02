@@ -212,3 +212,15 @@ See the [M8C.2 checkpoint and verification records](../../research/MILESTONE_8C_
 [design system](DESIGN_SYSTEM.md) and [Replit interface boundary](REPLIT_INTERFACE.md).
 Stop for researcher review. Do not merge main, close PR #1, merge Replit’s viewer
 branch, deploy publicly or begin M8D.
+
+
+## Reviewed crystal-viewer workstream
+
+The independent viewer delivery at `34a43a04cf11c9a85b1756027e69c0c76f3447cb`
+is retained on this isolated integration branch. Its separate, explicitly
+synthetic design harness remains at `/crystal-preview.html`; it is not live
+inference. See [viewer handoff](CRYSTAL_VIEWER_HANDOFF.md) and the preserved
+[M8C.1 checkpoint](../../research/MILESTONE_8C_1_VIEWER_CHECKPOINT.md).
+The researcher now authorises M8C.3 integration; current instructions and the
+unified checkpoint will document that delivery. Historical workstream stop
+boundaries do not cancel this explicit authorisation.
