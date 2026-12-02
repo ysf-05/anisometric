@@ -72,3 +72,14 @@ body:has(.mode-live.view-discover) {
     width: 100%;
   }
 }
+@media (max-width: 700px) {
+  .mode-live.view-discover .discovery-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mode-live.view-discover .discovery-controls fieldset,
+  .mode-live.view-discover .discovery-controls > label,
+  .mode-live.view-discover .discovery-controls > button {
+    min-width: 0;
+    width: 100%;
+  }
+}

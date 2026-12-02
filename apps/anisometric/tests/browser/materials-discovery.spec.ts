@@ -404,6 +404,18 @@ test("reviewed sources remain usable on narrow mobile without document overflow"
         () => document.documentElement.scrollWidth <= innerWidth + 1,
       ),
     ).toBe(true);
+    const controls = await page
+      .locator(".discovery-controls")
+      .evaluate((element) =>
+        [...element.children].map((child) => {
+          const rect = child.getBoundingClientRect();
+          return { top: rect.top, bottom: rect.bottom };
+        }),
+      );
+    for (let i = 1; i < controls.length; i++)
+      expect(controls[i].top).toBeGreaterThanOrEqual(
+        controls[i - 1].bottom - 1,
+      );
     const dir = path.resolve(process.env.ANISOMETRIC_RESULTS_DIR!, "discovery");
     await fs.mkdir(dir, { recursive: true });
     await page.screenshot({
