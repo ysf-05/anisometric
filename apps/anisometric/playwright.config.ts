@@ -1,14 +1,18 @@
 import { defineConfig } from "@playwright/test";
+import path from "node:path";
+const results = path.resolve(
+  process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/milestone8b/local",
+);
 export default defineConfig({
   testDir: "./tests/browser",
   fullyParallel: false,
   workers: 1,
   retries: 0,
   timeout: 30000,
-  outputDir: "../../results/milestone8b/local/playwright-artifacts",
+  outputDir: path.join(results, "playwright-artifacts"),
   reporter: [
     ["list"],
-    ["json", { outputFile: "../../results/milestone8b/local/playwright.json" }],
+    ["json", { outputFile: path.join(results, "playwright.json") }],
   ],
   use: {
     baseURL: "http://127.0.0.1:5173",

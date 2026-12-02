@@ -4,21 +4,30 @@
 
 Can chemical knowledge improve the accuracy, generalisability and reliability of ML-guided materials discovery using reported experimental band-gap data? The project connects composition–property understanding, generalisation, chemical analogy and uncertainty-aware discovery. Applications follow the evidence.
 
-**Status: Milestone 8A local Anisometric design prototype prepared for researcher review.** Milestones 1–7 science and the inference engine remain unchanged. The new frontend uses explicitly synthetic per-material previews and separately verified aggregate research evidence. No live inference transport, production API, public hosting or final default appearance is implemented. This is AI-assisted research/software, not a peer-reviewed or prospective discovery claim.
+**Status: Milestone 8B local Anisometric scientific integration is complete; verification and private-branch delivery are recorded in the M8B checkpoint.** The approved Replit design from PR #1 is included on `codex/m8b-local-integration`; main and the open PR are unchanged. Genuine inference runs through the frozen Python `ScientificService`, with no silent fixture fallback. Milestones 1–7 scientific source, schemas, artifacts and results remain frozen. No production hosting, public release, Milestone 8C or 3D crystal viewer is authorised.
 
-## Anisometric — local design preview
+## Anisometric — complete local application
 
-The application-facing identity is **Anisometric**, built on the BandGapAtlas framework. The repository, Python packages, frozen model identifiers and manuscript title retain their original names. One cohesive prototype supports formula-first investigation, material analysis, candidate-screening scenarios, linked chemical-space/periodic/substitution views, a session shortlist and the research evidence.
+Run both the local scientific HTTP service at **http://127.0.0.1:8765** and the
+React frontend at **http://127.0.0.1:5173/**. The existing privately preserved
+serving bundle, independently trusted digest and pinned runtime are required;
+startup never rebuilds missing scientific artifacts.
 
-```bash
-cd apps/anisometric
-npm ci
-npm run dev
-```
+Use the [exact two-terminal launch instructions and workflow status](apps/anisometric/README.md),
+[current M8B instructions](research/MILESTONE_8B_INSTRUCTIONS.md),
+[M8B checkpoint](research/MILESTONE_8B_CHECKPOINT.md) and
+[Replit/Codex interface boundary](apps/anisometric/REPLIT_INTERFACE.md).
+Investigate and Discover provide live single/batch prediction, CSV identity/error
+handling, supported band-gap ranges/budgets/comparisons and explicit safe exports.
+Research uses separately source-bound aggregate evidence. Explore currently
+shows composition context; richer live periodic/PCA/network interaction and the
+crystal viewer remain incomplete and outside M8B.
 
-Open **http://127.0.0.1:5173/**. Compare light/dark with the appearance button and provisional forest/blue/violet accents in the small design-control panel. Try ZnO or GaAs for a saved band-gap preview, or select critical temperature and enter MgB2. Unsupported formulas receive no invented prediction. All displayed per-material numbers/ranks are design fixtures; live ScientificService integration belongs to M8B after review.
-
-See [local setup and review walkthrough](apps/anisometric/README.md), [provisional design system](apps/anisometric/DESIGN_SYSTEM.md), [creative direction](research/DESIGN_CONCEPTS.md) and [M8A checkpoint](research/MILESTONE_8A_CHECKPOINT.md). No final appearance or public-release permission follows automatically.
+The approved lowercase Newsreader identity, blue starting accent, blue/purple
+choices, light/dark appearances, abstract wireframes, central search and
+navigation are preserved. Synthetic development mode requires explicit
+`?mode=synthetic` activation and is never a service-failure fallback. This remains
+AI-assisted research/software, not a peer-reviewed or prospective discovery claim.
 
 ## Milestone 7 paper and local inference
 

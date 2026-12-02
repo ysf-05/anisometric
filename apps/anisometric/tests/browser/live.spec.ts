@@ -305,7 +305,7 @@ test("live desktop and small-screen views retain readable results and bounded ta
   page,
 }) => {
   const fs = await import("node:fs/promises");
-  const directory = "../../results/milestone8b/local/screenshots";
+  const directory = `${process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/milestone8b/local"}/screenshots`;
   await fs.mkdir(directory, { recursive: true });
   await page.goto("/");
   await expect(

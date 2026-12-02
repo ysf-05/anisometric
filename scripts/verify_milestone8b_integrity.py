@@ -23,7 +23,25 @@ def sha(path):
 
 def verify(output):
     baseline_files = git('ls-tree', '-r', '--name-only', BASE).splitlines()
-    protected = [p for p in baseline_files if not p.startswith('apps/anisometric/') and p != '.gitignore']
+    # Only these two operational documents were explicitly authorised for the
+    # completion update. No scientific path or serving-hash exception exists.
+    amended = {'AGENTS.md', 'README.md'}
+    amendments = json.loads((ROOT / 'research/milestone8b/operational_document_amendments.json').read_text())
+    assert amendments['baseline'] == BASE and set(amendments['documents']) == amended
+    for name, record in amendments['documents'].items():
+        original = subprocess.check_output(['git', 'show', f'{BASE}:{name}'], cwd=ROOT)
+        current = (ROOT / name).read_bytes()
+        assert hashlib.sha256(original).hexdigest() == record['baseline_sha256']
+        assert sha(ROOT / name) == record['authorised_current_sha256'], f'Unrecorded instruction change: {name}'
+        if name == 'README.md':
+            marker = b'## Milestone 7 paper and local inference'
+            before, after = original[original.index(marker):], current[current.index(marker):]
+        else:
+            start, end = b'## Scientific safeguards', b'## Implementation and operations'
+            before = original[original.index(start):original.index(end)]
+            after = current[current.index(start):current.index(end)]
+        assert before == after and hashlib.sha256(after).hexdigest() == record['preserved_scientific_section_sha256']
+    protected = [p for p in baseline_files if not p.startswith('apps/anisometric/') and p != '.gitignore' and p not in amended]
     assert not git('diff', BASE, '--', *protected), 'A frozen baseline path changed.'
     reviewed_app = git('ls-tree', '-r', '--name-only', REVIEWED, '--', 'apps/anisometric').splitlines()
     app_protected = [p for p in reviewed_app if p.startswith('apps/anisometric/public/') or p in {
@@ -47,6 +65,7 @@ def verify(output):
     result = {
         'verified': True, 'baseline': BASE, 'reviewed_design_head': REVIEWED,
         'code_revision': git('rev-parse', 'HEAD'), 'branch': git('branch', '--show-current'),
+        'authorised_operational_document_updates': amendments,
         'protected_baseline_paths': len(protected), 'protected_application_paths': len(app_protected),
         'protected_inventory_sha256': hashlib.sha256(json.dumps(inventory, sort_keys=True).encode()).hexdigest(),
         'serving_file_hashes_verified': len(receipt['files_sha256']),
@@ -56,6 +75,7 @@ def verify(output):
         'node': subprocess.check_output(['node', '--version']).decode().strip(),
         'npm': subprocess.check_output(['npm', '--version']).decode().strip(),
         'source_inputs_sha256': source_inputs,
+        'verification_tools_sha256': {name: sha(ROOT / name) for name in ['scripts/verify_milestone8b_integrity.py', 'scripts/verify_milestone8b_api_parity.py']},
         'operator_configuration': {'host': '127.0.0.1', 'port': 8765, 'browser_origins': ['http://127.0.0.1:5173', 'http://127.0.0.1:4173'], 'max_input_rows': 128, 'max_body_bytes': 2100000, 'scientific_workers': 1},
         'scientific_artifacts_rebuilt_or_refitted': False,
     }
@@ -66,5 +86,5 @@ def verify(output):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--output', type=Path, default=ROOT / 'results/milestone8b/integration_integrity.json')
+    parser.add_argument('--output', type=Path, default=ROOT / 'results/milestone8b/local/integrity.json')
     verify(parser.parse_args().output)

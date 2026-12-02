@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs/promises";
 import crypto from "node:crypto";
+import path from "node:path";
 
 test("rendered text contrast for both accents, themes and surfaces", async ({
   page,
@@ -121,9 +122,12 @@ test("rendered text contrast for both accents, themes and surfaces", async ({
       }
     }
   const css = await fs.readFile("src/styles.css");
-  await fs.mkdir("../../results/milestone8b", { recursive: true });
+  const directory = path.resolve(
+    process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/milestone8b/local",
+  );
+  await fs.mkdir(directory, { recursive: true });
   await fs.writeFile(
-    "../../results/milestone8b/integration_contrast.json",
+    path.join(directory, "contrast.json"),
     JSON.stringify(
       {
         method:

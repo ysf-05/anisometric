@@ -2,7 +2,10 @@ import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import fs from "node:fs/promises";
 import path from "node:path";
-const screenshots = path.resolve("../../results/milestone8b/local/screenshots");
+const screenshots = path.resolve(
+  process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/milestone8b/local",
+  "screenshots",
+);
 async function ready(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("main h1")).toBeVisible();
