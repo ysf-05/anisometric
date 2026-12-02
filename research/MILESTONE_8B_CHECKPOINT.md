@@ -56,3 +56,107 @@ worker); 13 frontend tests passed; 3 genuine-browser workflows passed; TypeScrip
 and production build passed. Browser workflows exercise genuine single/batch,
 conditional Tc, malformed and mixed CSV, duplicates/user IDs, live selection,
 shortlist export and an unavailable registry. No scientific experiment was rerun.
+
+## Increment 2 — ranges, budgets, comparisons and safe exports
+
+The live discovery workflow delegates every ranking and comparison to Python.
+Exact target windows come from the registry; arbitrary ranges offer only the
+service-supported exploratory midpoint, dispersion and seeded random controls.
+Classifier and strict/pure analogue rules are explicitly unavailable outside
+the evaluated windows. Tc ranking is explicitly unavailable in the UI and the
+HTTP service returns the authoritative `unsupported_screening` error. No Tc
+interval, detector or high-Tc discovery claim is introduced.
+
+Comparisons submit the same complete original pool once, including duplicate
+and invalid input rows. Python validates/canonicalises it and returns unique
+orders, scores/components, budget flags, diversity, paired overlaps and one pool
+hash. The browser checks matching population hashes, budgets and input counts;
+it does not calculate scientific scores, canonicalisation, features, analogues
+or uncertainty. Conventional points and strategy-specific points remain separate.
+Classifier scores are not calibrated membership probabilities.
+
+Candidate detail, Explore's composition context and manual shortlist use returned
+identities/results. Opening a batch material retains the original service row
+and user ID instead of substituting a fixture or an unrelated single-query ID.
+Selections are keyed by property/model/canonical identity. Explicit shortlist
+exports group by property, re-request the frozen model in Python and use its
+spreadsheet-safe exporter/provenance. Input edits, view changes and unmounts
+invalidate late successes/failures and pending exports. Abort does not preempt
+Python; a busy worker can return a real 429 until it finishes.
+
+`apps/anisometric/REPLIT_INTERFACE.md` reserves the scientific transport, live
+adapter, request state and integration for Codex. The independent
+`structureDisplay.ts` contract supplies a default unavailable state and requires
+verified, separately attributed display-only crystallography if later supplied.
+No viewer, structure provider, new dataset, external acquisition or remote Replit
+change was implemented or requested through a tool. No structure follows from
+composition, analogue relationships, PCA or the abstract wireframes.
+
+## Final checks and receipts
+
+- `make test`: **151 passed**, no failures/skips; 25 upstream warnings. This
+  includes all 137 pre-existing scientific tests and 14 new transport tests.
+  Final console time: 62.40 s. No frozen experiment, model export or refit ran.
+- `npm test`: **17 passed**, no failures/skips (13 preserved tests plus four
+  live-client/capability/request-generation tests).
+- `npm run test:browser`: **23 passed**, no retries, skips or flaky successes.
+  Includes genuine requests, malformed/mixed CSV, duplicate identities/user IDs,
+  batch detail identity, safe exports, registry failures, capability boundaries,
+  equal-population comparisons, delayed responses, desktop/mobile layout and
+  the preserved synthetic design/motion workflows.
+- TypeScript/production build, formatting, `make lint` and `git diff --check` pass.
+- Browser-resolved contrast: **112 checks**, both accents/themes, landing and
+  workspace surfaces, minimum **4.636:1** against normal-text AA. The original
+  consolidated `design_contrast.json` is preserved; current colours and CSS hash
+  are separately recorded in `integration_contrast.json`. Historical M8A
+  receipts, source-bound evidence and research screenshots are unchanged.
+- The integrity verifier confirms **516 existing nonapplication baseline paths**,
+  **13 protected application paths**, and **33 serving-file hashes** unchanged.
+  This includes the scientific source, engine, schemas, frozen research,
+  experimental results, protocols/checkpoints, fixture adapter/data/evidence,
+  dependency manifests/lockfile, branding assets and backdrop. Only optional
+  transport validation packages were added to the existing local Python env;
+  all pinned scientific runtime versions still match the serving manifest.
+- Five genuine browser screenshots (landing, desktop analysis/discovery and
+  mobile analysis/discovery) were inspected. Restricted screenshots, traces,
+  CSVs and query results remain ignored under `results/milestone8b/local/`.
+  Shareable receipts contain only check summaries, dimensions, filenames/hashes
+  and code/environment metadata, never the material outputs.
+- Loopback app/font requests returned 200. Direct Vite filesystem requests for
+  the private bundle, private query outputs and Git metadata returned 403. The
+  scientific server serves no static files. Both active listeners are on
+  `127.0.0.1` (frontend 5173, API 8765). The existing frontend server was reused;
+  no researcher application/profile was replaced.
+
+Checks exposed a registry-lock race during development mount probes, a restart
+bind error and long live provenance hashes overflowing mobile. Registry reads
+now avoid the inference lock, local closed sockets permit restart, bind errors
+are structured, and long identifiers/hashes wrap with tables scrolling inside
+the page. Earlier failing runs are not claimed as passes. One earlier design
+browser run also timed out; the final unchanged timeout/retry policy passed all
+23 workflows. No assertion, checksum or scientific requirement was weakened.
+
+## Limitations and stop boundary
+
+This is one local scientific integration, not production hosting or a release.
+HTTP accepts at most 128 complete input rows (the engine's independent maximum
+remains 1,000), one scientific POST at a time, 2,100,000 serialized JSON bytes and
+the existing 2 MB CSV limit. Socket I/O has a ten-second timeout; running model
+work is not forcibly cancelled. No production latency/concurrency, hostile-host
+isolation, authentication or multi-user privacy/security certification is claimed.
+The verified installation depends on the existing private serving bundle,
+independently trusted digest, pinned Python 3.11 runtime and local OpenMP setup.
+No automatic clean-clone reconstruction, refit or cross-platform guarantee exists.
+
+Only appearance persists; input and shortlists are session memory. Exports
+recalculate from the saved input/model request and remain restricted local
+derivatives. Fine-grained periodic/PCA/network interaction, a structure viewer,
+physical mobile devices, Safari/Firefox, comprehensive accessibility review and
+all subsequent milestones remain outside this checkpoint. Source/anchor/model/
+service permissions, public naming and release restrictions remain as recorded
+in `RELEASE_READINESS.md`. The original scientific protocol and historical logs
+are byte-identical; these new operational decisions are recorded here separately.
+
+Final remote recheck: main and PR #1 remain at their reviewed revisions; the PR
+is open and unmerged. No commits were pushed, main merged, PR closed, deployment
+performed or public content published. Stop for researcher review.

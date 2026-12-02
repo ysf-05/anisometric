@@ -18,12 +18,12 @@ export type {
 };
 
 export class ApiError extends Error {
-  constructor(
-    public code: string,
-    message: string,
-    public status = 0,
-  ) {
+  code: string;
+  status: number;
+  constructor(code: string, message: string, status = 0) {
     super(message);
+    this.code = code;
+    this.status = status;
   }
 }
 const endpoint = "http://127.0.0.1:8765";
@@ -89,8 +89,33 @@ export const live = {
       );
     return response;
   },
-  compare: (body: ComparisonRequest, signal?: AbortSignal) =>
-    call<ComparisonResponse>("/v1/comparisons", body, signal),
+  async compare(body: ComparisonRequest, signal?: AbortSignal) {
+    const response = await call<ComparisonResponse>(
+      "/v1/comparisons",
+      body,
+      signal,
+    );
+    const hashes = new Set(
+      response.rankings.map((r) => r.candidate_pool_sha256),
+    );
+    if (
+      hashes.size !== 1 ||
+      !hashes.has(response.comparison.candidate_pool_sha256!) ||
+      response.rankings.some(
+        (r) =>
+          r.mode !== "live" ||
+          r.property_id !== body.property_id ||
+          (body.model_version && r.model_version !== body.model_version) ||
+          r.requested_budget !== body.budget ||
+          r.input_summary.input_rows !== body.candidates.length,
+      )
+    )
+      throw new ApiError(
+        "incompatible_response",
+        "Ranking comparisons require the same complete validated population and request.",
+      );
+    return response;
+  },
   parseCsv: async (csv: string, signal?: AbortSignal) =>
     (await call<{ candidates: Candidate[] }>("/v1/candidates", { csv }, signal))
       .candidates,

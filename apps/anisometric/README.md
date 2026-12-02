@@ -221,3 +221,43 @@ The next planned workstream is an interactive 3D crystallographic structure
 viewer and refinement of the material investigation workspace. Neither is
 implemented or authorised to begin by this handoff. Do not merge automatically,
 publish, deploy, alter the scientific engine or begin the next milestone.
+
+## M8B live workflows and verification
+
+After prediction, Discover compares supported strategies on one complete
+validated population. The exact registry windows enable the evaluated rules;
+arbitrary band-gap ranges expose exploratory midpoint/dispersion/random rules
+only. Budgets count unique canonical compositions. Service-returned complete
+orders, score components, selection overlap, pool hashes and errors are shown.
+A classifier score is not a calibrated membership probability. Tc ranking stays
+explicitly unavailable. Band-gap base intervals remain attached to their
+compatible conventional point; ensemble SD is model variability, not calibrated
+uncertainty. Tc stays conditional on known-superconductor sampling.
+
+Batch material inspection preserves the returned row and user ID. Shortlists
+use property/model/canonical identity and export separately by property. Export
+recomputes through the frozen service using the saved input/model request; it
+does not accept browser-supplied predictions. CSV includes provenance and safe
+text escaping. Candidate edits and navigation invalidate late responses.
+
+With the local API running, verification is:
+
+```bash
+# Repository root
+make test
+make lint
+.venv/bin/python scripts/verify_milestone8b_integrity.py
+# apps/anisometric
+npm test
+npm run build
+npm run format:check
+npm run test:browser
+```
+
+The consolidated design contrast receipt is preserved separately from the
+current integration receipt (`results/milestone8b/integration_contrast.json`).
+The rendered check covers both accents/themes, landing/workspace surfaces and
+conservative landing gradient endpoints. Browser tests reuse the existing
+loopback development server when available and use isolated headless Chrome,
+never the researcher's active profile. See [the coordination boundary](REPLIT_INTERFACE.md)
+and [local checkpoint](../../research/MILESTONE_8B_CHECKPOINT.md).

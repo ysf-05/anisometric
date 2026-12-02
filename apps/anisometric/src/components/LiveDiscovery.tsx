@@ -9,8 +9,10 @@ import {
   failureText,
   materialKey,
   downloadCsv,
+  supportedStrategies,
 } from "../data/live";
 import type {
+  ComparisonResponse,
   Candidate,
   PredictionResponse,
   PredictionRow,
@@ -25,6 +27,10 @@ export type LiveSession = {
   candidates: Candidate[] | null;
   response: PredictionResponse | null;
   selected: string | null;
+  range: [number, number];
+  budget: number;
+  strategy: string;
+  comparison: ComparisonResponse | null;
 };
 export const createLiveSession = (): LiveSession => ({
   text: "ZnO\nGaAs\nTiO2",
@@ -33,6 +39,10 @@ export const createLiveSession = (): LiveSession => ({
   candidates: null,
   response: null,
   selected: null,
+  range: [0.8, 2.5],
+  budget: 3,
+  strategy: "ensemble_penalty",
+  comparison: null,
 });
 
 export default function LiveDiscovery({
@@ -48,16 +58,20 @@ export default function LiveDiscovery({
   registry: RegistryResponse | null;
   shortlist: Record<string, SavedMaterial>;
   onShortlist: (response: PredictionResponse, row: PredictionRow) => void;
-  onAnalyse: (formula: string, property: PropertyId) => void;
+  onAnalyse: (response: PredictionResponse, row: PredictionRow) => void;
 }) {
   const [loading, setLoading] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [rankLoading, setRankLoading] = useState(false),
+    [rankError, setRankError] = useState("");
   const gate = useRef(new RequestGate()),
     fileGate = useRef(new RequestGate()),
     exportGate = useRef(new RequestGate());
+  const rankGate = useRef(new RequestGate());
   const file = useRef<HTMLInputElement>(null);
   useEffect(
     () => () => {
+      rankGate.current.invalidate();
       gate.current.invalidate();
       fileGate.current.invalidate();
       exportGate.current.invalidate();
@@ -67,7 +81,14 @@ export default function LiveDiscovery({
   const entry = registry?.properties.find(
     (entry) => entry.property_id === session.property,
   );
+  function clearRanking() {
+    rankGate.current.invalidate();
+    exportGate.current.invalidate();
+    setRankLoading(false);
+    setRankError("");
+  }
   function edit(update: Partial<LiveSession>) {
+    clearRanking();
     gate.current.invalidate();
     fileGate.current.invalidate();
     exportGate.current.invalidate();
@@ -79,10 +100,12 @@ export default function LiveDiscovery({
       response: null,
       candidates: null,
       selected: null,
+      comparison: null,
     }));
   }
   function run() {
     if (!entry) return;
+    clearRanking();
     gate.current.invalidate();
     exportGate.current.invalidate();
     setLoading(true);
@@ -92,6 +115,7 @@ export default function LiveDiscovery({
       response: null,
       candidates: null,
       selected: null,
+      comparison: null,
     }));
     const { text, format, property } = session;
     void gate.current.run(
@@ -160,6 +184,76 @@ export default function LiveDiscovery({
         ),
       (csv) => downloadCsv(csv, "anisometric_local_batch.csv"),
       (error) => setError(failureText(error)),
+    );
+  }
+  const strategies = entry ? supportedStrategies(entry, session.range) : [];
+  const labels: Record<string, string> = {
+    point: "Conventional midpoint distance",
+    ensemble_penalty: "Ensemble dispersion penalty",
+    random: "Seeded random control",
+    strict_corrected: "Analogue corrected point",
+    pure_strict: "Pure strict composition analogue",
+    classifier: "Direct window classifier",
+  };
+  function changeRanking(update: Partial<LiveSession>) {
+    clearRanking();
+    setSession((current) => ({ ...current, ...update, comparison: null }));
+  }
+  function compare() {
+    if (
+      !session.candidates ||
+      !session.response ||
+      !entry ||
+      !strategies.length
+    )
+      return;
+    clearRanking();
+    setRankLoading(true);
+    setSession((current) => ({ ...current, comparison: null }));
+    void rankGate.current.run(
+      (signal) =>
+        live.compare(
+          {
+            property_id: "experimental_bandgap_eV",
+            model_version: entry.model_version,
+            candidates: session.candidates!,
+            target_range: session.range,
+            budget: session.budget,
+            strategies,
+          },
+          signal,
+        ),
+      (comparison) => {
+        setSession((current) => ({ ...current, comparison }));
+        setRankLoading(false);
+      },
+      (error) => {
+        setRankError(failureText(error));
+        setRankLoading(false);
+      },
+    );
+  }
+  const ranked = session.comparison?.rankings.find(
+    (rank) => rank.strategy === session.strategy,
+  );
+  function exportRanking() {
+    if (!ranked || !session.candidates) return;
+    setRankError("");
+    void exportGate.current.run(
+      (signal) =>
+        live.exportRankings(
+          {
+            property_id: "experimental_bandgap_eV",
+            model_version: ranked.model_version,
+            candidates: session.candidates!,
+            target_range: ranked.target_range,
+            budget: ranked.requested_budget,
+            strategy: ranked.strategy as "point",
+          },
+          signal,
+        ),
+      (csv) => downloadCsv(csv, "anisometric_local_ranking.csv"),
+      (error) => setRankError(failureText(error)),
     );
   }
   const response = session.response;
@@ -243,6 +337,111 @@ export default function LiveDiscovery({
           candidates.
         </p>
       </section>
+      <section
+        className="discovery-controls"
+        aria-label="Ranking configuration"
+      >
+        <fieldset>
+          <legend>Target range / eV</legend>
+          <input
+            type="number"
+            min="0"
+            step=".1"
+            aria-label="Target lower bound in eV"
+            value={session.range[0]}
+            onChange={(e) =>
+              changeRanking({
+                range: [Number(e.target.value), session.range[1]],
+              })
+            }
+          />
+          <span>to</span>
+          <input
+            type="number"
+            min="0"
+            step=".1"
+            aria-label="Target upper bound in eV"
+            value={session.range[1]}
+            onChange={(e) =>
+              changeRanking({
+                range: [session.range[0], Number(e.target.value)],
+              })
+            }
+          />
+        </fieldset>
+        <label>
+          Experimental budget
+          <input
+            type="number"
+            min="1"
+            max="128"
+            step="1"
+            aria-label="Experimental budget"
+            value={session.budget}
+            onChange={(e) => changeRanking({ budget: Number(e.target.value) })}
+          />
+        </label>
+        <label>
+          Ranking strategy
+          <select
+            aria-label="Ranking strategy"
+            value={
+              strategies.includes(
+                session.strategy as (typeof strategies)[number],
+              )
+                ? session.strategy
+                : ""
+            }
+            onChange={(e) =>
+              setSession((current) => ({
+                ...current,
+                strategy: e.target.value,
+              }))
+            }
+          >
+            <option value="" disabled>
+              Choose a supported strategy
+            </option>
+            {strategies.map((strategy) => (
+              <option key={strategy} value={strategy}>
+                {labels[strategy]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button
+          onClick={compare}
+          disabled={
+            !response?.summary.valid_rows || !strategies.length || rankLoading
+          }
+        >
+          Compare supported strategies
+        </Button>
+      </section>
+      {entry && !entry.capabilities.includes("ranking") && (
+        <Notice>
+          Tc discovery ranking is unavailable. This model cannot detect
+          superconductivity or establish high-Tc discovery.
+        </Notice>
+      )}
+      {entry?.capabilities.includes("ranking") &&
+        !strategies.includes("classifier") && (
+          <Notice>
+            Classifier, strict-corrected and pure-strict ranking are unavailable
+            for this target window. Arbitrary ranges support exploratory
+            midpoint, dispersion and random comparisons only.
+          </Notice>
+        )}
+      {rankLoading && (
+        <p role="status">
+          Comparing strategies on the same complete validated population…
+        </p>
+      )}
+      {rankError && (
+        <p role="alert" className="form-error">
+          {rankError}
+        </p>
+      )}
       {loading && <p role="status">Calculating the complete candidate pool…</p>}
       {error && (
         <p className="form-error" role="alert">
@@ -275,6 +474,12 @@ export default function LiveDiscovery({
               not experimental validation.
             </p>
           </div>
+          {!response.summary.valid_rows && (
+            <Notice>
+              No valid candidates were returned. Review row errors or supply
+              formulas before ranking.
+            </Notice>
+          )}
           <div className="discovery-grid">
             <section className="candidate-list">
               <SectionHeading title="Candidate predictions" />
@@ -369,15 +574,176 @@ export default function LiveDiscovery({
                 </p>
                 <Button
                   kind="primary"
-                  onClick={() =>
-                    onAnalyse(detail.original_formula!, session.property)
-                  }
+                  onClick={() => onAnalyse(response, detail)}
                 >
                   Inspect material
                 </Button>
               </aside>
             )}
           </div>
+          {session.comparison && (
+            <section className="strategy-comparison">
+              <SectionHeading
+                title="Selection is a choice of objective"
+                eyebrow="LIVE STRATEGY COMPARISON"
+              />
+              <p>
+                All strategies use the same complete validated candidate
+                population. Invalid rows are reported above; canonical
+                duplicates count once. Rankings do not inherit retrospective
+                precision for this pool.
+              </p>
+              <p className="micro-copy">
+                Population SHA-256:{" "}
+                {session.comparison.comparison.candidate_pool_sha256}
+              </p>
+              <div className="strategy-rows">
+                {session.comparison.rankings.map((result) => (
+                  <div key={result.strategy}>
+                    <button
+                      className={
+                        session.strategy === result.strategy ? "active" : ""
+                      }
+                      onClick={() =>
+                        setSession((current) => ({
+                          ...current,
+                          strategy: result.strategy,
+                        }))
+                      }
+                    >
+                      {labels[result.strategy]}
+                    </button>
+                    <span>
+                      {result.achieved_unique_budget} selected /{" "}
+                      {result.candidate_compositions} unique
+                    </span>
+                    <span>
+                      {result.selected_diversity.chemical_systems} systems
+                    </span>
+                    <span>
+                      {result.scientific_status ===
+                      "exploratory_range_not_retrospectively_validated"
+                        ? "Exploratory range; no retrospective validation"
+                        : result.scientific_status ===
+                            "evaluated_rule_new_pool_without_performance_guarantee"
+                          ? "Evaluated rule; no new-pool performance guarantee"
+                          : result.scientific_status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="comparison-pairs">
+                {session.comparison.comparison.comparisons.map((pair) => (
+                  <p key={`${pair.first}:${pair.second}`}>
+                    {labels[pair.first]} / {labels[pair.second]}:{" "}
+                    {pair.intersection} shared of {pair.union}; Jaccard{" "}
+                    {pair.jaccard?.toFixed(3) ?? "unavailable"}
+                  </p>
+                ))}
+              </div>
+              {ranked ? (
+                <>
+                  <SectionHeading title={labels[ranked.strategy]}>
+                    <Button onClick={exportRanking}>Export ranking CSV</Button>
+                  </SectionHeading>
+                  <p>{ranked.warning}</p>
+                  <p className="micro-copy">
+                    Ranked point follows the selected strategy; the conventional
+                    base remains separate. Classifier scores are uncalibrated
+                    and are not membership probabilities. Score units:{" "}
+                    {ranked.score_units}. Budget selected:{" "}
+                    {ranked.achieved_unique_budget} of requested{" "}
+                    {ranked.requested_budget}.
+                  </p>
+                  <div
+                    className="table-scroll"
+                    tabIndex={0}
+                    aria-label="Live candidate ranking"
+                  >
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Rank</th>
+                          <th>Formula / user ID</th>
+                          <th>Conventional base / eV</th>
+                          <th>Ranked point / eV</th>
+                          <th>Score / {ranked.score_units}</th>
+                          <th>Budget state</th>
+                          <th>Shortlist</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {ranked.rankings.map((row) => (
+                          <tr
+                            key={row.canonical_id}
+                            className={
+                              row.canonical_id === session.selected
+                                ? "active"
+                                : ""
+                            }
+                          >
+                            <td>{row.rank}</td>
+                            <td>
+                              <button
+                                onClick={() =>
+                                  setSession((current) => ({
+                                    ...current,
+                                    selected: row.canonical_id,
+                                  }))
+                                }
+                              >
+                                <Formula value={row.formula} />
+                              </button>
+                              <p>{row.user_id}</p>
+                            </td>
+                            <td>{row.base_prediction.toFixed(3)}</td>
+                            <td>{row.prediction.toFixed(3)}</td>
+                            <td>
+                              {row.score.toFixed(4)}
+                              <p className="micro-copy">
+                                {Object.entries(row.score_components)
+                                  .filter(([, value]) => value !== null)
+                                  .map(
+                                    ([name, value]) =>
+                                      `${({ midpoint_distance: "Midpoint distance", dispersion_penalty: "Dispersion penalty", classifier_score: "Classifier score", random_order: "Seeded order" } as Record<string, string>)[name] ?? name}: ${value?.toFixed(4)}`,
+                                  )
+                                  .join("; ")}
+                              </p>
+                            </td>
+                            <td>
+                              {row.selected ? "Selected" : "Outside budget"}
+                            </td>
+                            <td>
+                              <Button
+                                onClick={() => {
+                                  const material = response.results.find(
+                                    (item) =>
+                                      !item.error &&
+                                      item.canonical_id === row.canonical_id,
+                                  );
+                                  if (material) onShortlist(response, material);
+                                }}
+                              >
+                                {shortlist[
+                                  `${response.property_id}:${response.model_version}:${row.canonical_id}`
+                                ]
+                                  ? "In shortlist"
+                                  : "Add to shortlist"}
+                              </Button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              ) : (
+                <Notice>
+                  Choose a supported strategy to inspect its complete order.
+                </Notice>
+              )}
+            </section>
+          )}
           {response.units === "K" && (
             <Notice>
               No Tc discovery ranking, calibrated Tc intervals or

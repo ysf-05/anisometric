@@ -66,6 +66,16 @@ export default function LiveApp() {
     gate = useRef(new RequestGate()),
     exportGate = useRef(new RequestGate());
   const [discoverySession, setDiscoverySession] = useState(createLiveSession);
+  const [analysisIndex, setAnalysisIndex] = useState(0);
+  const activeRow = response?.results.find(
+    (row) => row.row_index === analysisIndex,
+  );
+  const exploreResponse = discoverySession.response ?? response;
+  const exploreRow = discoverySession.response
+    ? discoverySession.response.results.find(
+        (row) => !row.error && row.canonical_id === discoverySession.selected,
+      )
+    : activeRow;
   const entry = registry?.properties.find((p) => p.property_id === property);
   useEffect(() => {
     const controller = new AbortController();
@@ -87,6 +97,7 @@ export default function LiveApp() {
     localStorage.setItem("anisometric.theme", theme);
   }, [theme, accent]);
   function clearRequest() {
+    exportGate.current.invalidate();
     gate.current.invalidate();
     setLoading(false);
     setResponse(null);
@@ -94,6 +105,7 @@ export default function LiveApp() {
   }
   useEffect(() => {
     const change = () => {
+      exportGate.current.invalidate();
       gate.current.invalidate();
       setLoading(false);
       setView(initialView());
@@ -116,6 +128,7 @@ export default function LiveApp() {
   );
   function navigate(next: View) {
     if (view === next) return;
+    exportGate.current.invalidate();
     gate.current.invalidate();
     setLoading(false);
     setSearchFocused(false);
@@ -161,6 +174,7 @@ export default function LiveApp() {
           signal,
         ),
       (value) => {
+        setAnalysisIndex(0);
         setResponse(value);
         setLoading(false);
         setAnnouncement(`Received live local prediction for ${input}.`);
@@ -174,6 +188,14 @@ export default function LiveApp() {
   function submit(event: FormEvent) {
     event.preventDefault();
     analyse(formula);
+  }
+  function openMaterial(value: PredictionResponse, row: PredictionRow) {
+    clearRequest();
+    navigate("analysis");
+    setFormula(row.original_formula!);
+    setProperty(value.property_id as PropertyId);
+    setAnalysisIndex(row.row_index);
+    setResponse(value);
   }
   function toggleMaterial(response: PredictionResponse, row: PredictionRow) {
     if (row.error || !row.point || !row.canonical_id) return;
@@ -289,7 +311,7 @@ export default function LiveApp() {
     </form>
   );
   return (
-    <div className={`app view-${view}`}>
+    <div className={`app mode-live view-${view}`}>
       <a
         href="#main"
         className="skip-link"
@@ -515,15 +537,12 @@ export default function LiveApp() {
                     {error}
                   </p>
                 )}
-                {response && (
+                {response && activeRow && (
                   <LiveAnalysis
                     response={response}
-                    added={
-                      !!shortlist[materialKey(response, response.results[0])]
-                    }
-                    onShortlist={() =>
-                      toggleMaterial(response, response.results[0])
-                    }
+                    row={activeRow}
+                    added={!!shortlist[materialKey(response, activeRow!)]}
+                    onShortlist={() => toggleMaterial(response, activeRow!)}
                   />
                 )}
                 {!loading && !error && !response && (
@@ -540,7 +559,7 @@ export default function LiveApp() {
                 registry={registry}
                 shortlist={shortlist}
                 onShortlist={toggleMaterial}
-                onAnalyse={analyse}
+                onAnalyse={openMaterial}
               />
             )}
             {view === "explore" && (
@@ -555,14 +574,15 @@ export default function LiveApp() {
                     </p>
                   </div>
                 </div>
-                {response?.results[0]?.point && (
+                {exploreResponse && exploreRow?.point && (
                   <LiveAnalysis
-                    response={response}
+                    response={exploreResponse}
+                    row={exploreRow}
                     added={
-                      !!shortlist[materialKey(response, response.results[0])]
+                      !!shortlist[materialKey(exploreResponse, exploreRow)]
                     }
                     onShortlist={() =>
-                      toggleMaterial(response, response.results[0])
+                      toggleMaterial(exploreResponse, exploreRow)
                     }
                   />
                 )}

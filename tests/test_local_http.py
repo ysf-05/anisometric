@@ -82,7 +82,8 @@ def test_registry_and_capability_boundaries(http, service):
     assert status == 200 and not tc['results'][0]['uncertainty']['intervals']
     assert 'intervals' in tc['results'][0]['unavailable']
     # Versioned ranking request contract is band-gap only.
-    assert call(http, '/v1/rankings', {**RANK, 'property_id': TC})[:2] == (422, {'schema_version': '1.0.0', 'error': {'code': 'request_schema', 'message': 'Request does not match the v1.0.0 contract.'}})
+    status, unavailable, _ = call(http, '/v1/rankings', {**RANK, 'property_id': TC})
+    assert status == 422 and unavailable['error']['code'] == 'unsupported_screening'
     status, body, _ = call(http, '/v1/rankings', {**RANK, 'strategy': 'classifier', 'target_range': [1.1, 2.2]})
     assert status == 422 and body['error']['code'] == 'incompatible_target_window'
     assert call(http, '/v1/comparisons', {**RANK, 'target_range': [1.1, 2.2], 'strategies': ['point', 'ensemble_penalty', 'random']})[0] == 200
@@ -151,6 +152,35 @@ def test_missing_artifacts_service_failure_and_busy(service):
         app.worker.acquire()
         try:
             assert call(port, '/v1/predictions', PREDICT)[0] == 429
+            assert call(port, '/v1/properties')[0] == 200
         finally:
             app.worker.release()
         assert call(port, '/v1/predictions', PREDICT)[0] == 200
+
+
+@pytest.mark.parametrize('bundle,digest,expected', [
+    ('missing-private-bundle', '0' * 64, 'artifact_or_runtime_unavailable'),
+    ('artifacts/local/m7-reference-v1', '0' * 64, 'untrusted_manifest'),
+])
+def test_operator_startup_fails_closed_without_reconstruction(bundle, digest, expected):
+    import re
+    import selectors
+    import subprocess
+    import sys
+
+    command = [sys.executable, '-m', 'local_scientific_api', '--bundle', bundle,
+               '--trusted-manifest-sha256', digest, '--port', '0']
+    process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        with selectors.DefaultSelector() as selector:
+            selector.register(process.stdout, selectors.EVENT_READ)
+            assert selector.select(timeout=15), 'Local operator process did not report startup.'
+        line = process.stdout.readline()
+        assert 'unavailable' in line
+        port = int(re.search(r':(\d+);', line).group(1))
+        status, body, _ = call(port, '/v1/properties')
+        assert status == 503 and body['error']['code'] == 'service_unavailable'
+    finally:
+        process.terminate()
+        _, stderr = process.communicate(timeout=10)
+    assert expected in stderr and bundle not in stderr and 'Traceback' not in stderr

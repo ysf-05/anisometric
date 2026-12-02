@@ -2507,3 +2507,23 @@ thead,
     display: block;
   }
 }
+
+/* Service-returned identities and hashes can exceed fixture label lengths. */
+.mode-live .technical-grid > div,
+.mode-live .analysis-secondary > section,
+.mode-live .strategy-comparison,
+.mode-live .candidate-detail {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mode-live .pool-editor select,
+.mode-live .discovery-controls > label > input {
+  max-width: 100%;
+}
+.mode-live .table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.mode-live .table-scroll table {
+  min-width: 800px;
+}

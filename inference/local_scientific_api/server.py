@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from bandgap_engine.io import export_csv, export_rankings_csv, read_candidates_csv
-from bandgap_engine.schemas import RequestError
+from bandgap_engine.schemas import TC, RequestError
 from jsonschema import Draft202012Validator
 
 SCHEMA = json.loads((Path(__file__).resolve().parents[1] / 'schemas/v1.0.0.json').read_text())
@@ -51,6 +51,11 @@ class Application:
         if route not in METHODS or (exporting and route == '/v1/comparisons'):
             raise RequestError('not_found', 'Unknown local API route.')
         operation, definition, response_definition = METHODS[route]
+        # The v1 ranking schema is band-gap-only. Let the authoritative service
+        # explain a well-formed Tc attempt as an unavailable capability, rather
+        # than concealing that scientific boundary behind a generic enum error.
+        if operation in {'rank', 'compare'} and isinstance(body, dict) and body.get('property_id') == TC:
+            getattr(self.service, operation)(body)
         validate(body, definition)
         if len(body['candidates']) > MAX_ROWS:
             raise RequestError('workload_limit', 'Local HTTP accepts at most 128 rows in a complete pool.')
@@ -72,7 +77,7 @@ STATUS = {'not_found': 404, 'origin_rejected': 403, 'host_rejected': 403, 'reque
 class LocalServer(ThreadingHTTPServer):
     daemon_threads = True
     request_queue_size = 4
-    allow_reuse_address = False
+    allow_reuse_address = True  # Permit a local restart after closed TCP sessions.
 
     def __init__(self, port, app):
         self.app = app
@@ -168,9 +173,12 @@ class Handler(BaseHTTPRequestHandler):
                     body = json.loads(raw, parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
                 except (ValueError, UnicodeDecodeError, RecursionError) as exc:
                     raise RequestError('invalid_json', 'Malformed JSON; use finite values and bounded nesting.') from exc
-            acquired = self.server.app.worker.acquire(blocking=False)
-            if not acquired:
-                raise RequestError('busy', 'Scientific worker is busy. Retry after the current request completes.')
+            # Registry is an immutable metadata snapshot, with no model work.
+            # It must remain readable during inference and React's mount probes.
+            if self.command == 'POST':
+                acquired = self.server.app.worker.acquire(blocking=False)
+                if not acquired:
+                    raise RequestError('busy', 'Scientific worker is busy. Retry after the current request completes.')
             value, media = self.server.app.dispatch(self.command, self.path, body)
             self.respond(200, value, media)
         except RequestError as exc:

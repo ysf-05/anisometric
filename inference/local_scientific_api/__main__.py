@@ -24,7 +24,11 @@ def main():
         # No paths, record contents, automatic reconstruction or hash weakening.
         print(json.dumps({'startup': 'unavailable', 'code': code, 'exception_type': type(exc).__name__}), file=sys.stderr)
         service = None
-    server = LocalServer(args.port, Application(service))
+    try:
+        server = LocalServer(args.port, Application(service))
+    except (OSError, OverflowError) as exc:
+        print(json.dumps({'startup': 'not_started', 'code': 'listen_unavailable', 'exception_type': type(exc).__name__}), file=sys.stderr)
+        raise SystemExit(2) from None
     print(f'Local scientific transport: http://127.0.0.1:{server.server_port}; {"ready" if service else "unavailable"}', flush=True)
     try:
         server.serve_forever()

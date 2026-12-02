@@ -97,3 +97,16 @@ at the researcher's request; accessible
 branding semantics and the synthetic notice beside search remain. Shared
 scientific views, outputs, warnings and adapter interfaces are not redesigned
 in this iteration.
+
+## M8B local bindings
+
+The approved visual identity, landing, abstract geometry, themes, accents and
+navigation remain. Live mode is now default; the historical fixture workspace
+requires explicit `?mode=synthetic` activation. Scientific states in live views
+come only from Python service responses. The existing analytical layout and
+colour system present conventional versus corrected points, compatible base
+intervals, diagnostic SD, returned composition relationships and provenance.
+Long returned identities/hashes wrap and wide scientific tables scroll. No
+structure can be inferred from the landing wireframes or composition-only
+outputs. Richer periodic/network/PCA interaction and a structure viewer are
+outside M8B. See `REPLIT_INTERFACE.md` for the separate display-only contract.

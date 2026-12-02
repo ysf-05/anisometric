@@ -123,7 +123,7 @@ test("rendered text contrast for both accents, themes and surfaces", async ({
   const css = await fs.readFile("src/styles.css");
   await fs.mkdir("../../results/milestone8b", { recursive: true });
   await fs.writeFile(
-    "../../results/milestone8b/design_contrast.json",
+    "../../results/milestone8b/integration_contrast.json",
     JSON.stringify(
       {
         method:

@@ -5,10 +5,10 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   timeout: 30000,
-  outputDir: "../../results/milestone8a/local/playwright-artifacts",
+  outputDir: "../../results/milestone8b/local/playwright-artifacts",
   reporter: [
     ["list"],
-    ["json", { outputFile: "../../results/milestone8a/local/playwright.json" }],
+    ["json", { outputFile: "../../results/milestone8b/local/playwright.json" }],
   ],
   use: {
     baseURL: "http://127.0.0.1:5173",

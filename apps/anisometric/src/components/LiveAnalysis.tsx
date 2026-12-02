@@ -261,6 +261,9 @@ export default function LiveAnalysis({
           <div>
             <h3>Data and model</h3>
             <p>{response.model_version}</p>
+            <p>
+              Input row {row.row_index} / user ID: {row.user_id}
+            </p>
             <p>Source DOI: {response.provenance.dataset_doi}</p>
             <p>Scientific status: {response.provenance.scientific_status}</p>
             <p>{response.provenance.licensing}</p>
