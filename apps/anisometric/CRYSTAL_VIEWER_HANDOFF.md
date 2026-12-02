@@ -162,3 +162,18 @@ browser environment and limitations. Review the PR's inspected app screenshots,
 not generated mockups. Nothing here certifies scientific numerical parity,
 production security, accessibility conformance or public redistribution rights
 for the wider application. The viewer has not been integrated into live inference.
+
+## M8C.3 integration annotation
+
+The researcher subsequently authorised the unified workstream from the exact
+completed M8C.2 head and this reviewed M8C.1 head. The historical proposal above
+is now integrated on codex/m8c-unified through CuratedCrystal/LiveAnalysis, using
+the actual unchanged viewer and StructureDisplayState. The independent synthetic
+preview remains separate. Current launch/status documentation is the application
+README; current authority is research/MILESTONE_8C3_UNIFIED_INSTRUCTIONS.md.
+Explicit five-record composition associations are produced by frozen Python
+canonical identities, never by JavaScript parsing or general structure lookup.
+Switching a display source does not call inference or change its prediction.
+The structure record remains independent of the original measurement and model.
+Both original branches/worktrees and PRs remain preserved; no main merge or
+release follows from local integration.

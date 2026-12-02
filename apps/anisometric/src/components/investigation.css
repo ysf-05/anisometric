@@ -1,0 +1,87 @@
+/* Unified investigation only; approved landing and shared styles are unchanged. */
+.live-investigation .analysis-primary {
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 0;
+}
+.live-investigation .viewer-prediction .prediction-summary {
+  padding: 0;
+  border: 0;
+}
+.live-investigation .viewer-prediction .hero-number {
+  font-size: 4rem;
+}
+.live-investigation .viewer-prediction .prediction-profile {
+  padding: 24px 0 0;
+  border: 0;
+}
+.live-investigation .viewer-prediction .section-heading h2 {
+  font-size: 1.25rem;
+}
+.live-investigation .viewer-prediction .interval-explanation {
+  display: block;
+}
+.live-investigation .viewer-prediction .interval-explanation > p {
+  margin-top: 12px;
+}
+.live-investigation .viewer-prediction .secondary-number {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.live-investigation .viewer-prediction .secondary-number b {
+  white-space: nowrap;
+}
+.live-investigation .viewer-polymorph button {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--fg);
+  background: var(--surface);
+  cursor: pointer;
+}
+.live-investigation .viewer-polymorph button[aria-pressed="true"] {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.live-investigation .viewer-record-condition {
+  margin: 16px 28px 16px 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.live-investigation .viewer-source-details code {
+  overflow-wrap: anywhere;
+}
+.live-investigation .viewer-layout:has(.is-expanded) {
+  grid-template-columns: 1fr;
+}
+@media (max-width: 1100px) {
+  .live-investigation .analysis-primary {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+@media (max-width: 850px) {
+  .live-investigation .analysis-primary {
+    grid-template-columns: 1fr;
+  }
+  .live-investigation .viewer-prediction {
+    padding: 28px 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .live-investigation .crystal-viewer,
+  .live-investigation .viewer-source-details {
+    margin-right: 0;
+  }
+  .live-investigation .viewer-section-top {
+    padding-right: 0;
+  }
+  .live-investigation .viewer-record-facts {
+    padding-right: 0;
+  }
+}
+/* The historical workspace minimum was 360px. Scope 320px reflow to live
+   Investigation so the approved landing and other workstreams stay intact. */
+body:has(.mode-live.view-analysis) {
+  min-width: 0;
+}

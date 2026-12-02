@@ -1,0 +1,37 @@
+/** Exact lookup of Python-validated display associations; no formula parsing. */
+import type { PredictionResponse, PredictionRow } from "../data/live";
+import type { CrystalRecord } from "../viewer/model.ts";
+import { validateStructure } from "../viewer/model.ts";
+import records from "../viewer/structures.json" with { type: "json" };
+import association from "./curatedStructures.json" with { type: "json" };
+
+export function curatedRecords(
+  response: PredictionResponse,
+  row: PredictionRow,
+): CrystalRecord[] {
+  if (response.mode !== "live" || row.error || !row.point || !row.canonical_id)
+    return [];
+  if (
+    association.contract !== "curated-composition-display-v1" ||
+    response.provenance.serving_manifest_sha256 !==
+      association.serving_manifest_sha256
+  )
+    throw new Error(
+      "No validated catalogue association is available for this scientific version.",
+    );
+  const matches = association.associations.filter(
+    (entry) =>
+      entry.property_id === response.property_id &&
+      entry.canonical_id === row.canonical_id,
+  );
+  if (matches.length > 1)
+    throw new Error("The curated catalogue association is ambiguous.");
+  return (matches[0]?.record_ids ?? []).map((id) => {
+    const found = records.filter((record) => record.id === id);
+    if (found.length !== 1 || validateStructure(found[0].state))
+      throw new Error(
+        "The curated structural record failed display validation.",
+      );
+    return found[0] as CrystalRecord;
+  });
+}

@@ -109,3 +109,37 @@ Isolation: the original design checkout and 5173/8765 processes remain untouched
 The separate worktree can use VITE_SCIENTIFIC_API_PORT=8766 and dev port 4173,
 which is already an allowed browser origin. The default 8765 API endpoint and
 5173 frontend behaviour remain compatible; no public host is configurable.
+
+## M8C.3 unified integration — current boundary
+
+The researcher now explicitly authorises integration of reviewed viewer commit
+34a43a04cf11c9a85b1756027e69c0c76f3447cb into scientific-exploration commit
+c255595b920369744172f17ca435e48421b6a481 on codex/m8c-unified. The two original
+branches/worktrees and both open PRs are preserved. Earlier no-integration rules
+above remain historical, superseded only for this reviewed local integration.
+
+LiveAnalysis now uses the approved large structure/narrow prediction composition.
+It lazy-loads CuratedCrystal behind a display error boundary; CrystalViewer still
+lazy-loads the unchanged Three.js renderer. Live numerical evidence remains usable
+when display loading or WebGL fails. No synthetic harness component or values
+enter the live workspace. LiveApp passes only appearance plus the existing live
+response/selected row; scientific request ownership and generation guards remain.
+
+New curatedCatalogue.ts performs exact property/canonical-ID lookup against
+curatedStructures.json. The latter is generated and checked by the frozen Python
+formula validator for both properties, pinned to the trusted serving digest and
+catalogue/source hashes. The catalogue's five reviewed records, CIF bytes, display
+contract and renderer source remain unchanged. A curated composition association
+is not a unique-structure resolver, measurement linkage or a scientific model input.
+Record switching owns display state only and initiates no scientific request.
+
+Local ports: integrated application 4173, its API 8767; the independent design
+harness is /crystal-preview.html and labels its property values synthetic. The
+new standard-library launcher accepts operator scientific-root/ports, validates
+prerequisites without refitting or copying artifacts, starts bounded loopback
+services and cleans up only its own processes. Origins/hosts are not widened.
+The previous Codex-owned 4173 dev process was replaced; original worktrees and
+the design 5173/exploration API 8766 services were retained.
+
+No further viewer branch/main merge, PR closure, deployment or M8D is implied.
+See research/MILESTONE_8C3_UNIFIED_CHECKPOINT.md and the application README.

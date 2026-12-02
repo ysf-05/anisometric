@@ -4,32 +4,38 @@
 
 Can chemical knowledge improve the accuracy, generalisability and reliability of ML-guided materials discovery using reported experimental band-gap data? The project connects composition–property understanding, generalisation, chemical analogy and uncertainty-aware discovery. Applications follow the evidence.
 
-**Status: Milestone 8C.2 live scientific exploration is implemented on `codex/m8c-live-explore`, from exact M8B baseline `6d4b25be9cd95be0bb743a1cd94ace679dc81c97`.** The approved PR #1 design remains included. Genuine inference uses the frozen Python scientific boundary; failures never activate synthetic fixtures. Milestones 1–7 science, schemas, serving files and historical receipts remain frozen. Replit independently owns the crystal viewer/layout proposal; this workstream does not implement it. Stop for researcher review before merging main, closing PR #1, deployment or M8D.
+**Status: Milestone 8C.3 unifies genuine Anisometric scientific workflows and the reviewed crystal viewer on `codex/m8c-unified`.** Exact workstream parents are `c255595b920369744172f17ca435e48421b6a481` (live exploration) and `34a43a04cf11c9a85b1756027e69c0c76f3447cb` (viewer/design). Both original branches/worktrees are preserved. Main and PRs #1/#2 remain unmerged. ScientificService, model logic, schemas, serving files and historical scientific evidence remain frozen. Stop for researcher review before deployment, public release or M8D.
 
-## Anisometric — local application
+## Anisometric — unified local application
 
-The isolated worktree is `/Users/yusufsami/Pythonprojects/BandGapAtlas-m8c-live-explore`.
-Its scientific API is **http://127.0.0.1:8766** and frontend is
-**http://127.0.0.1:4173/**, preserving the original checkout's 5173/8765 services.
-The private serving bundle, independently trusted digest and pinned runtime are
-required; startup never rebuilds missing scientific artifacts.
+Worktree: `/Users/yusufsami/Pythonprojects/BandGapAtlas-m8c-unified`.
+Authoritative application: **http://127.0.0.1:4173/**; API: **http://127.0.0.1:8767**.
+Use the existing preserved private runtime/bundle without copying or reconstructing
+artifacts. A prerequisite-checking launcher starts the owned API and frontend:
 
-Use the [exact two-terminal launch instructions and workflow status](apps/anisometric/README.md),
-[current instructions](research/MILESTONE_8C_LIVE_EXPLORE_INSTRUCTIONS.md),
-[M8C.2 checkpoint](research/MILESTONE_8C_LIVE_EXPLORE_CHECKPOINT.md),
-[historical M8B checkpoint](research/MILESTONE_8B_CHECKPOINT.md) and
-[Replit/Codex interface boundary](apps/anisometric/REPLIT_INTERFACE.md).
-Investigate and Discover retain genuine single/batch prediction, CSV identities/errors,
-band-gap ranges/budgets/comparisons and explicit Python-safe exports. Explore adds
-live display PCA, elemental summaries/filters and band-gap compositional analogue
-inspection with linked row selection and shortlists. Tc networks/ranking remain
-explicitly unsupported. Research evidence stays separate and source-bound.
+```bash
+cd /Users/yusufsami/Pythonprojects/BandGapAtlas-m8c-unified
+npm --prefix apps/anisometric ci
+python3 scripts/run_anisometric.py --science-root /Users/yusufsami/Pythonprojects/BandGapAtlas
+```
 
-The lowercase Newsreader identity, blue starting accent, blue/purple choices,
-light/dark appearances, abstract wireframes, central search and navigation are
-preserved. Synthetic development mode requires explicit `?mode=synthetic`
-activation. This remains AI-assisted research/software, not a peer-reviewed or
-prospective discovery claim.
+See [launch instructions and functional status](apps/anisometric/README.md),
+[current authority](research/MILESTONE_8C3_UNIFIED_INSTRUCTIONS.md),
+[unified checkpoint](research/MILESTONE_8C3_UNIFIED_CHECKPOINT.md) and
+[interface boundary](apps/anisometric/REPLIT_INTERFACE.md).
+Investigation now pairs genuine composition-only prediction/evidence with an
+independent verified structure display. Discover retains complete-pool predictions,
+CSV identities/errors, band-gap ranking/comparisons and Python-safe exports.
+Explore retains genuine PCA, elemental summaries and compositional analogue networks.
+Research evidence stays separate and source-bound. No live failure activates fixtures.
+
+Only the explicitly curated ZnO/GaAs/MgB2/two TiO2 COD records are associated using
+frozen Python canonical identities. Structure is not predicted or a model input;
+source selection changes no scientific value/request. Other compositions show an
+honest catalogue-unavailable state. The independent `/crystal-preview.html`
+harness and explicitly activated `?mode=synthetic` app remain labelled development
+surfaces, separate from live inference. Tc limitations and all scientific caveats
+are preserved. The approved identity, landing, themes and accents remain intact.
 
 ## Milestone 7 paper and local inference
 

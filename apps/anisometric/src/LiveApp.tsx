@@ -609,6 +609,8 @@ export default function LiveApp() {
                   <LiveAnalysis
                     response={response}
                     row={activeRow}
+                    theme={theme}
+                    accent={accent}
                     added={!!shortlist[materialKey(response, activeRow!)]}
                     onShortlist={() => toggleMaterial(response, activeRow!)}
                   />

@@ -1,226 +1,192 @@
-# Anisometric — Milestone 8C.2 live scientific exploration
+# Anisometric — Milestone 8C.3 unified local application
 
-M8C.2 extends the validated M8B baseline
-`6d4b25be9cd95be0bb743a1cd94ace679dc81c97` on
-`codex/m8c-live-explore`. Investigate, Discover and Explore call the frozen
-Python scientific boundary through bounded loopback HTTP using the existing
-v1.0.0 schemas. Live mode is the default; failures never activate fixtures.
-Replit independently owns the future crystal viewer/layout proposal. Main,
-PR #1 and that separate workstream are unchanged; stop before M8D.
+`codex/m8c-unified` combines live exploration delivery
+`c255595b920369744172f17ca435e48421b6a481` with reviewed crystal-viewer delivery
+`34a43a04cf11c9a85b1756027e69c0c76f3447cb`, preserving both original branches
+and worktrees. The genuine Investigation workspace now places the actual lazy
+3D viewer beside live prediction/evidence. Explore, Discover, Research and the
+session shortlist remain part of the same application. No service or renderer
+failure activates synthetic values. Main and PRs #1/#2 remain open/unmerged.
 
-The reviewed design head `495549d1d4b186a341f07a5bb6babcbd90778264` is an ancestor
-of this branch. The lowercase Newsreader wordmark, blue starting accent,
-blue/purple choices, light/dark appearances, abstract wireframes, central search
-and navigation are preserved. Historical design notes are in
-[README_M8A_ARCHIVE.md](README_M8A_ARCHIVE.md). Current scientific restrictions
-remain in [release readiness](../../research/RELEASE_READINESS.md).
+The lowercase Newsreader identity, blue starting accent, purple choice,
+light/dark appearances, wireframes, search and navigation remain unchanged.
+ScientificService, engine logic, models, v1.0.0 schemas, scientific evidence and
+historical checkpoints/receipts remain frozen. This is private local integration,
+not deployment, public release or permission to advance to M8D.
 
 ## Launch the complete application
 
-Use this existing verified checkout, Python 3.11 in `.venv`, Node 24.12+ within
-24.x, the preserved private serving bundle and its independently trusted M7
-receipt. The macOS commands below use the existing local OpenMP library. No
-models, private references or raw data are included in the GitHub push. A fresh
-clone alone cannot run inference: obtain the authorised local artifacts and
-compatible runtime separately. Do not reconstruct/refit missing artifacts or
-replace trusted hashes to make startup pass.
+Authoritative integrated worktree:
+`/Users/yusufsami/Pythonprojects/BandGapAtlas-m8c-unified`.
+It uses **http://127.0.0.1:4173/** and scientific API port **8767**.
+The original design checkout/5173 service and original workstream branches are
+preserved. The prior Codex-owned Explore dev process was stopped to reuse its
+already-allowlisted 4173 origin; its worktree and 8766 API remain intact.
+No new browser origin or public host is enabled.
 
-Terminal 1 — scientific API, from the repository root:
+Use Python 3.11 in the preserved scientific `.venv`, Node `>=24.12 <25`, npm,
+the existing native serving bundle and the independently trusted M7 receipt.
+A fresh clone alone cannot perform inference. Missing/changed artifacts or
+incompatible runtimes fail explicitly; do not refit, reconstruct or weaken a
+trusted digest. No restricted artifact copies are needed for this launcher.
 
 ```bash
-cd /Users/yusufsami/Pythonprojects/BandGapAtlas-m8c-live-explore
-uv pip install --python .venv/bin/python -r inference/local_scientific_api/requirements.lock
-export PYTHONPATH=src:secondary:inference
-export DYLD_FALLBACK_LIBRARY_PATH="$PWD/.cache/openmp/libomp/23.1.6/lib${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}"
-.venv/bin/python -m local_scientific_api \
-  --bundle artifacts/local/m7-reference-v1 \
+cd /Users/yusufsami/Pythonprojects/BandGapAtlas-m8c-unified
+npm --prefix apps/anisometric ci
+python3 scripts/run_anisometric.py \
+  --science-root /Users/yusufsami/Pythonprojects/BandGapAtlas
+```
+
+Run `npm ci` only before starting the frontend. The launcher uses Python standard
+library tooling (Python 3.11+); actual science always runs in the operator's pinned
+`.venv`. It verifies the scientific bundle/runtime before starting the API, checks
+that both ports are free, waits for its trusted registry and starts Vite strictly
+on loopback. **Ctrl-C stops only the child processes it started.** Occupied ports
+are reported, never reclaimed by killing another process. `--frontend-port` accepts
+only the existing allowlisted 4173/5173 origins; `--api-port` is operator-only.
+
+Prerequisite verification without servers:
+
+```bash
+python3 scripts/run_anisometric.py \
+  --science-root /Users/yusufsami/Pythonprojects/BandGapAtlas --check
+```
+
+If dependencies are absent in the operator environment, follow its existing
+pinned setup and `inference/local_scientific_api/requirements.lock`; the launcher
+installs nothing and never reconstructs artifacts. On this Mac, OpenMP is read
+from that scientific root's `.cache/openmp/libomp/23.1.6/lib`. Other native
+platforms remain unverified.
+
+Manual two-terminal equivalent, if preferred:
+
+```bash
+# Terminal 1, in the unified worktree
+cd /Users/yusufsami/Pythonprojects/BandGapAtlas-m8c-unified
+export PYTHONPATH="$PWD/src:$PWD/secondary:$PWD/inference"
+export DYLD_FALLBACK_LIBRARY_PATH="/Users/yusufsami/Pythonprojects/BandGapAtlas/.cache/openmp/libomp/23.1.6/lib${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}"
+/Users/yusufsami/Pythonprojects/BandGapAtlas/.venv/bin/python -m local_scientific_api \
+  --bundle /Users/yusufsami/Pythonprojects/BandGapAtlas/artifacts/local/m7-reference-v1 \
   --trusted-manifest-sha256 4555d86e8366a14b826956133f400b90da9452f5057ecc9bb9e01b356cc40f25 \
-  --port 8766
+  --port 8767
 ```
-
-Wait for `http://127.0.0.1:8766; ready`. The digest above is the independently
-committed M7 receipt's value, not a freshly calculated replacement. Missing or
-changed artifacts/runtime leave the service explicitly unavailable (503); the
-startup diagnostic identifies the blocker. No automatic rebuild/refit occurs.
-
-Terminal 2 — frontend:
 
 ```bash
-cd /Users/yusufsami/Pythonprojects/BandGapAtlas-m8c-live-explore/apps/anisometric
-npm ci
-VITE_SCIENTIFIC_API_PORT=8766 npm exec vite -- --host 127.0.0.1 --port 4173 --strictPort
+# Terminal 2
+cd /Users/yusufsami/Pythonprojects/BandGapAtlas-m8c-unified/apps/anisometric
+VITE_SCIENTIFIC_API_PORT=8767 npm exec vite -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-Open **http://127.0.0.1:4173/**. Stop owned foreground processes with Ctrl-C. If
-a port is already occupied, reuse the verified service or stop its existing
-owned process; neither server silently selects another port. Stop the frontend
-before reinstalling npm dependencies, then restart it.
-
-Optional built preview (keep Terminal 1's API running; replaces the dev frontend):
+The registry is **http://127.0.0.1:8767/v1/properties** for API clients such as
+curl. Direct browser navigation to API routes is deliberately rejected by
+fetch-metadata checks. Host/protocol remain fixed; only the API port is frontend
+operator configuration. Set it during both dev and build. To review a built
+application, stop only the owned dev frontend, keep its API running, then run:
 
 ```bash
-cd /Users/yusufsami/Pythonprojects/BandGapAtlas-m8c-live-explore/apps/anisometric
-VITE_SCIENTIFIC_API_PORT=8766 npm run build
-npm run preview
+VITE_SCIENTIFIC_API_PORT=8767 npm --prefix apps/anisometric run build
+npm --prefix apps/anisometric run preview
 ```
 
-Open **http://127.0.0.1:4173/**. This is a local built preview, not deployment.
-The API registry is at **http://127.0.0.1:8766/v1/properties**, accessible to
-API clients, for example `curl --fail http://127.0.0.1:8766/v1/properties`.
-Direct browser navigation to API routes is rejected by fetch-metadata checks. The existing 5173 and 4173 browser origins
-are explicitly allowlisted; use the exact loopback IP, not a public host or
-`localhost` alias.
+## Live workflows and independent structure display
 
-This isolated worktree uses ports 4173/8766 to preserve the original checkout
-and its existing 5173/8765 processes. `VITE_SCIENTIFIC_API_PORT` is operator
-configuration, validated as a port only; protocol/host stay fixed to loopback.
-The default remains 8765 when this variable is absent. Set it during both dev
-and production build. No model paths or hashes enter browser requests.
-
-## Functional status
-
-| Workflow | Current local status |
+| Workflow | Current local behaviour |
 | --- | --- |
-| Landing, search, navigation, themes/accents and motion controls | Functional; focus lifecycle, deliberate pause and reduced-motion regressions covered |
-| Investigate / single formula | Genuine band-gap and conditional Tc predictions, compatible base intervals where supported, analogue/support diagnostics, warnings/errors and provenance |
-| Discover / batch and CSV | Genuine complete pools; supplied user IDs, row order, canonical duplicates and per-formula errors retained; CSV parsed by Python |
-| Candidate selection and detail | Uses returned identities/results; opening batch detail preserves its original row and user ID |
-| Band-gap ranges, budgets and comparisons | Genuine complete-pool rankings, score decomposition, selected/unselected state, diversity, paired overlaps and pool hashes |
-| Shortlist and exports | Session shortlist keyed by property/model/canonical identity; explicit Python-safe batch, ranking and per-property shortlist CSV exports |
-| Research | Separately source-bound aggregate evidence, including negative findings; manuscript/SI links |
-| Explore / chemical space | Genuine training-fitted display PCA for band gap and conditional Tc; candidate selection/hover, pan/zoom, supplied property or SD colour, shortlist highlights, system/element display filters and linked detail |
-| Explore / periodic table | All 118 verified elements; selected atomic fractions, complete-pool unique composition frequencies, fitting-population availability and metadata-only group context |
-| Explore / analogue network | Genuine band-gap eligible relationships, fixed model-selected anchor, substitutions, preserved fractions, distance diagnostics and applied correction; private measurements/pure-copy values withheld |
-| 3D crystal viewer | Not implemented; only a separate display-only metadata contract/default unavailable state exists |
+| Investigate | Genuine band-gap or conditional Tc predictions; conventional point, compatible base intervals, ensemble SD, predicted-error scale, composition, strict analogues, support, warnings/provenance and shared shortlist |
+| Integrated viewer | Verified ZnO, GaAs, MgB2 and two TiO2 records; camera/site/visibility/representation/repetition/source controls, independent metadata and an honest unavailable state for other compositions |
+| Discover | Python-parsed CSV/batches, original rows/IDs, canonical duplicates/errors, complete-pool band-gap ranges/budgets/comparisons and Python-safe CSV exports |
+| Explore | Genuine PCA for both properties, pan/zoom/colour/filter/selection, periodic counts/fractions/training availability and band-gap analogue networks with declared privacy redaction |
+| Shared navigation | Exact source population, input row and user ID preserved between Discover/Explore/Investigation; edits and late responses cannot restore stale results or sites |
+| Research | Separate source-bound aggregate evidence, including negative findings; manuscript/SI links |
+| Shortlist | Transient session identity keyed by property/model/canonical composition; explicit per-property Python-safe exports |
 
-Evaluated target windows come from the registry. Classifier and strict/pure
-analogue ranking are unavailable outside those windows; arbitrary band-gap
-ranges offer exploratory midpoint/dispersion/random comparisons only. These
-rules do not inherit retrospective precision for a new pool. Comparisons use
-one complete validated population; the browser never chunks a pool into
-separately ranked subsets or computes scientific scores.
+Only five independently attributed COD records are bundled: ZnO 2300450,
+GaAs 9008845, MgB2 1526507, rutile 9009083 and anatase 5000223. Association metadata
+is generated/verified by `scripts/verify_milestone8c3_catalogue.py` through the
+frozen property's Python formula validator, bound to the trusted serving digest
+and catalogue/source hashes. JavaScript only matches returned property/canonical
+identity strings. Equivalent original rows/IDs stay unchanged. This is an
+explicit curated composition association, not a general structure resolver.
 
-Tc is conditional on known-superconductor sampling. Superconductivity detection,
-calibrated Tc intervals, Tc analogue correction/classification and Tc discovery
-ranking are intentionally unsupported scientific capabilities, not hidden
-unfinished outputs. Ensemble SD is model variability, not calibrated uncertainty
-or a success probability. A compatible band-gap interval stays attached to its
-conventional base point; analogue correction does not inherit it. Composition
-relationships do not establish structure, phase, oxidation state or mechanism.
+Structure is not predicted or used as a model input, and need not correspond to
+the original training measurement. No structure-specific property, phase stability,
+synthesis feasibility, bonding or coordination is inferred. TiO2 record selection
+makes no scientific request and changes no prediction/interval/shortlist. The
+anatase record's **573.15 K / 300 °C** qualification is always visible. Missing
+catalogue entries do not imply that no structure exists elsewhere. CIF notices,
+references, occupancy defaults and source conditions are retained.
 
-Explore explicitly selects its Investigate or Discover source. Original rows, IDs,
-canonical aliases, errors, property/model and provenance remain linked. PCA uses
-one point per canonical composition (the frozen method retains the last alias's
-user ID); the input-row selector retains every alias. Display filters change no
-prediction, ranking population or shortlist. Transferring a population into
-Discover is explicit and retains the complete original inputs, including errors.
-Edits invalidate copied populations and all late responses.
+The display controls/metadata and Three.js renderer load on demand after a valid
+prediction needs the display. Unmatched inputs never load the renderer. Display
+module/WebGL failures leave numerical evidence and source information usable.
+The >500 kB renderer warning is retained; see checkpoint for measured sizes and
+performance limits. No unnecessary renderer-library replacement was introduced.
 
-PCA coordinates are display coordinates, not physical positions or calibrated
-confidence. Counts are not elemental importance or reliability. The network
-layout is schematic. At most 24 eligible anchors are drawn; every returned
-relationship remains inspectable in the accompanying list. Selecting an anchor
-for inspection never changes the scientific model's chosen correction.
+## Scientific and development boundaries
 
-## Live versus synthetic boundary
+Conventional base intervals do not transfer to analogue-corrected points.
+Ensemble SD is variability, not calibrated uncertainty or a success probability.
+Tc remains conditional known-superconductor regression: no superconductivity
+detector, calibrated Tc interval, analogue correction/classifier or Tc ranker.
+Supported ranking windows come from the registry. Arbitrary band-gap ranges are
+exploratory and do not inherit retrospective precision. Comparisons always use
+one complete validated population; the browser does not chunk and rerank it.
+PCA is display space, not physical space or calibrated confidence. Element
+frequencies are not importance. Analogue relationships are composition-only.
 
-Explicit development URL: **http://127.0.0.1:4173/?mode=synthetic#home**, also linked
-from Personalise. This loads a separate labelled application/state. Its numbers
-and rankings are invented; it is never activated by an HTTP, artifact, model or
-validation failure. The live client rejects synthetic responses. Actual loading,
-empty, unavailable and failure states remain visible. Late successes/failures
-are invalidated after input/property/pool/range changes and navigation.
+**http://127.0.0.1:4173/crystal-preview.html** remains the independent historical
+viewer design harness with explicitly synthetic property values. It is not the
+unified scientific application. **http://127.0.0.1:4173/?mode=synthetic#home**
+explicitly activates the separate labelled synthetic development app. Neither
+is a failure fallback or a source of live numerical values.
 
-Only appearance persists in browser storage. Inputs and shortlists are transient
-session memory. CSV export is explicit and recalculates through the saved frozen
-model request in Python, preserving provenance and spreadsheet-safe text cells.
-Genuine outputs, restricted derivatives, screenshots and traces remain local and
-ignored under `results/milestone8c/local/` (historical M8B runs remain in their own
-ignored tree); do not add them to Git.
+Only appearance persists in browser storage. Scientific inputs/shortlists use
+transient session memory. Genuine query outputs, screenshots/traces and private
+derivatives remain ignored under `results/milestone8c3/local/`; historical runs
+remain in their own ignored trees. Commit no private model/reference artifacts,
+raw records, credentials or genuine output files. The attributed public CIFs
+are separate permitted display metadata, not restricted scientific records.
 
-## Local transport limits
+The API serves no repository/files. Existing host/origin/fetch-metadata checks,
+2,100,000-byte JSON limit, 2,000,000-byte CSV limit, 128-original-row HTTP pools,
+eight connection handlers, one scientific worker and socket bounds are unchanged.
+Browser abort discards results but cannot terminate Python work; real 429 busy
+responses can occur until it finishes. No fabricated progress or automatic retry
+hides failures. Model paths/hashes stay in operator configuration, never bodies.
 
-The API serves no files and accepts only loopback hosts and the two browser
-origins above. Bodies are bounded at 2,100,000 serialized JSON bytes; CSV text has
-the existing 2,000,000-byte limit. HTTP pools are at most 128 input rows, with one
-scientific POST worker; the engine's independent maximum remains 1,000 rows.
-There are bounded connection handlers and ten-second socket I/O timeouts.
-Browser abort discards stale results but does not kill model work; a busy worker
-can return 429 until it completes. No fabricated progress or fixture fallback
-is shown. Request bodies cannot select model paths or trusted hashes.
+## Verification and review
 
-No authentication, multi-user service, production performance/security
-certification, clean-clone bundle reconstruction or cross-platform guarantee is
-claimed. Safari/Firefox, physical mobile devices and comprehensive accessibility
-review remain unverified. Source/model/service rights and public naming/release
-restrictions remain unresolved. Private branch delivery is not deployment.
-
-## Verification
-
-With both local services running (export the Python environment from Terminal 1
-before running the parity command):
+Use the launcher environment or export PYTHONPATH/OpenMP as above. With the
+integrated services running:
 
 ```bash
-cd /Users/yusufsami/Pythonprojects/BandGapAtlas-m8c-live-explore
 make test
 make lint
-.venv/bin/python scripts/verify_milestone8c_exploration.py \
-  --output results/milestone8c/local/review-parity.json \
-  --private-output results/milestone8c/local/review-predictions.json \
-  --application-port 8766
 npm --prefix apps/anisometric test
-VITE_SCIENTIFIC_API_PORT=8766 npm --prefix apps/anisometric run build
+VITE_SCIENTIFIC_API_PORT=8767 npm --prefix apps/anisometric run build
 npm --prefix apps/anisometric run format:check
-ANISOMETRIC_BASE_URL=http://127.0.0.1:4173 VITE_SCIENTIFIC_API_PORT=8766 \
-  ANISOMETRIC_RESULTS_DIR="$PWD/results/milestone8c/local/browser-review" \
+ANISOMETRIC_BASE_URL=http://127.0.0.1:4173 VITE_SCIENTIFIC_API_PORT=8767 \
+  ANISOMETRIC_RESULTS_DIR="$PWD/results/milestone8c3/local/browser-review" \
   npm --prefix apps/anisometric run test:browser
-```
-
-For independently loaded Engine versus real HTTP numerical parity (no refit):
-
-```bash
-cd /Users/yusufsami/Pythonprojects/BandGapAtlas-m8c-live-explore
-export PYTHONPATH=src:secondary:inference
-export DYLD_FALLBACK_LIBRARY_PATH="$PWD/.cache/openmp/libomp/23.1.6/lib${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}"
+.venv/bin/python scripts/verify_milestone8c3_catalogue.py
+.venv/bin/python scripts/verify_milestone8c3_unified.py \
+  --application-port 8767 --output results/milestone8c3/local/exploration-review.json \
+  --private-output results/milestone8c3/local/exploration-private-review.json
 .venv/bin/python scripts/verify_milestone8b_api_parity.py \
-  --output results/milestone8b/local/api_parity.json \
-  --private-output results/milestone8b/local/parity_outputs.json \
-  --application-port 8766
+  --application-port 8767 --output results/milestone8c3/local/prediction-review.json \
+  --private-output results/milestone8b/local/m8c3-prediction-private-review.json
 ```
 
-The command verifies the running application API against a separately loaded
-frozen Engine. Omit `--application-port` to start an isolated instance of the
-same loopback transport instead. It compares full responses/numerical values
-for band-gap/Tc predictions, rankings and comparisons,
-plus byte-exact safe CSV exports. It preserves frozen experiments/receipts and
-writes genuine values only to the ignored private output. This verifies the
-tested transport agreement, not a new scientific validation study.
+Browser tests use fresh isolated headless Chrome contexts, not the user's active
+profile. Genuine screenshots remain local. No Safari/Firefox, physical-device,
+comprehensive accessibility, public-release rights, multi-user production or
+cross-platform inference certification is claimed. No protected experiment is
+rerun. Existing reconstruction-integrity tests compare scratch inputs but refit
+no models and overwrite no original receipts.
 
-Browser tests use fresh isolated headless Chrome contexts, never the researcher's
-active profile. They default to ignored `results/milestone8b/local/`. Set
-`ANISOMETRIC_RESULTS_DIR` to an absolute directory under an ignored M8B/M8C local tree to
-retain a separate run. An existing compatible Chromium executable can be selected
-with `ANISOMETRIC_BROWSER_EXECUTABLE`. Current contrast checks cover both accents,
-both themes and landing/workspace colours; historical committed receipts are not
-overwritten. The build includes only code, fonts, explicit development fixtures,
-verified aggregates and permitted manuscript PDFs, never private model artifacts
-or genuine query outputs.
-
-See the [M8C.2 checkpoint and verification records](../../research/MILESTONE_8C_LIVE_EXPLORE_CHECKPOINT.md),
-[current milestone instructions](../../research/MILESTONE_8C_LIVE_EXPLORE_INSTRUCTIONS.md),
-[historical M8B checkpoint](../../research/MILESTONE_8B_CHECKPOINT.md),
-[design system](DESIGN_SYSTEM.md) and [Replit interface boundary](REPLIT_INTERFACE.md).
-Stop for researcher review. Do not merge main, close PR #1, merge Replit’s viewer
-branch, deploy publicly or begin M8D.
-
-
-## Reviewed crystal-viewer workstream
-
-The independent viewer delivery at `34a43a04cf11c9a85b1756027e69c0c76f3447cb`
-is retained on this isolated integration branch. Its separate, explicitly
-synthetic design harness remains at `/crystal-preview.html`; it is not live
-inference. See [viewer handoff](CRYSTAL_VIEWER_HANDOFF.md) and the preserved
-[M8C.1 checkpoint](../../research/MILESTONE_8C_1_VIEWER_CHECKPOINT.md).
-The researcher now authorises M8C.3 integration; current instructions and the
-unified checkpoint will document that delivery. Historical workstream stop
-boundaries do not cancel this explicit authorisation.
+See the [unified checkpoint](../../research/MILESTONE_8C3_UNIFIED_CHECKPOINT.md),
+[current instructions](../../research/MILESTONE_8C3_UNIFIED_INSTRUCTIONS.md),
+[Replit interface](REPLIT_INTERFACE.md), [viewer handoff](CRYSTAL_VIEWER_HANDOFF.md),
+[structure sources](public/structures/README.md) and
+[release readiness](../../research/RELEASE_READINESS.md).
+Stop for researcher review: no main merge, PR closure, deployment or M8D.

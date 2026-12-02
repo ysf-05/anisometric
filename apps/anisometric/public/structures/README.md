@@ -59,3 +59,16 @@ Run these commands from `apps/anisometric`. Only this explicitly selected small
 catalogue is bundled. No general retrieval service, runtime COD request or
 automatic formula-to-structure assignment is implemented. Brookite is deferred;
 no unverified alternative is substituted.
+
+## M8C.3 curated live association
+
+The reviewed five-record catalogue is now used by the unified live application.
+`src/integration/curatedStructures.json` explicitly associates both scientific
+properties' Python canonical identities with only these record IDs, pinning the
+catalogue, canonicalisation-source and trusted serving hashes. Run
+`PYTHONPATH=src:secondary:inference .venv/bin/python scripts/verify_milestone8c3_catalogue.py`
+from the repository root to verify it. JavaScript performs exact ID lookup only.
+This addition does not change the retained CIFs/conversion/catalogue bytes,
+create a general resolver, link a record to a training measurement or turn
+structure selection into scientific inference. All source qualifications above,
+especially the 300 °C anatase condition, remain visible in live use.
