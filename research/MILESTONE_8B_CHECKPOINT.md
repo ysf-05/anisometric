@@ -1,5 +1,10 @@
 # Milestone 8B — local scientific integration
 
+**Completion confirmed, 2 December 2026:** M8B is complete within its local
+scientific-integration scope. The completion verification/private delivery section
+at the end supersedes the earlier local-only delivery status below. M8C and the
+crystal viewer remain unstarted.
+
 2 December 2026. The researcher's explicit M8B instruction supersedes the M8A
 stop boundary for local implementation only. No merge, PR closure, deployment,
 public release or subsequent milestone is authorised.
@@ -210,3 +215,101 @@ A	tests/test_local_http.py
 Final audit-only additions: `results/milestone8b/integration_integrity.json`,
 `results/milestone8b/validation.json`, `results/milestone8b/visual_review.json`,
 and this checkpoint update.
+
+## Completion verification and authorised private delivery
+
+The researcher requested a fresh completion audit, numerical API/Engine parity,
+current launch/milestone instructions, and a validated private branch push.
+M8B is complete within that local scope. The broader application still has the
+explicit limitations below; no subsequent milestone follows automatically.
+
+The Replit design at 495549d1d4b186a341f07a5bb6babcbd90778264 was reviewed in
+the prior consolidation and remains an ancestor of this branch. Its approved
+identity, accents/themes, wireframes, search and navigation remain. The design
+consolidation is 21f501094f05e49143cf63d2c722a4dcff84730a; the complete live
+application implementation is a3e03dd381c938e4424e3b7d5cf7c70fc253df86.
+Current verification tooling, isolated test receipts and operational instructions
+are committed at 2b826064a21aa1d35232de4802c342f784cc79c6.
+
+| Workflow | Completion status |
+| --- | --- |
+| Investigate / single band gap and conditional Tc | Functional through unchanged ScientificService; real warnings/errors and provenance |
+| Discover / complete batch and CSV | Functional with row/user identities, canonical duplicates and mixed-formula errors |
+| Candidate detail / shortlist | Functional with returned identities and original batch row/user ID |
+| Band-gap ranges, budgets, comparisons | Functional within registry-supported capabilities; all compared rankings use one complete validated population |
+| Batch, ranking and per-property shortlist CSV | Functional, explicitly requested and exported safely by Python |
+| Research | Functional, separately source-bound aggregate evidence including negative findings |
+| Explore | Partial: live composition context only; richer live periodic/PCA/network interactions remain incomplete |
+| Crystal viewer | Not implemented; display-only contract/default unavailable state only |
+
+Unsupported Tc detection/interval/analogue/classifier/ranking outputs and
+unsupported classifier windows remain explicitly unavailable scientific
+capabilities. They are not replaced with fabricated values. Live mode never
+activates synthetic fixtures on failure; synthetic mode requires explicit
+?mode=synthetic activation and a separate labelled application. The live client's
+synthetic-response rejection and unavailable-registry browser tests passed again.
+
+Fresh checks on the verification source above:
+
+- make test: **151 passed** (137 pre-existing scientific tests plus 14 API tests),
+  zero failures/errors/skips, 25 upstream warnings; **70.04 s** console time.
+- Frontend unit tests: **17 passed**, zero failures/skips.
+- End-to-end Chrome browser tests: **23 passed**, zero retries, skips or flaky
+  successes. Real prediction/CSV/comparison/export, stale responses, failure
+  states, identities, conditional Tc, responsive views and design/motion are covered.
+- Production build/TypeScript, formatting, full Python lint and diff checks pass.
+- The running application API at port 8765 was compared with a **separately
+  instantiated frozen Engine**: **7 cases, 828 numeric values, maximum absolute
+  difference 0**. Full prediction/ranking/comparison responses match exactly;
+  prediction and ranking CSV exports match byte-for-byte. An independently
+  started isolated instance of the same transport also passed all seven cases.
+  This is bounded transport agreement, not a new scientific validation study
+  or regeneration of frozen experimental parity receipts.
+- Rendered contrast: **112 checks**, minimum **4.636:1**, both accents/themes and
+  landing/workspace surfaces. New run outputs are isolated; historical committed
+  contrast and other receipts were not overwritten.
+- Integrity: **514 frozen baseline paths**, **13 protected app paths** and **33
+  serving files** unchanged. The two remaining original baseline documents,
+  AGENTS.md and the root README, have explicitly authorised operational updates
+  bound by exact old/new SHA-256 values. Scientific safeguards and the README's
+  existing scientific result sections are byte-identical. No scientific source,
+  engine, schema, experiment, model, raw data, fixture or verified evidence changed;
+  no model fitting, artifact reconstruction or frozen scientific experiment ran.
+- Frontend/font requests returned 200; private bundle/query files and Git metadata
+  filesystem requests returned 403. Active listeners remain loopback-only:
+  frontend 5173 and API 8765.
+
+Exact commands and current status are in apps/anisometric/README.md. Historical
+M8A-only application instructions are preserved in README_M8A_ARCHIVE.md.
+AGENTS.md, the root README and research/MILESTONE_8B_INSTRUCTIONS.md now identify
+M8B completion and prohibit automatic M8C/viewer progression. The scientific
+transport/live state remains Codex-owned per apps/anisometric/REPLIT_INTERFACE.md.
+
+Complete local launch requires the existing private bundle, trusted manifest
+digest, pinned Python 3.11 runtime/OpenMP, Node 24.x and both API/frontend processes.
+The application README provides exact two-terminal commands and optional built
+preview commands. Active frontend: http://127.0.0.1:5173/; API base:
+http://127.0.0.1:8765 (client requests only; registry /v1/properties).
+Optional built preview: http://127.0.0.1:4173/, when deliberately started with
+the same API. A bare clone lacks restricted artifacts; startup never rebuilds
+them automatically.
+
+Limitations remain: 128 HTTP input rows, one scientific POST worker, bounded
+JSON/CSV sizes and socket I/O, no forced cancellation of running model work,
+session-only candidate/shortlist state, no production/multi-user/authentication
+certification, and no independent cross-platform, Safari/Firefox, physical
+mobile or exhaustive accessibility certification. Richer live Explore and the
+viewer remain out of scope. Source/model/service rights, public naming and all
+release restrictions remain unresolved. Private branch delivery is not deployment.
+
+Private origin visibility and PR #1/main state were checked. This final audit
+commit adds the completion section and aggregate receipts only. The explicitly
+authorised push targets **codex/m8b-local-integration**, keeping main and PR #1
+unchanged. Its exact final SHA and verified remote push status are reported in
+the delivery message; no self-referential commit hash is invented here. Genuine
+values, private records/artifacts, screenshots/traces, credentials and raw test
+reports remain excluded from the outgoing branch. Stop after M8B.
+
+Completion evidence: results/milestone8b/completion-20261202T092425Z/ (integrity,
+application/isolated API parity, contrast and aggregate verification). Source
+and output hashes bind the actual run; genuine material values remain local.
