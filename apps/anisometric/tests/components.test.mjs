@@ -74,7 +74,9 @@ test("scientific components render explicit compatibility, qualifications and ac
     assert.match(research, /verified aggregate research results/);
     assert.match(research, /primary full-population endpoint/);
     assert.match(research, /not a new-pool precision guarantee/);
-    const { default: App } = await server.ssrLoadModule("/src/App.tsx");
+    const { default: App } = await server.ssrLoadModule(
+      "/src/SyntheticApp.tsx",
+    );
     const originals = {
       location: globalThis.location,
       localStorage: globalThis.localStorage,

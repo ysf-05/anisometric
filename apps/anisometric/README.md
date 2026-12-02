@@ -1,3 +1,50 @@
+# Anisometric — local scientific integration (M8B)
+
+Default mode uses the frozen Python `ScientificService` on loopback. Local code
+and validated checkpoints only; no deployment, publication or main merge.
+The approved wordmark, accents, themes, wireframes, central search and navigation
+are retained. Research evidence remains separately source-bound.
+
+Start the existing trusted bundle from the repository root (never rebuild it
+automatically). Install only the optional transport validation dependencies:
+
+```bash
+uv pip install --python .venv/bin/python -r inference/local_scientific_api/requirements.lock
+PYTHONPATH=src:secondary:inference \
+DYLD_FALLBACK_LIBRARY_PATH="$PWD/.cache/openmp/libomp/23.1.6/lib" \
+.venv/bin/python -m local_scientific_api \
+  --bundle artifacts/local/m7-reference-v1 \
+  --trusted-manifest-sha256 4555d86e8366a14b826956133f400b90da9452f5057ecc9bb9e01b356cc40f25
+```
+
+The digest comes from the independently committed M7 receipt. Never derive a
+replacement digest from an untrusted manifest. The API binds only
+`127.0.0.1:8765`, serves no files, accepts browser origins only at
+`http://127.0.0.1:5173` and `http://127.0.0.1:4173`, and limits one scientific
+worker, 128 complete input rows and bounded request bodies. Missing artifacts
+or incompatible runtime leave it explicitly unavailable. No automatic export,
+reconstruction or refit is attempted.
+
+In a separate terminal use Node 24.12+ within 24.x:
+
+```bash
+cd apps/anisometric
+npm ci
+npm run dev
+```
+
+Open **http://127.0.0.1:5173/**. Investigate requests one formula; Discover
+accepts formulas or CSV (`formula` and optional `user_id`). All genuine query
+outputs, browser traces and restricted derivatives stay under ignored
+`results/milestone8b/local/`. Shortlist exports are explicit local downloads.
+No candidate lists are persisted to browser storage. Appearance alone persists.
+
+Synthetic mode requires **http://127.0.0.1:5173/?mode=synthetic#home**, also linked
+from Personalise. It has a separate labelled application/state and is never a
+fallback. Existing M8A descriptions below are a historical design record.
+
+## Historical M8A setup and design record
+
 # Anisometric — local M8A design prototype
 
 One editable React application, built on the completed BandGapAtlas scientific framework. This milestone is a design preview. **All per-material values, PCA coordinates, residual examples and candidate rankings are explicitly invented fixtures.** Research pages use separately source-bound, saved aggregate evidence. No Python inference transport, production API, hosted service, external candidate database or new scientific calculation is implemented.

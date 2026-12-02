@@ -1,0 +1,188 @@
+"""Bounded local HTTP transport. No static files, fitting, uploads or record logs."""
+
+import json
+import socket
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from bandgap_engine.io import export_csv, export_rankings_csv, read_candidates_csv
+from bandgap_engine.schemas import RequestError
+from jsonschema import Draft202012Validator
+
+SCHEMA = json.loads((Path(__file__).resolve().parents[1] / 'schemas/v1.0.0.json').read_text())
+ORIGINS = frozenset({'http://127.0.0.1:5173', 'http://127.0.0.1:4173'})
+MAX_BYTES = 2_100_000
+MAX_ROWS = 128  # One complete bounded pool; never chunk rankings/comparisons.
+METHODS = {
+    '/v1/predictions': ('predict', 'PredictionRequest', 'PredictionResponse'),
+    '/v1/rankings': ('rank', 'RankingRequest', 'RankingResponse'),
+    '/v1/comparisons': ('compare', 'ComparisonRequest', 'ComparisonResponse'),
+}
+
+
+def validate(value, definition):
+    schema = {'$defs': SCHEMA['$defs'], '$ref': '#/$defs/' + definition}
+    if not Draft202012Validator(schema).is_valid(value):
+        raise RequestError('request_schema', 'Request does not match the v1.0.0 contract.')
+
+
+class Application:
+    def __init__(self, service=None):
+        self.service = service
+        self.worker = threading.Lock()
+
+    def dispatch(self, method, path, body=None):
+        if self.service is None:
+            raise RequestError('service_unavailable', 'Verified scientific artifacts/runtime are unavailable; ask the local operator to inspect startup diagnostics.')
+        if method == 'GET' and path == '/v1/properties':
+            return self.service.registry(), 'application/json'
+        if method != 'POST':
+            raise RequestError('not_found', 'Unknown local API route.')
+        if path == '/v1/candidates':
+            if not isinstance(body, dict) or set(body) != {'csv'}:
+                raise RequestError('request_schema', 'CSV parsing requires exactly the csv text field.')
+            candidates = read_candidates_csv(body['csv'])
+            if len(candidates) > MAX_ROWS:
+                raise RequestError('workload_limit', 'Local HTTP accepts at most 128 rows in a complete pool.')
+            return {'schema_version': '1.0.0', 'candidates': candidates}, 'application/json'
+        exporting = path.startswith('/v1/exports/')
+        route = '/v1/' + path.rsplit('/', 1)[-1] if exporting else path
+        if route not in METHODS or (exporting and route == '/v1/comparisons'):
+            raise RequestError('not_found', 'Unknown local API route.')
+        operation, definition, response_definition = METHODS[route]
+        validate(body, definition)
+        if len(body['candidates']) > MAX_ROWS:
+            raise RequestError('workload_limit', 'Local HTTP accepts at most 128 rows in a complete pool.')
+        response = getattr(self.service, operation)(body)
+        # Response drift/failure is a service failure, never data to fabricate.
+        schema = {'$defs': SCHEMA['$defs'], '$ref': '#/$defs/' + response_definition}
+        if not Draft202012Validator(schema).is_valid(response) or response['mode'] != 'live':
+            raise RequestError('service_failure', 'Scientific service returned an incompatible response.')
+        if exporting:
+            return export_csv(response) if operation == 'predict' else export_rankings_csv(response), 'text/csv'
+        return response, 'application/json'
+
+
+STATUS = {'not_found': 404, 'origin_rejected': 403, 'host_rejected': 403, 'request_schema': 422,
+          'body_limit': 413, 'workload_limit': 413, 'service_unavailable': 503, 'service_failure': 503,
+          'busy': 429, 'content_type': 415, 'invalid_json': 400, 'request_timeout': 408}
+
+
+class LocalServer(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 4
+    allow_reuse_address = False
+
+    def __init__(self, port, app):
+        self.app = app
+        self.connections = threading.BoundedSemaphore(8)
+        super().__init__(('127.0.0.1', port), Handler)
+
+    def process_request(self, request, client_address):
+        if not self.connections.acquire(blocking=False):
+            request.close()
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self.connections.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.connections.release()
+
+    def handle_error(self, request, client_address):
+        # Do not log a traceback that could contain records/paths.
+        pass
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = 'LocalScientificHTTP/1.0'
+    sys_version = ''
+
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(10)
+
+    def log_message(self, *args):
+        pass  # No URLs, formulas, IDs, bodies or query outputs in logs.
+
+    def send_error(self, code, message=None, explain=None):
+        self.respond(code, RequestError('http_request', 'Unsupported HTTP request.').as_dict())
+
+    def respond(self, status, value, media='application/json'):
+        data = (json.dumps(value, allow_nan=False) if media == 'application/json' else value).encode()
+        self.send_response(status)
+        self.send_header('Content-Type', media + '; charset=utf-8')
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Connection', 'close')
+        self.send_header('Vary', 'Origin')
+        if self.headers.get('Origin') in ORIGINS:
+            self.send_header('Access-Control-Allow-Origin', self.headers['Origin'])
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        if media == 'text/csv':
+            self.send_header('Content-Disposition', 'attachment; filename="anisometric_local_scientific.csv"')
+        self.end_headers()
+        self.close_connection = True
+        self.wfile.write(data)
+
+    def handle_request(self):
+        acquired = False
+        try:
+            host = f'127.0.0.1:{self.server.server_port}'
+            if self.headers.get_all('Host') != [host]:
+                raise RequestError('host_rejected', 'Only the configured loopback host is accepted.')
+            origin = self.headers.get('Origin')
+            if self.headers.get_all('Origin') and (len(self.headers.get_all('Origin')) != 1 or origin not in ORIGINS):
+                raise RequestError('origin_rejected', 'Browser origin is not permitted.')
+            # Requests without Origin are CLI/operator calls. Reject browser
+            # no-cors navigations and cross-site fetches even without Origin.
+            if self.headers.get('Sec-Fetch-Site') in {'cross-site', 'none'}:
+                raise RequestError('origin_rejected', 'Browser navigation is not a scientific API request.')
+            if self.command == 'OPTIONS':
+                self.respond(200, {'schema_version': '1.0.0'})
+                return
+            if self.path not in {*METHODS, '/v1/properties', '/v1/candidates', '/v1/exports/predictions', '/v1/exports/rankings'}:
+                raise RequestError('not_found', 'Unknown local API route.')
+            body = None
+            if self.command == 'POST':
+                if self.headers.get('Content-Type', '').split(';')[0].strip() != 'application/json':
+                    raise RequestError('content_type', 'Use application/json.')
+                lengths = self.headers.get_all('Content-Length', [])
+                if self.headers.get('Transfer-Encoding') or len(lengths) != 1 or not lengths[0].isdigit():
+                    raise RequestError('invalid_json', 'A single bounded Content-Length is required.')
+                size = int(lengths[0])
+                if not 0 < size <= MAX_BYTES:
+                    raise RequestError('body_limit', 'Request exceeds the local byte limit.')
+                raw = self.rfile.read(size)
+                if len(raw) != size:
+                    raise RequestError('invalid_json', 'Incomplete request body.')
+                try:
+                    body = json.loads(raw, parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
+                except (ValueError, UnicodeDecodeError, RecursionError) as exc:
+                    raise RequestError('invalid_json', 'Malformed JSON; use finite values and bounded nesting.') from exc
+            acquired = self.server.app.worker.acquire(blocking=False)
+            if not acquired:
+                raise RequestError('busy', 'Scientific worker is busy. Retry after the current request completes.')
+            value, media = self.server.app.dispatch(self.command, self.path, body)
+            self.respond(200, value, media)
+        except RequestError as exc:
+            self.respond(STATUS.get(exc.code, 422), exc.as_dict())
+        except (TimeoutError, socket.timeout):
+            self.respond(408, RequestError('request_timeout', 'Local request timed out.').as_dict())
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception:
+            self.respond(503, RequestError('service_failure', 'Scientific service failed; inspect the local operator diagnostics.').as_dict())
+        finally:
+            if acquired:
+                self.server.app.worker.release()
+
+    do_GET = do_POST = do_OPTIONS = handle_request

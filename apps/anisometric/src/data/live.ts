@@ -1,0 +1,186 @@
+import type {
+  Candidate,
+  ComparisonRequest,
+  ComparisonResponse,
+  PredictionRequest,
+  RankingRequest,
+  RegistryEntry,
+  RegistryResponse,
+} from "../../../../inference/schemas/v1.0.0";
+import type { PredictionResponse, PredictionRow } from "./adapter.ts";
+export type {
+  Candidate,
+  RegistryEntry,
+  RegistryResponse,
+  ComparisonResponse,
+  PredictionResponse,
+  PredictionRow,
+};
+
+export class ApiError extends Error {
+  constructor(
+    public code: string,
+    message: string,
+    public status = 0,
+  ) {
+    super(message);
+  }
+}
+const endpoint = "http://127.0.0.1:8765";
+async function call<T>(
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+  csv = false,
+): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(endpoint + path, {
+      method: body === undefined ? "GET" : "POST",
+      headers: body === undefined ? {} : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
+      cache: "no-store",
+      credentials: "omit",
+    });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new ApiError(
+      "transport_unavailable",
+      "Local scientific service is unreachable. Start the verified local transport, then retry.",
+    );
+  }
+  if (!response.ok) {
+    const failure = await response.json().catch(() => null);
+    throw new ApiError(
+      failure?.error?.code ?? "http_failure",
+      failure?.error?.message ?? "Local scientific request failed.",
+      response.status,
+    );
+  }
+  if (csv) return (await response.text()) as T;
+  const result = await response.json();
+  if (
+    result.schema_version !== "1.0.0" ||
+    ("mode" in result && result.mode !== "live")
+  )
+    throw new ApiError(
+      "incompatible_response",
+      "Expected a v1.0.0 live scientific response.",
+    );
+  return result as T;
+}
+export const live = {
+  registry: (signal?: AbortSignal) =>
+    call<RegistryResponse>("/v1/properties", undefined, signal),
+  async predict(body: PredictionRequest, signal?: AbortSignal) {
+    const response = await call<PredictionResponse>(
+      "/v1/predictions",
+      body,
+      signal,
+    );
+    if (
+      response.property_id !== body.property_id ||
+      (body.model_version && response.model_version !== body.model_version)
+    )
+      throw new ApiError(
+        "incompatible_response",
+        "Property/model response does not match the submitted request.",
+      );
+    return response;
+  },
+  compare: (body: ComparisonRequest, signal?: AbortSignal) =>
+    call<ComparisonResponse>("/v1/comparisons", body, signal),
+  parseCsv: async (csv: string, signal?: AbortSignal) =>
+    (await call<{ candidates: Candidate[] }>("/v1/candidates", { csv }, signal))
+      .candidates,
+  exportPredictions: (body: PredictionRequest, signal?: AbortSignal) =>
+    call<string>("/v1/exports/predictions", body, signal, true),
+  exportRankings: (body: RankingRequest, signal?: AbortSignal) =>
+    call<string>("/v1/exports/rankings", body, signal, true),
+};
+
+/** Generation + abort guard. Aborting a browser request does not cancel Python work. */
+export class RequestGate {
+  private generation = 0;
+  private controller?: AbortController;
+  invalidate() {
+    this.generation++;
+    this.controller?.abort();
+  }
+  async run<T>(
+    task: (signal: AbortSignal) => Promise<T>,
+    commit: (value: T) => void,
+    fail: (error: unknown) => void,
+  ) {
+    this.invalidate();
+    const generation = this.generation;
+    const controller = (this.controller = new AbortController());
+    try {
+      const value = await task(controller.signal);
+      if (generation === this.generation && !controller.signal.aborted)
+        commit(value);
+    } catch (error) {
+      if (generation === this.generation && !controller.signal.aborted)
+        fail(error);
+    }
+  }
+}
+export function failureText(error: unknown) {
+  return error instanceof ApiError
+    ? `${error.code}: ${error.message}`
+    : "service_failure: Local scientific request failed.";
+}
+export function outputs(
+  entry: RegistryEntry,
+): PredictionRequest["requested_outputs"] {
+  return (
+    [
+      "base",
+      "ensemble",
+      "error_scale",
+      "analogue",
+      "intervals",
+      "support",
+      "projection",
+      "network",
+    ] as const
+  ).filter((output) => entry.capabilities.includes(output));
+}
+export function downloadCsv(content: string, name: string) {
+  const url = URL.createObjectURL(
+    new Blob([content], { type: "text/csv;charset=utf-8" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+export type SavedMaterial = {
+  row: PredictionRow;
+  response: PredictionResponse;
+};
+export const materialKey = (response: PredictionResponse, row: PredictionRow) =>
+  `${response.property_id}:${response.model_version}:${row.canonical_id}`;
+export function supportedStrategies(
+  entry: RegistryEntry,
+  range: [number, number],
+) {
+  if (!entry.capabilities.includes("ranking")) return [];
+  const exact = Object.values(entry.windows).some(
+    (window) =>
+      Array.isArray(window) && window[0] === range[0] && window[1] === range[1],
+  );
+  return [
+    "point",
+    "ensemble_penalty",
+    "random",
+    ...(exact && entry.capabilities.includes("analogue")
+      ? ["strict_corrected", "pure_strict"]
+      : []),
+    ...(exact && entry.capabilities.includes("classifiers")
+      ? ["classifier"]
+      : []),
+  ] as NonNullable<ComparisonRequest["strategies"]>;
+}

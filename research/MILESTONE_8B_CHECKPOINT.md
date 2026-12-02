@@ -31,3 +31,28 @@ evidence are identical to baseline. All 33 serving-file hashes match the
 independently committed M7 receipt. The pinned runtime loads the genuine registry
 without reconstruction or fitting. Restricted query outputs stay in ignored
 `results/milestone8b/local/`.
+
+## Increment 1 — genuine prediction boundary
+
+Design consolidation revision: `21f5010`. Added a separate
+`inference/local_scientific_api` package; no existing scientific-engine file is
+changed. Default browser mode is live. Explicit `?mode=synthetic` activates the
+preserved development application; transport failures never do so. Research
+reads the unchanged aggregate evidence directly, separately from fixture data.
+
+Single and complete batch prediction now use the verified registry/model and
+service responses, preserving user IDs, canonical duplicate mappings, individual
+formula errors, warnings, unavailable outputs and provenance. CSV parsing and
+spreadsheet-safe exports execute in Python. Selection and shortlists use
+service-returned property/model/canonical identities, with no fixture lookup.
+Loading, unavailable and failure states are visible. Edited input discards old
+outputs; generation/abort guards reject late responses. Client abort does not
+cancel an in-flight Python calculation.
+
+Actual increment checks: 12 HTTP tests passed (exact direct-service agreement,
+CSV/error/identity handling, capability limits, safe exports, missing-service and
+failure redaction, host/origin/static isolation, body/workload limits and busy
+worker); 13 frontend tests passed; 3 genuine-browser workflows passed; TypeScript
+and production build passed. Browser workflows exercise genuine single/batch,
+conditional Tc, malformed and mixed CSV, duplicates/user IDs, live selection,
+shortlist export and an unavailable registry. No scientific experiment was rerun.

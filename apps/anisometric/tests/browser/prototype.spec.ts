@@ -29,7 +29,7 @@ test("light/dark landing and accent studies remain one application", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
+  await page.goto("/?mode=synthetic");
   await capture(page, "landing-dark");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "anisometric.",
@@ -71,7 +71,7 @@ test("formula lookup, unsupported inputs, keyboard submission and interval disti
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
+  await page.goto("/?mode=synthetic");
   await expect(
     page.getByRole("option", { name: "Electronic band gap (eV)", exact: true }),
   ).toHaveCount(1);
@@ -110,7 +110,7 @@ test("formula lookup, unsupported inputs, keyboard submission and interval disti
 test("Tc stays conditional and never inherits band-gap intervals", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mode=synthetic");
   await page
     .locator("#landing-property")
     .selectOption("critical_temperature_K");
@@ -134,7 +134,7 @@ test("discovery coordinates points, candidates, filters, saved budgets and unsup
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/#discover");
+  await page.goto("/?mode=synthetic#discover");
   await page
     .getByRole("button", { name: "Inspect candidate GaAs", exact: true })
     .click();
@@ -203,7 +203,7 @@ test("discovery coordinates points, candidates, filters, saved budgets and unsup
 test("periodic selection, substitution detail, chemical-space zoom and research evidence", async ({
   page,
 }) => {
-  await page.goto("/#explore");
+  await page.goto("/?mode=synthetic#explore");
   await page
     .getByRole("button", { name: "Periodic table", exact: true })
     .click();
@@ -274,7 +274,7 @@ test("small viewports, keyboard focus, no document overflow and reduced motion",
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?mode=synthetic");
   await capture(page, "landing-mobile");
   await page.mouse.move(300, 300);
   expect(
@@ -325,7 +325,7 @@ test("small viewports, keyboard focus, no document overflow and reduced motion",
 test("search-first landing has clear spacing, fixed serif and motion preferences without implying data", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mode=synthetic");
   await expect(page.locator(".backdrop-caption")).toHaveCount(0);
   await expect(page.locator(".app-footer")).toHaveCount(0);
   await expect(
@@ -405,7 +405,7 @@ test("search-first landing has clear spacing, fixed serif and motion preferences
 test("hover keeps forms moving and direct rotation gently moves the connected form", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mode=synthetic");
   const left = page.getByRole("button", { name: "Rotate left abstract form" });
   const right = page.getByRole("button", {
     name: "Rotate right abstract form",
@@ -472,7 +472,7 @@ test("touch rotates linked mobile forms without intercepting search", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/?mode=synthetic");
   await page
     .getByRole("button", { name: "Pause background animation" })
     .click();
@@ -508,7 +508,7 @@ test("touch rotates linked mobile forms without intercepting search", async ({
 test("serif identity stays fixed with blue and purple accents and unchanged scientific views", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mode=synthetic");
   await page.getByRole("button", { name: "Personalise", exact: true }).click();
   await expect(
     page.getByRole("button", {
@@ -571,7 +571,7 @@ test("serif identity stays fixed with blue and purple accents and unchanged scie
 test("themed currents flow through the title and connected forms and respect motion preferences", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mode=synthetic");
   const title = page.locator("main h1");
   const current = page.locator(".form-current").first();
   const connection = page.locator(".connection-current").first();
@@ -639,7 +639,7 @@ test("themed currents flow through the title and connected forms and respect mot
 test("keyboard navigation resets transient search focus and retains deliberate motion choices", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mode=synthetic");
   const input = page.getByRole("textbox", { name: "Chemical formula" });
   for (const paused of [false, true]) {
     if (paused)
