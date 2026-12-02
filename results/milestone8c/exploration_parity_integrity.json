@@ -1,0 +1,133 @@
+{
+  "all_genuine_results_saved_ignored_only": true,
+  "application_port": 8766,
+  "authorised_operational_instruction_hashes": {
+    "AGENTS.md": {
+      "baseline": "acbcee69015fc6db1bef23592ad9c8fb5981c60ea243aa788f549d116469d334",
+      "current_operational_update": "2d399c00de97fc6ce78f1a38c5c138dc9681a1e67af388ad559e09ed58886bd5",
+      "scientific_section": "4b4eb58d354ac4af90f1174a327fcb925ebbaf72ffc3dd3b7c914f5f531515c2"
+    },
+    "README.md": {
+      "baseline": "c0f62683dd2f021cda7816f4c8de01c4cb793fbafd353773a2870863c0588ac2",
+      "current_operational_update": "01ef1659ae56aa382c030478ab87824e4d6f8dc0a32bc803cca30379026953f6",
+      "scientific_section": "d0e4e28402d9de9ed8d99fbbe71d0015589a7898a41d51b46f121427611ae018"
+    }
+  },
+  "baseline": "6d4b25be9cd95be0bb743a1cd94ace679dc81c97",
+  "branch": "codex/m8c-live-explore",
+  "checks": [
+    {
+      "case": "experimental_bandgap_eV/projections",
+      "max_absolute_difference": 0.0,
+      "numeric_values_compared": 8,
+      "privacy_redaction_only": false,
+      "private_anchor_measurements_transported": false,
+      "response_equal_after_declared_redaction": true
+    },
+    {
+      "case": "experimental_bandgap_eV/analogue-networks",
+      "max_absolute_difference": 0.0,
+      "numeric_values_compared": 58,
+      "privacy_redaction_only": true,
+      "private_anchor_measurements_transported": false,
+      "response_equal_after_declared_redaction": true
+    },
+    {
+      "case": "experimental_bandgap_eV/periodic-summary",
+      "max_absolute_difference": 0.0,
+      "numeric_values_compared": 713,
+      "privacy_redaction_only": false,
+      "private_anchor_measurements_transported": false,
+      "response_equal_after_declared_redaction": true
+    },
+    {
+      "case": "critical_temperature_K/projections",
+      "max_absolute_difference": 0.0,
+      "numeric_values_compared": 8,
+      "privacy_redaction_only": false,
+      "private_anchor_measurements_transported": false,
+      "response_equal_after_declared_redaction": true
+    },
+    {
+      "case": "critical_temperature_K/analogue-networks",
+      "max_absolute_difference": 0.0,
+      "numeric_values_compared": 27,
+      "privacy_redaction_only": true,
+      "private_anchor_measurements_transported": false,
+      "response_equal_after_declared_redaction": true
+    },
+    {
+      "case": "critical_temperature_K/periodic-summary",
+      "max_absolute_difference": 0.0,
+      "numeric_values_compared": 713,
+      "privacy_redaction_only": false,
+      "private_anchor_measurements_transported": false,
+      "response_equal_after_declared_redaction": true
+    }
+  ],
+  "code_revision": "41ea0da5497314918a123a33f14d653b384d4917",
+  "passed": true,
+  "platform": "macOS-26.5-arm64-arm-64bit",
+  "private_outputs_sha256": "0cf8624db89291183b5283e7e14b01badf5e67902db97decd873407319a8ad96",
+  "protected_baseline_paths_unchanged": 574,
+  "protected_inventory_sha256": "595c76b549437b8ccd620034e1e943f753c898731932ab28a875e38e63a30426",
+  "python": "3.11.17",
+  "scientific_runtime": {
+    "matminer": "0.9.3",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "pymatgen": "2026.10.24",
+    "pymatgen-core": "2026.10.31",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.2.0"
+  },
+  "scientific_service_engine_schema_structure_contract_shared_styles_and_branding_unchanged": true,
+  "scope": "Bounded inference/transport agreement; network pure-copy value and exposure-policy fields alone are redacted. No refit, bundle reconstruction or protected experiment.",
+  "serving_files_unchanged": 33,
+  "tested_source_sha256": {
+    "apps/anisometric/playwright.config.ts": "c6f1dcdf3888f723b63e686586c9f45e1ad6618bd65457ab3ec23852012d8a3e",
+    "apps/anisometric/src/App.tsx": "88cf85576f70a41d6c4a4a9f8366ef757a642c7416b2699aeda5d7262de34a7d",
+    "apps/anisometric/src/LiveApp.tsx": "9ee562429adcb623ac3458e6c90ac931ad02b427b3e8de82c11ce963f79c7cec",
+    "apps/anisometric/src/SyntheticApp.tsx": "088090c5a01c51af5b999597f97262aeb74916f12ee59a710fcfb640feb2045d",
+    "apps/anisometric/src/brand.ts": "6fc177b8d44855f9dd48ea7ec66b8b3579540bcc6006d777a3be8462b4516f65",
+    "apps/anisometric/src/components/Analysis.tsx": "22f80a234b916cc647a9e85d5d6cc7d9694ed7d8e39950f477a52e3336e7206c",
+    "apps/anisometric/src/components/Backdrop.tsx": "7a20286200e06f38aee2c6d4a121332a01a451094da080a1f21323be284b072e",
+    "apps/anisometric/src/components/Discovery.tsx": "cbb718e63a8c3554801b07247e4a24d3d57f1d27dc920715d5f48fb6603e430a",
+    "apps/anisometric/src/components/LiveAnalysis.tsx": "b869379e64b4a0846d9ab4107538a3469aafaa670126186dd84e3366061328cb",
+    "apps/anisometric/src/components/LiveDiscovery.tsx": "25f89bd57e61726d91365e797c7598fcc1f53ab923f58d69e7851e4792cabcbe",
+    "apps/anisometric/src/components/LiveExplore.tsx": "5a5dbe037bedf32441ce926347a23a4cc6a928ad7a1d4cc2ff409eec5389b993",
+    "apps/anisometric/src/components/Research.tsx": "825af483dcaeb1ca56bfb562d4fdbace43e337dc53cc712cdf01be71347889da",
+    "apps/anisometric/src/components/Visuals.tsx": "932e87b516e9bf7d36a267c1994b8da7dd08f81de036a6e8be05ee82fddbddd2",
+    "apps/anisometric/src/components/exploration/NetworkView.tsx": "8bbee93c7360925d106e7ab93b9192ac9ec957c597de704a8a3383d7835ae8c6",
+    "apps/anisometric/src/components/exploration/PeriodicView.tsx": "508e77439de5e4a69125d111fdfb53b62f770b75a502bcb6b2f5d2d96f85c5ce",
+    "apps/anisometric/src/components/exploration/ProjectionView.tsx": "6a96a01d1476db40d23585dad392c7b87d4df8ac2e5c47fea90c912ef8556acb",
+    "apps/anisometric/src/components/exploration/exploration.css": "e74a535d5a1fde1b0b184793f9feec6cf2b0ea3397b424a53b3621de9167727b",
+    "apps/anisometric/src/components/ui.tsx": "821da0b59f867402e1196fc90c027c0919816175e3da499f1c6491f446f5ace6",
+    "apps/anisometric/src/data/adapter.ts": "e0bd82f6441e1e161998c05d93422015c45c8706d091252007a97d2b96e7fa7a",
+    "apps/anisometric/src/data/evidence.json": "21af581c96dbec1c85ef6cbe7722319c6201c00abdc850ba63b7b146c6d00eff",
+    "apps/anisometric/src/data/exploration.ts": "51cb416298af01e63884b440b44d36d6ed9a6e6e90a78fc77ebbf87927ead041",
+    "apps/anisometric/src/data/fixtures.json": "31553ef96c40d6ca52a1f78d18e7bac3569593730ad78359363bdbcc1c77b7e4",
+    "apps/anisometric/src/data/live.ts": "fafb434054b8524272a1757b43b931514c376b1159e7b735001b21f0c07a20f1",
+    "apps/anisometric/src/data/source_manifest.json": "a71ada32dd5dc21e241975638716a556abe4585102464ccdeb7c6dccded6966a",
+    "apps/anisometric/src/integration/structureDisplay.ts": "545f687999cbe6289336bd9a68209c8a92cf74ceb2240eaf36123caa2d64f632",
+    "apps/anisometric/src/main.tsx": "c3ccfade32a9529bef84c9146a3538102db558c9bdc6281cc37ffa29c809123b",
+    "apps/anisometric/src/session.ts": "6f0dbdd232ebadbb6588db08f3c65013b0fec8903d9628bdbe29045f0f40606f",
+    "apps/anisometric/src/styles.css": "39f0a5b5cc233ca7b79a9cdf702123fb3e926789582a913d71641ebfd5e917fd",
+    "apps/anisometric/tests/adapter.test.mjs": "9dc378d31857679a9a17013142a18e872c1e877d70a7e9bba48f962bea70a3d0",
+    "apps/anisometric/tests/browser/contrast.spec.ts": "c0ad6633f6599a595626dfa598300a4365a1408e1b8697e94f247546cec7ca78",
+    "apps/anisometric/tests/browser/explore.spec.ts": "d768103e416519adaacf9b97b0ff6a55c046d1bf6ed1813e25c08945a3efad2a",
+    "apps/anisometric/tests/browser/live.spec.ts": "589e18402f26039dea35be97432713ad8c8782598001f34a19668f17ff93c204",
+    "apps/anisometric/tests/browser/prototype.spec.ts": "97995f00714f5fad1b3a07e9af6f2f07f7f07833ddef93ee8d28a162e5e6c444",
+    "apps/anisometric/tests/components.test.mjs": "11ba88436028f4be55c68c883dff087c953b4c77f7e83f695377d6e87025cba0",
+    "apps/anisometric/tests/exploration.test.mjs": "cdae0c8adfa8bff0e7b36af0043e895f5f4e2f77e7d1e3b3df1b89b4f18e0df9",
+    "apps/anisometric/tests/live.test.mjs": "fde7b9cff7d897de9aceb84bc300ddf84fe34fdf628ddb76a6c5a6b0f294a479",
+    "inference/local_scientific_api/__init__.py": "4d11dc74061c4ac20b6f902653c6e1f486c5e4d76742f3ab214fe498d6b33497",
+    "inference/local_scientific_api/__main__.py": "426de71edf657cd25ee67dd38900c6d497cb6818ac152f73afe2a60ae28ada61",
+    "inference/local_scientific_api/requirements.lock": "26c87e2170e1ecdb41e4fb2f3e14a1c35cc86d4a1b6d6c7b80551e0cec83085c",
+    "inference/local_scientific_api/server.py": "59e306500091aa846b80c52683ef90f16f10ec6ab83097b997ad259c00f041ea",
+    "scripts/verify_milestone8c_exploration.py": "bc5083cdfebf55cc6af547e21428db97c14f221413518db1d2ea6590c2ee70d5",
+    "tests/test_exploration_http.py": "40d240cc8fdf6ef74b13af89240688e3f3cea27fc1a95c66c23b62f19a748034"
+  },
+  "trusted_manifest_sha256": "4555d86e8366a14b826956133f400b90da9452f5057ecc9bb9e01b356cc40f25",
+  "working_tree_dirty": false
+}

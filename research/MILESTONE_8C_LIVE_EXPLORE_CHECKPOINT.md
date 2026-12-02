@@ -164,3 +164,13 @@ remain unverified or unresolved. The crystal viewer is intentionally separate.
 
 Stop for researcher review. Do not merge main, close PR #1, merge Replit's branch,
 deploy publicly or begin Milestone 8D.
+
+## Exact implementation checkpoint
+
+Validated implementation revision: `41ea0da5497314918a123a33f14d653b384d4917`. The following verification-only
+commit records this checkpoint and five new aggregate receipts:
+`exploration_parity_integrity.json`, `legacy_api_parity.json`, `validation.json`,
+`contrast.json` and `visual_review.json` under `results/milestone8c/`.
+Source hashes in those receipts bind the scientific/API/frontend/browser checks
+to the implementation. The verification commit changes no executable source.
+The final delivery revision and remote branch equality are reported after push.
