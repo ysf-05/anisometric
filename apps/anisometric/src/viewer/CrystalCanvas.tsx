@@ -1,0 +1,396 @@
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { displaySites, elementColours, cartesian } from "./model";
+import type {
+  AvailableStructure,
+  CameraAction,
+  Representation,
+  Vec3,
+} from "./model";
+
+export type CanvasProps = {
+  structure: AvailableStructure;
+  repeats: 1 | 2;
+  representation: Representation;
+  visible: string[];
+  selected: number | null;
+  cellVisible: boolean;
+  autoRotate: boolean;
+  reducedMotion: boolean;
+  theme: "light" | "dark";
+  accent: "blue" | "violet";
+  command: { type: CameraAction; sequence: number } | null;
+  onSelect: (index: number | null) => void;
+  onFailure: (reason: string) => void;
+};
+
+export default function CrystalCanvas(props: CanvasProps) {
+  const host = useRef<HTMLDivElement>(null);
+  const current = useRef(props);
+  current.current = props;
+  const update = useRef<(() => void) | null>(null);
+  const cameraCommand = useRef<((action: CameraAction) => void) | null>(null);
+
+  useEffect(() => {
+    const node = host.current!;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      current.current.onFailure(
+        "WebGL is unavailable. Structural metadata remains available below.",
+      );
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0, 0);
+    const canvas = renderer.domElement;
+    canvas.tabIndex = 0;
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute(
+      "aria-label",
+      `${props.structure.formulaLabel} crystallographic sites. Arrow keys rotate, plus and minus zoom, Home resets. Atom selection is also available in the site inspector.`,
+    );
+    canvas.dataset.renderer = "ready";
+    node.appendChild(canvas);
+    const scene = new THREE.Scene();
+    const root = new THREE.Group();
+    root.rotation.x = -Math.PI / 2;
+    scene.add(root);
+    const camera = new THREE.PerspectiveCamera(33, 1, 0.01, 1000);
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = false;
+    controls.autoRotateSpeed = 0.5;
+    const sites = displaySites(props.structure, props.repeats);
+    const sphere = new THREE.SphereGeometry(0.19, 20, 14);
+    const meshes: THREE.InstancedMesh[] = [];
+    for (const element of new Set(sites.map((s) => s.elementLabel))) {
+      const indices = sites.flatMap((s, i) =>
+        s.elementLabel === element ? [i] : [],
+      );
+      const material = new THREE.MeshStandardMaterial({
+        color: elementColours[element] ?? "#aab7bd",
+        roughness: 0.37,
+        metalness: 0.12,
+      });
+      const mesh = new THREE.InstancedMesh(sphere, material, indices.length);
+      mesh.userData.indices = indices;
+      mesh.userData.element = element;
+      indices.forEach((index, i) =>
+        mesh.setMatrixAt(
+          i,
+          new THREE.Matrix4().makeTranslation(...sites[index].position),
+        ),
+      );
+      mesh.computeBoundingSphere();
+      meshes.push(mesh);
+      root.add(mesh);
+    }
+    const cell = new THREE.Group();
+    const cellMaterial = new THREE.LineBasicMaterial({
+      transparent: true,
+      opacity: 0.42,
+    });
+    const edgePositions: number[] = [];
+    const n = props.repeats;
+    for (let axis = 0; axis < 3; axis++) {
+      for (let a = 0; a <= n; a++)
+        for (let b = 0; b <= n; b++) {
+          const start: Vec3 = [0, 0, 0];
+          start[(axis + 1) % 3] = a;
+          start[(axis + 2) % 3] = b;
+          const end = [...start] as Vec3;
+          end[axis] = n;
+          edgePositions.push(
+            ...cartesian(start, props.structure.cellVectorsAngstrom),
+            ...cartesian(end, props.structure.cellVectorsAngstrom),
+          );
+        }
+    }
+    const cellGeometry = new THREE.BufferGeometry();
+    cellGeometry.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(edgePositions, 3),
+    );
+    cell.add(new THREE.LineSegments(cellGeometry, cellMaterial));
+    root.add(cell);
+    const markerMaterial = new THREE.MeshBasicMaterial({ wireframe: true });
+    const marker = new THREE.Mesh(
+      new THREE.SphereGeometry(0.25, 12, 8),
+      markerMaterial,
+    );
+    marker.visible = false;
+    root.add(marker);
+    const ambient = new THREE.AmbientLight(0xffffff, 1.8);
+    const key = new THREE.DirectionalLight(0xffffff, 3);
+    key.position.set(6, 10, 10);
+    const fill = new THREE.DirectionalLight(0xacc8eb, 1.6);
+    fill.position.set(-8, 1, -3);
+    scene.add(ambient, key, fill);
+    const box = new THREE.Box3().setFromBufferAttribute(
+      cellGeometry.getAttribute("position") as THREE.BufferAttribute,
+    );
+    const center = box.getCenter(new THREE.Vector3());
+    root.position
+      .copy(
+        center.clone().applyAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2),
+      )
+      .negate();
+    const radius = box.getBoundingSphere(new THREE.Sphere()).radius + 0.25;
+    controls.minDistance = radius * 0.55;
+    controls.maxDistance = radius * 12;
+    camera.far = radius * 40;
+    let frame = 0;
+    let disposed = false;
+    let failed = false;
+    let lastTime = 0;
+    let lastDraw = 0;
+    const fail = () => {
+      if (failed || disposed) return;
+      failed = true;
+      cancelAnimationFrame(frame);
+      current.current.onFailure(
+        "The 3D renderer stopped. Retry the view, or inspect the source data below.",
+      );
+    };
+    const draw = () => {
+      if (disposed || failed) return;
+      try {
+        renderer.render(scene, camera);
+        canvas.dataset.camera = [
+          ...camera.position.toArray(),
+          ...controls.target.toArray(),
+        ]
+          .map((v) => v.toFixed(4))
+          .join(",");
+        canvas.dataset.sites = String(
+          sites.filter((s) => current.current.visible.includes(s.elementLabel))
+            .length,
+        );
+        canvas.dataset.representation = current.current.representation;
+      } catch {
+        fail();
+      }
+    };
+    const reset = () => {
+      const distance =
+        (radius /
+          Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) /
+          Math.min(1, camera.aspect)) *
+        1.06;
+      controls.target.set(0, 0, 0);
+      camera.position.set(1, 0.6, 1.3).normalize().multiplyScalar(distance);
+      camera.up.set(0, 1, 0);
+      controls.update();
+      draw();
+    };
+    const resize = () => {
+      const { width, height } = node.getBoundingClientRect();
+      if (!width || !height) return;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+      draw();
+    };
+    resize();
+    reset();
+    const observer = new ResizeObserver(resize);
+    observer.observe(node);
+    controls.addEventListener("change", draw);
+
+    cameraCommand.current = (action) => {
+      if (action === "reset") return reset();
+      const offset = camera.position.clone().sub(controls.target);
+      if (action.startsWith("zoom")) {
+        const distance = THREE.MathUtils.clamp(
+          offset.length() * (action === "zoom-in" ? 0.82 : 1.22),
+          controls.minDistance,
+          controls.maxDistance,
+        );
+        camera.position.copy(controls.target).add(offset.setLength(distance));
+      } else if (action.startsWith("pan")) {
+        const shift = new THREE.Vector3(1, 0, 0)
+          .applyQuaternion(camera.quaternion)
+          .multiplyScalar(radius * (action === "pan-left" ? -0.16 : 0.16));
+        camera.position.add(shift);
+        controls.target.add(shift);
+      } else {
+        const spherical = new THREE.Spherical().setFromVector3(offset);
+        if (action === "left" || action === "right")
+          spherical.theta += action === "left" ? 0.16 : -0.16;
+        else
+          spherical.phi = THREE.MathUtils.clamp(
+            spherical.phi + (action === "up" ? -0.16 : 0.16),
+            0.05,
+            Math.PI - 0.05,
+          );
+        camera.position
+          .copy(controls.target)
+          .add(new THREE.Vector3().setFromSpherical(spherical));
+      }
+      controls.update();
+      draw();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      const actions: Record<string, CameraAction> = {
+        ArrowLeft: "left",
+        ArrowRight: "right",
+        ArrowUp: "up",
+        ArrowDown: "down",
+        "+": "zoom-in",
+        "=": "zoom-in",
+        "-": "zoom-out",
+        Home: "reset",
+      };
+      const action = actions[event.key];
+      if (action) {
+        event.preventDefault();
+        cameraCommand.current?.(
+          event.shiftKey && action === "left"
+            ? "pan-left"
+            : event.shiftKey && action === "right"
+              ? "pan-right"
+              : action,
+        );
+      }
+    };
+    let pointerStart = [0, 0];
+    const pointerDown = (event: PointerEvent) => {
+      pointerStart = [event.clientX, event.clientY];
+    };
+    const pointerUp = (event: PointerEvent) => {
+      if (
+        event.button !== 0 ||
+        Math.hypot(
+          event.clientX - pointerStart[0],
+          event.clientY - pointerStart[1],
+        ) > 5
+      )
+        return;
+      const rect = canvas.getBoundingClientRect();
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(
+        new THREE.Vector2(
+          ((event.clientX - rect.left) / rect.width) * 2 - 1,
+          (-(event.clientY - rect.top) / rect.height) * 2 + 1,
+        ),
+        camera,
+      );
+      scene.updateMatrixWorld(true);
+      const hit = ray.intersectObjects(
+        meshes.filter((mesh) => mesh.visible),
+      )[0];
+      current.current.onSelect(
+        hit && hit.instanceId !== undefined
+          ? (hit.object.userData.indices[hit.instanceId] as number)
+          : null,
+      );
+    };
+    const lost = (event: Event) => {
+      event.preventDefault();
+      fail();
+    };
+    canvas.addEventListener("keydown", onKey);
+    canvas.addEventListener("pointerdown", pointerDown);
+    canvas.addEventListener("pointerup", pointerUp);
+    canvas.addEventListener("webglcontextlost", lost);
+    const animate = (time: number) => {
+      frame = 0;
+      if (
+        disposed ||
+        failed ||
+        !current.current.autoRotate ||
+        current.current.reducedMotion ||
+        document.hidden
+      )
+        return;
+      if (time - lastDraw >= 1000 / 30) {
+        controls.update(lastTime ? Math.min((time - lastTime) / 1000, 0.1) : 0);
+        lastTime = time;
+        lastDraw = time;
+        draw();
+      }
+      frame = requestAnimationFrame(animate);
+    };
+    const sync = () => {
+      const settings = current.current;
+      meshes.forEach((mesh) => {
+        mesh.visible = settings.visible.includes(mesh.userData.element);
+        const material = mesh.material as THREE.MeshStandardMaterial;
+        material.wireframe = settings.representation === "wireframe";
+        material.emissive.set(
+          settings.theme === "dark"
+            ? (elementColours[mesh.userData.element] ?? "#aab7bd")
+            : 0x000000,
+        );
+        material.emissiveIntensity = 0.1;
+      });
+      const accent =
+        settings.accent === "blue"
+          ? settings.theme === "dark"
+            ? "#93bcd6"
+            : "#416c8b"
+          : settings.theme === "dark"
+            ? "#b4a0d2"
+            : "#786292";
+      cellMaterial.color.set(accent);
+      markerMaterial.color.set(accent);
+      cell.visible = settings.cellVisible;
+      const selected =
+        settings.selected === null ? undefined : sites[settings.selected];
+      marker.visible =
+        !!selected && settings.visible.includes(selected.elementLabel);
+      if (selected) marker.position.set(...selected.position);
+      controls.autoRotate = settings.autoRotate && !settings.reducedMotion;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      lastTime = 0;
+      draw();
+      if (controls.autoRotate && !document.hidden)
+        frame = requestAnimationFrame(animate);
+    };
+    update.current = sync;
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return () => {
+      disposed = true;
+      update.current = null;
+      cameraCommand.current = null;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      canvas.removeEventListener("keydown", onKey);
+      canvas.removeEventListener("pointerdown", pointerDown);
+      canvas.removeEventListener("pointerup", pointerUp);
+      canvas.removeEventListener("webglcontextlost", lost);
+      controls.dispose();
+      sphere.dispose();
+      meshes.forEach((m) => (m.material as THREE.Material).dispose());
+      cellGeometry.dispose();
+      cellMaterial.dispose();
+      marker.geometry.dispose();
+      markerMaterial.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.remove();
+    };
+  }, [props.structure, props.repeats]);
+
+  useEffect(() => {
+    update.current?.();
+  }, [
+    props.representation,
+    props.visible,
+    props.selected,
+    props.cellVisible,
+    props.autoRotate,
+    props.reducedMotion,
+    props.theme,
+    props.accent,
+  ]);
+  useEffect(() => {
+    if (props.command) cameraCommand.current?.(props.command.type);
+  }, [props.command]);
+  return <div className="crystal-canvas" ref={host} />;
+}

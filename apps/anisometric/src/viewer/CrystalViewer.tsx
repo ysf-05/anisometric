@@ -1,0 +1,344 @@
+import { Component, lazy, Suspense, useEffect, useId, useState } from "react";
+import type { ReactNode } from "react";
+import type { StructureDisplayState } from "../integration/structureDisplay";
+import { displaySites, elementColours, validateStructure } from "./model";
+import type { CameraAction, Representation } from "./model";
+import type { Accent, Theme } from "../brand";
+const CrystalCanvas = lazy(() => import("./CrystalCanvas"));
+
+class RendererBoundary extends Component<
+  { children: ReactNode; onFailure: (reason: string) => void },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onFailure(
+      "The local 3D module could not be loaded. The rest of the workspace is still available.",
+    );
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const change = () => setReduced(media.matches);
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, []);
+  return reduced;
+}
+
+export default function CrystalViewer({
+  state,
+  theme,
+  accent,
+}: {
+  state: StructureDisplayState;
+  theme: Theme;
+  accent: Accent;
+}) {
+  const error = validateStructure(state);
+  if (error)
+    return (
+      <div className="crystal-empty" role="alert">
+        <span>INVALID STRUCTURAL DATA</span>
+        <h3>Structure cannot be displayed.</h3>
+        <p>{error}</p>
+        <p>No replacement structure has been generated.</p>
+      </div>
+    );
+  if (state.status === "unavailable")
+    return (
+      <div className="crystal-empty" role="status">
+        <span>INDEPENDENT STRUCTURE REQUIRED</span>
+        <h3>No verified structure available.</h3>
+        <p>{state.reason}</p>
+        <p>
+          Composition-based predictions remain separate and do not determine a
+          crystal.
+        </p>
+      </div>
+    );
+  return (
+    <AvailableViewer
+      key={JSON.stringify(state)}
+      structure={state}
+      theme={theme}
+      accent={accent}
+    />
+  );
+}
+
+function AvailableViewer({
+  structure,
+  theme,
+  accent,
+}: {
+  structure: Extract<StructureDisplayState, { status: "available" }>;
+  theme: Theme;
+  accent: Accent;
+}) {
+  const id = useId();
+  const reducedMotion = useReducedMotion();
+  const [repeats, setRepeats] = useState<1 | 2>(2);
+  const [representation, setRepresentation] = useState<Representation>("sites");
+  const elements = [...new Set(structure.sites.map((s) => s.elementLabel))];
+  const [visible, setVisible] = useState(elements);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [cellVisible, setCellVisible] = useState(true);
+  const [autoRotate, setAutoRotate] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [failure, setFailure] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [command, setCommand] = useState<{
+    type: CameraAction;
+    sequence: number;
+  } | null>(null);
+  const sites = displaySites(structure, repeats);
+  const picked = selected === null ? undefined : sites[selected];
+  const act = (type: CameraAction) =>
+    setCommand((previous) => ({
+      type,
+      sequence: (previous?.sequence ?? 0) + 1,
+    }));
+  useEffect(() => {
+    if (!expanded) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(false);
+    };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [expanded]);
+  return (
+    <div className={`crystal-viewer ${expanded ? "is-expanded" : ""}`}>
+      <div className="crystal-toolbar">
+        <div
+          className="crystal-segment"
+          role="group"
+          aria-label="Atomic representation"
+        >
+          <button
+            aria-pressed={representation === "sites"}
+            onClick={() => setRepresentation("sites")}
+          >
+            Atomic sites
+          </button>
+          <button
+            aria-pressed={representation === "wireframe"}
+            onClick={() => setRepresentation("wireframe")}
+          >
+            Wireframe
+          </button>
+        </div>
+        <div className="crystal-view-options">
+          <label>
+            <input
+              type="checkbox"
+              checked={cellVisible}
+              onChange={(e) => setCellVisible(e.target.checked)}
+            />{" "}
+            Unit cells
+          </label>
+          <label className="crystal-repeat">
+            <span className="sr-only">Supercell expansion</span>
+            <select
+              aria-label="Supercell expansion"
+              value={repeats}
+              onChange={(e) => {
+                setSelected(null);
+                setRepeats(Number(e.target.value) as 1 | 2);
+              }}
+            >
+              <option value="1">1 × 1 × 1</option>
+              <option value="2">2 × 2 × 2</option>
+            </select>
+          </label>
+          <button
+            className="crystal-icon-button"
+            aria-label={
+              expanded ? "Collapse crystal view" : "Expand crystal view"
+            }
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? "↙" : "↗"}
+          </button>
+        </div>
+      </div>
+      <div className="crystal-stage" aria-describedby={id}>
+        {failure ? (
+          <div className="crystal-empty" role="alert">
+            <span>3D DISPLAY UNAVAILABLE</span>
+            <h3>Keep investigating.</h3>
+            <p>{failure}</p>
+            <button
+              onClick={() => {
+                setFailure("");
+                setAttempt(attempt + 1);
+              }}
+            >
+              Retry 3D view
+            </button>
+          </div>
+        ) : (
+          <RendererBoundary key={attempt} onFailure={setFailure}>
+            <Suspense
+              fallback={
+                <div className="crystal-empty" role="status">
+                  Loading local 3D renderer…
+                </div>
+              }
+            >
+              <CrystalCanvas
+                key={attempt}
+                structure={structure}
+                repeats={repeats}
+                representation={representation}
+                visible={visible}
+                selected={selected}
+                cellVisible={cellVisible}
+                autoRotate={autoRotate}
+                reducedMotion={reducedMotion}
+                theme={theme}
+                accent={accent}
+                command={command}
+                onSelect={setSelected}
+                onFailure={setFailure}
+              />
+            </Suspense>
+          </RendererBoundary>
+        )}
+        <div className="crystal-stage-label" aria-hidden="true">
+          <span>CRYSTALLOGRAPHY</span>
+          <span>
+            {repeats} × {repeats} × {repeats} / {sites.length} sites
+          </span>
+        </div>
+        {!failure && (
+          <div
+            className="crystal-camera"
+            role="group"
+            aria-label="Camera controls"
+          >
+            <button aria-label="Rotate left" onClick={() => act("left")}>
+              ↶
+            </button>
+            <button aria-label="Rotate right" onClick={() => act("right")}>
+              ↷
+            </button>
+            <button aria-label="Zoom in" onClick={() => act("zoom-in")}>
+              +
+            </button>
+            <button aria-label="Zoom out" onClick={() => act("zoom-out")}>
+              −
+            </button>
+            <button aria-label="Pan left" onClick={() => act("pan-left")}>
+              ←
+            </button>
+            <button aria-label="Pan right" onClick={() => act("pan-right")}>
+              →
+            </button>
+            <button aria-label="Reset camera" onClick={() => act("reset")}>
+              ⌂
+            </button>
+            <button
+              aria-label="Auto-rotation"
+              disabled={reducedMotion}
+              aria-pressed={autoRotate && !reducedMotion}
+              onClick={() => setAutoRotate(!autoRotate)}
+            >
+              ⟳
+            </button>
+          </div>
+        )}
+      </div>
+      <div
+        className="crystal-legend"
+        role="group"
+        aria-label="Element visibility"
+      >
+        {elements.map((element) => (
+          <button
+            key={element}
+            aria-pressed={visible.includes(element)}
+            aria-label={`Show ${element} sites`}
+            onClick={() => {
+              if (picked?.elementLabel === element) setSelected(null);
+              setVisible(
+                visible.includes(element)
+                  ? visible.filter((s) => s !== element)
+                  : [...visible, element],
+              );
+            }}
+          >
+            <i style={{ background: elementColours[element] ?? "#aab7bd" }} />
+            <b>{element}</b>
+            <span>{visible.includes(element) ? "Visible" : "Hidden"}</span>
+          </button>
+        ))}
+        <span className="crystal-legend-note">
+          Site sizes are graphical · no bonds inferred
+        </span>
+      </div>
+      <details className="crystal-inspector">
+        <summary>
+          Atomic site inspector{" "}
+          <span>
+            {picked
+              ? `${picked.elementLabel} · site ${picked.sourceIndex + 1}`
+              : `${structure.sites.length} sites / unit cell`}
+          </span>
+        </summary>
+        <div className="crystal-inspector-body">
+          <label>
+            Displayed atomic site
+            <select
+              aria-label="Inspect atomic site"
+              value={selected ?? ""}
+              onChange={(e) =>
+                setSelected(
+                  e.target.value === "" ? null : Number(e.target.value),
+                )
+              }
+            >
+              <option value="">Select a site</option>
+              {sites.map((site, i) => (
+                <option
+                  key={i}
+                  value={i}
+                  disabled={!visible.includes(site.elementLabel)}
+                >
+                  {site.elementLabel} · site {site.sourceIndex + 1} · cell{" "}
+                  {site.translation.join(",")}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p role="status">
+            {picked
+              ? `${picked.elementLabel}: fractional position (${picked.fractionalPosition.join(", ")}); cell translation (${picked.translation.join(", ")}); occupancy ${picked.occupancy}.`
+              : "Select a site on the structure or from the list."}
+          </p>
+        </div>
+      </details>
+      <p id={id} className="sr-only">
+        Independent sourced crystallography, not a model input or a predicted
+        structure. Drag to orbit, scroll or pinch to zoom; right-drag or
+        two-finger drag to pan. Use camera buttons or focus the canvas for
+        keyboard controls.{" "}
+        {reducedMotion
+          ? "Reduced motion is active; automatic rotation is disabled."
+          : "Automatic rotation is off by default."}
+      </p>
+    </div>
+  );
+}
