@@ -49,3 +49,14 @@ Update current README/interfaces/provider/licensing/instructions/checkpoint and
 new receipts. Commit/push validated code/docs/permitted evidence to existing private
 origin on codex/m8d-functional-development. Do not merge main, close PRs, deploy,
 publicly release or begin M8D.2. Stop for researcher review.
+
+## Validated implementation and next boundary
+
+M8C.4 was verified in e993224dd371e63ae1b8175f69070fa4f78e841a before dynamic work.
+M8D.1 functional source is cbc119e8499471b380d0c23b4886bc43bb8fa891. See
+[M8D.1 completion checkpoint](MILESTONE_8D1_CHECKPOINT.md),
+[provider/licensing limits](MILESTONE_8D1_STRUCTURAL_PROVIDERS.md) and the
+[application launch guide](../apps/anisometric/README.md). Receipts are new under
+results/milestone8d1; genuine outputs/structures/captures remain local/ignored.
+Only documentation and aggregate receipts follow the validated source commit.
+Stop for researcher review. No M8D.2, merge, PR closure or public deployment.
