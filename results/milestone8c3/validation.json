@@ -1,0 +1,119 @@
+{
+  "branch": "codex/m8c-unified",
+  "browser": {
+    "command": "ANISOMETRIC_BASE_URL=http://127.0.0.1:4173 VITE_SCIENTIFIC_API_PORT=8767 ANISOMETRIC_RESULTS_DIR=\"$PWD/results/milestone8c3/local/browser-full\" npm --prefix apps/anisometric run test:browser",
+    "existing_workflows": 34,
+    "failed": 0,
+    "new_unified_workflows": 11,
+    "passed": 55,
+    "retries": 0,
+    "reviewed_viewer_workflows": 10,
+    "skipped": 0,
+    "stats": {
+      "duration": 109456.88799999999,
+      "expected": 55,
+      "flaky": 0,
+      "skipped": 0,
+      "startTime": "2026-12-02T12:46:22.219Z",
+      "unexpected": 0
+    }
+  },
+  "earlier_failures": "Initial unified browser run: nine pass, two fail (historical 360px minimum at 320px; incorrect new test banner selector). Scoped reflow and correct selector fixed, second 11-test and combined 55-test runs passed with no weakened timeout/assertion. Initial launcher wrongly expected a registry mode field; corrected to the actual frozen registry contract after its owned API was cleaned up.",
+  "environment": {
+    "browser": "Google Chrome 158.0.8127.89",
+    "browser_mode": "isolated headless native Chrome contexts on macOS; no active user profile",
+    "node": "24.20.0",
+    "npm": "11.19.0",
+    "playwright": "1.65.1",
+    "python": "3.11.17"
+  },
+  "final_launcher_display_python_subset": {
+    "command": "PYTHONPATH=src:secondary:inference .venv/bin/python -m pytest -q tests/test_unified_display.py",
+    "passed": 4
+  },
+  "frontend_tests": {
+    "command": "npm --prefix apps/anisometric test",
+    "failed": 0,
+    "passed": 33,
+    "skipped": 0
+  },
+  "implementation_revision": "d623726beac09edcc94cfba30ac14d1b0953577b",
+  "integration_source_sha256": {
+    ".gitignore": "5b7a20b33c1171d1136fefef5770f815a4dc901821d5fb5a02dc1e8147d67ed4",
+    "AGENTS.md": "619cdafea568f547e87d87f49ab1c40484f2af539ba52cfff1af9f633c30998a",
+    "README.md": "397a5a694d06a9529e2058401aa3a3d36971f24cca17d740e1d6e12e37c6ff7e",
+    "apps/anisometric/CRYSTAL_VIEWER_HANDOFF.md": "7ec5526a89d15b95fbfeda3fe1f99fd59dfa06ae89aad80ef38ac8f8b70c027c",
+    "apps/anisometric/README.md": "a416f6220cd6bf52179a458b51b86f42453cfe4b092ad26f4730aa5464a06732",
+    "apps/anisometric/REPLIT_INTERFACE.md": "b296d2c425929df99b5351f229e95a891f637325d63f21b5edc08372c16200a1",
+    "apps/anisometric/public/structures/README.md": "dfd9893e9227fc901e55891d39a3cffb38a06eb73f6ed31b5fda7a6f2b8e66a0",
+    "apps/anisometric/src/LiveApp.tsx": "e35d27625af248ed9c6662481c2bac7d0d0ee074c977bd6f0eebcbe8bd4f3ae0",
+    "apps/anisometric/src/components/CuratedCrystal.tsx": "98789ccdb77d39c1a1883720fb0c58ea070592c1579ceebcadbf08cb90cd1eed",
+    "apps/anisometric/src/components/LiveAnalysis.tsx": "b2aee54a33b61d39f29c4bcbaa5d385e4a05704f9922c65cf93daaebae898fad",
+    "apps/anisometric/src/components/investigation.css": "40fa5ff563cb784e780d3445c8b856b7d961370c473f87ebc5f7703ab159a169",
+    "apps/anisometric/src/integration/curatedCatalogue.ts": "47bddd82d39c8c72cb2283320d5f03679dd67c69f15830540677226146cc6977",
+    "apps/anisometric/src/integration/curatedStructures.json": "22bcc098ec0e960474b5f0d4ad269f4699a7969ab7d0a4a9250a1f24b7862547",
+    "apps/anisometric/tests/browser/unified.spec.ts": "87bed0298828ab5650f175f964b9edcede1e09e12d52ae7547f1bc8d5776531a",
+    "apps/anisometric/tests/unified.test.mjs": "beb4b0dc4122f9af635b9ea882ee2756b4d412a12b6cf8ab3bf9c20149cc29bc",
+    "research/MILESTONE_8C3_UNIFIED_CHECKPOINT.md": "8524e52663380bae402a28e39fab8450d1017b02134974d654ba30516e7160b2",
+    "research/MILESTONE_8C3_UNIFIED_INSTRUCTIONS.md": "5568122cb5d6de0e3157cca3ef0ed511b436fe1d1af115c17f44d5e52e65e20b",
+    "scripts/run_anisometric.py": "990b04a6137f6f9351636444c4ccc66ba7b8474d7f53d801c03cd76c44e41c51",
+    "scripts/verify_milestone8c3_catalogue.py": "d86047e154b9e738b0c5743d98bdf9ff760eaebc92fa1f01d57fecabacfd715c",
+    "scripts/verify_milestone8c3_unified.py": "b016fa37f030174f546c2905d5c43fe978bcfd25bc8cbd3c7195bfe4a62e47dc",
+    "tests/test_unified_display.py": "217694c3ee6426e48c4b651af08a0e82c3986c774e82cf5b0beed5a8ee379622"
+  },
+  "local_integration_merge_revision": "2e22add0d61b18d4e2974e98f841ced082b2d7f4",
+  "passed": true,
+  "passed_checks": [
+    "TypeScript noEmit and production multi-entry Vite build",
+    "Prettier formatting",
+    "Python Ruff lint",
+    "git diff --check",
+    "112 rendered contrast checks",
+    "13 exact independent API agreement cases: 2355 numeric values; maximum absolute difference 0; declared network privacy redaction only; CSV byte equality",
+    "33 frozen serving-file hashes unchanged",
+    "591 protected M8C.2 baseline paths unchanged",
+    "20 reviewed viewer source/data/licence paths unchanged",
+    "Five source CIFs equal current mirror bytes; offline Gemmi 0.7.5 catalogue conversion reproducible",
+    "Launcher prerequisite checks and own-process shutdown/restart; original services retained"
+  ],
+  "privacy": "All genuine query outputs, traces/screenshots, restricted derivatives, model/reference/runtime mounts and credentials remain ignored/local. Receipts contain aggregate outcomes, public curated source metadata and hashes only.",
+  "raw_browser_report_sha256": "9a46be62765994d7823bdbf2032f97ad55ef13fe5a694dbc4f12a590e89dda31",
+  "raw_log_sha256": {
+    "results/milestone8c3/local/browser-full.log": "6a28f1d08983d11b579a792e65561cefdb8d8edd53d9ada44aebb28b2650d2a5",
+    "results/milestone8c3/local/build-final.log": "750c24db604d3369df5261f90de3f128016fddd82b701b2b6300cd669462bae4",
+    "results/milestone8c3/local/conversion.log": "3cec83f0bf0fb8331a4281e15e592d1f56befca52ff5d5a7bc7dcde31eaaa05b",
+    "results/milestone8c3/local/format-final.log": "291492c31f9d770deb962ca5109ca8a31e0d9942e8cb3841735a160c8e0096fd",
+    "results/milestone8c3/local/frontend-final.log": "62f3ffda298495ccc7edd5c25118b7a2c930e01808f8bba77d3da557e4e6ffab",
+    "results/milestone8c3/local/launcher-check.log": "787953d9034fa914ee5b98c06acf8e25a7252661f438776aaa6d185a25c6a5f4",
+    "results/milestone8c3/local/legacy-parity-final.log": "094248a86b3474cfde152ef1e2f3f360607a6121cbd899b4241c02711712454e",
+    "results/milestone8c3/local/lint-final.log": "6b9e80c0f13eb6875e28e601849fb560dbeb8729aea934d733927e55698e3e0b",
+    "results/milestone8c3/local/parity-final.log": "6a99b5f1c0514c22af4550d79ad7f4bfb2b89eb4bdea0d491254a068a1a7fae1",
+    "results/milestone8c3/local/scientific-first.log": "9ddf1a035d0cdbfc234cef86fb28627406b697513b1a9cd610f27ea60504cd3d",
+    "results/milestone8c3/local/unified-python-final.log": "b600e822475046c9691da2573f1cc746dc55b0346b9c5a594d8b455c8176227b",
+    "results/milestone8c3/local/unified-second.log": "1f7cdaccf109f5fc8dd42c88c8e8eaa7e3217c64b655bef8bfd96fc0d9bf81b6",
+    "results/milestone8c3/local/viewer-first.log": "b98fa8de2c11505570fed87208ae8bb55302850c688c2d660e4f330373807d80"
+  },
+  "raw_scientific_junit_sha256": "8081d373524c6518d3ddcca60fcaed426846b170c5e48d9f83b25fc606b54d25",
+  "recorded_at_utc": "2026-12-02T12:53:36.815679+00:00",
+  "release_boundary": {
+    "deployment": false,
+    "m8d_started": false,
+    "main_observed": "81a6babe11f698139226f26ffdc4fb7b08f31c62",
+    "pr_1_and_2": "open/unmerged; no PR mutation",
+    "public_release": false,
+    "repository": "ysf-05/BandGapAtlas",
+    "visibility_observed": "private"
+  },
+  "reviewed_parents": {
+    "common_baseline": "6d4b25be9cd95be0bb743a1cd94ace679dc81c97",
+    "crystal_viewer": "34a43a04cf11c9a85b1756027e69c0c76f3447cb",
+    "scientific_exploration": "c255595b920369744172f17ca435e48421b6a481"
+  },
+  "scientific_api_tests": {
+    "command": "make test",
+    "failed": 0,
+    "passed": 165,
+    "skipped": 0,
+    "upstream_warnings": 31
+  }
+}

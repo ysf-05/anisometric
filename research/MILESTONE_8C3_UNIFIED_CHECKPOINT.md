@@ -184,3 +184,16 @@ certification is claimed. Native runtime/artifacts must already exist. Wider
 release rights remain unresolved. Only appearance persists; scientific session
 state and shortlists are transient. No source/model experiment or frozen result
 was changed. Do not merge main, close PRs, deploy, publicly release or start M8D.
+
+## Exact validated revision and receipts
+
+Implementation: `d623726beac09edcc94cfba30ac14d1b0953577b`. Verification-only delivery adds eight new
+aggregate JSON receipts under `results/milestone8c3/`: exploration_parity_integrity,
+legacy_api_parity, validation, contrast, catalogue_verification, bundle_sizes,
+launcher_verification and visual_review. Six exploration route/property cases
+compare 1,527 numeric values exactly; seven legacy cases compare 828 values
+exactly and byte-identical CSV exports. The only response differences permitted
+are the declared network measurement/pure-copy redactions. All 33 serving-file
+hashes, 591 protected baseline paths and 20 protected viewer paths remain exact.
+The following verification commit changes no executable source; final delivery
+revision and remote equality are reported after the authorised private push.

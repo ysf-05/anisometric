@@ -1,0 +1,16 @@
+{
+  "actual_owned_restart_succeeded": true,
+  "api_url": "http://127.0.0.1:8767",
+  "application_url": "http://127.0.0.1:4173/",
+  "check_only_prerequisites_passed": true,
+  "frontend_http_status": 200,
+  "historical_codex_owned_explore_dev_server_stopped_for_allowed_port_reuse": true,
+  "implementation_revision": "d623726beac09edcc94cfba30ac14d1b0953577b",
+  "new_browser_origins_or_public_hosts": false,
+  "original_branches_worktrees_preserved": true,
+  "original_design_5173_and_exploration_api_8766_untouched": true,
+  "owned_frontend_and_api_stopped_on_interrupt": true,
+  "port_reclamation_or_unrelated_process_termination": false,
+  "registry_http_status": 200,
+  "restricted_artifact_copies_made": false
+}
