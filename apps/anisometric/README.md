@@ -1,10 +1,12 @@
-# Anisometric — Milestone 8B local application
+# Anisometric — local application and isolated viewer preview
 
 M8B implements the approved PR #1 design and genuine scientific integration on
 `codex/m8b-local-integration`. It calls the unchanged Python `ScientificService`
 through a loopback HTTP transport using the frozen v1.0.0 schemas. Live mode is
 the default. No service failure activates synthetic fixtures. Main and PR #1
-remain unchanged; M8C and the 3D crystal viewer are not started.
+remain unchanged. The separately authorised M8C.1 viewer-design preview is now
+available at **http://127.0.0.1:5173/crystal-preview.html**; it is not integrated
+into the live application. See [the Codex viewer handoff](CRYSTAL_VIEWER_HANDOFF.md).
 
 The reviewed design head `495549d1d4b186a341f07a5bb6babcbd90778264` is an ancestor
 of this branch. The lowercase Newsreader wordmark, blue starting accent,
@@ -81,7 +83,7 @@ are explicitly allowlisted; use the exact loopback IP, not a public host or
 | Shortlist and exports | Session shortlist keyed by property/model/canonical identity; explicit Python-safe batch, ranking and per-property shortlist CSV exports |
 | Research | Separately source-bound aggregate evidence, including negative findings; manuscript/SI links |
 | Explore | Partial: selected composition context is live; richer live periodic-table, PCA and network interactions remain incomplete |
-| 3D crystal viewer | Not implemented; only a separate display-only metadata contract/default unavailable state exists |
+| 3D crystal viewer | Separate M8C.1 design harness at `/crystal-preview.html`; not connected to live predictions |
 
 Evaluated target windows come from the registry. Classifier and strict/pure
 analogue ranking are unavailable outside those windows; arbitrary band-gap
@@ -178,4 +180,9 @@ or genuine query outputs.
 See the [completed checkpoint and verification records](../../research/MILESTONE_8B_CHECKPOINT.md),
 [current milestone instructions](../../research/MILESTONE_8B_INSTRUCTIONS.md),
 [design system](DESIGN_SYSTEM.md) and [Replit interface boundary](REPLIT_INTERFACE.md).
-Stop after M8B; do not begin M8C or the 3D crystal viewer.
+The M8B scientific integration remains unchanged. The researcher's subsequent
+M8C.1 brief authorises only the isolated viewer/investigation design study.
+Its explicit synthetic prediction values are separate from independently
+sourced display-only crystallography. The existing scientific API is not
+required for that harness, and no failure of the live app opens it automatically.
+Stop for researcher design review; do not integrate, merge or deploy it.

@@ -95,7 +95,9 @@
   margin: 0 auto;
 }
 .viewer-main button,
-.viewer-header button {
+.viewer-header button,
+.crystal-viewer button,
+.crystal-empty button {
   font-family: inherit;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -104,20 +106,25 @@
   cursor: pointer;
 }
 .viewer-main button:hover,
-.viewer-header button:hover {
+.viewer-header button:hover,
+.crystal-viewer button:hover,
+.crystal-empty button:hover {
   border-color: var(--accent);
 }
 .viewer-main button[aria-pressed="true"],
-.viewer-header button[aria-pressed="true"] {
+.viewer-header button[aria-pressed="true"],
+.crystal-viewer button[aria-pressed="true"] {
   background: var(--accent-wash);
   border-color: var(--accent);
   color: var(--accent-text);
 }
-.viewer-main button:disabled {
+.viewer-main button:disabled,
+.crystal-viewer button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
-.viewer-main select {
+.viewer-main select,
+.crystal-viewer select {
   font: inherit;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
@@ -710,7 +717,8 @@
   max-width: 600px;
   padding-left: 0;
 }
-.viewer-main .sr-only {
+.viewer-main .sr-only,
+.crystal-viewer .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
