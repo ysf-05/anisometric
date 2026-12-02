@@ -635,3 +635,39 @@ test("themed currents flow through the title and connected forms and respect mot
     "rgba(0, 0, 0, 0)",
   );
 });
+
+test("keyboard navigation resets transient search focus and retains deliberate motion choices", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const input = page.getByRole("textbox", { name: "Chemical formula" });
+  for (const paused of [false, true]) {
+    if (paused)
+      await page
+        .getByRole("button", { name: "Pause background animation" })
+        .click();
+    await input.fill("ZnO");
+    await input.press("Enter");
+    await expect(page.locator(".analysis")).toBeVisible();
+    await page.getByRole("button", { name: "Anisometric home" }).click();
+    await expect(page.locator(".backdrop")).toHaveAttribute(
+      "data-motion",
+      paused ? "off" : "on",
+    );
+    await expect(page.locator(".landing-motion")).toHaveText(
+      paused ? /Resume motion/ : /Pause motion/,
+    );
+  }
+  await page
+    .getByRole("button", { name: "Resume background animation" })
+    .click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await input.fill("ZnO");
+  await input.press("Enter");
+  await expect(page.locator(".analysis")).toBeVisible();
+  await page.evaluate(() => {
+    location.hash = "home";
+  });
+  await expect(page.locator(".backdrop")).toHaveAttribute("data-motion", "off");
+  await expect(page.locator(".landing-motion")).toBeHidden();
+});

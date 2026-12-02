@@ -93,6 +93,9 @@ export default function App() {
     return () => window.removeEventListener("hashchange", change);
   }, []);
   useEffect(() => {
+    // A form can unmount while its input still owns focus; React need not emit
+    // blur then. Focus quieting belongs to the mounted view, not user preference.
+    setSearchFocused(false);
     document.title = `${brand.name} — ${view === "home" ? brand.subtitle : view === "analysis" ? "Material analysis" : view[0].toUpperCase() + view.slice(1)}`;
   }, [view]);
   function navigate(next: View) {
