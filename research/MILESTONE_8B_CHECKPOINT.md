@@ -313,3 +313,22 @@ reports remain excluded from the outgoing branch. Stop after M8B.
 Completion evidence: results/milestone8b/completion-20261202T092425Z/ (integrity,
 application/isolated API parity, contrast and aggregate verification). Source
 and output hashes bind the actual run; genuine material values remain local.
+
+## Verified private push
+
+The complete implementation, current instructions and completion verification
+checkpoint were pushed successfully to the existing private origin on
+2 December 2026. Remote readback exactly matched
+**dabe94aa4c5de18f658c6c382135ab95b9f2e8bc** on
+**codex/m8b-local-integration**. All tested source hashes still matched.
+The complete outgoing Git-object audit checked 66 new text blobs, found no
+restricted paths, credential-pattern matches or unexpected binary blobs, and
+confirmed unchanged scientific source/schemas/fixtures. Private model/record/query
+outputs and credentials were excluded. Main remained at 81a6babe11f698139226f26ffdc4fb7b08f31c62; PR #1 remained open/unmerged
+at 495549d1d4b186a341f07a5bb6babcbd90778264.
+
+The delivery receipt in results/milestone8b/completion-20261202T092425Z/private_delivery.json records that observed remote state.
+A final receipt-only follow-up commit adds this delivery record and is pushed to
+the same private branch; its exact tip SHA is reported in the final response.
+No runtime, test or scientific logic changes in that follow-up. M8C and the
+crystal viewer remain unstarted; no merge, PR closure or deployment occurred.
