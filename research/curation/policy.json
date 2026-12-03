@@ -1,0 +1,17 @@
+{
+  "milestone": "M8E.1B.0 researcher-led curation workflow only",
+  "baseline": "277f5ccd743503920153545da2f5d63847386996",
+  "selection": "Original seeded100 pilot, first20 in existing draw order; no reselection, no cherry-picking",
+  "pilot_sha256": "6e2505916fb271990266be2a8ec31da9c684358ac1aa01d8a6ef52eef517d401",
+  "review_limit": 20,
+  "proposed_temporal_cutoff_inclusive": "2019-01-01",
+  "cutoff_initially_confirmed": false,
+  "confirmation": "Explicit record-specific human attestation and reviewer role; automation never submits a real decision or observation confirmation",
+  "states": ["pending", "eligible", "excluded", "uncertain", "access_blocked"],
+  "criteria": ["formula_association", "original_measurement", "after_cutoff", "comparability", "provenance", "permissions", "source_access"],
+  "criterion_answers": ["unknown", "yes", "no"],
+  "timer": "Explicit visible-tool stopwatch with bounded heartbeats; off-tool/source-reading time requires separate human-reported entry and reason; neither proves attention",
+  "retention": "After all first20 records are explicitly human-adjudicated, report fixed20 denominator including blocked/rejected/uncertain; descriptive Wilson95 interval with dependence/record-weighting caveats",
+  "privacy": "Records, evidence, SQLite, audit trail and record-level exports remain ignored/local; fixed loopback host/origin, no CORS, no remote scripts/analytics, no repository/static artifact serving",
+  "stop": "Workflow ready for actual human verification; no fabricated reviews, full-cohort construction or predictive evaluation"
+}
