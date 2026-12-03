@@ -1,0 +1,35 @@
+{
+  "baseline": "277f5ccd743503920153545da2f5d63847386996",
+  "code_revision": "159c8c2693dcb77c8a186113ecad6d61a55012c6",
+  "historical_feasibility_private_files_byte_exact": 26,
+  "historical_private_scientific_files_byte_exact": 228,
+  "no_model_loading_predictions_fits_recalibration_or_external_evaluation": true,
+  "original_seeded100_pilot_sha256": "6e2505916fb271990266be2a8ec31da9c684358ac1aa01d8a6ef52eef517d401",
+  "original_source_archive_byte_exact": true,
+  "passed": true,
+  "protected_baseline_application_and_historical_files_byte_exact": 748,
+  "scientific_runtime_unchanged": {
+    "matminer": "0.9.3",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "pymatgen": "2026.10.24",
+    "pymatgen-core": "2026.10.31",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.2.0"
+  },
+  "serving_files_byte_exact": 33,
+  "source_sha256": {
+    "research/curation/assets/curation.css": "1e629737714326390265cc25b049fe0951b32a15a06196cdf0cf5f252edfa044",
+    "research/curation/assets/curation.js": "98655c2ac0779d05194c218fe1b408889c5eaba90bbc5ee5f55de4efdd47bbd9",
+    "research/curation/assets/index.html": "c84026efd4b3e93d6e61ce6a1680a3fe9b626a45ac19822cdc744efbf7e4b384",
+    "research/curation/evidence.py": "86242308d945f7dd0bc12db3221428cfa4fc4fc8e2ca620bd49d2543b7b6b01f",
+    "research/curation/policy.json": "62cf77e36bfd94ecfca6c9af627994db8c53409a1049ddf68712e80cd5a19ff0",
+    "research/curation/server.py": "5c50243c86f0a2f2d836eb9b6c374e2bba183245b7900beaf2d55b653360cfe1",
+    "research/curation/store.py": "5d689784a06f91d016ef3a195d33efe32dee4c455d66987a38e5687f650bcf06",
+    "research/curation/testing/browser.cjs": "d01659e78ccc3a067c9638cbacf186a08e86a3b4bf5e7aee995051db664a3d16",
+    "research/curation/testing/fixtures.py": "b31106d6019097e4def0a73c4bff8736a100b392b133762f9c2e6eaa72a3f003",
+    "research/curation/testing/run_browser.py": "3a104cf2b60c70b5768310ace4544fcb67f009d4d873f3b30747829300e587c2",
+    "research/curation/verify_integrity.py": "b6255fce591e64190b067872fa51104d5f7a356bdb63520b540d8ededf7d99f9"
+  },
+  "trusted_manifest_sha256": "4555d86e8366a14b826956133f400b90da9452f5057ecc9bb9e01b356cc40f25"
+}

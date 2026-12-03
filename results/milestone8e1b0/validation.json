@@ -1,0 +1,107 @@
+{
+  "actual_pilot": {
+    "audit_events": 0,
+    "confirmed_eligible": 0,
+    "cutoff_confirmed": false,
+    "drafts": 0,
+    "human_adjudicated": 0,
+    "original_pilot_unchanged": true,
+    "prepared_original_rows_exact": true,
+    "records": 100,
+    "reviewable": 20,
+    "source_selection_unchanged": true
+  },
+  "baseline": "277f5ccd743503920153545da2f5d63847386996",
+  "branch": "research/m8e1-external-validation",
+  "browser": {
+    "browser": "158.0.8127.108",
+    "checks": [
+      "first20, explicit missing metadata, safe source links and escaped text",
+      "copy remains provisional and draft survives navigation and reload",
+      "explicit human action and confirmed cutoff gate eligible decisions",
+      "late timer response cannot overwrite newly navigated record",
+      "concurrent-tab stale save is rejected without replacing saved content",
+      "duplicate exclusion, blocked access, separate off-tool time and local export",
+      "mobile layout and local-only network"
+    ],
+    "no_external_requests": true,
+    "page_errors": [],
+    "passed": true,
+    "synthetic_only": true,
+    "synthetic_restart_persistence": true
+  },
+  "commands": {
+    "browser": "PYTHONPATH=src:secondary:inference:. .venv/bin/python -m research.curation.testing.run_browser --output results/milestone8e1b0/local/browser-notes --node-modules /Users/yusufsami/Pythonprojects/BandGapAtlas-m8d2-materials-discovery/apps/anisometric/node_modules",
+    "format": ".venv/bin/ruff format --check research/curation tests/test_curation.py",
+    "integrity": "PYTHONPATH=src:secondary:inference:. .venv/bin/python -m research.curation.verify_integrity --science-root /Users/yusufsami/Pythonprojects/BandGapAtlas --output results/milestone8e1b0/frozen_integrity.json",
+    "lint": ".venv/bin/ruff check research/curation tests/test_curation.py",
+    "syntax": "node --check research/curation/assets/curation.js"
+  },
+  "date": "2026-12-03",
+  "existing_scientific_and_application_browser_suites_not_rerun": {
+    "application_browser_historical": 86,
+    "reason": "Frozen application/source and model artifacts were hash-verified; this scope adds a separate curation workflow. No new scientific evaluation or claim of rerunning these historical suites.",
+    "scientific_python_historical": 260
+  },
+  "failure_accounting": [
+    "Initial HTTP-test fixture shadowed the http module; corrected the test helper alias without weakening assertions. Initial local failure receipt retained.",
+    "Two initial browser runs caught narrow-screen overflow. Fixed minimum sizing of form controls and fieldsets; the unchanged reflow requirement passed subsequently. Failed local databases/logs retained."
+  ],
+  "frontend_preservation": {
+    "command": "npm --prefix apps/anisometric test",
+    "failed": 0,
+    "passed": 49,
+    "skipped": 0,
+    "worktree": "preserved completed M8D.2"
+  },
+  "implementation_revision": "159c8c2693dcb77c8a186113ecad6d61a55012c6",
+  "initial_implementation_revision": "7e720ca3718cfb404fbf7eaa66babe9bd34be1a0",
+  "lint_format_node_syntax_git_whitespace": true,
+  "local_url": "http://127.0.0.1:8781/",
+  "log_sha256": {
+    "browser-notes.log": "66540d2996656be9f5b803cbf3324b5924dc429eecdbbc64bb39392f83fc0dc0",
+    "browser-notes/browser.json": "f577ea8494c20af0f51b1fd5ce67dea789cac6db96c2c27d1e166a7e41a6e286",
+    "evidence-first.log": "4b4033ae1e9507b3ebd22d55bebf83e8212bbfa0978f31915a7f0fd1b8517962",
+    "frontend-preservation.log": "815e768ed4fd53d2c65c24fb41d52442672dc61f892fa4c396a2a6dc334cae84",
+    "integrity-completion.log": "d047063748915500e47f6d61d0fa9b493e66c5d0e02441625de679075eff9336",
+    "tests-completion.log": "65dfbdd542da96d60320d707e011837278474747dc0a35b54d711f8d62f2ee82",
+    "tests-completion.xml": "c414a27a359f4f9cdc9b076416a6a5defb772136fd065b06a1bc6b35126ac350"
+  },
+  "milestone": "M8E.1B.0 workflow ready for actual researcher verification",
+  "new_dependencies_installed": false,
+  "no_external_predictions_model_loading_fits_recalibration_protected_analysis_or_full_cohort": true,
+  "no_scientific_claim_or_feasibility_conclusion_changes": true,
+  "passed": true,
+  "policy_revision": "4d444ba7783d050cb3a832f84b715cba130c2416",
+  "privacy": {
+    "main_and_existing_prs_unchanged": true,
+    "repository_private_verified": true,
+    "restricted_records_sources_identities_values_decisions_exports_screenshots_excluded": true
+  },
+  "python": "3.11.17",
+  "python_tests": {
+    "command": "PYTHONPATH=src:secondary:inference:. .venv/bin/python -m pytest -q tests/test_curation.py tests/test_external_feasibility.py --junitxml=results/milestone8e1b0/local/tests-completion.xml",
+    "curation_cases": 50,
+    "errors": 0,
+    "failed": 0,
+    "passed": 76,
+    "previous_feasibility_cases": 26,
+    "seconds": 7.66,
+    "skipped": 0
+  },
+  "qualification": "All automated adjudications/configuration used synthetic test databases only. Actual20-case retention, eligibility, accessibility, completeness and workload conclusions remain unavailable until genuine human review.",
+  "validated_source_sha256": {
+    "research/curation/assets/curation.css": "1e629737714326390265cc25b049fe0951b32a15a06196cdf0cf5f252edfa044",
+    "research/curation/assets/curation.js": "98655c2ac0779d05194c218fe1b408889c5eaba90bbc5ee5f55de4efdd47bbd9",
+    "research/curation/assets/index.html": "c84026efd4b3e93d6e61ce6a1680a3fe9b626a45ac19822cdc744efbf7e4b384",
+    "research/curation/evidence.py": "86242308d945f7dd0bc12db3221428cfa4fc4fc8e2ca620bd49d2543b7b6b01f",
+    "research/curation/policy.json": "62cf77e36bfd94ecfca6c9af627994db8c53409a1049ddf68712e80cd5a19ff0",
+    "research/curation/server.py": "5c50243c86f0a2f2d836eb9b6c374e2bba183245b7900beaf2d55b653360cfe1",
+    "research/curation/store.py": "5d689784a06f91d016ef3a195d33efe32dee4c455d66987a38e5687f650bcf06",
+    "research/curation/testing/browser.cjs": "d01659e78ccc3a067c9638cbacf186a08e86a3b4bf5e7aee995051db664a3d16",
+    "research/curation/testing/fixtures.py": "b31106d6019097e4def0a73c4bff8736a100b392b133762f9c2e6eaa72a3f003",
+    "research/curation/testing/run_browser.py": "3a104cf2b60c70b5768310ace4544fcb67f009d4d873f3b30747829300e587c2",
+    "research/curation/verify_integrity.py": "b6255fce591e64190b067872fa51104d5f7a356bdb63520b540d8ededf7d99f9",
+    "tests/test_curation.py": "591acf0ce9e6092877ddff3a74386a4885f8db4a5bb48d8510147295ac1f138b"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "audit_events": 0,
+  "contract": "anisometric-curation-progress-v1",
+  "counts": {
+    "access_blocked": 0,
+    "eligible": 0,
+    "excluded": 0,
+    "pending": 20,
+    "uncertain": 0
+  },
+  "cutoff": {
+    "confirmed": false,
+    "cutoff": "2019-01-01",
+    "qualification": "Proposed cutoff from draft; researcher confirmation required before eligibility. No observation is reviewed."
+  },
+  "drafts": 0,
+  "human_adjudicated": 0,
+  "human_reported_off_tool_seconds": 0.0,
+  "independently_human_confirmed_eligible": 0,
+  "initial20_complete": false,
+  "initial20_report": null,
+  "initial_window": 20,
+  "no_predictions_or_scientific_performance_metrics": true,
+  "order": "Original seeded first20, blocked/rejected retained",
+  "pilot_records": 100,
+  "qualification": "Human entries require explicit attestation but local software cannot prove reviewer identity or attention. Automated source assistance never counts as a confirmation.",
+  "tool_timer_seconds": 0.0,
+  "verified_unique_compositions": 0,
+  "verified_unique_systems": 0
+}
