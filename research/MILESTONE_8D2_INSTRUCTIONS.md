@@ -83,3 +83,8 @@ MILESTONE_8D2_REVIEW1_CHECKPOINT.md and new results/milestone8d2-review1 receipt
 Preserve historical checkpoints/receipts/models/results. No new dataset or protected
 experiment. M8E_FEASIBILITY_REVIEW1.md is assessment only. Commit/push permitted
 code/docs/aggregate evidence privately, then stop before M8D.3 and M8E.
+
+Review1 implementation and final verification are recorded separately in
+[MILESTONE_8D2_REVIEW1_CHECKPOINT.md](MILESTONE_8D2_REVIEW1_CHECKPOINT.md) and
+`results/milestone8d2-review1/`; original M8D.2 receipts remain historical.
+The functional source is `33069a64144390f0ab8d965b8aa81e9c37274d1b`.
