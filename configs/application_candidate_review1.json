@@ -1,0 +1,21 @@
+{
+  "method": "single-main-group-compatibility-v2",
+  "review_baseline": "3772c3c30e5bf5c7f16f0c6cc2e152e0e1bfdb5f",
+  "assessed_groups": [1, 2, 13, 14, 15, 16, 17],
+  "unsupported_substituted_elements": ["H"],
+  "max_seed_elements": 6,
+  "max_replacements": 8,
+  "same_group_required": true,
+  "replacement_absent_from_seed": true,
+  "preserve_exact_stoichiometric_ratios": true,
+  "require_nonzero_signed_common_oxidation_state_intersection": true,
+  "require_finite_tabulated_pauling_electronegativity": true,
+  "require_strict_electronegativity_order_preserved_against_each_unchanged_species": true,
+  "missing_tables_or_equal_order": "unsupported_not_verified",
+  "pymatgen_version": "2026.10.24",
+  "periodic_table_json_gz_sha256": "b11669f8ccb0a9fe7647d9026ecbd30ee15ded7c464df828820a15768556d0aa",
+  "outcome_based_rule_selection": false,
+  "oxidation_states_assigned": false,
+  "charge_balance_or_stability_verified": false,
+  "status": "prospectively frozen application amendment to an already implemented exploratory method; not scientific preregistration"
+}
