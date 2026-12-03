@@ -28,6 +28,7 @@ def prepared():
                         "DOI": "10.1234/synthetic-test",
                         "Text": "<img src=x onerror=alert(1)> synthetic text only",
                         "Confidence": 0.5,
+                        "Notes": "SYNTHETIC EXTRACTION NOTES",
                     },
                     "identity": {"identity_formula": "NaCl"},
                     "lexical_flags": ["SYNTHETIC"],

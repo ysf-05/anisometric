@@ -21,6 +21,7 @@ const passed = [];
     assert.equal(await page.locator('#queue option').count(), 20);
     assert.match(await page.locator('#progress').textContent(), /0\/20/);
     assert.match(await page.locator('#reported').textContent(), /Unavailable/);
+    assert.match(await page.locator('#reported').textContent(), /SYNTHETIC EXTRACTION NOTES/);
     assert.equal(await page.locator('img').count(), 0);
     const link = page.locator('#source a'); assert.equal(await link.getAttribute('href'), 'https://doi.org/10.1234/synthetic-test');
     assert.equal(await link.getAttribute('target'), '_blank'); assert.match(await link.getAttribute('rel'), /noreferrer/);

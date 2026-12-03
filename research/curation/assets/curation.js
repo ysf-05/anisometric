@@ -12,7 +12,7 @@ const criteria = {
   provenance: "Sufficient original measurement provenance",
   permissions: "Applicable research-use permissions established",
   source_access:
-    "Relevant original experimental evidence successfully accessed",
+    "Relevant original source successfully accessed (separate from experimental eligibility)",
 };
 const tags = [
   "wrong_formula",
@@ -227,6 +227,7 @@ function render(value) {
     "Extraction confidence (not verification probability)",
     s.Confidence,
   );
+  line($("reported"), "Extractor notes (unverified)", s.Notes);
   line($("reported"), "Measurement method", p.measurement_method);
   line($("reported"), "Direct / indirect transition", null);
   line($("reported"), "Verified phase", p.verified_phase);
@@ -251,6 +252,7 @@ function render(value) {
     "Licence metadata (researcher must check applicability)",
     r.source.licence_metadata,
   );
+  line($("source"), "Original pilot source location", p.source_locator);
   line($("source"), "Available source locations", r.source.locations);
   $("sentence").textContent = show(s.Text);
   $("article-text").hidden = true;
