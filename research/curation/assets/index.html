@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="curation-token" content="__CURATION_TOKEN__" />
+    <title>Anisometric researcher curation · first 20</title>
+    <link rel="stylesheet" href="/curation.css" />
+    <script defer src="/curation.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Researcher curation · first 20</h1>
+      <p>
+        Original seeded pilot. Local evidence and human judgement only. No
+        predictions, errors, ensemble outputs or ranks.
+      </p>
+      <p id="progress" role="status">Loading local workflow…</p>
+      <details id="setup">
+        <summary>Study setup · temporal cutoff</summary>
+        <p>
+          The date is proposed from the draft, not measurement evidence. Confirm
+          before eligible decisions; it locks after the first adjudication.
+        </p>
+        <label
+          >Inclusive temporal cutoff
+          <input id="cutoff" type="date" value="2019-01-01" /></label
+        ><label
+          >Researcher identity or role
+          <input
+            id="setup-reviewer"
+            maxlength="128"
+            placeholder="Enter your identity or role" /></label
+        ><label class="check"
+          ><input id="cutoff-ack" type="checkbox" />I am the researcher and
+          acknowledge this temporal criterion.</label
+        ><button id="configure">Confirm study cutoff</button>
+        <p id="cutoff-status"></p>
+      </details>
+    </header>
+    <div id="error" role="alert" hidden></div>
+    <nav aria-label="First 20 review queue">
+      <button id="previous">Previous</button
+      ><label
+        >Record
+        <select id="queue"></select></label
+      ><button id="next">Save draft and next</button
+      ><button id="reload">Reload current record</button
+      ><span id="record-state"></span>
+    </nav>
+    <main>
+      <section class="evidence">
+        <h2 id="record-title">Source record</h2>
+        <p id="identity"></p>
+        <div id="reported"></div>
+        <button id="copy-source">Copy extracted fields into draft</button>
+        <p class="qualification">
+          Copying is provisional. It does not answer criteria or confirm an
+          observation.
+        </p>
+        <h3>Source and access</h3>
+        <div id="source"></div>
+        <button id="article" hidden>Show licensed local original text</button>
+        <pre id="article-text" hidden></pre>
+        <h3>Extracted sentence · unverified</h3>
+        <blockquote id="sentence"></blockquote>
+        <h3>Provisional assistance</h3>
+        <div id="assistance"></div>
+        <h3>Benchmark identity · not novelty</h3>
+        <div id="membership"></div>
+        <h3>Potential duplicate associations</h3>
+        <div id="duplicates"></div>
+        <details>
+          <summary>
+            Article reference leads · not verified measuring sources
+          </summary>
+          <div id="reference-leads"></div>
+        </details>
+      </section>
+      <section class="adjudication">
+        <h2>Your adjudication</h2>
+        <p>
+          Source fields never become a human decision automatically. Trace
+          quoted values to the actual experiment. Date and benchmark absence
+          alone prove no measurement independence.
+        </p>
+        <form id="review-form">
+          <label
+            >Reviewer identity or role
+            <input name="reviewer" maxlength="128" required /></label
+          ><label
+            >Decision
+            <select name="decision">
+              <option value="pending">Pending</option>
+              <option value="eligible">Eligible</option>
+              <option value="excluded">Excluded</option>
+              <option value="uncertain">Uncertain</option>
+              <option value="access_blocked">Access blocked</option>
+            </select></label
+          >
+          <fieldset>
+            <legend>Evidence criteria · no defaults to yes</legend>
+            <div id="criteria"></div>
+          </fieldset>
+          <div class="fields">
+            <label
+              >Verified formula
+              <input name="verified_formula" maxlength="2000" /></label
+            ><label
+              >Verified source value · singleton for draft primary
+              <input name="verified_value" maxlength="256" /></label
+            ><label
+              >Verified original units
+              <input name="verified_units" maxlength="256" /></label
+            ><label
+              >Original measurement DOI
+              <input name="original_measurement_doi" maxlength="256" /></label
+            ><label
+              >Original first-report date · YYYY, YYYY-MM or YYYY-MM-DD
+              <input name="first_reported_date" maxlength="256" /></label
+            ><label
+              >Measurement method
+              <input
+                name="measurement_method"
+                maxlength="256"
+                placeholder="Unavailable unless established" /></label
+            ><label
+              >Transition designation
+              <select name="transition">
+                <option value="unknown">Unknown</option>
+                <option value="direct">Direct</option>
+                <option value="indirect">Indirect</option>
+                <option value="mixed">Mixed</option>
+                <option value="not_reported">Not reported</option>
+              </select></label
+            ><label
+              >Sample form
+              <input
+                name="sample_form"
+                maxlength="256"
+                placeholder="Unavailable unless established" /></label
+            ><label
+              >Phase / polymorph
+              <input
+                name="phase"
+                maxlength="256"
+                placeholder="Unavailable unless established" /></label
+            ><label
+              >Temperature and units / source wording
+              <input
+                name="temperature"
+                maxlength="256"
+                placeholder="Unavailable; never assume ambient" /></label
+            ><label
+              >Pressure and units / source wording
+              <input
+                name="pressure"
+                maxlength="256"
+                placeholder="Unavailable; never assume ambient"
+            /></label>
+          </div>
+          <label
+            >Duplicate-measurement judgement
+            <select name="duplicate_status">
+              <option value="unknown">Unknown</option>
+              <option value="distinct">Distinct measurement</option>
+              <option value="duplicate">
+                Same measurement as another retained record
+              </option>
+            </select></label
+          ><label
+            >Duplicate target, if established
+            <select name="duplicate_of">
+              <option value="">None</option>
+            </select></label
+          >
+          <p class="qualification">
+            Same composition or value alone does not establish the same
+            measurement. A duplicate row stays in the pilot denominator.
+          </p>
+          <label
+            >Supporting source locations / access attempt
+            <textarea
+              name="source_locations"
+              maxlength="4000"
+              rows="3"
+              placeholder="Page, table, figure, section, DOI/reference chain, or explicit access failure"
+            ></textarea></label
+          ><label
+            >Decision reasons and qualifications
+            <textarea name="reason" maxlength="4000" rows="4"></textarea>
+          </label>
+          <fieldset>
+            <legend>
+              Observed issues · your judgement, not automated classification
+            </legend>
+            <div id="tags"></div>
+          </fieldset>
+          <label class="check"
+            ><input type="checkbox" name="effort_complete" />Recorded tool and
+            separately reported source-reading time cover my curation effort for
+            this record.</label
+          >
+        </form>
+        <section class="time">
+          <h3>Time and pause / resume</h3>
+          <p id="timer"></p>
+          <button id="time-start">Start / resume tool timer</button
+          ><button id="time-pause">Pause timer and save draft</button>
+          <p class="qualification">
+            Tool timer pauses when this page is hidden and drops long heartbeat
+            gaps. It does not measure attention or off-tool paper reading.
+          </p>
+          <label
+            >Additional actual source-reading/off-tool minutes
+            <input
+              id="offtool-minutes"
+              type="number"
+              min="0"
+              max="480"
+              step="0.1" /></label
+          ><label
+            >Time-entry reason
+            <input id="offtool-reason" maxlength="1000" /></label
+          ><button id="time-report">Record separately reported time</button>
+        </section>
+        <div class="decision-actions">
+          <button id="save">Save draft only</button
+          ><label class="check"
+            ><input id="attest" type="checkbox" />I personally made this
+            record-specific judgement from the stated evidence/access attempt.
+            This is my human adjudication, not an automated or AI
+            confirmation.</label
+          ><button id="submit">Submit my adjudication</button>
+          <p id="save-status" role="status"></p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <button id="show-summary">Refresh progress / first-20 report</button
+      ><button id="export-local">
+        Save private decision audit export locally
+      </button>
+      <pre id="summary"></pre>
+      <p>
+        Records 21–100 remain retained and locked. The first-20 report appears
+        after all 20 are human-adjudicated, including exclusions, uncertainty
+        and blocked access. No full-cohort construction or predictive evaluation
+        is authorised.
+      </p>
+    </footer>
+  </body>
+</html>
