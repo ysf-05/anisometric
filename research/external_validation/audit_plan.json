@@ -1,0 +1,17 @@
+{
+  "scope": "M8E.1A feasibility only; no predictions, fit, recalibration or outcome performance analysis",
+  "baseline": "a0b369ec5cb17c7b451c65d446cb0c42d67ede63",
+  "seed": 20261203,
+  "pilot_size": 100,
+  "pilot_sampling": "Uniform original source-record positions without replacement using Python random.Random(seed).sample; preserve drawn order, original row IDs and associations; no value, model, composition or identity-based selection",
+  "canonicalisation": "Existing bandgap_engine.formulas.validate_formula and legacy-rational-1e8 policy; no repair/rounding of unsupported source formulas",
+  "identity_cohorts": "Entire original benchmark and original primary chemical-system fitting/development/calibration/test roles; no labels, model arrays or experimental outcomes loaded for identity matching",
+  "near_duplicate": "Descriptive total-variation distance of exact elemental fractions within same chemical system only; report nearest nonidentical benchmark distance bins <=0.001, (0.001,0.01], (0.01,0.05], >0.05; no merging, eligibility or model selection by these diagnostics",
+  "allowed_acquisition": "Clearly permitted open research source only after dataset-specific licence/access evidence; bounded HTTPS, timeouts, no credential, no access-control bypass; record bytes/hash/version locally",
+  "primary_source_pilot": "First ten distinct resolvable source DOIs in seeded pilot draw order for bounded public bibliographic/OA-route inspection; all100 retain explicit unresolved verification states; no automatic human-confirmed status",
+  "verification_states": ["provisionally_eligible", "confirmed_eligible", "ineligible", "requires_human_verification", "access_or_permissions_blocked"],
+  "confirmed_requires": "Independent researcher original-measurement review with date, reviewer, primary-source locator, measurement evidence and provenance/rights decisions; automation never asserts this",
+  "privacy": "All record-level data, extracts, pilot tables and private benchmark identities remain ignored under results/milestone8e1a/local; Git receives code, documentation and aggregate counts/hashes only",
+  "targets_not_power_calculations": {"preferred_compositions": [300,500], "preferred_systems": 100, "minimum_compositions": 150, "minimum_systems": 50},
+  "stop": "Evidence-based feasibility recommendation; M8E.1B and predictive evaluation require separate authorisation"
+}
