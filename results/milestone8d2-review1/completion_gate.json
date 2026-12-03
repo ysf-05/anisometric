@@ -1,0 +1,24 @@
+{
+  "application_source_hashes_verified": 103,
+  "date": "2026-12-03",
+  "gate": "Pass for completion of authorised qualified application scope; no prospective materials validity, conditional coverage or independent validation claim.",
+  "new_predictions_or_protected_outcome_analyses": false,
+  "passed": true,
+  "prior_checks_preserved_not_rerun": {
+    "browser": 86,
+    "frontend": 49,
+    "python": 260
+  },
+  "protocol_freeze": "2e45ea5f8eecf93f18825d1383c8e9aeea6461ac",
+  "required_documents_sha256": {
+    "research/INDEPENDENT_REVIEW_1.md": "412f4badb7bad2743e3fa38b6f719c942c9fef252048c1cef26b7d5db58b2ddc",
+    "research/M8D2_CANDIDATE_PROTOCOL_REVIEW1.md": "1558d2f739f48821ef4bc34a4180e1ce0b443fc5a2312f9e3306047c22d2bb15",
+    "research/MILESTONE_8D2_CHECKPOINT.md": "8d7c1abd100ae3f3b1eec9f0379cf60bfde4200c4c4548041f37fbdbde150af1",
+    "research/MILESTONE_8D2_METHODOLOGY.md": "a1684df9e20a25dbeddaf70d1630624cdd2961af0c1e8f330a86c6aec7f51c90",
+    "research/MILESTONE_8D2_REVIEW1_CHECKPOINT.md": "06fc24acfee6151f2e984952bcc077e31008cf891813486ff31f6d8a64fc1d93"
+  },
+  "serving_files_verified": 33,
+  "trusted_manifest_sha256": "4555d86e8366a14b826956133f400b90da9452f5057ecc9bb9e01b356cc40f25",
+  "validated_implementation": "33069a64144390f0ab8d965b8aa81e9c37274d1b",
+  "verified_delivery": "cba54d79412d2a534b7349e551eaf5968f38dce9"
+}
