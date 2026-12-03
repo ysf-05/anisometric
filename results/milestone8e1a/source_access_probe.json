@@ -1,0 +1,45 @@
+{
+  "confirmed_temporally_independent_measurements": 0,
+  "crossref_metadata_retrieved": 10,
+  "distinct_source_DOIs_probed": 10,
+  "errors_by_type": {
+    "TimeoutError": 2
+  },
+  "independently_human_verified_measurements": 0,
+  "kind": "bounded_seeded_source_access_feasibility_not_measurement_verification",
+  "licensed_OA_fulltexts_retained": 0,
+  "local_output_sha256": {
+    "00-crossref.json": "30b7153fa5bcebb69a5c9db9012e94a146a3ce4e66de6a3b99d84b7fe56f6b2b",
+    "01-crossref.json": "4274a653bfe4803f826bed3dcfebef1eef9b0feb62e1896fc6ec21ddb37b3988",
+    "01-epmc.json": "81bef9383166cac70bf397a278bb3dc63f38d9d66692f1ed4782e696311cab08",
+    "02-crossref.json": "e9db09fb60b36a7d6b99d39d5a36ba0005dbd867a59406abe0e29b4c90c9bf78",
+    "02-epmc.json": "abb4e355983df4691e1c5c8db276c851e5c67f9d5bacc7c8f393936a091f2084",
+    "03-crossref.json": "1518b375c35bb9ce54119e8dade6b207155d04f0a3d780d112b0d0443c6a6dcb",
+    "03-epmc.json": "4d97cc70c4af95300bf2825aebe062a564b8da7cedf761fcc0a75354e96cfe15",
+    "04-crossref.json": "e478e72704ce37dc4dc1d8e7987223091d56e8148f7082564a373a8aeb96c3fe",
+    "04-epmc.json": "346a301a122dba0bd316d3ddbafe594f434eaa1b769200e66d5bc9f7b5967c27",
+    "05-crossref.json": "313db7f23a56d94ad23a98fc5b33626c3796d2c913addd502ce752eb41f7869b",
+    "05-epmc.json": "97a68a016ba6cca81f9dbb534998cf6bb13aa35dc7c1fa5ca4d5662a1fb0654d",
+    "06-crossref.json": "2d2a6a9478fc873cb683e58bba94f1a001d438a652ad519878198ed0a30caeec",
+    "06-epmc.json": "8effcc6a650f2736dc9ff9dfcb259bea985d4ddc077d9a39117cd30e0fb21fda",
+    "07-crossref.json": "09aa4bc15568aa4eace31d000813bf1cd454de9e545eb77db20cc5b77369e744",
+    "08-crossref.json": "3d8c13ab005480571760c751e923f1ca9c6d219c3db2d93539be5ced9186d64c",
+    "08-epmc.json": "6474e7617e88effdf755ad580d85ac428d1b854382a65e95040cf9ab95b525a3",
+    "09-crossref.json": "885a64c331f4b3f95b16876722cba12faeb921bc4ed7c88fdac06eabd7667a3b",
+    "09-epmc.json": "484ae8d76c19d2f9649b08f1464a83d0f35d3bfca72fda684f23b17b756b1a31",
+    "pilot_with_source_metadata.json": "09ab2b06c31ddf54a2479dbb636fa15e5abffa242e31a44e3e7d24f9e7bc5255",
+    "source_access_review.json": "74e4267e7032ca7c7bccdf557d4a42f220976a3dbba45dc2b572edd4bbe91ebc"
+  },
+  "passed": true,
+  "pilot_input_sha256": "6e2505916fb271990266be2a8ec31da9c684358ac1aa01d8a6ef52eef517d401",
+  "pilot_size": 100,
+  "qualifications": "First ten distinct syntactically routable source DOIs in seeded draw order; failed metadata requests retained without replacement. Source DOI metadata/date or OA route is not original-measurement evidence. This ten-source access probe does not estimate eligibility/verification rates of all100 records or the database. No credentials, closed-paper access, human verification or predictive model used.",
+  "seed": 20261203,
+  "source_article_dates_found": 10,
+  "source_articles_post_2018": 1,
+  "status_counts_unchanged": {
+    "ineligible": 23,
+    "provisionally_eligible": 56,
+    "requires_human_verification": 21
+  }
+}

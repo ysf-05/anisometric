@@ -1,0 +1,87 @@
+{
+  "actual_source_index_records_inspected": 100236,
+  "date": "2026-12-03",
+  "per_source": [
+    {
+      "actual_records_inspected": 100236,
+      "confirmed_eligible_size": 0,
+      "dataset_or_release_identifier": "10.6084/m9.figshare.14079863.v1",
+      "decision_and_estimates": "Provisional index:6573 nonlegacy unseen,4188 strict schema unseen,zero independently human-confirmed; eligible size unknown.",
+      "overlap_not_measured_for_unacquired_sources": false,
+      "permissions": "Explicit dataset/file MIT, API licence metadata empty",
+      "publication_doi": "10.1038/s41597-022-01294-6",
+      "source_id": "dong_cole"
+    },
+    {
+      "actual_records_inspected": 0,
+      "confirmed_eligible_size": null,
+      "dataset_or_release_identifier": null,
+      "decision_and_estimates": "Reported39391/2733,not counted here; same Dong\u2013Cole sentence corpus; overlap and eligible size unknown.",
+      "overlap_not_measured_for_unacquired_sources": true,
+      "permissions": "Linked code Apache2.0; measurement dataset release/licence not found",
+      "publication_doi": "10.48550/arXiv.2311.13778",
+      "source_id": "yang"
+    },
+    {
+      "actual_records_inspected": 0,
+      "confirmed_eligible_size": null,
+      "dataset_or_release_identifier": "10.7799/1407128",
+      "decision_and_estimates": "Thin-film/library stress-test lead; accessible gap count,overlap and eligible size unknown.",
+      "overlap_not_measured_for_unacquired_sources": true,
+      "permissions": "Public releases CC-BY4.0; documented API unavailable here",
+      "publication_doi": "10.1038/sdata.2018.53",
+      "source_id": "htem"
+    },
+    {
+      "actual_records_inspected": 0,
+      "confirmed_eligible_size": null,
+      "dataset_or_release_identifier": "10.5281/zenodo.8177369 (code release only)",
+      "decision_and_estimates": "About500 reported; per-measurement provenance/overlap/eligibility unknown; no acquisition.",
+      "overlap_not_measured_for_unacquired_sources": true,
+      "permissions": "Zenodo other-open and unspecified dataset terms insufficient",
+      "publication_doi": "10.1016/j.xcrp.2023.101555",
+      "source_id": "ds2"
+    },
+    {
+      "actual_records_inspected": 0,
+      "confirmed_eligible_size": null,
+      "dataset_or_release_identifier": "Live NOMAD database; no acquired snapshot",
+      "decision_and_estimates": "Device/film/hybrid focus; inorganic subset not measured; potential stress test.",
+      "overlap_not_measured_for_unacquired_sources": true,
+      "permissions": "Project data CC-BY4.0 unless otherwise noted; code MIT",
+      "publication_doi": "10.1038/s41560-021-00941-3",
+      "source_id": "perovskite"
+    },
+    {
+      "actual_records_inspected": 0,
+      "confirmed_eligible_size": null,
+      "dataset_or_release_identifier": null,
+      "decision_and_estimates": "472 reported,not parsed; original source chain and temporal independence unknown.",
+      "overlap_not_measured_for_unacquired_sources": true,
+      "permissions": "Article AuthorChoice noncommercial OA; SI/third-party terms/access unresolved",
+      "publication_doi": "10.1021/acs.jctc.9b00322",
+      "source_id": "borlido"
+    },
+    {
+      "actual_records_inspected": 0,
+      "confirmed_eligible_size": null,
+      "dataset_or_release_identifier": null,
+      "decision_and_estimates": "740/502 reported,not parsed; specialised stress test; overlap/eligible size unknown.",
+      "overlap_not_measured_for_unacquired_sources": true,
+      "permissions": "External spreadsheet-specific grant not established in inspected repo",
+      "publication_doi": "10.3390/en19040987",
+      "source_id": "chalcohalide"
+    },
+    {
+      "actual_records_inspected": 0,
+      "confirmed_eligible_size": null,
+      "dataset_or_release_identifier": null,
+      "decision_and_estimates": "Omitted: no openly available independently established measurement subset.",
+      "overlap_not_measured_for_unacquired_sources": true,
+      "permissions": "Modified data confidential; public base Zhuo-derived",
+      "publication_doi": "10.1039/D5DD00010F",
+      "source_id": "tcm_2025"
+    }
+  ],
+  "qualification": "Reported sizes are publication claims. Zero acquired records is not zero overlap or zero possible eligibility; human-confirmed zero is not a measured validity rate."
+}

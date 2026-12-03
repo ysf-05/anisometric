@@ -1,0 +1,56 @@
+{
+  "all_protected_baseline_paths_unchanged": 725,
+  "application_and_historical_receipts_byte_exact": true,
+  "baseline": "a0b369ec5cb17c7b451c65d446cb0c42d67ede63",
+  "code_revision": "5945ca35d7bf634887f5f6efcb7a0b42768bd06d",
+  "historical_private_files_unchanged_by_byte_hash_only": 228,
+  "historical_private_inventory_digest": "64610c24abf4bfde712d5299cb990af6d87a69736fdcc3bc085f7fa9c8868f54",
+  "historical_representation_artifact_availability": {
+    "chemical_system__base_xgboost": {
+      "available": true,
+      "format": "trusted historical local pickle; not loaded or converted during feasibility",
+      "original_sha256": "3f0661c70033b38e8ef04005017fbaeef39361ea90e8f5f152498c27ec7378b0",
+      "registry_entry": true
+    },
+    "chemical_system__fractions_xgboost": {
+      "available": true,
+      "format": "trusted historical local pickle; not loaded or converted during feasibility",
+      "original_sha256": "f333b8d05f87825eec8f51669b0e3ffbc5717628e51818effc4429029d6e3361",
+      "registry_entry": true
+    },
+    "chemical_system__without_electronic": {
+      "available": true,
+      "format": "trusted historical local pickle; not loaded or converted during feasibility",
+      "original_sha256": "a60f7783a52536a5d15fb7fca1df307536f8e0576d5c889d55d6a8e9c03d7279",
+      "registry_entry": true
+    },
+    "chemical_system__without_periodic": {
+      "available": true,
+      "format": "trusted historical local pickle; not loaded or converted during feasibility",
+      "original_sha256": "0ea7f6240cb87e5a0663eb7fdf4f959d50e68348c456de01d96c0fef8cd12447",
+      "registry_entry": true
+    }
+  },
+  "no_model_loading_predictions_fits_calibration_or_experiment_execution": true,
+  "passed": true,
+  "scientific_runtime_unchanged": {
+    "matminer": "0.9.3",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "pymatgen": "2026.10.24",
+    "pymatgen-core": "2026.10.31",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.2.0"
+  },
+  "scientific_safeguards_unchanged": true,
+  "serving_files_unchanged": 33,
+  "source_sha256": {
+    "research/external_validation/acquire.py": "3624922a6d33880acee482ed81ac22909019d6bec61ffdb63af3490f4b7edbc3",
+    "research/external_validation/inspect_licensed_source.py": "db97c5a9db0487f38967cb9c66a11b32f48e98acec123b62a6264dc7a81b69ae",
+    "research/external_validation/network.py": "a9749095b815ae59158d748ebfc2d68e3566e86702730d318fc250f4a3b532a0",
+    "research/external_validation/pipeline.py": "d8fb3165280da5f80376424d3f2dbdae242de5baac7f2b86dc965a52038ed7a5",
+    "research/external_validation/provenance_probe.py": "d7eaa618426931d2b269a01e3c6c3e5251c4f8e6d1dd6f86fbda3ad4e9fba127",
+    "research/external_validation/verify_integrity.py": "b387ac7ee7c78a046bc953b82973899059f3f23842da868c2ba58a4a10809d74"
+  },
+  "trusted_manifest_sha256": "4555d86e8366a14b826956133f400b90da9452f5057ecc9bb9e01b356cc40f25"
+}

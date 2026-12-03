@@ -9,7 +9,7 @@ responses, literature extracts and researcher tables remain ignored/local.
 
 ## Disposition of the leads
 
-| Source and original identifier | Measurement records actually inspected here | Reported size, not independently counted unless stated | Current disposition |
+| Source and original identifier | Record-level entries actually inspected here | Reported size, not independently counted unless stated | Current disposition |
 | --- | ---: | --- | --- |
 | Dong & Cole2022, [10.1038/s41597-022-01294-6](https://doi.org/10.1038/s41597-022-01294-6); [Figshare14079863.v1](https://doi.org/10.6084/m9.figshare.14079863.v1) | **100236** |100236, verified against actual JSON | Useful provisional literature index; independent measurement verification still required |
 | Yang et al.2023, [arXiv2311.13778v1](https://arxiv.org/abs/2311.13778v1) | **0** released measurement records; linked code/notebook inspected |39391 extractions/2733 compositions in the paper | Strong methodological lead; no usable measurement-level release/terms found in inspected linked resources; same Dong–Cole sentence corpus |

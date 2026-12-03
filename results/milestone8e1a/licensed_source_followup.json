@@ -1,0 +1,18 @@
+{
+  "confirmed_eligible_measurements": 0,
+  "confirmed_temporal_independence": 0,
+  "exact_sentence_locations_found": 1,
+  "independently_human_verified_measurements": 0,
+  "kind": "explicit_licensed_pilot_source_followup_after_initial_route_timeout",
+  "licensed_original_fulltexts_retained": 1,
+  "local_hashes": {
+    "licensed_original.xml": "afb729950b283164b714f2cd9f339d21a1dbb356d511a110abae7f44cff4f94b",
+    "local_researcher_source_review.json": "d6854dddef90bcdd1c7c7b65ced87048a555c08caae81668aa134ea509768794"
+  },
+  "matched_section_titles": [
+    "Background"
+  ],
+  "passed": true,
+  "pilot_records_linked": 1,
+  "qualification": "Separate explicit follow-up, not replacement of the first ten-source probe or an estimate of full-text access/measurement verification rates. No source sentence, formula, value or pilot DOI is redistributed in this aggregate."
+}

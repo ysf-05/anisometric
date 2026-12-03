@@ -1,0 +1,175 @@
+{
+  "all_record_level_outputs_ignored": true,
+  "archive_sha256": "47c58e1e818b8935b40511672a7bb69af7c360452211ec657d86b97e7e94a639",
+  "audit_plan_sha256": "c1db1acea73c4bef63b57cbf2140a3643c3ce20d0f6b18e502735e43dd22dd89",
+  "code_revision": "5945ca35d7bf634887f5f6efcb7a0b42768bd06d",
+  "eligibility_qualification": "Counts are identity/schema candidates, not confirmed external measurements or eligible cohort estimates. Supplied-normalization-only rows remain provisional. New publication/DOI dates are not original measurement dates. A/B/C are identity strata, not independence certification.",
+  "identity": {
+    "B_unseen_compositions_familiar_fitting_systems": 619,
+    "C_unseen_compositions_unseen_fitting_systems": 6747,
+    "benchmark_overlapping_compositions": 2145,
+    "benchmark_unseen_compositions": 7366,
+    "benchmark_unseen_systems": 4427,
+    "duplicate_composition_rows_beyond_first": 70002,
+    "overlap_by_original_primary_role": {
+      "calibration": 345,
+      "development": 262,
+      "test": 443,
+      "train": 1095
+    },
+    "records": 100236,
+    "unique_canonical_compositions": 9511,
+    "unique_chemical_systems": 6310,
+    "unseen_composition_chemical_systems": 5019,
+    "unseen_compositions_in_familiar_benchmark_systems": 1230,
+    "unseen_compositions_in_unseen_benchmark_systems": 6136,
+    "valid_identity_records": 79513
+  },
+  "kind": "identity_and_provenance_feasibility_not_predictive_evaluation",
+  "malformed_records": 0,
+  "near_duplicate_diagnostics_unseen_compositions_only": {
+    "0.001_to_0.01": 38,
+    "0.01_to_0.05": 207,
+    "gt_0.05": 982,
+    "le_0.001": 3,
+    "no_same_benchmark_system": 6136
+  },
+  "near_duplicate_policy": "Descriptive total-variation distance of exact elemental fractions within same chemical system only; report nearest nonidentical benchmark distance bins <=0.001, (0.001,0.01], (0.01,0.05], >0.05; no merging, eligibility or model selection by these diagnostics",
+  "no_predictions_models_labels_from_original_benchmark_or_outcome_metrics_loaded": true,
+  "non_legacy_extraction_subset_identity": {
+    "B_unseen_compositions_familiar_fitting_systems": 545,
+    "C_unseen_compositions_unseen_fitting_systems": 6028,
+    "benchmark_overlapping_compositions": 488,
+    "benchmark_unseen_compositions": 6573,
+    "benchmark_unseen_systems": 3954,
+    "duplicate_composition_rows_beyond_first": 64863,
+    "overlap_by_original_primary_role": {
+      "calibration": 67,
+      "development": 67,
+      "test": 105,
+      "train": 249
+    },
+    "records": 92580,
+    "unique_canonical_compositions": 7061,
+    "unique_chemical_systems": 4757,
+    "unseen_composition_chemical_systems": 4478,
+    "unseen_compositions_in_familiar_benchmark_systems": 1082,
+    "unseen_compositions_in_unseen_benchmark_systems": 5491,
+    "valid_identity_records": 71924
+  },
+  "original_json_member_sha256": "883bfa0f858b06e1f87920b249965a06ad93f6b7f8d10b93eafaa047f6162980",
+  "original_name_positive_scalar_doi_nonlegacy_schema_upper_bound": {
+    "B_unseen_compositions_familiar_fitting_systems": 376,
+    "C_unseen_compositions_unseen_fitting_systems": 3812,
+    "benchmark_overlapping_compositions": 455,
+    "benchmark_unseen_compositions": 4188,
+    "benchmark_unseen_systems": 2643,
+    "duplicate_composition_rows_beyond_first": 43009,
+    "overlap_by_original_primary_role": {
+      "calibration": 59,
+      "development": 62,
+      "test": 99,
+      "train": 235
+    },
+    "records": 47652,
+    "unique_canonical_compositions": 4643,
+    "unique_chemical_systems": 3359,
+    "unseen_composition_chemical_systems": 3082,
+    "unseen_compositions_in_familiar_benchmark_systems": 767,
+    "unseen_compositions_in_unseen_benchmark_systems": 3421,
+    "valid_identity_records": 47652
+  },
+  "passed": true,
+  "pilot": {
+    "calculation_cue_records": 4,
+    "human_confirmed_measurements": 0,
+    "identity": {
+      "B_unseen_compositions_familiar_fitting_systems": 5,
+      "C_unseen_compositions_unseen_fitting_systems": 39,
+      "benchmark_overlapping_compositions": 15,
+      "benchmark_unseen_compositions": 44,
+      "benchmark_unseen_systems": 33,
+      "duplicate_composition_rows_beyond_first": 24,
+      "overlap_by_original_primary_role": {
+        "calibration": 4,
+        "development": 0,
+        "test": 2,
+        "train": 9
+      },
+      "records": 100,
+      "unique_canonical_compositions": 59,
+      "unique_chemical_systems": 58,
+      "unseen_composition_chemical_systems": 43,
+      "unseen_compositions_in_familiar_benchmark_systems": 11,
+      "unseen_compositions_in_unseen_benchmark_systems": 33,
+      "valid_identity_records": 83
+    },
+    "measurement_cue_records": 13,
+    "phase_cue_records": 8,
+    "position_sequence_sha256": "a31189c080fb147b831a8846ddb7de9940090f77aa4e5d44986a8f963f71618c",
+    "qualifications": "Uniform source-record pilot, not a sample of unique unseen compositions; lexical indicators do not verify measurement type. No temporal or original-measurement verification rate is established without original sources and human review.",
+    "quotation_cue_records": 6,
+    "sample_form_cue_records": 18,
+    "sampling": "Uniform original source-record positions without replacement using Python random.Random(seed).sample; preserve drawn order, original row IDs and associations; no value, model, composition or identity-based selection",
+    "seed": 20261203,
+    "size": 100,
+    "source_DOIs": 98,
+    "status_counts": {
+      "ineligible": 23,
+      "provisionally_eligible": 56,
+      "requires_human_verification": 21
+    },
+    "temperature_value_records": 10
+  },
+  "potential_repeated_source_composition_value_rows": 7876,
+  "private_output_hashes": {
+    "identity_index.jsonl": "3c93e09bc24ab735493b7d4b31247a548b0750c73f0397beaa87f5c73d91affe",
+    "near_duplicate_distances.json": "33c2badb8aac1aaf3720e9d422830ac1a8e98cd3800258f5f6903fb20f5b575e",
+    "pilot_researcher_review.csv": "7b4b3f0fc5001830b9ff84fd2482dd7f5644c341cd1c8fd2929e266dcd6a5786",
+    "pilot_researcher_review.json": "6e2505916fb271990266be2a8ec31da9c684358ac1aa01d8a6ef52eef517d401"
+  },
+  "reference": {
+    "canonical_compositions": 4601,
+    "chemical_systems": 3705,
+    "fitting_chemical_systems": 1897,
+    "identity_file_sha256": {
+      "audited_identity_file": "faed53abe9b48c6035d4a3f7255f732d14b7195e7ea82ccd7982bfccdcd30968",
+      "primary_roles_file": "c85612dbc53aac3eede8d74cc0d30426e3575ea0bd04f5095f59439218bf1b1f"
+    },
+    "primary_role_compositions": {
+      "calibration": 753,
+      "development": 568,
+      "test": 921,
+      "train": 2359
+    },
+    "source_rows": 4604
+  },
+  "schema_presence_counts_not_verified_measurements": {
+    "legacy_BandgapDB_flag": 7656,
+    "name_composition_conflict": 15,
+    "original_name_valid": 61080,
+    "positive_scalar_eV_value_present": 87922,
+    "scalar_eV_value_present": 88121,
+    "source_DOI_syntax_valid": 96208,
+    "source_normalized_counts_used": 18448,
+    "source_text_present": 92580,
+    "supplied_composition_valid": 79510,
+    "temperature_value_present": 12448
+  },
+  "source_article_diversity_not_measurement_independence": {
+    "all_syntax_valid_source_dois": 44105,
+    "chemical_proxy_qualification": "C/H-free is only an elemental curation proxy, not verified inorganic/bulk/experimental status; it omits real inorganic carbides/hydrides/hydroxides and does not change identity eligibility.",
+    "largest_source_article_fraction_of_schema_unseen_compositions": 0.00501432664756447,
+    "largest_source_article_schema_unseen_compositions": 21,
+    "nonlegacy_source_dois": 43274,
+    "original_name_schema_unseen_source_dois": 20760,
+    "qualification": "Source-article DOI associations only, not verified original measurement publications or independent experiments.",
+    "schema_unseen_carbon_hydrogen_free_B": 359,
+    "schema_unseen_carbon_hydrogen_free_C": 3266,
+    "schema_unseen_carbon_hydrogen_free_compositions": 3625,
+    "schema_unseen_carbon_hydrogen_free_systems": 2695
+  },
+  "source_id": "dong_cole_2022_v1",
+  "source_order_preserved": true,
+  "source_version_doi": "10.6084/m9.figshare.14079863.v1"
+}

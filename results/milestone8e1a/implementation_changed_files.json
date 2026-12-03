@@ -1,0 +1,22 @@
+{
+  "baseline": "a0b369ec5cb17c7b451c65d446cb0c42d67ede63",
+  "implementation_revision": "5945ca35d7bf634887f5f6efcb7a0b42768bd06d",
+  "paths": [
+    ".gitignore",
+    "AGENTS.md",
+    "research/EXTERNAL_DATASET_SOURCE_AUDIT.md",
+    "research/EXTERNAL_VALIDATION_PROTOCOL_DRAFT.md",
+    "research/MILESTONE_8E1A_FEASIBILITY.md",
+    "research/MILESTONE_8E1A_INSTRUCTIONS.md",
+    "research/external_validation/README.md",
+    "research/external_validation/SCHEMA_INSPECTION_NOTES.md",
+    "research/external_validation/acquire.py",
+    "research/external_validation/audit_plan.json",
+    "research/external_validation/inspect_licensed_source.py",
+    "research/external_validation/network.py",
+    "research/external_validation/pipeline.py",
+    "research/external_validation/provenance_probe.py",
+    "research/external_validation/verify_integrity.py",
+    "tests/test_external_feasibility.py"
+  ]
+}

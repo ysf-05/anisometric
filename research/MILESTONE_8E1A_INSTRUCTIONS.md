@@ -38,3 +38,7 @@ See [feasibility decision](MILESTONE_8E1A_FEASIBILITY.md),
 [pipeline commands/boundaries](external_validation/README.md).
 Stop with an evidence-based recommendation and unresolved researcher decisions;
 a negative or conditional feasibility finding is acceptable.
+
+Completed feasibility implementation is `5945ca35d7bf634887f5f6efcb7a0b42768bd06d`;
+new aggregate receipts and the [delivery checkpoint](MILESTONE_8E1A_CHECKPOINT.md)
+record exact validation and limitations. The decision does not authorise execution.

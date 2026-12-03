@@ -1,0 +1,20 @@
+{
+  "api_licence_field": {
+    "name": null,
+    "url": null,
+    "value": null
+  },
+  "bytes": 23885635,
+  "dataset_licence": "https://opensource.org/licenses/MIT",
+  "doi": "10.6084/m9.figshare.14079863.v1",
+  "file_id": 31781996,
+  "file_name": "Bandpgap_database_v2.zip",
+  "landing_sha256": "8fe2cbc6a5565d3ce4b2b3d6e57cbd3dbb524f08b7ae6cda2df1cde969cf50a4",
+  "licence_evidence": "Dataset and file-specific distribution JSON-LD on DOI-bound landing page; article DOI cross-link independently checked.",
+  "metadata_sha256": "5275806bd752b314994b7e37c1bcd1c59a274025553584cdeba0b21f14efdab9",
+  "qualification": "API licence field missing despite explicit dataset/file MIT landing metadata. Source sentences and underlying publications retain third-party rights. Local research audit only; no record redistribution or bulk article access.",
+  "retrieved_utc": "2026-12-03T15:18:58.156034+00:00",
+  "sha256": "47c58e1e818b8935b40511672a7bb69af7c360452211ec657d86b97e7e94a639",
+  "source_id": "dong_cole_2022_v1",
+  "source_md5_verified": true
+}

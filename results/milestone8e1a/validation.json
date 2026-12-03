@@ -1,0 +1,103 @@
+{
+  "audit_plan_freeze": "b5bc33ed95c34de726679be7f820b83f1060865b",
+  "baseline_gate": "a0b369ec5cb17c7b451c65d446cb0c42d67ede63",
+  "branch": "research/m8e1-external-validation",
+  "date": "2026-12-03",
+  "environment": {
+    "new_dependencies_installed": false,
+    "pandas": "2.3.3",
+    "platform": "macOS-26.5-arm64-arm-64bit",
+    "pymatgen": "2026.10.24",
+    "python": "3.11.17",
+    "scientific_runtime_matches_prior_receipt": true
+  },
+  "failure_accounting": [
+    "Initial archive acquisition refused an unlisted redirect; inspected public Location metadata and allowed only the exact DOI-bound R2 object.",
+    "Initial parser shorthand eV mismatch and decimal formatting were corrected against actual source schema; failed preliminary outputs remain local.",
+    "Initial ten-source EPMC probe retained two timeouts and no fulltexts; explicit CC-licensed follow-up first timed out, then separately succeeded. Original failures not replaced."
+  ],
+  "feasibility_tests": {
+    "command": "PYTHONPATH=src:secondary:inference .venv/bin/python -m pytest -q tests/test_external_feasibility.py",
+    "failed": 0,
+    "fixtures": "Synthetic identity/provenance examples and test doubles; no external predictions.",
+    "passed": 26,
+    "seconds": 2.14,
+    "skipped": 0
+  },
+  "frontend_preservation_tests": {
+    "command": "npm --prefix apps/anisometric test",
+    "failed": 0,
+    "passed": 49,
+    "skipped": 0,
+    "worktree": "preserved completed M8D.2"
+  },
+  "historical_private_files_byte_verified": 228,
+  "historical_suites_not_rerun_as_external_feasibility": {
+    "browser": 86,
+    "scientific_python": 260,
+    "status": "Original passing receipts and baseline bytes preserved; no new run claimed."
+  },
+  "identity_audit": {
+    "actual_source_records": 100236,
+    "all_benchmark_unseen_provisional_compositions": 7366,
+    "byte_identical_pilot_and_private_outputs_reproduced": true,
+    "carbon_hydrogen_free_proxy_compositions": 3625,
+    "independently_human_confirmed": 0,
+    "nonlegacy_unseen_provisional_compositions": 6573,
+    "original_name_schema_unseen_upper_bound": 4188,
+    "pilot_seed": 20261203,
+    "seeded_pilot_records": 100,
+    "verified_eligible_cohort_size_not_established": true
+  },
+  "implementation_revision": "5945ca35d7bf634887f5f6efcb7a0b42768bd06d",
+  "lint_format_whitespace_passed": true,
+  "local_log_sha256": {
+    "acquisition-final.log": "ed706a338eb0b6294392de574ea997fe5e02aa3879ee8bd76b066d519038987e",
+    "acquisition.log": "1333d1e4bd64b0d44da1e6039eefc42ef6705435d569dc94f30bd37a11f420e9",
+    "format-release.log": "2ce9758b9f8abd876ec3e76c589e099e8b05377b1e7ea2331e81ee80f07bdff8",
+    "frontend-preservation.log": "a0a8ff627bcedc6713b86396f2adbd2b805ca2914567af809d440faf26a021f2",
+    "identity-committed.log": "db9bc62a4ac7d37516f62425f5c96df58582c70b069c78d17da56092eb614873",
+    "integrity-committed.log": "ab5eaa654f9331cbaae5599583b19aa1f4c483bff5ca47557bd734fdbdab5bac",
+    "licensed-source-final.log": "751954a7c2ea559b09eb44c03450adea45ea8e8686648d480a184c57662a5297",
+    "licensed-source-inspection.log": "5a05cf0d52d302171558dc7857313d1a4747f2a8b034d737f1a438f50cd27b10",
+    "lint-release.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "source-probe-first.log": "076942f49803a6adc0bb966bc9ab94a1205be5ad7230d992149aef42dbd6ff15",
+    "tests-release.log": "fb097ff2120b363409245ab39694d78120df6b0dbf1442f656fad66cdf2b4050",
+    "tests-validated.log": "585feb7abe146d43daad4760a32d1b5ea2f261422567009466c3a5cb481c55e6"
+  },
+  "m8d2_delivery": "cba54d79412d2a534b7349e551eaf5968f38dce9",
+  "m8d2_implementation": "33069a64144390f0ab8d965b8aa81e9c37274d1b",
+  "native_serving_files_unchanged": 33,
+  "no_application_features_or_model_schema_manuscript_changes": true,
+  "no_external_predictions_errors_coverage_or_screening_metrics": true,
+  "no_fits_recalibration_parameter_tuning_or_protected_outcome_analysis": true,
+  "outgoing_boundary": {
+    "canonical_repository": "ysf-05/anisometric",
+    "main_and_existing_prs_unchanged": true,
+    "records_extracts_private_identities_pilot_tables_artifacts_and_credentials_excluded": true,
+    "repository_private_verified": true
+  },
+  "passed": true,
+  "protected_baseline_files_byte_exact": 725,
+  "provenance_probe": {
+    "crossref_metadata_successes": 10,
+    "distinct_public_source_dois": 10,
+    "exact_sentence_section": "Background",
+    "human_verification_or_measurement_independence_not_inferred": true,
+    "initial_epmc_timeouts": 2,
+    "initial_retained_oa_fulltexts": 0,
+    "mentioning_articles_post2018": 1,
+    "separate_explicit_licensed_followup_retained": 1
+  },
+  "recommendation": "Conditional go for independently reviewed curation feasibility; no-go for claiming a ready cohort or scientific evaluation now. No M8E.1B begun.",
+  "scope": "M8E.1A source/provenance/identity feasibility only, not external predictive validation",
+  "tested_code_sha256": {
+    "research/external_validation/acquire.py": "3624922a6d33880acee482ed81ac22909019d6bec61ffdb63af3490f4b7edbc3",
+    "research/external_validation/inspect_licensed_source.py": "db97c5a9db0487f38967cb9c66a11b32f48e98acec123b62a6264dc7a81b69ae",
+    "research/external_validation/network.py": "a9749095b815ae59158d748ebfc2d68e3566e86702730d318fc250f4a3b532a0",
+    "research/external_validation/pipeline.py": "d8fb3165280da5f80376424d3f2dbdae242de5baac7f2b86dc965a52038ed7a5",
+    "research/external_validation/provenance_probe.py": "d7eaa618426931d2b269a01e3c6c3e5251c4f8e6d1dd6f86fbda3ad4e9fba127",
+    "research/external_validation/verify_integrity.py": "b387ac7ee7c78a046bc953b82973899059f3f23842da868c2ba58a4a10809d74",
+    "tests/test_external_feasibility.py": "507ea3d1ae84dc1d374338f90d1f3e5915a1e0c8b024652f0932b7ad591a0b15"
+  }
+}
