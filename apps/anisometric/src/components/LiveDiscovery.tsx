@@ -1,3 +1,7 @@
+import { OperationalEvidence, IdentityDisclosure } from "./ReviewEvidence";
+import { reviewed } from "../data/eligibility";
+import type { EligibilityReport, RankingMode } from "../data/eligibility";
+import { downloadProvenance } from "../data/discovery";
 import CandidateSources, { CandidateProvenance } from "./CandidateSources";
 import { checkPopulationPrediction, originForRow } from "../data/discovery";
 import type { Population } from "../data/discovery";
@@ -25,6 +29,8 @@ import type {
 
 export type LiveSession = {
   population: Population | null;
+  eligibility: EligibilityReport | null;
+  rankingMode: RankingMode;
   text: string;
   format: "formulas" | "csv";
   property: PropertyId;
@@ -39,6 +45,8 @@ export type LiveSession = {
 };
 export const createLiveSession = (): LiveSession => ({
   population: null,
+  eligibility: null,
+  rankingMode: "discovery",
   text: "ZnO\nGaAs\nTiO2",
   format: "formulas",
   property: "experimental_bandgap_eV",
@@ -76,11 +84,14 @@ export default function LiveDiscovery({
   const gate = useRef(new RequestGate()),
     fileGate = useRef(new RequestGate()),
     exportGate = useRef(new RequestGate());
-  const rankGate = useRef(new RequestGate());
+  const rankGate = useRef(new RequestGate()),
+    reviewGate = useRef(new RequestGate());
+  const [reviewLoading, setReviewLoading] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   useEffect(
     () => () => {
       rankGate.current.invalidate();
+      reviewGate.current.invalidate();
       gate.current.invalidate();
       fileGate.current.invalidate();
       exportGate.current.invalidate();
@@ -98,6 +109,8 @@ export default function LiveDiscovery({
   }
   function edit(update: Partial<LiveSession>) {
     clearRanking();
+    reviewGate.current.invalidate();
+    setReviewLoading(false);
     gate.current.invalidate();
     fileGate.current.invalidate();
     exportGate.current.invalidate();
@@ -108,6 +121,7 @@ export default function LiveDiscovery({
       population: null,
       ...update,
       response: null,
+      eligibility: null,
       candidates: null,
       selected: null,
       selectedRowIndex: null,
@@ -116,6 +130,8 @@ export default function LiveDiscovery({
   }
   function run() {
     if (!entry) return;
+    reviewGate.current.invalidate();
+    setReviewLoading(false);
     clearRanking();
     gate.current.invalidate();
     exportGate.current.invalidate();
@@ -124,12 +140,13 @@ export default function LiveDiscovery({
     setSession((current) => ({
       ...current,
       response: null,
+      eligibility: null,
       candidates: null,
       selected: null,
       selectedRowIndex: null,
       comparison: null,
     }));
-    const { text, format, property, population } = session;
+    const { text, format, property, population, rankingMode } = session;
     void gate.current.run(
       async (signal) => {
         const candidates = population
@@ -153,19 +170,37 @@ export default function LiveDiscovery({
           signal,
         );
         if (population) checkPopulationPrediction(response, population);
-        return { candidates, response };
+        let eligibility: EligibilityReport | null = null,
+          eligibilityFailure = "";
+        if (property === "experimental_bandgap_eV") {
+          try {
+            eligibility = await reviewed.review(
+              candidates,
+              rankingMode,
+              entry.model_version,
+              signal,
+              response,
+            );
+          } catch (reason) {
+            if (signal.aborted) throw reason;
+            eligibilityFailure = failureText(reason);
+          }
+        }
+        return { candidates, response, eligibility, eligibilityFailure };
       },
-      ({ candidates, response }) => {
+      ({ candidates, response, eligibility, eligibilityFailure }) => {
         setSession((current) => ({
           ...current,
           candidates,
           response,
+          eligibility,
           selected:
             response.results.find((row) => !row.error)?.canonical_id ?? null,
           selectedRowIndex:
             response.results.find((row) => !row.error)?.row_index ?? null,
         }));
         setLoading(false);
+        if (eligibilityFailure) setRankError(eligibilityFailure);
       },
       (error) => {
         setError(failureText(error));
@@ -218,12 +253,57 @@ export default function LiveDiscovery({
     clearRanking();
     setSession((current) => ({ ...current, ...update, comparison: null }));
   }
+  function changeMode(mode: RankingMode) {
+    if (
+      mode === session.rankingMode &&
+      (reviewLoading || session.eligibility?.mode === mode)
+    )
+      return;
+    clearRanking();
+    reviewGate.current.invalidate();
+    setReviewLoading(false);
+    setSession((current) => ({
+      ...current,
+      rankingMode: mode,
+      eligibility: null,
+      comparison: null,
+    }));
+    if (
+      !session.candidates ||
+      !session.response ||
+      session.property !== "experimental_bandgap_eV" ||
+      !entry
+    )
+      return;
+    setReviewLoading(true);
+    void reviewGate.current.run(
+      (signal) =>
+        reviewed.review(
+          session.candidates!,
+          mode,
+          entry.model_version,
+          signal,
+          session.response!,
+        ),
+      (eligibility) => {
+        setSession((current) => ({ ...current, eligibility }));
+        setReviewLoading(false);
+      },
+      (reason) => {
+        setRankError(failureText(reason));
+        setReviewLoading(false);
+      },
+    );
+  }
   function compare() {
     if (
       !session.candidates ||
       !session.response ||
       !entry ||
-      !strategies.length
+      !strategies.length ||
+      !session.eligibility ||
+      !session.eligibility.summary.eligible_compositions ||
+      session.eligibility.mode !== session.rankingMode
     )
       return;
     clearRanking();
@@ -231,7 +311,10 @@ export default function LiveDiscovery({
     setSession((current) => ({ ...current, comparison: null }));
     void rankGate.current.run(
       (signal) =>
-        live.compare(
+        (session.rankingMode === "research"
+          ? live.compare
+          : (body: Parameters<typeof live.compare>[0], signal: AbortSignal) =>
+              reviewed.compare(body, session.eligibility!, signal))(
           {
             property_id: "experimental_bandgap_eV",
             model_version: entry.model_version,
@@ -256,11 +339,16 @@ export default function LiveDiscovery({
     (rank) => rank.strategy === session.strategy,
   );
   function exportRanking() {
-    if (!ranked || !session.candidates) return;
+    if (!ranked || !session.candidates || !session.eligibility) return;
     setRankError("");
     void exportGate.current.run(
       (signal) =>
-        live.exportRankings(
+        (session.rankingMode === "research"
+          ? live.exportRankings
+          : (
+              body: Parameters<typeof live.exportRankings>[0],
+              signal: AbortSignal,
+            ) => reviewed.exportRanking(body, session.eligibility!, signal))(
           {
             property_id: "experimental_bandgap_eV",
             model_version: ranked.model_version,
@@ -402,6 +490,127 @@ export default function LiveDiscovery({
           associations.
         </p>
       </section>
+      {session.property === "experimental_bandgap_eV" && (
+        <>
+          <OperationalEvidence />
+          <section
+            className="eligibility-review"
+            aria-label="Discovery identity eligibility"
+          >
+            <h2>Review the ranking population.</h2>
+            <label>
+              Ranking population mode{" "}
+              <select
+                aria-label="Ranking population mode"
+                disabled={loading}
+                value={session.rankingMode}
+                onChange={(e) => changeMode(e.target.value as RankingMode)}
+              >
+                <option value="discovery">
+                  Discovery · exclude known benchmark identities
+                </option>
+                <option value="research">
+                  Unrestricted research comparison · include known compounds
+                </option>
+              </select>
+            </label>
+            <p>
+              Original predictions/source rows stay visible. Default discovery
+              ranking excludes fitting, previously evaluated and other
+              benchmark-known compositions; not identified is not scientific
+              novelty. Research mode intentionally includes valid known
+              compounds.
+            </p>
+            {session.rankingMode === "research" && (
+              <p>
+                Unrestricted research comparisons retain all original request
+                rows, including explicit invalid-row errors; only valid unique
+                compositions receive ranks. Discovery mode sends only the
+                explicitly eligible rows.
+              </p>
+            )}
+            {reviewLoading && (
+              <p role="status">
+                Reviewing identities through the frozen scientific service…
+              </p>
+            )}
+            {session.eligibility ? (
+              <>
+                <p>
+                  <b>
+                    {session.eligibility.summary.eligible_compositions} eligible
+                    unique compositions
+                  </b>{" "}
+                  / {session.eligibility.summary.input_valid_compositions}{" "}
+                  original valid unique compositions;{" "}
+                  {session.eligibility.summary.eligible_rows} eligible original
+                  rows / {session.eligibility.summary.input_rows};{" "}
+                  {session.eligibility.summary.excluded_rows} excluded rows.
+                  Mode: {session.eligibility.mode}.
+                </p>
+                <p className="micro-copy">
+                  Categories below are mutually exclusive (fitting takes
+                  priority over evaluated). Frozen flag row counts can overlap:
+                  fitting{" "}
+                  {session.eligibility.summary.frozen_flag_rows_may_overlap
+                    ?.known_training ?? "unavailable"}
+                  ; previously evaluated{" "}
+                  {session.eligibility.summary.frozen_flag_rows_may_overlap
+                    ?.previously_evaluated ?? "unavailable"}
+                  .
+                </p>
+                <ul>
+                  {Object.entries(session.eligibility.summary.categories).map(
+                    ([kind, count]) => (
+                      <li key={kind}>
+                        {kind.replaceAll("_", " ")}: {count.rows} rows /{" "}
+                        {count.compositions} compositions
+                      </li>
+                    ),
+                  )}
+                </ul>
+                <details>
+                  <summary>Exact reviewed ranking inputs</summary>
+                  {session.eligibility.rows.map((row) => (
+                    <p key={row.row_index}>
+                      {row.row_index} / {row.user_id}: {row.original_formula} ·{" "}
+                      {row.category.replaceAll("_", " ")} ·{" "}
+                      {row.eligible ? "eligible" : "excluded"}
+                    </p>
+                  ))}
+                </details>
+                <p className="micro-copy">
+                  Review SHA-256: {session.eligibility.review_sha256}.
+                  Comparison/export rechecks this exact acknowledged population.
+                </p>
+                <Button
+                  onClick={() =>
+                    downloadProvenance(
+                      session.eligibility,
+                      "anisometric_ranking_eligibility.json",
+                    )
+                  }
+                >
+                  Export ranking eligibility JSON
+                </Button>
+                {!session.eligibility.summary.eligible_compositions && (
+                  <Notice>
+                    No eligible compositions remain. Provide other inputs or
+                    explicitly select unrestricted research comparison; no
+                    replacement population is used.
+                  </Notice>
+                )}
+              </>
+            ) : (
+              <p>
+                Authoritative eligibility has not been reviewed for these
+                inputs; ranking is disabled. Successful original predictions
+                remain available.
+              </p>
+            )}
+          </section>
+        </>
+      )}
       <section
         className="discovery-controls"
         aria-label="Ranking configuration"
@@ -477,7 +686,12 @@ export default function LiveDiscovery({
         <Button
           onClick={compare}
           disabled={
-            !response?.summary.valid_rows || !strategies.length || rankLoading
+            !response?.summary.valid_rows ||
+            !strategies.length ||
+            rankLoading ||
+            reviewLoading ||
+            !session.eligibility?.summary.eligible_compositions ||
+            session.eligibility.mode !== session.rankingMode
           }
         >
           Compare supported strategies
@@ -635,6 +849,7 @@ export default function LiveDiscovery({
                   {detail.point.base.toFixed(3)} <small>{response.units}</small>
                 </div>
                 <p>Conventional point · live local</p>
+                <IdentityDisclosure row={detail} />
                 <CandidateProvenance
                   origin={originForRow(session.population, detail)}
                 />
@@ -660,8 +875,15 @@ export default function LiveDiscovery({
                 eyebrow="LIVE STRATEGY COMPARISON"
               />
               <p>
-                All strategies use the same complete validated candidate
-                population. Invalid rows are reported above; canonical
+                All strategies use the same complete validated candidate ranking
+                population (
+                {session.rankingMode === "research"
+                  ? session.candidates?.length
+                  : session.eligibility?.summary.eligible_rows}{" "}
+                original request rows /{" "}
+                {session.eligibility?.summary.eligible_compositions} unique;
+                mode {session.rankingMode}). Original predictions and excluded
+                rows remain visible. Invalid rows are reported above; canonical
                 duplicates count once. Rankings do not inherit retrospective
                 precision for this pool.
               </p>

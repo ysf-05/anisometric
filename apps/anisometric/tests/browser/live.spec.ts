@@ -131,6 +131,7 @@ test("live rankings compare the same complete validated pool and keep unsupporte
     (response) =>
       response.url().endsWith("/v1/comparisons") && response.status() === 200,
   );
+  await page.getByLabel("Ranking population mode").selectOption("research");
   await page
     .getByRole("button", { name: "Compare supported strategies" })
     .click();
@@ -174,11 +175,13 @@ test("live rankings compare the same complete validated pool and keep unsupporte
   await expect(page.locator(".discovery")).toContainText(
     "unavailable for this target window",
   );
+  await page.getByLabel("Ranking population mode").selectOption("research");
   await page
     .getByRole("button", { name: "Compare supported strategies" })
     .click();
   await expect(page.locator(".strategy-rows > div")).toHaveCount(3);
   await page.getByLabel("Experimental budget", { exact: true }).fill("0");
+  await page.getByLabel("Ranking population mode").selectOption("research");
   await page
     .getByRole("button", { name: "Compare supported strategies" })
     .click();
@@ -286,6 +289,7 @@ test("late batch and ranking responses cannot restore an edited pool or range", 
   await page.getByRole("button", { name: "Predict candidate pool" }).click();
   await expect(page.locator(".candidate-detail h2")).toHaveText("Fe2O3");
   const rank = await holdResponse(page, "/v1/comparisons");
+  await page.getByLabel("Ranking population mode").selectOption("research");
   await page
     .getByRole("button", { name: "Compare supported strategies" })
     .click();
@@ -345,6 +349,7 @@ test("live desktop and small-screen views retain readable results and bounded ta
   await page.getByRole("button", { name: "Discover", exact: true }).click();
   await page.getByRole("button", { name: "Predict candidate pool" }).click();
   await expect(page.locator(".candidate-detail")).toBeVisible();
+  await page.getByLabel("Ranking population mode").selectOption("research");
   await page
     .getByRole("button", { name: "Compare supported strategies" })
     .click();

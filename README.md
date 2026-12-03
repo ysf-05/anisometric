@@ -43,6 +43,23 @@ Independent crystallography, Research evidence and all existing scientific
 qualifications persist. Explicit synthetic development modes stay separate;
 no failure activates fixtures or a substitute candidate source.
 
+## Independent review amendment to M8D.2
+
+The [review ledger](research/INDEPENDENT_REVIEW_1.md) independently confirms the
+operational318-composition predicted-window MAE0.7155eV/R²0.1886 and same-mask
+fractions MAE0.7075eV; primary full-population MAE0.4757eV remains unchanged.
+Operational standard-interval coverage83.96% and mean width2.6483eV are distinguished
+from overall90.66%/2.0782eV and displayed as historical subgroup evidence, never
+individual/conditional coverage guarantees. Default application discovery ranking
+now excludes fitting/evaluated/other benchmark-known inputs using authoritative
+service flags, with explicit population review and separate unrestricted research
+mode. Generated suggestions receive frozen tabulated compatibility heuristics,
+not oxidation-state/charge/stability certification. No scientific method/artifact,
+quantile, historical result or v1.0.0 schema changed. See the
+[review checkpoint](research/MILESTONE_8D2_REVIEW1_CHECKPOINT.md),
+[frozen application protocol](research/M8D2_CANDIDATE_PROTOCOL_REVIEW1.md) and
+[M8E feasibility assessment only](research/M8E_FEASIBILITY_REVIEW1.md).
+
 ## Milestone 7 paper and local inference
 
 The [research paper](research/manuscript/BandGapAtlas_Research_Paper.pdf) and [supplementary information](research/manuscript/BandGapAtlas_Supplementary_Information.pdf) use audited saved evidence, eight separately prepared vector figure families and complete relevant numerical table views. Editable sources, verified references and source manifests are under [research/manuscript](research/manuscript/). The [claim audit](research/SCIENTIFIC_CLAIM_AUDIT.md) preserves primary inconclusive comparisons and scientific qualifications; the original M6 draft/plans are archived.

@@ -273,6 +273,7 @@ export default function LiveApp() {
       selectedRowIndex: exploreRow?.row_index ?? null,
       comparison: null,
       population: sourcePopulations.current.get(exploreResponse) ?? null,
+      eligibility: null,
     }));
     setExploreSource("discover");
     navigate("discover");

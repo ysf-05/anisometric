@@ -10,6 +10,13 @@ export type Source = {
     | "cod_metadata"
     | "cod_cif"
     | "user_cif";
+  compatibility?: {
+    accepted: boolean;
+    tabulated_common_state_overlap?: number[];
+    actual_oxidation_states_assigned?: boolean;
+    charge_balance_or_stability_verified?: boolean;
+    qualification: string;
+  };
   source_id: string;
   original_formula: string;
   qualification: string;
@@ -53,6 +60,13 @@ export type Population = {
   };
   issues: {
     source_index: number;
+    compatibility?: {
+      accepted: boolean;
+      tabulated_common_state_overlap?: number[];
+      actual_oxidation_states_assigned?: boolean;
+      charge_balance_or_stability_verified?: boolean;
+      qualification: string;
+    };
     source_id: string;
     formula: string;
     code: string;

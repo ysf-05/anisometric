@@ -8,7 +8,8 @@ from bandgap_engine import Engine
 from bandgap_engine.schemas import RequestError
 from bandgap_engine.service import ScientificService
 
-from .server import Application, LocalServer
+from .discovery_review import ReviewedApplication
+from .server import LocalServer
 
 
 def main():
@@ -25,7 +26,7 @@ def main():
         print(json.dumps({'startup': 'unavailable', 'code': code, 'exception_type': type(exc).__name__}), file=sys.stderr)
         service = None
     try:
-        server = LocalServer(args.port, Application(service))
+        server = LocalServer(args.port, ReviewedApplication(service))
     except (OSError, OverflowError) as exc:
         print(json.dumps({'startup': 'not_started', 'code': 'listen_unavailable', 'exception_type': type(exc).__name__}), file=sys.stderr)
         raise SystemExit(2) from None

@@ -65,3 +65,21 @@ main application increment e66f832e0338c4cb45e28630754b61eddf1ed013. See the
 results/milestone8d2; genuine query/source/capture data stays ignored/local.
 Only documentation and aggregate receipts follow this validated source.
 Stop for researcher review; no M8D.3, merge, PR closure or deployment.
+
+## Current independent-review amendment authority
+
+The researcher explicitly authorises the Independent Scientific Review Amendment
+from published3772c3c30e5bf5c7f16f0c6cc2e152e0e1bfdb5f. The review ledger is
+research/INDEPENDENT_REVIEW_1.md. Application candidate rules/protocol were frozen
+in2e45ea5 before amendment implementation; existing v1 history is not preregistered.
+Verify and prominently disclose original overall/operational/bin aggregates,
+compatible uncertainty context and source/estimand/count limits. Add authoritative
+per-query identity eligibility with default benchmark exclusions and explicit
+unrestricted research mode, without changing native scientific methods or v1.0.0
+schemas. Apply only the specified exploratory tabulated chemistry restrictions;
+no assignments/charge/stability claims, outcome tuning, new quantiles or arbitrary
+enumeration. Current implementation/actual checks are recorded separately in
+MILESTONE_8D2_REVIEW1_CHECKPOINT.md and new results/milestone8d2-review1 receipts.
+Preserve historical checkpoints/receipts/models/results. No new dataset or protected
+experiment. M8E_FEASIBILITY_REVIEW1.md is assessment only. Commit/push permitted
+code/docs/aggregate evidence privately, then stop before M8D.3 and M8E.

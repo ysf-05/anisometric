@@ -1,3 +1,4 @@
+import { OperationalEvidence } from "./ReviewEvidence";
 import evidence from "../data/evidence.json" with { type: "json" };
 import { Notice, SectionHeading, Icon } from "./ui";
 import paperUrl from "../../../../output/pdf/BandGapAtlas_Research_Paper.pdf?url";
@@ -94,6 +95,7 @@ export default function Research() {
           or evidence of universal descriptor superiority.
         </p>
       </section>
+      <OperationalEvidence />
       <div className="research-findings">
         <article>
           <span className="eyebrow">

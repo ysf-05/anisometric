@@ -14,6 +14,7 @@ from jsonschema import Draft202012Validator
 SCHEMA = json.loads((Path(__file__).resolve().parents[1] / 'schemas/v1.0.0.json').read_text())
 ORIGINS = frozenset({'http://127.0.0.1:5173', 'http://127.0.0.1:4173'})
 MAX_BYTES = 2_100_000
+REVIEW_ROUTES = {'/v1/discovery/eligibility', '/v1/discovery/comparisons', '/v1/discovery/exports/rankings'}
 MAX_ROWS = 128  # One complete bounded pool; never chunk rankings/comparisons.
 METHODS = {
     '/v1/predictions': ('predict', 'PredictionRequest', 'PredictionResponse'),
@@ -177,7 +178,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.command == 'OPTIONS':
                 self.respond(200, {'schema_version': '1.0.0'})
                 return
-            if self.path not in {*METHODS, '/v1/properties', '/v1/candidates', '/v1/exports/predictions', '/v1/exports/rankings'}:
+            if self.path not in {*METHODS, *REVIEW_ROUTES, '/v1/properties', '/v1/candidates', '/v1/exports/predictions', '/v1/exports/rankings'}:
                 raise RequestError('not_found', 'Unknown local API route.')
             body = None
             if self.command == 'POST':

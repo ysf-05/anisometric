@@ -1,0 +1,25 @@
+.review-evidence {
+  margin: 20px 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.review-evidence p {
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.review-identity {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.eligibility-review {
+  padding: 16px 0;
+  margin: 20px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.eligibility-review select {
+  max-width: 100%;
+}

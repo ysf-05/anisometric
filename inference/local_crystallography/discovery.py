@@ -15,11 +15,12 @@ from bandgap_engine.formulas import validate_formula
 from bandgap_engine.schemas import BANDGAP, RequestError
 from pymatgen.core import Element
 
+from .candidate_compatibility import POLICY, compatibility
 from .contracts import MAX_PROVIDER_JSON, StructureError, encoded, fields, now, sha
 from .identity import cod_formula, hill_formula
 
 CONTRACT = 'anisometric-discovery-v1'
-METHOD = 'single-main-group-species-substitution-v1'
+METHOD = POLICY['method']
 MAX_RECORDS, MAX_CANDIDATES = 512, 128
 QUALIFICATION = ('Composition-only candidate preparation, not material discovery. Provider labels are metadata, not proof of experimental validity or CIF consistency. '
                  'Suggestions are hypothetical: no charge balance, stability, synthesis feasibility, structural similarity or novelty is established. '
@@ -213,14 +214,18 @@ class Discovery:
         for target in targets:
             if target in metadata['parts'] or Element(target).group != group:
                 fail('unsupported_generation', 'Replacements must be absent from the seed and in the same supported main group; no merging species or cross-group substitution.')
-        records = []
+        records, rejected = [], []
         for target in targets:
+            assessment = compatibility(metadata['parts'], selected, target)
+            if not assessment['accepted']:
+                rejected.append({'replacement': target, **assessment})
+                continue
             parts = {target if symbol == selected else symbol: amount for symbol, amount in metadata['parts'].items()}
             formula = hill_formula({'parts': parts}).replace(' ', '')
             source = {'kind': 'hypothetical_suggestion', 'source_id': sha(encoded([METHOD, body['seed'], selected, target])), 'method': METHOD, 'seed_formula': body['seed'],
-                      'replace_element': selected, 'replacement': target, 'original_formula': formula, 'qualification': 'Hypothetical whole-species same-main-group substitution retaining stoichiometric ratios. Not a site/phase analogue, charge-balance, stability, novelty or synthesis claim.'}
+                      'replace_element': selected, 'replacement': target, 'original_formula': formula, 'compatibility': assessment, 'qualification': 'Hypothetical whole-species same-main-group substitution retaining stoichiometric ratios. Not a site/phase analogue, charge-balance, stability, novelty or synthesis claim.'}
             records.append((formula, source))
-        return self.register(records, constraints(body), body.get('limit', 128), {'method': METHOD, 'seed': body['seed'], 'replace_element': selected, 'replacements': targets})
+        return self.register(records, constraints(body), body.get('limit', 128), {'method': METHOD, 'seed': body['seed'], 'replace_element': selected, 'replacements': targets, 'rejected_suggestions': rejected, 'compatibility_protocol': METHOD})
 
     def documented(self, body):
         exact(body, {'property_id', 'constraints'}, {'limit', 'offline', 'refresh'})

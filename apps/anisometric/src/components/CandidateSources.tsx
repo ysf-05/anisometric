@@ -41,6 +41,14 @@ export function CandidateProvenance({ origin }: { origin?: CandidateOrigin }) {
               {source.cif_sha256 ? ` · CIF SHA-256 ${source.cif_sha256}` : ""}
             </p>
           )}
+          {source.compatibility && (
+            <p>
+              Passed tabulated heuristics only. Common signed state overlap:{" "}
+              {source.compatibility.tabulated_common_state_overlap?.join(", ")};
+              no actual oxidation states assigned or charge balance/stability
+              verified. {source.compatibility.qualification}
+            </p>
+          )}
           {source.reference && <p>{source.reference}</p>}
           {source.retrieved_at && (
             <p>Original retrieval: {source.retrieved_at}</p>
@@ -196,6 +204,11 @@ export default function CandidateSources({
         unique compositions are different counts; suggestions are hypothetical.
         Predictions remain composition-only.
       </p>
+      <p>
+        No matching record does not establish novelty. Stability metadata is not
+        supplied here: stability remains unknown, not disproven. Computational
+        evidence, if added separately, must not be labelled experimental.
+      </p>
       <label>
         Candidate source
         <select
@@ -301,8 +314,10 @@ export default function CandidateSources({
           </div>
           <Notice>
             One whole-species substitution at fixed stoichiometry, supported
-            main groups 1,2,13–17 only. No charge balance, stability, structural
-            similarity, novelty or synthesis claim.
+            main groups 1,2,13–17 only. Signed common-state overlap and
+            tabulated electronegativity order are exploratory checks, not
+            oxidation-state, charge-balance, stability or structure
+            verification. No inherited accuracy/hit-rate or novelty claim.
           </Notice>
         </>
       )}
@@ -369,6 +384,26 @@ export default function CandidateSources({
             identity. A truncated population is the explicitly selected subset,
             never the whole database.
           </p>
+          {Array.isArray(pool.context.rejected_suggestions) &&
+            pool.context.rejected_suggestions.length > 0 && (
+              <details open>
+                <summary>
+                  Rejected suggestion targets ·{" "}
+                  {pool.context.rejected_suggestions.length}
+                </summary>
+                {(
+                  pool.context.rejected_suggestions as {
+                    replacement: string;
+                    code: string;
+                    qualification: string;
+                  }[]
+                ).map((item) => (
+                  <p key={item.replacement}>
+                    {item.replacement}: {item.code}. {item.qualification}
+                  </p>
+                ))}
+              </details>
+            )}
           {pool.issues.length > 0 && (
             <details>
               <summary>Invalid source rows · {pool.issues.length}</summary>

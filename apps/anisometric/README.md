@@ -16,12 +16,61 @@ the unchanged ScientificService. Database records are distinct from compositions
 metadata and hypothetical suggestions do not establish experimental materials,
 stability, synthesis feasibility, charge balance, structural similarity or novelty.
 
-[Current checkpoint](../../research/MILESTONE_8D2_CHECKPOINT.md),
+[Original M8D.2 checkpoint](../../research/MILESTONE_8D2_CHECKPOINT.md),
 [methodology/provider assessment](../../research/MILESTONE_8D2_METHODOLOGY.md),
 [current instructions](../../research/MILESTONE_8D2_INSTRUCTIONS.md) and
 [interface ownership](REPLIT_INTERFACE.md) describe bounds, provenance, actual
 validation and remaining limits. All original prediction, ranking, exploration,
 shortlist and independent structural workflows remain part of the same app.
+
+## Independent scientific review amendment1
+
+Current M8D.2 includes the authorised review amendment from published
+3772c3c30e5bf5c7f16f0c6cc2e152e0e1bfdb5f. The
+[independent review ledger](../../research/INDEPENDENT_REVIEW_1.md) verifies every
+requested numerical claim against original committed aggregates. Primary overall
+MAE remains0.4757eV (921 compositions/740 systems). Operational **base-predicted
+inclusive0.8–2.5eV** performance is0.7155eV MAE, R²0.1886 (318/247), versus
+fractions0.7075eV on the identical Magpie-selected compositions. This subgroup
+ordering is descriptive, not a newly tested significance/superiority claim.
+Nominal90% standard intervals historically covered90.66% overall,83.96% in that
+operational subgroup; mean displayed widths are2.0782 and2.6483eV respectively.
+These distinct contexts are prominent in Research, Investigate and Discover.
+Compatible conventional intervals also show source-bound historical bin counts/
+coverage/width and the actual supplied interval width. No new quantiles, conditional
+conformal calibration, individual probabilities or shift guarantees are introduced.
+
+Before band-gap ranking, Python reviews frozen service identity flags for **only
+the supplied candidates**. Default discovery mode excludes fitting, evaluated,
+other benchmark-known and invalid/unresolved rows. Not identified means absent
+from available references, never novelty or independent-source proof. Original
+predictions/source lists remain visible; eligible counts, original/eligible row
+mapping and review hash are explicit. Every default comparison/export rechecks
+the acknowledged complete eligible population. Empty/stale reviews fail honestly.
+An explicit **unrestricted research comparison** mode retains the previous full
+input behaviour, including reported invalid-row placeholders (only valid unique
+compositions rank). All strategies within each comparison still use one complete
+population. No engine score, strict analogue rule, interval or schema changes.
+Export the additional **ranking eligibility JSON** alongside the original source
+manifest and Python CSV; original rows/IDs map to filtered ranking positions.
+
+Generatorv1 was already implemented and was not preregistered. The
+[review1 candidate protocol](../../research/M8D2_CANDIDATE_PROTOCOL_REVIEW1.md)
+and exact machine-readable rules were committed in2e45ea5 **before** implementation
+of `single-main-group-compatibility-v2`. The amendment adds shared signed tabulated
+common oxidation states and strict Pauling-order preservation against unchanged
+species, with version/hash-bound existing pymatgen tables. Hydrogen interchange,
+missing/tied tables and failed heuristics are explicitly unsupported/rejected.
+Accepted suggestions remain exploratory; no oxidation states, neutrality,
+structural compatibility, stability, synthesis feasibility or novelty is verified.
+Per-target rejections/checks are retained, with no inherited accuracy/hit-rate claim.
+No arbitrary stoichiometric enumeration, new dataset, paid service or credential.
+
+The [review amendment checkpoint](../../research/MILESTONE_8D2_REVIEW1_CHECKPOINT.md)
+records actual verification/accepted/deferred recommendations. The separate
+[M8E feasibility assessment](../../research/M8E_FEASIBILITY_REVIEW1.md) is planning
+only, without acquisition, model changes, new experiments or Linux success claims.
+Stop before M8D.3 and M8E.
 
 ## Launch the complete application
 
@@ -131,14 +180,18 @@ explicit action, not an undisclosed replacement for a failed online operation.
    limit. Prepare, review the source counts/provenance/errors/truncation, and remove
    unwanted rows. No inference is triggered by sourcing. New parameters or manual
    edits clear obsolete results; there is no source-failure fallback.
-4. **Predict candidate pool** evaluates exactly the reviewed population. Compare
-   supported strategies on that same complete population, inspect a candidate in
+4. **Predict candidate pool** evaluates exactly the reviewed source population.
+   Review the explicit benchmark-identity exclusions and eligible population before
+   comparing strategies; unrestricted research comparison must be selected
+   deliberately. Inspect a candidate in
    Investigation/Explore, and add it to the shared shortlist. Source provenance
    follows the original response/row, without making structures model inputs.
 5. Export the Python scientific CSV and **population provenance JSON** as separate
    local files. Join by `user_id` and `canonical_id`; original pre-dedup rows/IDs,
    record IDs, formula aliases, references, retrieval/hash/rights qualifications
-   remain in each candidate's source list. Ranking CSV retains its scientific
+   remain in each candidate's source list. Also export ranking eligibility JSON
+   to retain original-to-eligible row mappings and the acknowledged review hash.
+   Ranking CSV retains its scientific
    `pool_hash`; the manifest has a separate source `population_id`. Shortlists
    have a corresponding **Export shortlist provenance JSON** action.
 
@@ -152,7 +205,8 @@ Only whitelisted bibliographic/composition metadata enters preparation, never
 external band gaps, outcomes or protected training labels.
 
 Suggestions replace one complete element species while retaining stoichiometric
-ratios; supported groups1,2,13–17 only. No stoichiometric enumeration, transition/
+ratios; supported groups1,2,13–17 only, subject to the frozen review1 tabulated
+compatibility restrictions above. No stoichiometric enumeration, transition/
 f-block/noble-gas substitution, site selection, charge-balance filter or novelty
 search is implemented. These mechanisms were assessed separately and omitted
 where they would require unestablished assumptions. The mechanism changes no
@@ -220,13 +274,14 @@ npm --prefix apps/anisometric test
 VITE_SCIENTIFIC_API_PORT=8771 VITE_STRUCTURE_API_PORT=8772 npm --prefix apps/anisometric run build
 npm --prefix apps/anisometric run format:check
 ANISOMETRIC_BASE_URL=http://127.0.0.1:4173 \
- ANISOMETRIC_RESULTS_DIR="$PWD/results/milestone8d2/local/browser-review" \
+ VITE_SCIENTIFIC_API_PORT=8771 VITE_STRUCTURE_API_PORT=8772 \
+ ANISOMETRIC_RESULTS_DIR="$PWD/results/milestone8d2-review1/local/browser-review" \
  npm --prefix apps/anisometric run test:browser
-.venv/bin/python scripts/verify_milestone8d2_integrity.py --application-port 8771 \
- --output results/milestone8d2/local/integrity-review.json \
- --private-output results/milestone8d2/local/integrity-private-review.json
+.venv/bin/python scripts/verify_review1_integrity.py --application-port 8771 \
+ --output results/milestone8d2-review1/local/integrity-review.json \
+ --private-output results/milestone8d2-review1/local/integrity-private-review.json
 .venv/bin/python scripts/verify_milestone8b_api_parity.py --application-port 8771 \
- --output results/milestone8d2/local/api-review.json \
+ --output results/milestone8d2-review1/local/api-review.json \
  --private-output results/milestone8b/local/m8d2-api-private-review.json
 ```
 
@@ -261,3 +316,18 @@ The second command is a separately labelled real-provider smoke, never ordinary
 regression. Run scientific parity and browser suites sequentially against the
 single scientific worker. Test providers are deterministic local doubles; actual
 scientific browser values still come from the frozen engine.
+
+Review-amendment aggregate and identity-policy parity checks (run after browser
+checks to avoid competing for the one scientific worker):
+
+```bash
+.venv/bin/python scripts/verify_review1_evidence.py \
+ --mask-audit-output results/milestone8d2-review1/local/mask-audit-review.json
+.venv/bin/python scripts/verify_review1_parity.py --application-port 8771 \
+ --output results/milestone8d2-review1/local/eligibility-parity-review.json \
+ --private-output results/milestone8d2-review1/local/eligibility-private-review.json
+```
+
+No new COD/MP dataset acquisition or provider download is needed for this amendment.
+Existing permitted cached metadata and deterministic test doubles suffice. All
+new private evidence/captures remain ignored under results/milestone8d2-review1/local.

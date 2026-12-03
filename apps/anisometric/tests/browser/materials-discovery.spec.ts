@@ -120,6 +120,7 @@ test("hypothetical suggestions use genuine complete-pool ranking and removal cre
     pool.candidates.map((c: any) => c.canonical_id),
   );
   await page.getByLabel("Experimental budget", { exact: true }).fill("1");
+  await page.getByLabel("Ranking population mode").selectOption("research");
   const pending = page.waitForResponse(
     (r) => r.url().endsWith("/v1/comparisons") && r.status() === 200,
   );

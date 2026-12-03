@@ -1,3 +1,8 @@
+import {
+  OperationalEvidence,
+  IntervalHistoricalContext,
+  IdentityDisclosure,
+} from "./ReviewEvidence";
 import PredictionInterval from "./PredictionInterval";
 import type { Theme, Accent } from "../brand";
 import { Component, lazy, Suspense } from "react";
@@ -81,6 +86,8 @@ export default function LiveAnalysis({
           analogue correction or Tc discovery ranking are available.
         </Notice>
       )}
+      <IdentityDisclosure row={row} />
+      {!tc && <OperationalEvidence />}
       <div className="viewer-layout analysis-primary">
         <aside
           className="viewer-prediction"
@@ -142,6 +149,7 @@ export default function LiveAnalysis({
                   correction does not inherit this interval. Marginal coverage
                   is not guaranteed under chemistry shift.
                 </p>
+                <IntervalHistoricalContext response={response} row={row} />
               </div>
             ) : (
               <Notice compact>

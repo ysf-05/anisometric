@@ -218,3 +218,37 @@ change models, treat a source label as verified experimental evidence, call a
 ranking score a success probability, or create synthetic/source fallbacks.
 No source record, file or private prediction becomes a public/static Git asset.
 Stop before M8D.3, merge, PR closure or deployment.
+
+## Independent review1 amendment — application identity/evidence policy
+
+Researcher authorisation3December2026 advances the same M8D.2 branch from3772c3c,
+not M8D.3/M8E. Protocol/config freeze2e45ea5 precedes generator amendment code;
+the original implemented generator is explicitly not called preregistered.
+
+Codex owns the new application wrapper `local_scientific_api/discovery_review.py`
+and client `src/data/eligibility.ts`. ScientificService/Engine, existing scientific
+DTOs/scores/native artifact bytes remain authoritative and unchanged. New separate
+contract `anisometric-discovery-review-v1`: POST `/v1/discovery/eligibility`,
+`/v1/discovery/comparisons`, `/v1/discovery/exports/rankings`. Only caller-supplied
+<=128 rows are reviewed; there is no listing/searchable identity catalogue.
+Default discovery excludes fitting/evaluated/other benchmark-known and unresolved/
+invalid identities. Counts, original-to-filtered row mapping, flags and review SHA
+are explicit; comparisons/export recheck the same reviewed complete list. An
+empty/stale review errors, never substitutes a pool. Existing `/v1` endpoints remain
+unchanged research primitives; explicit UI research mode retains original invalid
+row reporting and all valid unique compounds. Original predictions stay visible
+if review is unavailable, with rankings disabled.
+
+`ReviewEvidence.tsx`/`review1Evidence.json` present source-selected historical
+aggregates separately from point/interval inference. Compatible base interval
+regime lookup is presentation only; no calibration or scientific computation moves
+to JavaScript. Old evidence fixtures/receipts and primary endpoint definitions
+remain untouched. New generator helper uses only the frozen version/hash-bound
+existing periodic table; passed heuristics never establish oxidation assignment,
+charge balance, stability, structure, novelty or prospective performance.
+
+Replit's later refinement must preserve visible subgroup sample sizes/coverage/
+width/shift caveats, identity/mode/population acknowledgement, unavailable states,
+source distinctions and all scientific request ownership. No hidden filtering,
+new data/model/quantile, external source fallback or public deployment. Stop before
+M8D.3/M8E; the latter is a feasibility document only.
