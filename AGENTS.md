@@ -1,5 +1,8 @@
 # BandGapAtlas research instructions
 
+## Current status — 4 December 2026
+- The combined final functional implementation is complete at 7fa489423264dd051290f9206aeb34ffde8ae3be. See research/MILESTONE_8D4_FUNCTIONAL_COMPLETION.md and the Replit handoff. After the authorised private branch delivery, stop for final functional review. Do not initiate another feature milestone or resume curation/evaluation.
+
 ## Current authorisation — 4 December 2026
 - The researcher authorises the final combined M8D.3–M8D.4 functional milestone from completed gate a0b369ec5cb17c7b451c65d446cb0c42d67ede63. See research/MILESTONE_8D4_INSTRUCTIONS.md and the functional audit. This supersedes earlier operational milestone stops only for that scope.
 - Preserve all M8E work and local data in its separate branch/worktree; curation and external evaluation remain deferred. Preserve frozen scientific engine, schemas, artifacts, calibration, ranking parameters and historical evidence.

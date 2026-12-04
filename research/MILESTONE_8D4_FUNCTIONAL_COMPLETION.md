@@ -97,3 +97,13 @@ python3 scripts/run_anisometric.py --science-root /Users/yusufsami/Pythonproject
 Application `http://127.0.0.1:4173/`; scientific API `127.0.0.1:8771`; independent structure/source API `127.0.0.1:8772`. Use `--project-store` and `--structure-cache` to select private isolated QA locations. Check-only mode validates existing prerequisites without refit/reconstruction; invalid in-repository project locations fail. Ctrl-C cleans up only owned children; existing occupied ports/processes are not reclaimed.
 
 The complete Replit handoff inventories every workspace, interactions, scientific hierarchy, components, loading/error/unavailable/import states, mobile behaviour, required scientific text, protected integration boundaries and all three explicit preview surfaces. No remote Replit task/message was sent. Stop for final functional review before comprehensive visual refinement; no further major functional/scientific milestone, external curation/evaluation, main merge, PR closure or deployment is initiated.
+
+
+## Validated implementation and delivery
+
+- Exact validated implementation: **7fa489423264dd051290f9206aeb34ffde8ae3be**.
+- Private branch: **`codex/m8d4-functional-completion`**; original baseline **`a0b369ec5cb17c7b451c65d446cb0c42d67ede63`**.
+- The following delivery commit adds only this final checkpoint binding, operational stop note and aggregate validation/integrity/parity/provider-availability receipts. Its exact SHA is Git HEAD on this branch and is reported in the delivery response; source hashes bind the implementation above without a self-referential commit hash.
+- Before delivery, remote main remained `81a6babe11f698139226f26ffdc4fb7b08f31c62`; the preserved external-validation branch remained `65efebf7ef032c406faff6bff4ca75797a516453`. Existing Git author identity was used. No PR operation, main merge, Replit message or deployment was performed.
+- Only the isolated private branch is pushed. Genuine predictions, source records/CIFs, local research/project/curation data, screenshots/traces, logs, caches, native models and credentials remain excluded.
+- **Stop here for final functional review.** Comprehensive Replit visual refinement is the next separately reviewed activity, not a new functional/scientific milestone.
