@@ -25,6 +25,9 @@ import PeriodicView from "./exploration/PeriodicView";
 import NetworkView from "./exploration/NetworkView";
 import "./exploration/exploration.css";
 
+import type { Dispatch, SetStateAction } from "react";
+import type { ExplorationMemory } from "../data/projects";
+
 type Load<T> = {
   key: string;
   status: "loading" | "ready" | "error";
@@ -36,6 +39,8 @@ type Packet = {
   periodic: PeriodicTableResponse;
 };
 export default function LiveExplore({
+  memory,
+  setMemory,
   source,
   selectedIndex,
   registry,
@@ -46,6 +51,8 @@ export default function LiveExplore({
   onDiscover,
   onUseInDiscover,
 }: {
+  memory: ExplorationMemory;
+  setMemory: Dispatch<SetStateAction<ExplorationMemory>>;
   source: PredictionResponse | null;
   selectedIndex: number;
   registry: RegistryResponse | null;
@@ -56,9 +63,10 @@ export default function LiveExplore({
   onDiscover: () => void;
   onUseInDiscover: () => void;
 }) {
-  const [tab, setTab] = useState("space"),
-    [element, setElement] = useState<string | null>(null),
-    [system, setSystem] = useState("");
+  const { tab, element, system } = memory;
+  const setTab = (v: string) => setMemory((c) => ({ ...c, tab: v })),
+    setElement = (v: string | null) => setMemory((c) => ({ ...c, element: v })),
+    setSystem = (v: string) => setMemory((c) => ({ ...c, system: v }));
   const [pool, setPool] = useState<Load<Packet> | null>(null),
     [network, setNetwork] = useState<Load<PredictionRow> | null>(null),
     [retry, setRetry] = useState(0),
@@ -87,9 +95,16 @@ export default function LiveExplore({
     ? `${key}:${selected.row_index}:${selected.canonical_id}`
     : "";
   const activeNetwork = network?.key === networkKey ? network : null;
+
   useEffect(() => {
-    setElement(null);
-    setSystem("");
+    if (key && memory.key !== key)
+      setMemory((c) => ({
+        ...c,
+        key,
+        element: null,
+        system: "",
+        camera: { x: 0, y: 0, zoom: 1 },
+      }));
   }, [key]);
   useEffect(() => {
     poolGate.current.invalidate();
@@ -107,6 +122,17 @@ export default function LiveExplore({
           "unavailable: A supported projection capability and registry are required. Retry the local registry connection or submit a supported property.",
       });
       return;
+    }
+    const saved = memory.cached?.[key];
+    if (saved) {
+      try {
+        checkProjection(saved.projection, source);
+        checkPeriodic(saved.periodic, source);
+        setPool({ key, status: "ready", data: saved });
+        return;
+      } catch {
+        /* Incompatible snapshot is not displayed. */
+      }
     }
     setPool({ key, status: "loading" });
     return scheduleRequest(
@@ -128,7 +154,18 @@ export default function LiveExplore({
         );
         return { projection, periodic };
       },
-      (data) => setPool({ key, status: "ready", data }),
+      (data) => {
+        setPool({ key, status: "ready", data });
+        setMemory((c) => ({
+          ...c,
+          cached: Object.fromEntries(
+            [
+              ...Object.entries(c.cached ?? {}).filter(([k]) => k !== key),
+              [key, data],
+            ].slice(-8),
+          ),
+        }));
+      },
       (error) => setPool({ key, status: "error", error: failureText(error) }),
     );
   }, [key, capabilityKey, retry]);
@@ -142,6 +179,15 @@ export default function LiveExplore({
       !entry?.capabilities.includes("network")
     ) {
       setNetwork(null);
+      return;
+    }
+    const saved = memory.networks?.[networkKey];
+    if (
+      saved &&
+      saved.canonical_id === selected.canonical_id &&
+      saved.user_id === selected.user_id
+    ) {
+      setNetwork({ key: networkKey, status: "ready", data: saved });
       return;
     }
     setNetwork({ key: networkKey, status: "loading" });
@@ -163,7 +209,20 @@ export default function LiveExplore({
         );
         return checkNetwork(response, source, selected);
       },
-      (data) => setNetwork({ key: networkKey, status: "ready", data }),
+      (data) => {
+        setNetwork({ key: networkKey, status: "ready", data });
+        setMemory((c) => ({
+          ...c,
+          networks: Object.fromEntries(
+            [
+              ...Object.entries(c.networks ?? {}).filter(
+                ([k]) => k !== networkKey,
+              ),
+              [networkKey, data],
+            ].slice(-24),
+          ),
+        }));
+      },
       (error) =>
         setNetwork({
           key: networkKey,
@@ -323,6 +382,8 @@ export default function LiveExplore({
           <section className="exploration-main">
             {tab === "space" && (
               <ProjectionView
+                memory={memory}
+                setMemory={setMemory}
                 projection={packet.data.projection}
                 visibleIds={visibleIds}
                 selected={selected?.canonical_id ?? null}

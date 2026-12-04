@@ -27,6 +27,13 @@ export const properties = [
 ] as const;
 export type PropertyId = (typeof properties)[number]["id"];
 export type View =
-  "home" | "analysis" | "discover" | "explore" | "research" | "planner";
+  | "home"
+  | "analysis"
+  | "discover"
+  | "explore"
+  | "research"
+  | "planner"
+  | "projects"
+  | "compare";
 export type Theme = "light" | "dark";
 export type Accent = "blue" | "violet";

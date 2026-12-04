@@ -15,12 +15,14 @@ export default function DynamicStructures({
   contextKey,
   selectionEpoch,
   selected,
+  savedCifBase64,
   onRecord,
 }: {
   context: StructureContext;
   contextKey: string;
   selectionEpoch: number;
   selected: RecordPacket | null;
+  savedCifBase64?: string;
   onRecord: (packet: RecordPacket, requestKey: string, ticket: number) => void;
 }) {
   const [offline, setOffline] = useState(false),
@@ -136,6 +138,13 @@ export default function DynamicStructures({
   }
   function exportFile() {
     if (!selected) return;
+    if (savedCifBase64) {
+      const bytes = Uint8Array.from(atob(savedCifBase64), (c) =>
+        c.charCodeAt(0),
+      );
+      downloadCif(bytes.buffer, selected.record);
+      return;
+    }
     setExportError("");
     void exportGate.current.run(
       (signal) => structural.export(context, selected.record_key, signal),

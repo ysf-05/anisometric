@@ -93,6 +93,8 @@ def stop_owned(children):
 
 
 def launch(args):
+    if args.project_store.resolve().is_relative_to(ROOT) or args.project_store.is_symlink():
+        raise ValueError('Project storage must be an ordinary private SQLite file outside the repository/static workspace.')
     python, bundle, digest, env = configuration(args.science_root.resolve(), args.api_port)
     verify_runtime(python, bundle, digest, env)
     structural_env = env.copy()
@@ -116,7 +118,7 @@ def launch(args):
         ensure_free(args.structural_port)
     children = []
     try:
-        api = subprocess.Popen([str(python), '-m', 'local_scientific_api', '--bundle', str(bundle), '--trusted-manifest-sha256', digest, '--port', str(args.api_port)], cwd=ROOT, env=env, start_new_session=os.name == 'posix')
+        api = subprocess.Popen([str(python), '-m', 'local_scientific_api', '--bundle', str(bundle), '--trusted-manifest-sha256', digest, '--port', str(args.api_port), '--project-store', str(args.project_store)], cwd=ROOT, env=env, start_new_session=os.name == 'posix')
         children.append(api)
         deadline = time.monotonic() + 20
         while True:
@@ -134,7 +136,7 @@ def launch(args):
                 time.sleep(.1)
         structural = None
         if not args.no_structures:
-            structural = subprocess.Popen([str(python), '-m', 'local_crystallography', '--port', str(args.structural_port), '--provider', args.provider, '--cache-dir', str(args.structure_cache)], cwd=ROOT, env=structural_env, start_new_session=os.name == 'posix')
+            structural = subprocess.Popen([str(python), '-m', 'local_crystallography', '--port', str(args.structural_port), '--provider', args.provider, '--cache-dir', str(args.structure_cache), '--project-store', str(args.project_store)], cwd=ROOT, env=structural_env, start_new_session=os.name == 'posix')
             children.append(structural)
             deadline = time.monotonic() + 15
             while structural.poll() is None:
@@ -175,6 +177,7 @@ def main():
     parser.add_argument('--provider', choices=['granada', 'cod'], default='granada', help='Fixed COD destination; no URL input.')
     parser.add_argument('--structure-cache', type=Path, default=Path.home() / '.cache/anisometric/structures-v1', help='Bounded structural cache outside the repository/static workspace.')
     parser.add_argument('--no-structures', action='store_true', help='Explicit scientific-only operation; no structural service or fixture substitution.')
+    parser.add_argument('--project-store', type=Path, default=Path.home() / '.local/share/anisometric/projects-v1/projects.sqlite', help='Private persistent project store outside the repository; separate from structural cache.')
     parser.add_argument('--check', action='store_true', help='Validate dependencies, serving hashes and pinned runtime without starting servers.')
     args = parser.parse_args()
     try:

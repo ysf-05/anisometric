@@ -16,6 +16,7 @@ def main():
     parser.add_argument('--port', type=int, default=8770)
     parser.add_argument('--provider', choices=sorted(PROVIDERS), default='granada')
     parser.add_argument('--cache-dir', type=Path, default=Path.home() / '.cache/anisometric/structures-v1')
+    parser.add_argument('--project-store', type=Path, help='Optional private durable source-population store outside repository')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     try:
@@ -26,6 +27,11 @@ def main():
             raise StructureError('parser_version', 'Gemmi 0.7.5 is required in the isolated structural dependency directory.', 503)
         application = Structures(Cache(args.cache_dir), Provider(args.provider))
         server = StructureServer(args.port, application)
+        if args.project_store:
+            if args.project_store.resolve().is_relative_to(root):
+                raise StructureError('cache_configuration', 'Project source store must remain outside the repository.', 503)
+            from local_projects.sources import Populations
+            server.app.discovery.retained = Populations(args.project_store)
     except Exception as exc:
         print(json.dumps({'startup': 'unavailable', 'code': exc.code if isinstance(exc, StructureError) else 'structural_runtime_unavailable', 'exception_type': type(exc).__name__}), flush=True)
         return 2

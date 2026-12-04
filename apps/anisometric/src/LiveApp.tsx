@@ -5,11 +5,33 @@ import type { Accent, PropertyId, Theme, View } from "./brand";
 import { Button, Empty, Formula, Icon, Mark } from "./components/ui";
 import Backdrop from "./components/Backdrop";
 import Research from "./components/Research";
+import Projects from "./components/Projects";
+import MaterialComparison from "./components/MaterialComparison";
+import {
+  defaultRecipe,
+  defaultExploration,
+  pack,
+  unpack,
+  projectCall,
+  fingerprintState,
+} from "./data/projects";
+import type {
+  Project,
+  ResearchState,
+  Investigation,
+  StructureSelection,
+} from "./data/projects";
+import "./components/projects.css";
+import { curatedRecords } from "./integration/curatedCatalogue";
 import LiveAnalysis from "./components/LiveAnalysis";
 import LiveExplore from "./components/LiveExplore";
-import { candidateInputCsv, sourceCandidates } from "./data/exploration";
+import {
+  candidateInputCsv,
+  sourceCandidates,
+  explorationKey,
+} from "./data/exploration";
 import { CandidateProvenance } from "./components/CandidateSources";
-import { discovery, originForRow, downloadProvenance } from "./data/discovery";
+import { originForRow, downloadProvenance } from "./data/discovery";
 import type { Population } from "./data/discovery";
 import LiveDiscovery, { createLiveSession } from "./components/LiveDiscovery";
 import {
@@ -34,13 +56,20 @@ const views: View[] = [
   "explore",
   "research",
   "planner",
+  "projects",
+  "compare",
 ];
 function initialView(): View {
   const hash = location.hash.slice(1) as View;
   return views.includes(hash) ? hash : "home";
 }
 function initialTheme(): Theme {
-  const value = localStorage.getItem("anisometric.theme");
+  let value: string | null = null;
+  try {
+    value = localStorage.getItem("anisometric.theme");
+  } catch {
+    /* Preferences are optional; research storage is separate. */
+  }
   return value === "dark" || value === "light"
     ? value
     : window.matchMedia("(prefers-color-scheme: dark)").matches
@@ -71,12 +100,10 @@ export default function LiveApp() {
     gate = useRef(new RequestGate()),
     exportGate = useRef(new RequestGate());
   const [discoverySession, setDiscoverySession] = useState(createLiveSession);
-  const sourcePopulations = useRef(
-    new WeakMap<PredictionResponse, Population>(),
-  );
+  const sourcePopulations = useRef(new Map<string, Population>());
   if (discoverySession.response && discoverySession.population)
     sourcePopulations.current.set(
-      discoverySession.response,
+      explorationKey(discoverySession.response),
       discoverySession.population,
     );
   const [analysisIndex, setAnalysisIndex] = useState(0);
@@ -86,6 +113,209 @@ export default function LiveApp() {
   const [exploreSource, setExploreSource] = useState<
     "investigate" | "discover"
   >("investigate");
+  const [recipe, setRecipe] = useState(defaultRecipe),
+    [exploration, setExploration] = useState(defaultExploration);
+  const [screenings, setScreenings] = useState<
+    NonNullable<ResearchState["screenings"]>
+  >([]);
+  const [notes, setNotes] = useState(""),
+    [investigations, setInvestigations] = useState<Investigation[]>([]);
+  const [structures, setStructures] = useState<
+    Record<string, StructureSelection>
+  >({});
+  const [shortlistName, setShortlistName] = useState("Main shortlist"),
+    [lists, setLists] = useState<Record<string, Record<string, SavedMaterial>>>(
+      {},
+    );
+  const [comparisons, setComparisons] = useState<string[]>([]),
+    [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [savedFingerprint, setSavedFingerprint] = useState(""),
+    [projectNotice, setProjectNotice] = useState("");
+  const [openedSnapshot, setOpenedSnapshot] = useState(false);
+  const researchState: ResearchState = {
+    version: 1,
+    notes,
+    investigations,
+    screenings,
+    structures,
+    shortlistName,
+    lists: { ...lists, [shortlistName]: shortlist },
+    shortlist,
+    recipe,
+    exploration,
+    formula,
+    property,
+    response,
+    analysisIndex,
+    discoverySession,
+    exploreSource,
+    populations: [...sourcePopulations.current.values()],
+    comparisons,
+  };
+  const fingerprint = fingerprintState(researchState);
+  const dirty = fingerprint !== savedFingerprint;
+  function restoreProject(p: Project, s: ResearchState) {
+    clearRequest();
+    setActiveProject(p);
+    setFormula(s.formula);
+    setProperty(s.property);
+    setResponse(s.response);
+    setAnalysisIndex(s.analysisIndex);
+    setDiscoverySession(s.discoverySession);
+    setShortlist(s.shortlist);
+    setShortlistName(s.shortlistName);
+    setLists(s.lists);
+    setRecipe(s.recipe);
+    setExploration(s.exploration);
+    setNotes(s.notes);
+    setInvestigations(s.investigations);
+    setScreenings(s.screenings ?? []);
+    setStructures(s.structures);
+    setExploreSource(s.exploreSource);
+    setComparisons(s.comparisons);
+    sourcePopulations.current.clear();
+    for (const pop of s.populations ?? []) {
+      const responses = [
+        s.response,
+        s.discoverySession.response,
+        ...s.investigations.map((v) => v.response),
+        ...Object.values(s.shortlist).map((v) => v.response),
+      ];
+      for (const r of responses)
+        if (
+          r &&
+          r.results.length === pop.candidates.length &&
+          r.results.every(
+            (row, i) =>
+              row.user_id === pop.candidates[i].user_id &&
+              row.canonical_id === pop.candidates[i].canonical_id,
+          )
+        )
+          sourcePopulations.current.set(explorationKey(r), pop);
+    }
+    previousDiscovery.current = s.discoverySession.response;
+    setSavedFingerprint(fingerprintState(s));
+    setOpenedSnapshot(true);
+    setProjectNotice(
+      "Opened saved historical results. No scientific request was made.",
+    );
+  }
+  function acknowledgeProject(p: Project) {
+    setActiveProject(p);
+    setSavedFingerprint(fingerprintState(unpack(p.document)));
+    setProjectNotice("Project saved locally.");
+  }
+  function resetResearch() {
+    clearRequest();
+    setActiveProject(null);
+    setFormula("");
+    setProperty("experimental_bandgap_eV");
+    setDiscoverySession(createLiveSession());
+    setShortlist({});
+    setLists({});
+    setShortlistName("Main shortlist");
+    setRecipe(defaultRecipe());
+    setExploration(defaultExploration());
+    setNotes("");
+    setInvestigations([]);
+    setScreenings([]);
+    setStructures({});
+    setComparisons([]);
+    sourcePopulations.current.clear();
+    setSavedFingerprint("");
+    setOpenedSnapshot(false);
+  }
+  function saveScreening() {
+    if (!discoverySession.response) return;
+    if (screenings.length >= 64) {
+      setProjectNotice(
+        "This project already has 64 saved candidate runs. Start a separate project; no saved run was replaced.",
+      );
+      return;
+    }
+    setScreenings((current) => [
+      ...current,
+      {
+        id: crypto.randomUUID(),
+        name: `${discoverySession.property} · ${discoverySession.response!.summary.input_rows} input rows`,
+        savedAt: new Date().toISOString(),
+        session: structuredClone(discoverySession),
+        recipe: structuredClone(recipe),
+      },
+    ]);
+    setProjectNotice(
+      "Candidate run captured with its exact original inputs, eligible population and screening settings. Save the project to retain it.",
+    );
+  }
+  function captureStructure(
+    r: PredictionResponse,
+    row: PredictionRow,
+    selection?: StructureSelection,
+  ): StructureSelection {
+    if (selection) return structuredClone(selection);
+    const selected = structures[materialKey(r, row)];
+    if (selected) return structuredClone(selected);
+    try {
+      return { bundledId: curatedRecords(r, row)[0]?.id ?? "" };
+    } catch {
+      return { bundledId: "" };
+    }
+  }
+  function saveInvestigation(compare = false) {
+    if (!response || !activeRow || activeRow.error) return;
+    const existing = investigations.find(
+      (v) =>
+        v.response === response &&
+        v.rowIndex === activeRow.row_index &&
+        fingerprintState(v.structure) ===
+          fingerprintState(captureStructure(response, activeRow)),
+    );
+    const id = existing?.id ?? crypto.randomUUID();
+    if (!existing)
+      setInvestigations((current) => [
+        ...current,
+        {
+          id,
+          name: activeRow.original_formula!,
+          savedAt: new Date().toISOString(),
+          response,
+          rowIndex: activeRow.row_index,
+          structure: captureStructure(response, activeRow),
+          origin: originForRow(
+            sourcePopulations.current.get(explorationKey(response)),
+            activeRow,
+          ),
+        },
+      ]);
+    if (compare)
+      setComparisons((current) =>
+        current.includes(id) ? current : [...current, id].slice(-4),
+      );
+    setProjectNotice(
+      compare
+        ? "Investigation added to comparison. Save the project to retain it."
+        : "Investigation captured. Save the project to retain it.",
+    );
+  }
+  function switchList(name: string) {
+    if (!name.trim() || name === shortlistName) return;
+    setLists((current) => ({ ...current, [shortlistName]: shortlist }));
+    setShortlist(lists[name] ?? {});
+    setShortlistName(name);
+  }
+  async function savedCsv(kind: string, selection: string) {
+    setExportError("");
+    try {
+      const csv = await projectCall<string>(
+        "csv",
+        { document: pack(researchState), kind, selection },
+        true,
+      );
+      downloadCsv(csv, `anisometric_saved_${kind}.csv`);
+    } catch (e) {
+      setExportError(failureText(e));
+    }
+  }
   const previousDiscovery = useRef(discoverySession.response);
   const exploreResponse =
     exploreSource === "discover" ? discoverySession.response : response;
@@ -134,7 +364,11 @@ export default function LiveApp() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.accent = accent;
-    localStorage.setItem("anisometric.theme", theme);
+    try {
+      localStorage.setItem("anisometric.theme", theme);
+    } catch {
+      /* Optional preference storage. */
+    }
   }, [theme, accent]);
   function clearRequest() {
     exportGate.current.invalidate();
@@ -186,6 +420,7 @@ export default function LiveApp() {
   function analyse(input: string, prop = property) {
     const spec = registry?.properties.find((p) => p.property_id === prop);
     clearRequest();
+    setOpenedSnapshot(false);
     setExploreSource("investigate");
     setFormula(input);
     setProperty(prop);
@@ -272,13 +507,18 @@ export default function LiveApp() {
       selected: exploreRow?.canonical_id ?? null,
       selectedRowIndex: exploreRow?.row_index ?? null,
       comparison: null,
-      population: sourcePopulations.current.get(exploreResponse) ?? null,
+      population:
+        sourcePopulations.current.get(explorationKey(exploreResponse)) ?? null,
       eligibility: null,
     }));
     setExploreSource("discover");
     navigate("discover");
   }
-  function toggleMaterial(response: PredictionResponse, row: PredictionRow) {
+  function toggleMaterial(
+    response: PredictionResponse,
+    row: PredictionRow,
+    selection?: StructureSelection,
+  ) {
     if (row.error || !row.point || !row.canonical_id) return;
     const key = materialKey(response, row);
     exportGate.current.invalidate();
@@ -290,72 +530,115 @@ export default function LiveApp() {
         next[key] = {
           row,
           response,
-          origin: originForRow(sourcePopulations.current.get(response), row),
+          structure: captureStructure(response, row, selection),
+          origin: originForRow(
+            sourcePopulations.current.get(explorationKey(response)),
+            row,
+          ),
+          sightings: originForRow(
+            sourcePopulations.current.get(explorationKey(response)),
+            row,
+          )
+            ? [
+                originForRow(
+                  sourcePopulations.current.get(explorationKey(response)),
+                  row,
+                )!,
+              ]
+            : [],
+          selectionContext:
+            response === discoverySession.response
+              ? {
+                  range: discoverySession.range,
+                  budget: discoverySession.budget,
+                  strategy: discoverySession.strategy,
+                  mode: discoverySession.rankingMode,
+                  poolHash:
+                    discoverySession.comparison?.comparison
+                      .candidate_pool_sha256 ?? undefined,
+                }
+              : undefined,
         };
       return next;
     });
   }
-  function exportShortlist(propertyId: string) {
-    const materials = Object.values(shortlist).filter(
-      (item) => item.response.property_id === propertyId,
+  function attachSighting() {
+    if (!response || !activeRow) return;
+    const origin = originForRow(
+      sourcePopulations.current.get(explorationKey(response)),
+      activeRow,
     );
-    if (!materials.length) return;
-    setExportError("");
-    setAnnouncement("Preparing local scientific CSV…");
-    void exportGate.current.run(
-      (signal) =>
-        live.exportPredictions(
-          {
-            property_id: propertyId as PropertyId,
-            model_version: materials[0].response.model_version,
-            candidates: materials.map(({ row }) => ({
-              formula: row.original_formula!,
-              user_id: row.user_id,
-            })),
-          },
-          signal,
-        ),
-      (csv) => {
-        downloadCsv(csv, `anisometric_local_${propertyId}_shortlist.csv`);
-        setAnnouncement(
-          "Exported scientific shortlist with provenance. Local use only.",
-        );
-      },
-      (error) => setExportError(failureText(error)),
+    if (!origin) return;
+    const key = materialKey(response, activeRow);
+    setShortlist((current) => {
+      const item = current[key];
+      if (!item) return current;
+      const sightings = item.sightings ?? (item.origin ? [item.origin] : []);
+      return {
+        ...current,
+        [key]: {
+          ...item,
+          sightings: sightings.some(
+            (s) => s.population_id === origin.population_id,
+          )
+            ? sightings
+            : [...sightings, origin],
+        },
+      };
+    });
+    setProjectNotice(
+      "Source sighting attached without replacing the original selection.",
     );
   }
+  function exportShortlist(propertyId: string) {
+    void savedCsv("shortlist", propertyId);
+  }
   function exportShortlistProvenance() {
-    const groups = new Map<string, string[]>();
-    for (const item of Object.values(shortlist))
-      if (item.origin) {
-        const ids = groups.get(item.origin.population_id) ?? [];
-        ids.push(item.origin.candidate.canonical_id);
-        groups.set(item.origin.population_id, ids);
+    const origins = Object.values(shortlist).flatMap(
+      (item) => item.sightings ?? (item.origin ? [item.origin] : []),
+    );
+    const groups = new Map<string, Population>();
+    for (const origin of origins) {
+      const full = [...sourcePopulations.current.values()].find(
+        (p) => p.population_id === origin.population_id,
+      );
+      if (full) groups.set(origin.population_id, full);
+      else {
+        // Each saved sighting remains explicitly a selected source snapshot.
+        const existing = groups.get(origin.population_id);
+        groups.set(origin.population_id, {
+          ...(existing ?? {}),
+          contract: "anisometric-discovery-v1",
+          population_id: origin.population_id,
+          property_id: "experimental_bandgap_eV",
+          candidates: [
+            ...(existing?.candidates ?? []).filter(
+              (c) => c.canonical_id !== origin.candidate.canonical_id,
+            ),
+            origin.candidate,
+          ],
+        } as Population);
       }
-    setExportError("");
-    void exportGate.current.run(
-      async (signal) => {
-        const populations = [];
-        for (const [id, canonical] of groups)
-          populations.push(await discovery.export(id, signal, canonical));
-        return {
-          contract: "anisometric-shortlist-source-manifest-v1",
-          populations,
-          manual_without_prepared_provenance: Object.values(shortlist)
-            .filter((item) => !item.origin)
-            .map((item) => ({
-              property_id: item.response.property_id,
-              model_version: item.response.model_version,
-              canonical_id: item.row.canonical_id,
-              original_formula: item.row.original_formula,
-              original_user_id: item.row.user_id,
-              source_kind: "user_composition",
-            })),
-        };
+    }
+    downloadProvenance(
+      {
+        contract: "anisometric-shortlist-source-manifest-v1",
+        qualification:
+          "Retained historical source snapshots, not a fresh provider or source-verification request. See the project backup for complete configuration, eligibility and restrictions.",
+        populations: [...groups.values()],
+        sightings: origins,
+        manual_without_prepared_provenance: Object.values(shortlist)
+          .filter((item) => !item.origin)
+          .map((item) => ({
+            property_id: item.response.property_id,
+            model_version: item.response.model_version,
+            canonical_id: item.row.canonical_id,
+            original_formula: item.row.original_formula,
+            original_user_id: item.row.user_id,
+            source_kind: "user_composition",
+          })),
       },
-      (value) =>
-        downloadProvenance(value, "anisometric_shortlist_provenance.json"),
-      (error) => setExportError(failureText(error)),
+      "anisometric_shortlist_provenance.json",
     );
   }
   const searchForm = (landing = false) => (
@@ -484,6 +767,18 @@ export default function LiveApp() {
         </nav>
         <div className="header-actions">
           <button
+            className={view === "projects" ? "active" : ""}
+            onClick={() => navigate("projects")}
+          >
+            Projects
+          </button>
+          <button
+            className={view === "compare" ? "active" : ""}
+            onClick={() => navigate("compare")}
+          >
+            Compare
+          </button>
+          <button
             className={`icon-button ${view === "planner" ? "active" : ""}`}
             aria-label={`Experimental shortlist, ${Object.keys(shortlist).length} compositions`}
             onClick={() => navigate("planner")}
@@ -558,7 +853,16 @@ export default function LiveApp() {
               ))}
             </div>
           </fieldset>
-          <a href="?mode=synthetic#home">Activate synthetic development mode</a>
+          <details>
+            <summary>Developer previews</summary>
+            <a href="?mode=synthetic#home">
+              Activate synthetic development mode
+            </a>
+            <br />
+            <a href="/research-preview.html">
+              Synthetic projects and comparison preview
+            </a>
+          </details>
         </aside>
       )}
       {view !== "home" && (
@@ -582,6 +886,27 @@ export default function LiveApp() {
       {!registry && !registryError && (
         <p className="fixture-banner" role="status">
           Connecting to local scientific registry…
+        </p>
+      )}
+      {activeProject && (
+        <div className="project-status" role="status">
+          {activeProject.name} · {dirty ? "Unsaved changes" : "Saved"} ·{" "}
+          {activeProject.origin === "imported_unverified"
+            ? "Imported historical snapshots: scientific/source verification unconfirmed"
+            : "Local research project"}
+          <Button onClick={() => navigate("projects")}>Manage project</Button>
+        </div>
+      )}
+      {openedSnapshot && view !== "home" && (
+        <p className="fixture-banner">
+          Saved historical snapshot · explicit new requests recalculate; source
+          refresh creates new evidence. Structure conditions do not define
+          prediction conditions.
+        </p>
+      )}
+      {projectNotice && (
+        <p className="project-message" role="status">
+          {projectNotice}
         </p>
       )}
       <main
@@ -665,15 +990,43 @@ export default function LiveApp() {
                     accent={accent}
                     added={!!shortlist[materialKey(response, activeRow!)]}
                     onShortlist={() => toggleMaterial(response, activeRow!)}
+                    structuralSelection={
+                      structures[materialKey(response, activeRow)]
+                    }
+                    onStructureSelection={(value) =>
+                      setStructures((current) => ({
+                        ...current,
+                        [materialKey(response, activeRow)]: value,
+                      }))
+                    }
                   />
                 )}
                 {response && activeRow && (
                   <CandidateProvenance
                     origin={originForRow(
-                      sourcePopulations.current.get(response),
+                      sourcePopulations.current.get(explorationKey(response)),
                       activeRow,
                     )}
                   />
+                )}
+                {response && activeRow && !activeRow.error && (
+                  <div className="inline-actions">
+                    <Button onClick={() => saveInvestigation()}>
+                      Save investigation
+                    </Button>
+                    {!!shortlist[materialKey(response, activeRow)] &&
+                      originForRow(
+                        sourcePopulations.current.get(explorationKey(response)),
+                        activeRow,
+                      ) && (
+                        <Button onClick={attachSighting}>
+                          Attach this source sighting
+                        </Button>
+                      )}
+                    <Button onClick={() => saveInvestigation(true)}>
+                      Add investigation to comparison
+                    </Button>
+                  </div>
                 )}
                 {response && (
                   <div className="inline-actions">
@@ -694,6 +1047,12 @@ export default function LiveApp() {
             )}
             {view === "discover" && (
               <LiveDiscovery
+                onSaveRun={saveScreening}
+                onSnapshotCsv={(kind, selection) =>
+                  void savedCsv(kind, selection)
+                }
+                recipe={recipe}
+                setRecipe={setRecipe}
                 session={discoverySession}
                 setSession={setDiscoverySession}
                 registry={registry}
@@ -743,6 +1102,8 @@ export default function LiveApp() {
                   </label>
                 </div>
                 <LiveExplore
+                  memory={exploration}
+                  setMemory={setExploration}
                   source={exploreResponse}
                   selectedIndex={exploreRow?.row_index ?? -1}
                   registry={registry}
@@ -757,21 +1118,149 @@ export default function LiveApp() {
                 />
               </>
             )}
+            {view === "projects" && (
+              <Projects
+                state={researchState}
+                active={activeProject}
+                dirty={dirty}
+                onActive={acknowledgeProject}
+                onOpen={restoreProject}
+                onReset={resetResearch}
+                onNotes={setNotes}
+              />
+            )}
+            {view === "compare" && (
+              <MaterialComparison
+                investigations={investigations}
+                shortlist={shortlist}
+                selections={comparisons}
+                onSelections={setComparisons}
+                structures={structures}
+                onShortlist={toggleMaterial}
+                onInspect={(r, row, selection) => {
+                  if (selection)
+                    setStructures((c) => ({
+                      ...c,
+                      [materialKey(r, row)]: selection,
+                    }));
+                  openMaterial(r, row);
+                }}
+              />
+            )}
             {view === "research" && <Research />}
             {view === "planner" && (
               <div className="planner page-enter">
+                {!!screenings.length && (
+                  <section className="saved-investigations">
+                    <h2>Saved candidate runs</h2>
+                    {screenings.map((run) => (
+                      <article key={run.id}>
+                        <b>{run.name}</b> ·{" "}
+                        {new Date(run.savedAt).toLocaleString()}
+                        <Button
+                          onClick={() => {
+                            setDiscoverySession(structuredClone(run.session));
+                            setRecipe(run.recipe);
+                            setOpenedSnapshot(true);
+                            navigate("discover");
+                          }}
+                        >
+                          Reopen candidate run {run.savedAt}
+                        </Button>
+                      </article>
+                    ))}
+                  </section>
+                )}
+                {!!investigations.length && (
+                  <section className="saved-investigations">
+                    <h2>Saved investigations</h2>
+                    {investigations.map((inv) => (
+                      <article key={inv.id}>
+                        <b>{inv.name}</b> ·{" "}
+                        {new Date(inv.savedAt).toLocaleString()}
+                        <div className="inline-actions">
+                          <Button
+                            onClick={() => {
+                              const row = inv.response.results.find(
+                                (r) => r.row_index === inv.rowIndex,
+                              );
+                              if (row) {
+                                if (inv.structure)
+                                  setStructures((c) => ({
+                                    ...c,
+                                    [materialKey(inv.response, row)]:
+                                      inv.structure!,
+                                  }));
+                                openMaterial(inv.response, row);
+                              }
+                              setOpenedSnapshot(true);
+                            }}
+                          >
+                            Reopen {inv.name}
+                          </Button>
+                          <Button
+                            onClick={() =>
+                              setComparisons((current) =>
+                                current.includes(inv.id)
+                                  ? current
+                                  : [...current, inv.id].slice(-4),
+                              )
+                            }
+                          >
+                            Compare {inv.name}
+                          </Button>
+                          <Button
+                            onClick={() =>
+                              void savedCsv("investigation", inv.id)
+                            }
+                          >
+                            Export {inv.name} CSV
+                          </Button>
+                        </div>
+                      </article>
+                    ))}
+                  </section>
+                )}
                 <div className="workspace-intro">
                   <div>
-                    <p className="eyebrow">
-                      EXPERIMENTAL PLANNER / SESSION SHORTLIST
-                    </p>
+                    <p className="eyebrow">RESEARCH SHORTLIST</p>
                     <h1>A plan you can interrogate.</h1>
                     <p>
                       Composition-only predictions do not establish synthesis
-                      feasibility. Session memory only; exports are restricted
-                      local derivatives.
+                      feasibility. Save a project to retain this shortlist;
+                      exports are restricted local derivatives.
                     </p>
                   </div>
+                </div>
+                <div className="inline-actions">
+                  <label>
+                    Active shortlist
+                    <select
+                      aria-label="Active shortlist"
+                      value={shortlistName}
+                      onChange={(e) => switchList(e.target.value)}
+                    >
+                      {[...new Set([shortlistName, ...Object.keys(lists)])].map(
+                        (n) => (
+                          <option key={n}>{n}</option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                  <Button
+                    onClick={() => {
+                      const n = window.prompt("Name the new shortlist");
+                      if (n && n.trim().length <= 120) switchList(n.trim());
+                    }}
+                  >
+                    New named shortlist
+                  </Button>
+                  <Button onClick={() => navigate("compare")}>
+                    Compare saved materials
+                  </Button>
+                  <Button onClick={() => navigate("projects")}>
+                    Save and manage project
+                  </Button>
                 </div>
                 {exportError && <p role="alert">{exportError}</p>}
                 {!Object.keys(shortlist).length ? (
@@ -815,6 +1304,26 @@ export default function LiveApp() {
                                   <Formula value={row.original_formula!} />
                                   <p>{row.user_id}</p>
                                   <CandidateProvenance origin={origin} />
+                                  {(shortlist[key].sightings ?? [])
+                                    .filter(
+                                      (s) =>
+                                        s.population_id !==
+                                        origin?.population_id,
+                                    )
+                                    .map((s) => (
+                                      <CandidateProvenance
+                                        key={s.population_id}
+                                        origin={s}
+                                      />
+                                    ))}
+                                  {shortlist[key].selectionContext && (
+                                    <p className="micro-copy">
+                                      Selection context:{" "}
+                                      {JSON.stringify(
+                                        shortlist[key].selectionContext,
+                                      )}
+                                    </p>
+                                  )}
                                 </td>
                                 <td>{response.property_id}</td>
                                 <td>
@@ -822,6 +1331,35 @@ export default function LiveApp() {
                                 </td>
                                 <td>{row.canonical_id}</td>
                                 <td>
+                                  <Button
+                                    onClick={() => {
+                                      if (shortlist[key].structure)
+                                        setStructures((c) => ({
+                                          ...c,
+                                          [key]: shortlist[key].structure!,
+                                        }));
+                                      openMaterial(response, row);
+                                    }}
+                                  >
+                                    Reopen investigation
+                                  </Button>
+                                  <label>
+                                    Selection note
+                                    <input
+                                      aria-label={`Selection note ${row.original_formula}`}
+                                      maxLength={2000}
+                                      value={shortlist[key].note ?? ""}
+                                      onChange={(e) =>
+                                        setShortlist((current) => ({
+                                          ...current,
+                                          [key]: {
+                                            ...current[key],
+                                            note: e.target.value,
+                                          },
+                                        }))
+                                      }
+                                    />
+                                  </label>
                                   <Button
                                     onClick={() =>
                                       toggleMaterial(response, row)

@@ -39,7 +39,7 @@ export function operatorEndpoint(
     );
   return `http://127.0.0.1:${Number(value)}`;
 }
-async function call<T>(
+async function transport<T>(
   path: string,
   body?: unknown,
   signal?: AbortSignal,
@@ -52,7 +52,12 @@ async function call<T>(
       method: body === undefined ? "GET" : "POST",
       headers: body === undefined ? {} : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal,
+      signal:
+        body === undefined
+          ? signal
+          : signal
+            ? AbortSignal.any([signal, AbortSignal.timeout(60000)])
+            : AbortSignal.timeout(60000),
       cache: "no-store",
       credentials: "omit",
     });
@@ -82,6 +87,28 @@ async function call<T>(
       "Expected a v1.0.0 live scientific response.",
     );
   return result as T;
+}
+/** A waiting UI request can be abandoned without pretending Python was cancelled.
+ * Serialize this tab's scientific POSTs; another tab can still report an honest 429. */
+let scientificTail: Promise<void> = Promise.resolve();
+async function call<T>(
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+  csv = false,
+): Promise<T> {
+  if (body === undefined) return transport<T>(path, body, signal, csv);
+  const task = scientificTail.then(async () => {
+    if (signal?.aborted) throw new DOMException("Cancelled", "AbortError");
+    const value = await transport<T>(path, body, signal, csv);
+    if (signal?.aborted) throw new DOMException("Cancelled", "AbortError");
+    return value;
+  });
+  scientificTail = task.then(
+    () => undefined,
+    () => undefined,
+  );
+  return task;
 }
 export const live = {
   registry: (signal?: AbortSignal) =>
@@ -230,6 +257,16 @@ export function downloadCsv(content: string, name: string) {
 }
 export type SavedMaterial = {
   origin?: import("./discovery").CandidateOrigin;
+  structure?: import("./projects").StructureSelection;
+  sightings?: import("./discovery").CandidateOrigin[];
+  note?: string;
+  selectionContext?: {
+    range: [number, number];
+    budget: number;
+    strategy: string;
+    mode: string;
+    poolHash?: string;
+  };
   row: PredictionRow;
   response: PredictionResponse;
 };

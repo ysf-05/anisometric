@@ -182,17 +182,19 @@ test("live rankings compare the same complete validated pool and keep unsupporte
   await expect(page.locator(".strategy-rows > div")).toHaveCount(3);
   await page.getByLabel("Experimental budget", { exact: true }).fill("0");
   await page.getByLabel("Ranking population mode").selectOption("research");
-  await page
-    .getByRole("button", { name: "Compare supported strategies" })
-    .click();
-  await expect(page.getByRole("alert")).toContainText("request_schema");
+  await expect(
+    page.getByRole("button", { name: "Compare supported strategies" }),
+  ).toBeDisabled();
+  await expect(page.getByRole("alert")).toContainText(
+    "integer budget from 1 to 128",
+  );
   await page
     .getByLabel("Batch material property")
     .selectOption("critical_temperature_K");
   await expect(page.locator(".strategy-comparison")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Compare supported strategies" }),
-  ).toBeDisabled();
+  ).toHaveCount(0);
   await expect(page.locator(".discovery")).toContainText(
     "Tc discovery ranking is unavailable",
   );

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
+import type { SourceRecipe } from "../data/projects";
 import { Button, Notice } from "./ui";
 import { RequestGate, failureText, live } from "../data/live";
 import { discovery, downloadProvenance } from "../data/discovery";
@@ -66,30 +68,51 @@ export function CandidateProvenance({ origin }: { origin?: CandidateOrigin }) {
   );
 }
 export default function CandidateSources({
+  recipe,
+  setRecipe,
   pool,
   text,
   format,
   onPool,
   onInvalidate,
 }: {
+  recipe: SourceRecipe;
+  setRecipe: Dispatch<SetStateAction<SourceRecipe>>;
   pool: Population | null;
   text: string;
   format: "csv" | "formulas";
   onPool: (value: Population) => void;
   onInvalidate: () => void;
 }) {
-  const [source, setSource] = useState("manual"),
-    [include, setInclude] = useState(""),
-    [exclude, setExclude] = useState(""),
-    [system, setSystem] = useState(""),
-    [minimum, setMinimum] = useState(1),
-    [maximum, setMaximum] = useState(6),
-    [limit, setLimit] = useState(128),
-    [seed, setSeed] = useState("GaAs"),
-    [replace, setReplace] = useState("Ga"),
-    [targets, setTargets] = useState("Al,In"),
-    [offline, setOffline] = useState(false),
-    [loading, setLoading] = useState(""),
+  const {
+    source,
+    include,
+    exclude,
+    system,
+    minimum,
+    maximum,
+    limit,
+    seed,
+    replace,
+    targets,
+    offline,
+  } = recipe;
+  const setField = <K extends keyof SourceRecipe>(
+    key: K,
+    value: SourceRecipe[K],
+  ) => setRecipe((current) => ({ ...current, [key]: value }));
+  const setSource = (v: string) => setField("source", v),
+    setInclude = (v: string) => setField("include", v),
+    setExclude = (v: string) => setField("exclude", v),
+    setSystem = (v: string) => setField("system", v),
+    setMinimum = (v: number) => setField("minimum", v),
+    setMaximum = (v: number) => setField("maximum", v),
+    setLimit = (v: number) => setField("limit", v),
+    setSeed = (v: string) => setField("seed", v),
+    setReplace = (v: string) => setField("replace", v),
+    setTargets = (v: string) => setField("targets", v),
+    setOffline = (v: boolean) => setField("offline", v);
+  const [loading, setLoading] = useState(""),
     [error, setError] = useState("");
   const gate = useRef(new RequestGate()),
     exports = useRef(new RequestGate());
@@ -378,9 +401,11 @@ export default function CandidateSources({
               : ""}
           </p>
           <p className="micro-copy">
-            Complete prepared population: {pool.population_id}. Review expires
-            after one hour or service restart. Export provenance now and pair
-            with Python prediction/ranking CSV by input user ID and canonical
+            Complete prepared population: {pool.population_id}. The standard
+            launcher retains server-issued source populations across restart
+            (bounded to 256); standalone/test services may expire them. Saved
+            project exports retain their own provenance snapshot. Pair with
+            Python prediction/ranking CSV by input user ID and canonical
             identity. A truncated population is the explicitly selected subset,
             never the whole database.
           </p>

@@ -2,8 +2,13 @@ import { useRef, useState } from "react";
 import type { ProjectionResponse } from "../../data/exploration";
 import { Button } from "../ui";
 
+import type { Dispatch, SetStateAction } from "react";
+import type { ExplorationMemory } from "../../data/projects";
+
 type Point = ProjectionResponse["points"][number];
 export default function ProjectionView({
+  memory,
+  setMemory,
   projection,
   visibleIds,
   selected,
@@ -11,6 +16,8 @@ export default function ProjectionView({
   label,
   onSelect,
 }: {
+  memory: ExplorationMemory;
+  setMemory: Dispatch<SetStateAction<ExplorationMemory>>;
   projection: ProjectionResponse;
   visibleIds: Set<string>;
   selected: string | null;
@@ -18,9 +25,19 @@ export default function ProjectionView({
   label: (point: Point) => string;
   onSelect: (point: Point) => void;
 }) {
-  const [camera, setCamera] = useState({ x: 0, y: 0, zoom: 1 }),
-    [colour, setColour] = useState<"property" | "sd">("property"),
-    [hover, setHover] = useState<Point | null>(null);
+  const { camera, colour } = memory;
+  const setCamera = (
+    update:
+      | ExplorationMemory["camera"]
+      | ((c: ExplorationMemory["camera"]) => ExplorationMemory["camera"]),
+  ) =>
+    setMemory((c) => ({
+      ...c,
+      camera: typeof update === "function" ? update(c.camera) : update,
+    }));
+  const setColour = (colour: ExplorationMemory["colour"]) =>
+    setMemory((c) => ({ ...c, colour }));
+  const [hover, setHover] = useState<Point | null>(null);
   const drag = useRef<{
     id: number;
     x: number;

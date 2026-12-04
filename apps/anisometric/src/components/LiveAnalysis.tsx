@@ -32,6 +32,7 @@ class StructureBoundary extends Component<
 }
 import "./investigation.css";
 import type { PredictionResponse, PredictionRow } from "../data/live";
+import type { StructureSelection } from "../data/projects";
 import { Button, Formula, Notice, SectionHeading } from "./ui";
 
 export default function LiveAnalysis({
@@ -41,7 +42,11 @@ export default function LiveAnalysis({
   onShortlist,
   theme,
   accent,
+  structuralSelection,
+  onStructureSelection,
 }: {
+  structuralSelection?: StructureSelection;
+  onStructureSelection?: (v: StructureSelection) => void;
   response: PredictionResponse;
   row?: PredictionRow;
   added: boolean;
@@ -169,6 +174,8 @@ export default function LiveAnalysis({
             }
           >
             <CuratedCrystal
+              savedSelection={structuralSelection}
+              onSelection={onStructureSelection}
               response={response}
               row={row}
               theme={theme}

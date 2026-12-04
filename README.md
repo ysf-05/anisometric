@@ -1,3 +1,5 @@
+> **Current application status:** the final Anisometric M8D.3–M8D.4 functional milestone is on isolated private branch `codex/m8d4-functional-completion`. See [application launch/use](apps/anisometric/README.md), [functional checkpoint](research/MILESTONE_8D4_FUNCTIONAL_COMPLETION.md), and [Replit design handoff](apps/anisometric/REPLIT_FINAL_FUNCTIONAL_HANDOFF.md). External validation/curation remains deferred in its preserved research branch; scientific evidence and frozen models remain unchanged. No main merge or deployment is implied. Historical milestones follow.
+
 # BandGapAtlas
 
 **Learning Beyond Familiar Chemistry: Generalisation, Chemical Analogy and Predictive Reliability in Materials Informatics**

@@ -1,5 +1,11 @@
 # BandGapAtlas research instructions
 
+## Current authorisation — 4 December 2026
+- The researcher authorises the final combined M8D.3–M8D.4 functional milestone from completed gate a0b369ec5cb17c7b451c65d446cb0c42d67ede63. See research/MILESTONE_8D4_INSTRUCTIONS.md and the functional audit. This supersedes earlier operational milestone stops only for that scope.
+- Preserve all M8E work and local data in its separate branch/worktree; curation and external evaluation remain deferred. Preserve frozen scientific engine, schemas, artifacts, calibration, ranking parameters and historical evidence.
+- Implement and validate local projects/persistence, comparisons, reproducible exports, essential audit fixes and reliability. Commit/push only the isolated private development branch, excluding genuine research records, source acquisitions, screenshots and local project data. No main merge, PR closure, deployment, new models/properties, refitting or external evaluation. Stop after final functional checkpoint for review and subsequent Replit visual refinement.
+
+
 ## Scope and milestones
 - Working title: BandGapAtlas: Chemistry-Aware Machine Learning for Reliable Materials Property Prediction and Discovery.
 - Investigate chemistry, generalisability, chemical analogy and uncertainty using reported experimental band gaps; let evidence determine applications.

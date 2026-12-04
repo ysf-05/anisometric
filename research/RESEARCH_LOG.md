@@ -1,5 +1,14 @@
 # Research log
 
+## 4 December 2026 — final Anisometric M8D.3–M8D.4 functional completion
+
+The researcher authorised the combined final functional milestone, private isolated-branch delivery and a stop for functional review. Implemented on `codex/m8d4-functional-completion` from exact M8D.2 gate `a0b369e`, leaving the M8E branch, curation database, pilot/source archive and earlier audit documentation in place. Added local projects and saved investigations/runs, named shortlists/notes/source sightings, independent structural attachments, compatible comparison, reproducible snapshot/recovery exports, request/state continuity and the Replit design handoff. Frozen scientific engine/schemas/configuration/artifacts and historical research evidence remain unchanged.
+
+Fresh final checks: 270 Python, 53 frontend and 97 Chrome browser tests passed, zero failures/skips; typecheck/build, Ruff/Prettier/whitespace passed. Numerical parity covered 3,195 values across legacy, eligibility, prepared-population and exploration routes with maximum difference zero and exact legacy CSVs. Integrity checked 701 baseline paths and all 33 serving files. An actual process restart preserved a project/source population without inference. Real CIF retrieval passed with exact offline/export/reconversion; the real candidate-source endpoint returned honest HTTP503 provider-unavailable failures in final checks. This availability limit remains disclosed; no source fallback or automatic switch was added. Existing renderer size/upstream warnings remain visible. Full failure history, private captures and query outputs stay local/excluded.
+
+The [final functional checkpoint](MILESTONE_8D4_FUNCTIONAL_COMPLETION.md) records audit dispositions, architecture, exact validation and limitations. The [Replit handoff](../apps/anisometric/REPLIT_FINAL_FUNCTIONAL_HANDOFF.md) inventories every functional workspace/state and supplies explicit synthetic previews that need no restricted artifacts. Private delivery identifiers are recorded in the final checkpoint and response. No main merge, PR closure, public deployment, new model/property, external evaluation or resumed curation. Stop after delivery for final functional review.
+
+
 ## 28 November 2026 — Milestone 1 foundation and audit
 
 **Scope:** the working directory was empty. Implemented only the immediate Milestone 1 instructions. No models, hyperparameter searches, external candidate queries or application were developed. No public repository or remote was created.

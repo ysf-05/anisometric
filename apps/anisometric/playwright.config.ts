@@ -28,12 +28,15 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  webServer: {
-    command: baseURL.endsWith(":4173")
-      ? "npm exec vite -- --host 127.0.0.1 --port 4173 --strictPort"
-      : "npm run dev",
-    url: baseURL,
-    reuseExistingServer: true,
-    timeout: 20000,
-  },
+  webServer:
+    process.env.ANISOMETRIC_REQUIRE_RUNNING === "1"
+      ? undefined
+      : {
+          command: baseURL.endsWith(":4173")
+            ? "npm exec vite -- --host 127.0.0.1 --port 4173 --strictPort"
+            : "npm run dev",
+          url: baseURL,
+          reuseExistingServer: true,
+          timeout: 20000,
+        },
 });

@@ -252,3 +252,8 @@ width/shift caveats, identity/mode/population acknowledgement, unavailable state
 source distinctions and all scientific request ownership. No hidden filtering,
 new data/model/quantile, external source fallback or public deployment. Stop before
 M8D.3/M8E; the latter is a feasibility document only.
+
+
+## Final M8D.3–M8D.4 functional boundary — 4 December 2026
+
+The researcher's final functional-development brief supersedes earlier operational stop boundaries for this combined milestone only. See [complete final design handoff](REPLIT_FINAL_FUNCTIONAL_HANDOFF.md). It inventories every workspace, states, mobile behaviour, scientific text and ownership. New local project contracts are application-only; scientific engine/schemas/parameters/artifacts remain frozen. Replit can refine all workspaces using the three explicitly labelled preview surfaces without restricted artifacts. No Replit work, main merge, public deployment or further scientific/functional expansion starts automatically. Stop for final functional review first.

@@ -13,6 +13,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         app: "index.html",
+        researchPreview: "research-preview.html",
         crystalPreview: "crystal-preview.html",
       },
     },

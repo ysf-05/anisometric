@@ -390,7 +390,7 @@ test("Tc sourcing remains unavailable and an unsupported classifier window is ne
   expect(result.property_id).toBe("critical_temperature_K");
   await expect(
     page.getByRole("button", { name: "Compare supported strategies" }),
-  ).toBeDisabled();
+  ).toHaveCount(0);
 });
 test("reviewed sources remain usable on narrow mobile without document overflow", async ({
   page,

@@ -45,3 +45,17 @@ results/milestone8c3/local/
 results/milestone8d1/local/
 results/milestone8d2/local/
 results/milestone8d2-review1/local/
+results/milestone8d4/local/
+# Shared private worktree prerequisites may be directory symlinks.
+.venv
+apps/anisometric/node_modules
+artifacts/local
+data/raw
+data/processed
+results/features/cache
+results/baselines/local
+results/milestone3/local
+results/milestone4/local
+results/milestone5/local
+results/superconductivity/local
+results/milestone7/local

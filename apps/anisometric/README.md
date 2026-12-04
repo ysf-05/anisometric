@@ -1,3 +1,49 @@
+# Current local application — final M8D.3–M8D.4 functional baseline
+
+The researcher authorised one final functional milestone on `codex/m8d4-functional-completion`, from completed M8D.2 gate `a0b369ec5cb17c7b451c65d446cb0c42d67ede63`. External curation/evaluation remains deferred and preserved separately. No model, calibration, scientific schema, ranking parameter or historical research result is changed.
+
+The application now supports SQLite-backed local projects, saved investigations and candidate runs, named shortlists/notes/source sightings, retained source populations and selected CIF attachments, compatible material comparison, saved-output CSV and reproducible JSON/recovery exports. Saves are explicit. Imported snapshots remain unverified historical records. See [final functional checkpoint](../../research/MILESTONE_8D4_FUNCTIONAL_COMPLETION.md) and [complete Replit handoff](REPLIT_FINAL_FUNCTIONAL_HANDOFF.md).
+
+## Launch this baseline
+
+Use the existing trusted private scientific environment/bundle; a clone alone cannot infer. With dependencies already installed:
+
+```bash
+cd /Users/yusufsami/Pythonprojects/BandGapAtlas-m8d4-functional-completion
+python3 scripts/run_anisometric.py --science-root /Users/yusufsami/Pythonprojects/BandGapAtlas --api-port 8771 --structural-port 8772 --check
+python3 scripts/run_anisometric.py --science-root /Users/yusufsami/Pythonprojects/BandGapAtlas --api-port 8771 --structural-port 8772
+```
+
+Open **http://127.0.0.1:4173/**. Project SQLite storage defaults to `~/.local/share/anisometric/projects-v1/projects.sqlite`, independent of the bounded structural cache. `--project-store` selects a private file outside this checkout; it is passed to both local processes, with separate project/capture/source tables. The QA session uses `~/.local/share/anisometric/m8d4-functional-qa/projects.sqlite` and `~/.cache/anisometric/m8d4-functional-qa`. Never point tests at the researcher's own project database. Ctrl-C stops only owned launcher children; occupied ports are not reclaimed.
+
+Projects: investigate/prepare/screen first, capture investigations or candidate runs as needed, then **Projects → Create project from session**. Use **Save project** after changes; **Open** restores without predictions or provider refresh. The shortlist workspace reopens saved investigations/runs and holds named lists/selection notes. Choose **Compare** for 2–4 compatible saved items. Save a candidate run before changing its scientific configuration if it must remain as a distinct historical record. A selected CIF is cache-independent only after its attachment status reports original bytes attached and the project is saved.
+
+Export saved project JSON is a complete versioned machine-readable snapshot: ordered original inputs, source/eligibility packets, configurations, numerical responses, selected structures/CIF bytes, model/artifact identities, notes and saved runs/lists. Import creates a separate **unverified historical** project and never overwrites another. JSON checksums detect byte/content drift, not authenticity. Recovery JSON works without the project service but is explicitly unverified. Saved CSV reuses the unchanged Python serializers, does not run prediction, and adds `snapshot_status=historical_snapshot_not_reverified`; legacy scientific CSV endpoints retain exact previous bytes. Large shortlists export saved rows, never combined independently ranked batches.
+
+Production source populations are retained across restart, bounded to the latest 256 server-issued populations; project snapshots retain their own source records even beyond that bound. The old one-hour/16-entry behaviour remains for standalone services without a project store and deterministic test doubles. Prepared-source removal still requires an available retained server-issued population; after eviction, use a new explicitly prepared population, retaining the original saved run.
+
+The existing 128-original-row complete screening pool, 512-record COD bound and scientific restrictions remain. Projects have a 16 MB server envelope (15.5 MB client snapshot), 256 projects including local trash, 256 investigations, 64 saved candidate runs, 32 named lists and 1,024 items per list. Export before changing project organisation; no saved run is silently replaced at its limit. Eight fetched exploration populations and 24 selected networks are retained as display caches. Models and source/provider verification are never loaded or performed by opening a saved record.
+
+## Design without private scientific artifacts
+
+Run `npm --prefix apps/anisometric run dev` and open `/?mode=synthetic`, `/crystal-preview.html` or `/research-preview.html` at port 5173. These are explicitly labelled preview surfaces. The new research preview uses the actual Projects/Comparison components and an injected memory-only client, with no scientific/project/provider API access. See the Replit handoff for all workspaces and protected text/boundaries.
+
+## Final regression commands
+
+Start the complete launcher and wait for its Vite ready message before browser tests. `ANISOMETRIC_REQUIRE_RUNNING=1` prevents a second competing frontend server.
+
+```bash
+make test
+npm --prefix apps/anisometric test
+VITE_SCIENTIFIC_API_PORT=8771 VITE_STRUCTURE_API_PORT=8772 npm --prefix apps/anisometric run build
+ANISOMETRIC_REQUIRE_RUNNING=1 ANISOMETRIC_BASE_URL=http://127.0.0.1:4173 VITE_SCIENTIFIC_API_PORT=8771 VITE_STRUCTURE_API_PORT=8772 ANISOMETRIC_RESULTS_DIR="$PWD/results/milestone8d4/local/browser-final" npm --prefix apps/anisometric run test:browser
+.venv/bin/python scripts/verify_milestone8d4_integrity.py --output results/milestone8d4/integrity.json
+```
+
+Scientific and structural private prerequisites for tests must already be available. Existing legacy regressions include temporary smoke/synthetic fits and an auxiliary reconstruction receipt; use isolated test inputs rather than writable links into preserved result directories. Run HTTP parity scripts sequentially after browser tests because there is one scientific POST worker. Full logs, captures, query outputs, caches and databases remain local/excluded. Historical launch commands and receipts below describe earlier milestones, not the current branch.
+
+---
+
 # Anisometric — M8D.2 materials candidate preparation and prioritisation
 
 Current branch: `codex/m8d2-materials-discovery`, from exact published M8D.1

@@ -3,6 +3,8 @@ import type { PredictionResponse, PredictionRow } from "../data/live";
 import type { Theme, Accent } from "../brand";
 import { curatedRecords } from "../integration/curatedCatalogue";
 import { explorationKey } from "../data/exploration";
+import { structural } from "../data/structures";
+import type { StructureSelection } from "../data/projects";
 import type { RecordPacket } from "../data/structures";
 import CrystalViewer from "../viewer/CrystalViewer";
 import type { CrystalRecord } from "../viewer/model";
@@ -15,7 +17,11 @@ export default function CuratedCrystal({
   row,
   theme,
   accent,
+  savedSelection,
+  onSelection,
 }: {
+  savedSelection?: StructureSelection;
+  onSelection?: (v: StructureSelection) => void;
   response: PredictionResponse;
   row: PredictionRow;
   theme: Theme;
@@ -31,7 +37,13 @@ export default function CuratedCrystal({
   const currentKey = useRef(contextKey),
     currentTicket = useRef(0);
   currentKey.current = contextKey;
-  const packet = dynamic?.key === contextKey ? dynamic.packet : null;
+  const packet =
+    savedSelection?.packet?.canonical_id === row.canonical_id &&
+    savedSelection.packet.property_id === response.property_id
+      ? savedSelection.packet
+      : dynamic?.key === contextKey
+        ? dynamic.packet
+        : null;
   let variants: CrystalRecord[] = [],
     problem = "";
   try {
@@ -42,7 +54,10 @@ export default function CuratedCrystal({
         ? error.message
         : "The offline catalogue is unavailable.";
   }
-  const record = variants.find((item) => item.id === selected) ?? variants[0];
+  const record =
+    variants.find(
+      (item) => item.id === (savedSelection?.bundledId ?? selected),
+    ) ?? variants[0];
   const state = packet?.record.display ??
     record?.state ?? {
       status: "unavailable" as const,
@@ -63,6 +78,7 @@ export default function CuratedCrystal({
     packet?.record.metadata.cell_parameters ?? record?.cellParameters;
   const useBundle = (id: string) => {
     setSelected(id);
+    onSelection?.({ bundledId: id });
     setDynamic(null);
     currentTicket.current += 1;
     setSelectionEpoch(currentTicket.current);
@@ -123,6 +139,7 @@ export default function CuratedCrystal({
         contextKey={contextKey}
         selectionEpoch={selectionEpoch}
         selected={packet}
+        savedCifBase64={savedSelection?.cifBase64}
         onRecord={(value, requestKey, ticket) => {
           if (
             requestKey !== currentKey.current ||
@@ -130,8 +147,60 @@ export default function CuratedCrystal({
           )
             return;
           setDynamic({ key: requestKey, packet: value });
+          onSelection?.({ packet: value });
+          if (onSelection) {
+            const context = {
+              formula: row.original_formula!,
+              property_id: response.property_id!,
+              canonical_id: row.canonical_id!,
+            };
+            void structural
+              .export(context, value.record_key, new AbortController().signal)
+              .then((bytes) => {
+                if (
+                  requestKey !== currentKey.current ||
+                  ticket !== currentTicket.current
+                )
+                  return;
+                const data = new Uint8Array(bytes);
+                let binary = "";
+                for (let i = 0; i < data.length; i += 32768)
+                  binary += String.fromCharCode(...data.subarray(i, i + 32768));
+                onSelection({ packet: value, cifBase64: btoa(binary) });
+              })
+              .catch(() => {
+                if (
+                  requestKey === currentKey.current &&
+                  ticket === currentTicket.current
+                )
+                  onSelection({
+                    packet: value,
+                    attachmentError:
+                      "CIF bytes could not be attached. Metadata is retained; retry record selection while its cache is available.",
+                  });
+              });
+          }
         }}
       />
+      {packet &&
+        !savedSelection?.cifBase64 &&
+        !savedSelection?.attachmentError &&
+        onSelection && (
+          <p role="status">
+            Structural metadata selected; CIF bytes are not yet attached to the
+            project. Save after attachment finishes for cache-independent
+            export.
+          </p>
+        )}
+      {packet && savedSelection?.cifBase64 && (
+        <p className="saved-cif-status" role="status">
+          Original CIF bytes attached to this research session; save the project
+          to retain them.
+        </p>
+      )}
+      {savedSelection?.attachmentError && (
+        <p role="alert">{savedSelection.attachmentError}</p>
+      )}
       {packet && (
         <Button onClick={() => useBundle(record?.id ?? "")}>
           {record

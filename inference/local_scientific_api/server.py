@@ -95,7 +95,7 @@ class Application:
 
 STATUS = {'not_found': 404, 'origin_rejected': 403, 'host_rejected': 403, 'request_schema': 422,
           'body_limit': 413, 'workload_limit': 413, 'service_unavailable': 503, 'service_failure': 503,
-          'busy': 429, 'content_type': 415, 'invalid_json': 400, 'request_timeout': 408}
+          'project_missing': 404, 'project_conflict': 409, 'project_storage': 503, 'project_limit': 413, 'busy': 429, 'content_type': 415, 'invalid_json': 400, 'request_timeout': 408}
 
 
 class LocalServer(ThreadingHTTPServer):
@@ -178,7 +178,9 @@ class Handler(BaseHTTPRequestHandler):
             if self.command == 'OPTIONS':
                 self.respond(200, {'schema_version': '1.0.0'})
                 return
-            if self.path not in {*METHODS, *REVIEW_ROUTES, '/v1/properties', '/v1/candidates', '/v1/exports/predictions', '/v1/exports/rankings'}:
+            from local_projects.application import ROUTES as PROJECT_ROUTES
+            project_request = self.path in PROJECT_ROUTES
+            if self.path not in {*PROJECT_ROUTES, *METHODS, *REVIEW_ROUTES, '/v1/properties', '/v1/candidates', '/v1/exports/predictions', '/v1/exports/rankings'}:
                 raise RequestError('not_found', 'Unknown local API route.')
             body = None
             if self.command == 'POST':
@@ -188,7 +190,7 @@ class Handler(BaseHTTPRequestHandler):
                 if self.headers.get('Transfer-Encoding') or len(lengths) != 1 or not lengths[0].isdigit():
                     raise RequestError('invalid_json', 'A single bounded Content-Length is required.')
                 size = int(lengths[0])
-                if not 0 < size <= MAX_BYTES:
+                if not 0 < size <= (16_000_000 if project_request else MAX_BYTES):
                     raise RequestError('body_limit', 'Request exceeds the local byte limit.')
                 raw = self.rfile.read(size)
                 if len(raw) != size:
@@ -199,7 +201,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise RequestError('invalid_json', 'Malformed JSON; use finite values and bounded nesting.') from exc
             # Registry is an immutable metadata snapshot, with no model work.
             # It must remain readable during inference and React's mount probes.
-            if self.command == 'POST':
+            if self.command == 'POST' and not project_request:
                 acquired = self.server.app.worker.acquire(blocking=False)
                 if not acquired:
                     raise RequestError('busy', 'Scientific worker is busy. Retry after the current request completes.')

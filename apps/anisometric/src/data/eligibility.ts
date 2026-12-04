@@ -93,7 +93,7 @@ async function call(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-      signal,
+      signal: AbortSignal.any([signal, AbortSignal.timeout(60000)]),
       credentials: "omit",
       cache: "no-store",
     });

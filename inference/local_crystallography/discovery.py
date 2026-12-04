@@ -125,13 +125,14 @@ class CodCompositions:
 
 
 class Discovery:
-    def __init__(self, structural, source=None, clock=time.monotonic):
+    def __init__(self, structural, source=None, clock=time.monotonic, retained=None):
         self.structural, self.source = structural, source or CodCompositions(structural)
         self.clock, self.populations = clock, OrderedDict()
+        self.retained = retained
 
     def status(self):
         return {'contract': CONTRACT, 'property_id': BANDGAP, 'max_candidates': MAX_CANDIDATES, 'max_provider_records': MAX_RECORDS,
-                'generation_method': METHOD, 'supported_substitution_groups': [1, 2, 13, 14, 15, 16, 17], 'population_ttl_seconds': 3600,
+                'generation_method': METHOD, 'supported_substitution_groups': [1, 2, 13, 14, 15, 16, 17], 'population_ttl_seconds': None if self.retained is not None else 3600,
                 'cached_populations': 16, 'materials_project': 'future_only_not_configured', 'qualification': QUALIFICATION}
 
     def register(self, records, query, limit, context):
@@ -166,6 +167,8 @@ class Discovery:
         payload['population_id'] = 'population_' + sha(encoded(payload))
         if len(encoded(payload)) > 1_200_000:
             fail('population_limit', 'Prepared provenance exceeds its bounded local response; narrow the query.')
+        if self.retained is not None:
+            self.retained.put(payload)
         self.populations[payload['population_id']] = (self.clock(), payload)
         while len(self.populations) > 16:
             self.populations.popitem(last=False)
@@ -174,6 +177,10 @@ class Discovery:
     def get(self, identifier):
         if not isinstance(identifier, str) or not re.fullmatch(r'population_[0-9a-f]{64}', identifier):
             fail('invalid_population', 'Select a population prepared by this local application.')
+        if self.retained is not None:
+            saved = self.retained.get(identifier)
+            if saved is not None:
+                return copy.deepcopy(saved)
         item = self.populations.get(identifier)
         if item is None or self.clock() - item[0] >= 3600:
             self.populations.pop(identifier, None)

@@ -1,3 +1,4 @@
+import type { SourceRecipe } from "../data/projects";
 import { OperationalEvidence, IdentityDisclosure } from "./ReviewEvidence";
 import { reviewed } from "../data/eligibility";
 import type { EligibilityReport, RankingMode } from "../data/eligibility";
@@ -61,6 +62,10 @@ export const createLiveSession = (): LiveSession => ({
 });
 
 export default function LiveDiscovery({
+  onSaveRun,
+  onSnapshotCsv,
+  recipe,
+  setRecipe,
   session,
   setSession,
   registry,
@@ -69,6 +74,10 @@ export default function LiveDiscovery({
   onAnalyse,
   onExplore,
 }: {
+  onSaveRun?: () => void;
+  onSnapshotCsv?: (kind: string, selection: string) => void;
+  recipe: SourceRecipe;
+  setRecipe: Dispatch<SetStateAction<SourceRecipe>>;
   session: LiveSession;
   setSession: Dispatch<SetStateAction<LiveSession>>;
   registry: RegistryResponse | null;
@@ -223,6 +232,10 @@ export default function LiveDiscovery({
     );
   }
   function exportBatch() {
+    if (onSnapshotCsv) {
+      onSnapshotCsv("batch", "");
+      return;
+    }
     if (!session.candidates || !session.response) return;
     setError("");
     void exportGate.current.run(
@@ -339,6 +352,10 @@ export default function LiveDiscovery({
     (rank) => rank.strategy === session.strategy,
   );
   function exportRanking() {
+    if (onSnapshotCsv) {
+      onSnapshotCsv("ranking", session.strategy);
+      return;
+    }
     if (!ranked || !session.candidates || !session.eligibility) return;
     setRankError("");
     void exportGate.current.run(
@@ -401,6 +418,8 @@ export default function LiveDiscovery({
       </div>
       {session.property === "experimental_bandgap_eV" ? (
         <CandidateSources
+          recipe={recipe}
+          setRecipe={setRecipe}
           pool={session.population}
           text={session.text}
           format={session.format}
@@ -472,6 +491,9 @@ export default function LiveDiscovery({
             Predict candidate pool
           </Button>
           {response && <Button onClick={exportBatch}>Export batch CSV</Button>}
+          {response && onSaveRun && (
+            <Button onClick={onSaveRun}>Save candidate run</Button>
+          )}
           {onExplore && (
             <Button
               disabled={!response?.summary.valid_rows}
@@ -482,12 +504,13 @@ export default function LiveDiscovery({
           )}
         </div>
         <p className="micro-copy">
-          Local Python processing, transient memory only. Maximum 128 input rows
-          per complete HTTP pool; CSV up to 2 MB. CSV preserves supplied user
-          IDs and row errors. Canonical equivalents share a scientific identity;
-          duplicates remain visible in direct manual inference. Prepared
-          populations instead use Python deduplication with original source
-          associations.
+          Local Python processing. Save a project to retain this population and
+          configuration. Snapshot exports do not recalculate predictions.
+          Maximum 128 input rows per complete HTTP pool; CSV up to 2 MB. CSV
+          preserves supplied user IDs and row errors. Canonical equivalents
+          share a scientific identity; duplicates remain visible in direct
+          manual inference. Prepared populations instead use Python
+          deduplication with original source associations.
         </p>
       </section>
       {session.property === "experimental_bandgap_eV" && (
@@ -611,92 +634,116 @@ export default function LiveDiscovery({
           </section>
         </>
       )}
-      <section
-        className="discovery-controls"
-        aria-label="Ranking configuration"
-      >
-        <fieldset>
-          <legend>Target range / eV</legend>
-          <input
-            type="number"
-            min="0"
-            step=".1"
-            aria-label="Target lower bound in eV"
-            value={session.range[0]}
-            onChange={(e) =>
-              changeRanking({
-                range: [Number(e.target.value), session.range[1]],
-              })
-            }
-          />
-          <span>to</span>
-          <input
-            type="number"
-            min="0"
-            step=".1"
-            aria-label="Target upper bound in eV"
-            value={session.range[1]}
-            onChange={(e) =>
-              changeRanking({
-                range: [session.range[0], Number(e.target.value)],
-              })
-            }
-          />
-        </fieldset>
-        <label>
-          Experimental budget
-          <input
-            type="number"
-            min="1"
-            max="128"
-            step="1"
-            aria-label="Experimental budget"
-            value={session.budget}
-            onChange={(e) => changeRanking({ budget: Number(e.target.value) })}
-          />
-        </label>
-        <label>
-          Ranking strategy
-          <select
-            aria-label="Ranking strategy"
-            value={
-              strategies.includes(
-                session.strategy as (typeof strategies)[number],
-              )
-                ? session.strategy
-                : ""
-            }
-            onChange={(e) =>
-              setSession((current) => ({
-                ...current,
-                strategy: e.target.value,
-              }))
+      {entry?.capabilities.includes("ranking") && (
+        <section
+          className="discovery-controls"
+          aria-label="Ranking configuration"
+        >
+          <fieldset>
+            <legend>Target range / eV</legend>
+            <input
+              type="number"
+              min="0"
+              step=".1"
+              aria-label="Target lower bound in eV"
+              value={session.range[0]}
+              onChange={(e) =>
+                changeRanking({
+                  range: [Number(e.target.value), session.range[1]],
+                })
+              }
+            />
+            <span>to</span>
+            <input
+              type="number"
+              min="0"
+              step=".1"
+              aria-label="Target upper bound in eV"
+              value={session.range[1]}
+              onChange={(e) =>
+                changeRanking({
+                  range: [session.range[0], Number(e.target.value)],
+                })
+              }
+            />
+          </fieldset>
+          <label>
+            Experimental budget
+            <input
+              type="number"
+              min="1"
+              max="128"
+              step="1"
+              aria-label="Experimental budget"
+              value={session.budget}
+              onChange={(e) =>
+                changeRanking({ budget: Number(e.target.value) })
+              }
+            />
+          </label>
+          <label>
+            Ranking strategy
+            <select
+              aria-label="Ranking strategy"
+              value={
+                strategies.includes(
+                  session.strategy as (typeof strategies)[number],
+                )
+                  ? session.strategy
+                  : ""
+              }
+              onChange={(e) =>
+                setSession((current) => ({
+                  ...current,
+                  strategy: e.target.value,
+                }))
+              }
+            >
+              <option value="" disabled>
+                Choose a supported strategy
+              </option>
+              {strategies.map((strategy) => (
+                <option key={strategy} value={strategy}>
+                  {labels[strategy]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button
+            onClick={compare}
+            disabled={
+              !Number.isFinite(session.range[0]) ||
+              !Number.isFinite(session.range[1]) ||
+              session.range[0] < 0 ||
+              session.range[1] < session.range[0] ||
+              !Number.isInteger(session.budget) ||
+              session.budget < 1 ||
+              session.budget > 128 ||
+              !response?.summary.valid_rows ||
+              !strategies.length ||
+              rankLoading ||
+              reviewLoading ||
+              !session.eligibility?.summary.eligible_compositions ||
+              session.eligibility.mode !== session.rankingMode
             }
           >
-            <option value="" disabled>
-              Choose a supported strategy
-            </option>
-            {strategies.map((strategy) => (
-              <option key={strategy} value={strategy}>
-                {labels[strategy]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button
-          onClick={compare}
-          disabled={
-            !response?.summary.valid_rows ||
-            !strategies.length ||
-            rankLoading ||
-            reviewLoading ||
-            !session.eligibility?.summary.eligible_compositions ||
-            session.eligibility.mode !== session.rankingMode
-          }
-        >
-          Compare supported strategies
-        </Button>
-      </section>
+            Compare supported strategies
+          </Button>
+        </section>
+      )}
+      {entry?.capabilities.includes("ranking") &&
+        (!Number.isFinite(session.range[0]) ||
+          !Number.isFinite(session.range[1]) ||
+          session.range[0] < 0 ||
+          session.range[1] < session.range[0] ||
+          !Number.isInteger(session.budget) ||
+          session.budget < 1 ||
+          session.budget > 128) && (
+          <p role="alert">
+            Use finite nonnegative target bounds in increasing order and an
+            integer budget from 1 to 128.
+          </p>
+        )}
       {entry && !entry.capabilities.includes("ranking") && (
         <Notice>
           Tc discovery ranking is unavailable. This model cannot detect
@@ -926,7 +973,8 @@ export default function LiveDiscovery({
                   </div>
                 ))}
               </div>
-              <div className="comparison-pairs">
+              <details className="comparison-pairs">
+                <summary>Pairwise strategy overlap details</summary>
                 {session.comparison.comparison.comparisons.map((pair) => (
                   <p key={`${pair.first}:${pair.second}`}>
                     {labels[pair.first]} / {labels[pair.second]}:{" "}
@@ -934,7 +982,7 @@ export default function LiveDiscovery({
                     {pair.jaccard?.toFixed(3) ?? "unavailable"}
                   </p>
                 ))}
-              </div>
+              </details>
               {ranked ? (
                 <>
                   <SectionHeading title={labels[ranked.strategy]}>
