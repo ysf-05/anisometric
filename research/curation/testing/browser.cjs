@@ -17,6 +17,18 @@ const passed = [];
   const check = async (name, fn) => { await fn(); passed.push(name); console.log('Passed: ' + name); };
   await page.goto(url); await ready();
   assert.match(await page.locator('#reported').textContent(), /SYNTHETIC TEST ONLY/); // Mandatory safety gate.
+  await check('prepared briefs are escaped and never prefill or confirm decisions; stylesheet loads', async () => {
+    assert.equal(await page.locator('#review-brief').isVisible(), true);
+    assert.match(await page.locator('#review-brief').textContent(), /SYNTHETIC provisional assessment/);
+    assert.equal(await page.locator('#review-brief img, #review-brief a').count(), 0);
+    assert.equal(await field('verified_formula').inputValue(), '');
+    assert.equal(await field('decision').inputValue(), 'pending');
+    assert.equal(await field('criterion-original_measurement').inputValue(), 'unknown');
+    assert.equal(await page.locator('#attest').isChecked(), false);
+    const summary = JSON.parse(await page.locator('#summary').textContent());
+    assert.equal(summary.human_adjudicated, 0); assert.equal(summary.drafts, 0); assert.equal(summary.audit_events, 0);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('main')).display), 'grid');
+  });
   await check('first20, explicit missing metadata, safe source links and escaped text', async () => {
     assert.equal(await page.locator('#queue option').count(), 20);
     assert.match(await page.locator('#progress').textContent(), /0\/20/);

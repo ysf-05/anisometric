@@ -337,6 +337,58 @@ def test_http_source_links_headers_and_private_routes(http):
         status, _, body = request(route)
         assert status == 404 and b"/Users/" not in body
     assert request("/api/queue")[0] == 200
+    status, headers, css = request("/curation.css")
+    assert status == 200 and headers["Content-Type"].startswith("text/css")
+    assert b"grid-template-columns" in css
+
+
+def install_synthetic_briefs(store, *, reverse=False):
+    folder = store.path.parent / "assistance"
+    folder.mkdir()
+    records = [
+        {"record_id": rid, "pilot_order": i, "assessment": "SYNTHETIC unverified brief"}
+        for i, rid in enumerate(store.ids)
+    ]
+    packet = {
+        "contract": "anisometric-curation-assistance-v1",
+        "pilot_sha256": evidence.POLICY["pilot_sha256"],
+        "source_snapshot_digest": evidence.digest(store.source),
+        "records": list(reversed(records)) if reverse else records,
+    }
+    raw = json.dumps(packet).encode()
+    (folder / "packet.json").write_bytes(raw)
+    (folder / "receipt.json").write_text(
+        json.dumps({"packet_sha256": hashlib.sha256(raw).hexdigest()})
+    )
+    return folder
+
+
+def test_http_briefs_are_read_only_and_preserve_human_gate(http):
+    store, _, request = http
+    before = store.summary()
+    install_synthetic_briefs(store)
+    for key in store.ids:
+        status, _, raw = request("/api/record/" + key)
+        assert status == 200
+        assert json.loads(raw)["assistance"]["record_id"] == key
+    assert store.summary() == before
+    assert store.record(store.ids[0])["review"]["draft"] is None
+    with pytest.raises(ReviewError, match="attestation"):
+        submit(store, 0, human_data(), attestation=False)
+
+
+@pytest.mark.parametrize("failure", ["selection", "checksum", "snapshot"])
+def test_brief_mismatch_fails_without_overwriting_reviews(http, failure):
+    store, _, request = http
+    before = store.summary()
+    folder = install_synthetic_briefs(store, reverse=failure == "selection")
+    if failure == "checksum":
+        (folder / "packet.json").write_bytes(b"{}")
+    if failure == "snapshot":
+        store.source = store.source | {"changed": True}
+    status, _, raw = request("/api/record/" + store.ids[0])
+    assert status == 503 and b"assistance_integrity" in raw and b"/Users/" not in raw
+    assert store.summary() == before
 
 
 @pytest.mark.parametrize(

@@ -89,6 +89,47 @@ function doiLink(parent, doi) {
   a.rel = "noopener noreferrer";
   parent.append(a);
 }
+function renderBrief(brief) {
+  const parent = $("review-brief-content");
+  parent.replaceChildren();
+  $("review-brief").hidden = !brief;
+  if (!brief) return;
+  line(parent, "Provisional assessment", brief.assessment);
+  line(parent, "Evidence basis", brief.evidence_basis);
+  for (const [label, values] of [
+    ["Reasons to check", brief.reasoning],
+    ["Your remaining checks", brief.review_checks],
+  ]) {
+    parent.append(node("h4", label));
+    const list = node("ul");
+    for (const text of values || []) list.append(node("li", text));
+    parent.append(list);
+  }
+  parent.append(node("h4", "Measurement and composition context"));
+  for (const detail of brief.details || [])
+    line(parent, detail.label, detail.text);
+  for (const passage of brief.passages || []) {
+    parent.append(node("h4", passage.location));
+    line(parent, "Evidence status", passage.basis);
+    parent.append(node("blockquote", passage.text));
+  }
+  for (const source of brief.sources || []) {
+    parent.append(node("h4", source.label));
+    line(parent, "Access checked", source.access_status);
+    line(parent, "Source summary (paraphrase)", source.summary);
+    try {
+      const url = new URL(source.url);
+      if (url.protocol !== "https:" || url.username || url.password) continue;
+      const link = node("a", "Open supporting source");
+      link.href = url.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      parent.append(link);
+    } catch {
+      line(parent, "Source link", "Unavailable");
+    }
+  }
+}
 function problem(error) {
   $("error").textContent =
     error.message || "Local action failed; no decision was substituted.";
@@ -189,6 +230,7 @@ function data() {
 }
 function render(value) {
   current = value;
+  renderBrief(value.assistance);
   const r = value.record,
     p = r.pilot_row,
     s = p.source_record,

@@ -1,0 +1,42 @@
+{
+  "base_revision": "e3b4db0050ec0b06f9a478430ba3f2f78e966a58",
+  "browser_local_only_network": true,
+  "browser_page_errors": [],
+  "code_sha256": {
+    "research/curation/assets/curation.css": "6dc0912bb2c4fe185f488ba6bc123abf499d5c00168364cdd7b396c7c0f55365",
+    "research/curation/assets/curation.js": "a8f1ed754c89ecec780cee18e71b392994564442cd0321ac0876b69cc29637ec",
+    "research/curation/assets/index.html": "24cf3a6279f1eba9f3cae6472346184c6d0119f71ee00f4e3ca93ac819f6a621",
+    "research/curation/assistance.py": "6a0b33a6a0b83c08d0b7f1b995ffe0eb5ed181589bbacea6cae344de1a511f5d",
+    "research/curation/server.py": "cc8ace02eb91b3b077abff39b0f78324fc2471cab3f17de4c3f41b8dcd26fe1c",
+    "research/curation/testing/browser.cjs": "58c6b6a501257db2e69cbfbe54628a92483f1c5c9d865e3be6dec3895729b085",
+    "research/curation/testing/run_browser.py": "16b806491e38185fc3fe538ee06da086829d445f4ebc7ac8f1b7166189d450bc",
+    "tests/test_curation.py": "c796e76ad72a509326b9e3c7cb182e5af6faa9ade308af8617cbacc057cd1baa"
+  },
+  "date": "2026-12-04",
+  "historical_private_scientific_files_byte_exact": 228,
+  "human_decisions_drafts_or_cutoff_confirmations_created": 0,
+  "licensed_original_articles": 2,
+  "no_predictions_fits_recalibration_or_evaluation": true,
+  "original_pilot_order_and_snapshot_preserved": true,
+  "prepared_review_briefs": 20,
+  "primary_experiment_verification_complete_for_all20": false,
+  "protected_baseline_paths_byte_exact": 748,
+  "python_tests": {
+    "command": "PYTHONPATH=src:secondary:inference:. .venv/bin/python -m pytest -q tests/test_curation.py tests/test_external_feasibility.py",
+    "failed": 0,
+    "passed": 80
+  },
+  "qualification": "Prepared notes are unverified assistance, not adjudications. Bibliographic/source-preview evidence is separate from primary experimental verification. Restricted records and briefs remain local; missing evidence stays unresolved. Tests use synthetic databases only.",
+  "read_only_http_record_checks": 20,
+  "read_only_real_database_backup_preserved": true,
+  "real_loopback_url": "http://127.0.0.1:8781/",
+  "retrieval_failures_by_stage": {
+    "epmc": 5
+  },
+  "scientific_or_application_suites_rerun": false,
+  "scope": "M8E.1B.0 original-first20 launch assistance only",
+  "serving_files_byte_exact": 33,
+  "source_doi_metadata": 19,
+  "stylesheet_http_status": 200,
+  "synthetic_browser_workflows_passed": 8
+}

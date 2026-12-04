@@ -14,6 +14,27 @@ PYTHONPATH=src:secondary:inference:. .venv/bin/python -m research.curation.serve
 
 Open **http://127.0.0.1:8781/**. Use that exact host; `localhost`, LAN hosts and cross-origin API access are rejected. If already running, open the URL. Ctrl-C stops this tool. Restarting opens the same database and pauses outstanding timers; it does not reset reviews. Existing Anisometric application servers are separate and unchanged. No additional dependencies were installed.
 
+The 4 December launch adds a **Prepared review brief** for each original record,
+in the same first20 order. Read its provisional assessment, reasons, measurement/
+composition context, remaining checks and attributed source summaries before
+adjudicating. Exact matching paragraphs and their references are displayed for
+the two permission-checked cached articles. Other records retain their original
+extraction and available bibliographic/source-preview evidence; missing primary
+passages or measurement details remain explicitly unresolved. Bibliographic
+metadata cover19 source DOIs; one record has no DOI. No complete primary-source
+verification of all20 is claimed. Notes distinguish optical analysis of measured
+spectra from purely theoretical calculations and keep background values,
+property/formula associations and original experimental provenance separate.
+
+Briefs live in a separate ignored, checksum-bound `assistance/` packet beside the
+existing database. They are bound to its immutable source snapshot, original
+pilot checksum and ordered20 identities; a mismatch fails visibly. They never
+change the pilot/source snapshot, fill adjudication fields, save a draft, confirm
+the cutoff or create a human decision. Their proposed-date recommendations are
+conditional on your choice of temporal criterion. Opening the page starts at
+record1. **Study setup** and **Submit my adjudication** remain explicit human
+actions; no notes are approvals.
+
 The database and cached sources live under ignored `results/milestone8e1b0/local/`. Treat these files as private research data, including exports. Back up that directory locally with the server stopped. Do not add it to Git, upload screenshots/extracts to external AI tools or publish records.
 
 ## Review a record

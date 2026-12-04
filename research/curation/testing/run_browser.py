@@ -1,12 +1,14 @@
 """Run browser regression against an isolated SYNTHETIC database, never the pilot."""
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
 import threading
 from pathlib import Path
 
+from research.curation.evidence import POLICY, digest
 from research.curation.server import Server
 from research.curation.store import LOCAL, Store
 from research.curation.testing.fixtures import prepared
@@ -18,6 +20,46 @@ def run(output, node_modules):
     output.mkdir(parents=True, mode=0o700)
     path = output / "synthetic.sqlite"
     store = Store.initialize(path, prepared())
+    # Briefs are presentation-only and must not prefill/confirm human answers.
+    brief_folder = path.parent / "assistance"
+    brief_folder.mkdir()
+    packet = {
+        "contract": "anisometric-curation-assistance-v1",
+        "pilot_sha256": POLICY["pilot_sha256"],
+        "source_snapshot_digest": digest(store.source),
+        "records": [
+            {
+                "record_id": rid,
+                "pilot_order": i,
+                "assessment": "SYNTHETIC provisional assessment <img src=x onerror=alert(1)>",
+                "evidence_basis": "Synthetic assistance only",
+                "reasoning": ["Synthetic source limitations"],
+                "review_checks": ["The human must decide"],
+                "details": [{"label": "Synthetic method", "text": "Unavailable"}],
+                "passages": [
+                    {
+                        "location": "Synthetic section",
+                        "basis": "Synthetic",
+                        "text": "<img src=x onerror=alert(1)>",
+                    }
+                ],
+                "sources": [
+                    {
+                        "label": "Synthetic unsafe URL",
+                        "url": "javascript:alert(1)",
+                        "summary": "Synthetic",
+                        "access_status": "Unavailable",
+                    }
+                ],
+            }
+            for i, rid in enumerate(store.ids)
+        ],
+    }
+    raw = json.dumps(packet).encode()
+    (brief_folder / "packet.json").write_bytes(raw)
+    (brief_folder / "receipt.json").write_text(
+        json.dumps({"packet_sha256": hashlib.sha256(raw).hexdigest()})
+    )
     server = Server(store, 0)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()

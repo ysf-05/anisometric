@@ -12,6 +12,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from research.curation.assistance import record_assistance
 from research.curation.store import LOCAL, ReviewError, Store
 
 ASSETS = Path(__file__).parent / "assets"
@@ -153,7 +154,7 @@ class Handler(BaseHTTPRequestHandler):
                         .replace("__CURATION_TOKEN__", self.server.token)
                     )
                     self.send(html, content_type="text/html; charset=utf-8", cookie=True)
-                elif path in ["/curation.js", "curation.css"]:
+                elif path in ["/curation.js", "/curation.css"]:
                     self.send(
                         (ASSETS / path[1:]).read_bytes(),
                         content_type="text/javascript; charset=utf-8"
@@ -175,7 +176,10 @@ class Handler(BaseHTTPRequestHandler):
                 elif path == "/api/summary":
                     self.send(self.server.store.summary())
                 elif re.fullmatch(r"/api/record/[a-f0-9]{64}", path):
-                    self.send(self.server.store.record(path.rsplit("/", 1)[1]))
+                    record_id = path.rsplit("/", 1)[1]
+                    value = self.server.store.record(record_id)
+                    value["assistance"] = record_assistance(self.server.store, record_id)
+                    self.send(value)
                 elif re.fullmatch(r"/api/article/[a-f0-9]{64}", path):
                     article = self.server.store.source.get("articles", {}).get(
                         path.rsplit("/", 1)[1]
