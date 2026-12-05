@@ -164,3 +164,15 @@ one-pixel lift, suppressed by the existing reduced-motion rule. No data animatio
 new chart encoding or scientific renderer change is introduced. See
 `FINAL_VISUAL_HANDOFF.md` for exact file scope, rendered previews, actual focused
 checks and Codex's final integration/validation responsibilities.
+
+
+## M9B final integration
+
+The researcher approved the M9A direction for final local integration. Its five
+production stylesheets remain byte-exact to the approved design commit. Genuine
+live workspaces are verified alongside the explicit developer previews. Two
+bounded presentation corrections complete the integration: comparison prediction
+values/fractions use a disclosed six-significant-figure display without changing
+stored/exported values, and the COD offline checkbox stays adjacent to its label.
+No renderer, scientific encoding, transport or state ownership is redesigned.
+See `../../research/MILESTONE_9B_FINAL_INTEGRATION.md` for final evidence and limits.

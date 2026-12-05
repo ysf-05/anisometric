@@ -1,13 +1,12 @@
 # BandGapAtlas research instructions
 
-## Current status — 4 December 2026
-- The combined final functional implementation is complete at 7fa489423264dd051290f9206aeb34ffde8ae3be. See research/MILESTONE_8D4_FUNCTIONAL_COMPLETION.md and the Replit handoff. After the authorised private branch delivery, stop for final functional review. Do not initiate another feature milestone or resume curation/evaluation.
-
-## Current authorisation — 4 December 2026
-- The researcher authorises the final combined M8D.3–M8D.4 functional milestone from completed gate a0b369ec5cb17c7b451c65d446cb0c42d67ede63. See research/MILESTONE_8D4_INSTRUCTIONS.md and the functional audit. This supersedes earlier operational milestone stops only for that scope.
-- Preserve all M8E work and local data in its separate branch/worktree; curation and external evaluation remain deferred. Preserve frozen scientific engine, schemas, artifacts, calibration, ranking parameters and historical evidence.
-- Implement and validate local projects/persistence, comparisons, reproducible exports, essential audit fixes and reliability. Commit/push only the isolated private development branch, excluding genuine research records, source acquisitions, screenshots and local project data. No main merge, PR closure, deployment, new models/properties, refitting or external evaluation. Stop after final functional checkpoint for review and subsequent Replit visual refinement.
-
+## Current authorisation — M9B, 5 December 2026
+- Final completion and verification are recorded in `research/MILESTONE_9B_FINAL_INTEGRATION.md`; final researcher approval is the delivery boundary.
+- The researcher approves the final M9A visual direction and authorises final local integration/verification on `codex/m9b-final-integration`, from functional baseline `f1d80b575df65e44dcfdb32f14b54967e72c749e` and design `50323adb74d4b0b42904e9e905ffec8d359d3b27`.
+- Integrate the five production CSS files, associated documentation and presentation regressions. Verify actual live workspaces and resolve confirmed proportionate defects; preserve the approved identity. No additional major features or aesthetic redesign.
+- Preserve scientific code/schemas/models/calibration/candidate rules and historical results. No synthetic fallback, fitting, external predictive evaluation or curation. M8E remains deferred in its original worktree.
+- Repeat applicable regression, numerical parity and artifact integrity checks using trusted local prerequisites and isolated QA storage. Recheck COD sourcing without weakening TLS or substituting providers. Keep workload bounds and explicit manual saves.
+- Commit/push validated implementation and aggregate-only receipts to the existing **private `ysf-05/anisometric` repository**, preserving previous branches. Restricted artifacts, genuine records/predictions, projects, cache, captures and logs remain local/excluded. No main merge, PR closure, deployment or release. Stop for final researcher approval after the M9B completion checkpoint.
 
 ## Scope and milestones
 - Working title: BandGapAtlas: Chemistry-Aware Machine Learning for Reliable Materials Property Prediction and Discovery.

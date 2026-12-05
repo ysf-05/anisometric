@@ -156,7 +156,11 @@ test("generated screening configuration, ranking and exploration snapshot surviv
     .click();
   let requests = 0;
   page.on("request", (r) => {
-    if (r.method() === "POST" && r.url().includes(":8771/v1/")) requests++;
+    if (
+      r.method() === "POST" &&
+      r.url().includes(`:${process.env.VITE_SCIENTIFIC_API_PORT ?? "8771"}/v1/`)
+    )
+      requests++;
   });
   await page.getByRole("button", { name: "Discover", exact: true }).click();
   await expect(

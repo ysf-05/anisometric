@@ -609,6 +609,17 @@ test("themed currents flow through the title and connected forms and respect mot
   await expect(title).toHaveCSS("animation-play-state", "paused");
   await expect(current).toHaveCSS("animation-play-state", "paused");
   await expect(connection).toHaveCSS("animation-play-state", "paused");
+  // CSS reports the requested pause before the compositor's pending pause
+  // task necessarily settles. Keep the exact stillness assertion below.
+  await page
+    .locator("main h1, .form-current, .connection-current")
+    .evaluateAll((nodes) =>
+      Promise.all(
+        nodes.flatMap((node) =>
+          node.getAnimations().map((animation) => animation.ready),
+        ),
+      ),
+    );
   const stillTitle = await titlePosition();
   const stillStroke = await strokeOffset();
   await page.waitForTimeout(140);

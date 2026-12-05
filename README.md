@@ -1,4 +1,4 @@
-> **Current application status:** the final Anisometric M8D.3–M8D.4 functional milestone is on isolated private branch `codex/m8d4-functional-completion`. See [application launch/use](apps/anisometric/README.md), [functional checkpoint](research/MILESTONE_8D4_FUNCTIONAL_COMPLETION.md), and [Replit design handoff](apps/anisometric/REPLIT_FINAL_FUNCTIONAL_HANDOFF.md). External validation/curation remains deferred in its preserved research branch; scientific evidence and frozen models remain unchanged. No main merge or deployment is implied. Historical milestones follow.
+> **Current application status:** final local integration is on private branch `codex/m9b-final-integration` in `ysf-05/anisometric`. Use the [authoritative launch and functionality guide](apps/anisometric/README.md) and [M9B completion checkpoint](research/MILESTONE_9B_FINAL_INTEGRATION.md). Approved visual refinement is integrated with the genuine functional application. Frozen scientific evidence/models and the deferred M8E branch remain preserved. Final researcher approval is pending; no main merge or public deployment. Historical scientific milestones follow.
 
 # BandGapAtlas
 
@@ -6,44 +6,16 @@
 
 Can chemical knowledge improve the accuracy, generalisability and reliability of ML-guided materials discovery using reported experimental band-gap data? The project connects composition–property understanding, generalisation, chemical analogy and uncertainty-aware discovery. Applications follow the evidence.
 
-**Status: M8D.2 adds bounded materials candidate sourcing, hypothetical suggestions and provenance-aware population review on `codex/m8d2-materials-discovery`, from published M8D.1 `cdb0de19beffe174ccb472e339b82d4c41e01370`.** Frozen scientific methods, models, schemas, artifacts and historical evidence remain unchanged. Previous branches/worktrees are preserved. No main merge, PR closure, public deployment/release or M8D.3.
+## Anisometric — finished local research application
 
-## Anisometric — complete local application
-
-Worktree: `/Users/yusufsami/Pythonprojects/BandGapAtlas-m8d2-materials-discovery`.
-Application: **http://127.0.0.1:4173/**; scientific API: **http://127.0.0.1:8771**;
-independent structural/candidate API: **http://127.0.0.1:8772**.
-Use the preserved scientific runtime/bundle without copying or reconstructing artifacts.
-Install the separate display parser into an ignored directory:
-
-```bash
-cd /Users/yusufsami/Pythonprojects/BandGapAtlas-m8d2-materials-discovery
-npm --prefix apps/anisometric ci
-UV_CACHE_DIR="$PWD/.cache/uv-structures" uv pip install \
-  --python /Users/yusufsami/Pythonprojects/BandGapAtlas/.venv/bin/python \
-  --target .cache/structural-deps --no-deps \
-  -r inference/local_crystallography/requirements.lock
-python3 scripts/run_anisometric.py --science-root /Users/yusufsami/Pythonprojects/BandGapAtlas \
-  --api-port 8771 --structural-port 8772
-```
-
-See [launch and workflows](apps/anisometric/README.md),
-[current instructions](research/MILESTONE_8D2_INSTRUCTIONS.md),
-[checkpoint](research/MILESTONE_8D2_CHECKPOINT.md),
-[candidate methodology/provider assessment](research/MILESTONE_8D2_METHODOLOGY.md)
-and [interface ownership](apps/anisometric/REPLIT_INTERFACE.md).
-Discover supports documented COD composition metadata, verified cached CIF
-compositions, hypothetical same-group suggestions and existing user/CSV inputs.
-Python retains source associations, canonicalises/deduplicates, applies explicit
-constraints/limits, and prepares one complete reviewable population for unchanged
-frozen inference/ranking. Source provenance follows Investigation, Explore and
-shortlists, with separate manifests accompanying Python scientific CSV exports.
-Source records are not new materials discoveries or guaranteed experimental
-materials; suggestions establish no charge balance, stability, synthesis
-feasibility, structural similarity or novelty. Tc discovery remains unavailable.
-Independent crystallography, Research evidence and all existing scientific
-qualifications persist. Explicit synthetic development modes stay separate;
-no failure activates fixtures or a substitute candidate source.
+Worktree: `/Users/yusufsami/Pythonprojects/Anisometric-m9b-final-integration`.
+The [application guide](apps/anisometric/README.md) gives exact launch commands,
+all workspaces, persistence/recovery, workload bounds and scientific limitations.
+The [final checkpoint](research/MILESTONE_9B_FINAL_INTEGRATION.md) records actual
+regression, parity, integrity and rendered review evidence. Source records and
+hypotheses remain distinct; no structure-specific property, stability, synthesis,
+novelty or prospective discovery claim follows. Public rights and independent
+external predictive validation remain unresolved.
 
 ## Independent review amendment to M8D.2
 

@@ -8,6 +8,11 @@ import type {
 } from "../data/live";
 import type { Investigation, StructureSelection } from "../data/projects";
 import { curatedRecords } from "../integration/curatedCatalogue";
+
+// Presentation only; saved packets and exports retain their original values.
+const numberText = (value: number | null | undefined) =>
+  value == null ? "Unavailable" : value.toPrecision(6);
+
 export default function MaterialComparison({
   investigations,
   shortlist,
@@ -96,7 +101,8 @@ export default function MaterialComparison({
           <h1>Compare with context.</h1>
           <p>
             Select two to four saved investigations or shortlisted candidates.
-            No calculation is triggered.
+            No calculation is triggered. Prediction values and fractions use six
+            significant figures; saved records and exports retain full values.
           </p>
         </div>
       </div>
@@ -175,21 +181,19 @@ export default function MaterialComparison({
                         i.model_version === m.response.model_version,
                     );
                     return i
-                      ? `${i.lower}–${i.upper} ${m.response.units}; nominal ${i.level * 100}%; width ${(i.upper - i.lower).toPrecision(5)}`
+                      ? `${numberText(i.lower)}–${numberText(i.upper)} ${m.response.units}; nominal ${i.level * 100}%; width ${numberText(i.upper - i.lower)}`
                       : "Unavailable; no inherited interval";
                   },
                 ],
                 [
                   "Ensemble sample SD (not calibrated uncertainty)",
                   (m: SavedMaterial) =>
-                    String(m.row.uncertainty?.ensemble_sd ?? "Unavailable"),
+                    numberText(m.row.uncertainty?.ensemble_sd),
                 ],
                 [
                   "Predicted-error scale",
                   (m: SavedMaterial) =>
-                    String(
-                      m.row.uncertainty?.predicted_error_scale ?? "Unavailable",
-                    ),
+                    numberText(m.row.uncertainty?.predicted_error_scale),
                 ],
                 [
                   "Composition / original identity",
@@ -200,13 +204,13 @@ export default function MaterialComparison({
                   "Atomic fractions",
                   (m: SavedMaterial) =>
                     Object.entries(m.row.atomic_fractions ?? {})
-                      .map(([e, v]) => `${e}: ${v}`)
+                      .map(([e, v]) => `${e}: ${numberText(v)}`)
                       .join("; "),
                 ],
                 [
                   "Analogue correction (no inherited interval)",
                   (m: SavedMaterial) =>
-                    `${m.row.point?.analogue_corrected ?? "Unavailable"}; selected anchor ${m.row.analogue?.selected_anchor?.canonical_id ?? "none"}; ${m.row.analogue?.relationship ?? "Unsupported"}`,
+                    `${numberText(m.row.point?.analogue_corrected)}; selected anchor ${m.row.analogue?.selected_anchor?.canonical_id ?? "none"}; ${m.row.analogue?.relationship ?? "Unsupported"}`,
                 ],
                 [
                   "Source type",

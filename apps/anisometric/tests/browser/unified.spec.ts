@@ -268,8 +268,9 @@ test("WebGL failure and context loss preserve genuine prediction/evidence and pr
 test("a failed display module or failed API never removes valid scientific evidence or activates synthetic mode", async ({
   page,
 }) => {
-  await page.route("**/src/components/CuratedCrystal.tsx*", (route) =>
-    route.abort(),
+  await page.route(
+    /\/(?:src\/components\/CuratedCrystal\.tsx|assets\/CuratedCrystal-[^/]+\.js)(?:\?.*)?$/,
+    (route) => route.abort(),
   );
   await predict(page, "ZnO");
   await expect(page.getByRole("alert")).toContainText(

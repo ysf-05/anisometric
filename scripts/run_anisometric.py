@@ -116,6 +116,10 @@ def launch(args):
     ensure_free(args.api_port)
     if not args.no_structures:
         ensure_free(args.structural_port)
+    if args.production:
+        # Build only application assets. Never rebuild scientific artifacts.
+        # Preview serves a stable local session without development HMR reloads.
+        subprocess.run(['npm', 'run', 'build'], cwd=APP, env=env, check=True)
     children = []
     try:
         api = subprocess.Popen([str(python), '-m', 'local_scientific_api', '--bundle', str(bundle), '--trusted-manifest-sha256', digest, '--port', str(args.api_port), '--project-store', str(args.project_store)], cwd=ROOT, env=env, start_new_session=os.name == 'posix')
@@ -152,7 +156,8 @@ def launch(args):
                     time.sleep(.1)
             if structural.poll() is not None:
                 print('Structural service is unavailable; scientific prediction and offline catalogue remain usable.', flush=True)
-        frontend = subprocess.Popen(['npm', 'exec', 'vite', '--', '--host', '127.0.0.1', '--port', str(args.frontend_port), '--strictPort'], cwd=APP, env=env, start_new_session=os.name == 'posix')
+        frontend_command = ['npm', 'exec', 'vite', '--'] + (['preview'] if args.production else [])
+        frontend = subprocess.Popen([*frontend_command, '--host', '127.0.0.1', '--port', str(args.frontend_port), '--strictPort'], cwd=APP, env=env, start_new_session=os.name == 'posix')
         children.append(frontend)
         print(f'Unified LIVE application: http://127.0.0.1:{args.frontend_port}/', flush=True)
         print(f'Scientific API: http://127.0.0.1:{args.api_port}; Ctrl-C stops only this launcher\'s processes.', flush=True)
@@ -179,6 +184,7 @@ def main():
     parser.add_argument('--no-structures', action='store_true', help='Explicit scientific-only operation; no structural service or fixture substitution.')
     parser.add_argument('--project-store', type=Path, default=Path.home() / '.local/share/anisometric/projects-v1/projects.sqlite', help='Private persistent project store outside the repository; separate from structural cache.')
     parser.add_argument('--check', action='store_true', help='Validate dependencies, serving hashes and pinned runtime without starting servers.')
+    parser.add_argument('--production', action='store_true', help='Build local frontend assets and serve them without development hot reload. Scientific artifacts are never rebuilt.')
     args = parser.parse_args()
     try:
         launch(args)
