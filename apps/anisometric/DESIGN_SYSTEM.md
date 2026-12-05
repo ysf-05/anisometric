@@ -137,3 +137,30 @@ and adjusted lighting change display only, not source geometry or physical
 interpretation. Rotation remains optional and reduced motion remains respected.
 
 See `INVESTIGATION_REFINEMENT_HANDOFF.md` for the Codex integration boundary.
+
+## M9A final visual proposal
+
+The final functional baseline supersedes the old prototype-only state described
+above. This pass refines its existing workspaces, not its scientific behaviour.
+Newsreader now establishes an editorial hierarchy for workspace and section
+headings. Formulas explicitly retain Geist; numbers retain Geist Mono. There is
+still no user-selectable font or punctuation setting.
+
+Dark uses ink-blue document/surface layers (`#0c1522`, `#111e2e`, `#172638`);
+light uses mineral paper (`#f4f3ef`, `#fdfcf9`, `#ebece8`). Blue remains the starting
+accent with accessible theme-specific values; the existing purple alternative
+remains. Thin blue rules identify control regions and selection, never success
+probabilities, scientific quality or a preferred material.
+
+Projects form an asymmetric desktop desk; comparison is an evidence matrix;
+Discover and Explore use precise divided instrument surfaces; Research uses an
+editorial evidence hierarchy; the crystal scene has a contained display frame.
+Important warnings, unknowns, provenance, source conditions and recovery actions
+remain visible. Narrow screens use natural reading order and bounded table/
+periodic scrolling, including a pinned evidence column in material comparison.
+
+Existing motion and manual interactions remain. Primary actions add a restrained
+one-pixel lift, suppressed by the existing reduced-motion rule. No data animation,
+new chart encoding or scientific renderer change is introduced. See
+`FINAL_VISUAL_HANDOFF.md` for exact file scope, rendered previews, actual focused
+checks and Codex's final integration/validation responsibilities.

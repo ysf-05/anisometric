@@ -36,22 +36,24 @@
 }
 .live-explore .exploration-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 290px;
-  border-top: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr) 320px;
+  border-top: 2px solid var(--accent);
   border-bottom: 1px solid var(--line);
 }
 .live-explore .exploration-main {
   min-width: 0;
-  padding: 24px 28px 24px 0;
+  padding: 32px 32px 32px 0;
 }
 .live-explore .exploration-detail {
   min-width: 0;
-  padding: 24px 0 24px 24px;
+  padding: 32px 24px;
   border-left: 1px solid var(--line);
+  background: var(--surface);
 }
 .live-explore .exploration-detail h2 {
   font-size: 2.25rem;
   margin: 16px 0;
+  font-family: "Geist Variable", system-ui, sans-serif;
 }
 .live-explore .exploration-detail p {
   margin: 10px 0;
@@ -85,6 +87,7 @@
 .live-explore .exploration-grid {
   stroke: var(--line);
   fill: none;
+  opacity: 0.65;
 }
 .live-explore .exploration-axis {
   fill: var(--muted);
@@ -115,7 +118,7 @@
   stroke: var(--accent);
 }
 .live-explore .exploration-hover {
-  padding: 12px;
+  padding: 16px;
   border: 1px solid var(--line);
   background: var(--surface);
   font-size: 0.875rem;
@@ -161,7 +164,7 @@
 .live-explore .exploration-network-edge {
   stroke: var(--line-strong);
   stroke-width: 1.5;
-  stroke-dasharray: 5 4;
+  stroke-dasharray: 3 6;
 }
 .live-explore .exploration-network-edge.model-anchor {
   stroke: var(--accent);
