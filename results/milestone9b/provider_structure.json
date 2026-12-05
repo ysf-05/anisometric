@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "scope": "Explicit bounded real-provider smoke, not deterministic regression or scientific model validation.",
+  "provider": "granada",
+  "metadata_matches": 18,
+  "outside_retained_catalogue": true,
+  "actual_cif_validated": true,
+  "equivalent_input_matched": true,
+  "offline_record_equal": true,
+  "export_checksum_equal": true,
+  "independent_export_reconversion_equal": true,
+  "export_bytes_equal_retained_reference": null,
+  "conversion_version": "gemmi-0.7.5-ordered-display-v1",
+  "private_output_sha256": "e484b93a1a3679e374dbe425d179ca52d14204c2c2fd49ffb1c3b8db2bed17ee",
+  "record_identity_retained_private": true
+}

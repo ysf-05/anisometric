@@ -117,3 +117,14 @@ Use only rights-cleared assets/aggregates for any later public portfolio; this d
 The exact documented `--production` launcher was executed with the isolated QA store/cache and all three allowlisted loopback processes became ready. Its frontend build and runtime are the ones used by the clean 102-case final suite. The earlier complete saved project and original server-issued source population were checked again after this launch and remained exact, without prediction/provider calls. The final review server is left running at port 5173 with QA storage; it does not use the researcher's default project store. An initial restart probe raced startup, then passed after readiness; no failed pre-ready probe is counted as a product failure or a successful verification.
 
 All full-run failures/interruption described above remain in excluded local logs/traces. The final accepted suite has no retries or skipped cases. Remaining limitations are scientific/operational/release limits described here, not another required feature-development milestone.
+
+
+## Validated implementation and private delivery
+
+- Exact validated implementation: **506b660d94902f1468270aa3d6c5321b4beeff0c**.
+- Final accepted production browser run: **102 passed**, 206.362 seconds, zero skipped/unexpected/flaky cases and zero retries. Python **270 passed** (34 existing warnings; 53.10 seconds); frontend **53 passed**. Build, lint, formatting and whitespace checks passed.
+- `results/milestone9b/validation.json` records actual runtime/configuration/log hashes, parity totals, provider/outage/restart evidence and the exact source binding in `integrity.json`. All five approved stylesheets are byte-exact; 737 protected functional paths, 33 native serving files and 302 historical artifacts are unchanged.
+- The following delivery commit adds only this binding and aggregate receipts; its exact SHA is branch HEAD, reported with the verified private push in the delivery response. Tested application/scientific source remains unchanged by that receipt commit.
+- Canonical private destination is `https://github.com/ysf-05/anisometric.git`; the shared historical `origin` URL is preserved. Before delivery, main remained `81a6babe11f698139226f26ffdc4fb7b08f31c62`, functional baseline and approved design refs were unchanged, and M8E remained in its original worktree.
+- The local review server is running at `http://127.0.0.1:5173/` using isolated M9B QA storage. Private rendered review: `results/milestone9b/local/review.html` (56 captures). Exact normal launch instructions and default private researcher-store behaviour are in the application guide.
+- **Stop for final researcher approval.** No main merge, PR closure, public deployment/release, M8E operation or next feature milestone is authorised or performed.
