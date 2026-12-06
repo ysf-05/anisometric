@@ -67,3 +67,5 @@ results/milestone9c/local/
 # M10A local captures, logs and private outputs
 results/milestone10a/local/
 results/milestone10b/local/
+.venv-m10b/
+data/external/
