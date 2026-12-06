@@ -1,3 +1,6 @@
+import { useRef, useState } from "react";
+import type { PropertyId } from "../brand";
+import FormulaSearch from "./FormulaSearch";
 import { Button, Formula } from "./ui";
 import { compatible } from "../data/projects";
 import { materialKey } from "../data/live";
@@ -23,7 +26,13 @@ export default function MaterialComparison({
   onShortlist,
   onInspect,
   onExample,
+  onAdd,
+  addProperty = "experimental_bandgap_eV",
 }: {
+  /** Predict a new formula and add it; resolves to an error message or null. */
+  onAdd?: (formula: string) => Promise<string | null>;
+  /** Property used for suggestions and new predictions. */
+  addProperty?: PropertyId;
   /** Guided start: predict two familiar materials and compare them. */
   onExample?: () => void;
   investigations: Investigation[];
@@ -64,6 +73,79 @@ export default function MaterialComparison({
       label: material.row.original_formula! + " · shortlist",
     });
   const selected = choices.filter((c) => selections.includes(c.id));
+  const [draft, setDraft] = useState(""),
+    [adding, setAdding] = useState(false),
+    [addMessage, setAddMessage] = useState<{
+      ok: boolean;
+      text: string;
+    } | null>(null);
+  const addTicket = useRef(0);
+  function add(formula = draft) {
+    if (!onAdd || adding) return;
+    const text = formula.trim();
+    const ticket = ++addTicket.current;
+    setAdding(true);
+    setAddMessage(null);
+    void onAdd(text).then((problem) => {
+      if (ticket !== addTicket.current) return;
+      setAdding(false);
+      setAddMessage(
+        problem
+          ? { ok: false, text: problem }
+          : { ok: true, text: `${text} added to the comparison.` },
+      );
+      if (!problem) setDraft("");
+    });
+  }
+  const addForm = onAdd && (
+    <form
+      className="comparison-add"
+      onSubmit={(e) => {
+        e.preventDefault();
+        add();
+      }}
+    >
+      <label htmlFor="comparison-formula">Add a material</label>
+      <div className="comparison-add-row">
+        <div className="formula-field">
+          <FormulaSearch
+            id="comparison-formula"
+            value={draft}
+            property={addProperty}
+            placeholder="Formula, e.g. GaN"
+            describedBy="comparison-add-status"
+            onChange={(value) => {
+              setDraft(value);
+              setAddMessage(null);
+            }}
+            onSelect={(value) => {
+              setDraft(value);
+              add(value);
+            }}
+          />
+        </div>
+        <Button
+          kind="primary"
+          onClick={() => add()}
+          disabled={adding || !draft.trim() || selected.length >= 4}
+        >
+          {adding ? "Predicting…" : "Predict and add"}
+        </Button>
+      </div>
+      <p
+        id="comparison-add-status"
+        className={`micro-copy ${addMessage && !addMessage.ok ? "comparison-add-error" : ""}`}
+        role={addMessage && !addMessage.ok ? "alert" : "status"}
+      >
+        {adding
+          ? `Predicting ${draft.trim()}…`
+          : (addMessage?.text ??
+            (selected.length >= 4
+              ? "Four materials selected — untick one to add another."
+              : "A new live prediction with the same property and model as the materials above."))}
+      </p>
+    </form>
+  );
   const okay = compatible(selected.map((c) => c.material));
   function structure(m: SavedMaterial) {
     if (m.response.mode !== "live") return null;
@@ -251,17 +333,17 @@ export default function MaterialComparison({
         ) : (
           <div className="comparison-empty">
             <p>
-              Nothing to compare yet. Use <b>Add to comparison</b> on any
-              investigation, or add materials to your shortlist.
+              Nothing to compare yet. Add a material below, use{" "}
+              <b>Add to comparison</b> on any investigation, or start with an
+              example.
             </p>
             {onExample && (
-              <Button kind="primary" onClick={onExample}>
-                Compare GaAs and GaN
-              </Button>
+              <Button onClick={onExample}>Compare GaAs and GaN</Button>
             )}
           </div>
         )}
       </fieldset>
+      {addForm}
       {selected.length > 0 && !okay && (
         <p role="alert">
           These materials were predicted for different properties or by
@@ -270,7 +352,11 @@ export default function MaterialComparison({
         </p>
       )}
       {choices.length > 0 && selected.length < 2 && (
-        <p role="status">Choose at least two compatible materials.</p>
+        <p role="status" className="comparison-hint">
+          {selected.length === 1
+            ? "Add or tick one more material to compare."
+            : "Tick at least two compatible materials."}
+        </p>
       )}
       {shown.length >= 2 && (
         <>

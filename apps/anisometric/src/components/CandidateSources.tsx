@@ -221,16 +221,12 @@ export default function CandidateSources({
       className="candidate-sources"
       aria-label="Candidate preparation and source review"
     >
-      <h2>Prepare a considered population.</h2>
-      <p>
-        Review sources and exclusions before inference. Database records and
-        unique compositions are different counts; suggestions are hypothetical.
-        Predictions remain composition-only.
-      </p>
-      <p>
-        No matching record does not establish novelty. Stability metadata is not
-        supplied here: stability remains unknown, not disproven. Computational
-        evidence, if added separately, must not be labelled experimental.
+      <p className="candidate-sources-intro">
+        Pick a source, narrow it with element filters, then prepare the list.
+        COD records are documented compositions; suggestions are hypothetical.
+        Database records and unique compositions are counted separately. A
+        composition missing from references is not proof of novelty, and
+        stability is unknown — not disproven.
       </p>
       <label>
         Candidate source

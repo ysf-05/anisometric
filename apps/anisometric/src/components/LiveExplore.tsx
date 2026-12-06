@@ -27,6 +27,7 @@ import "./exploration/exploration.css";
 
 import type { Dispatch, SetStateAction } from "react";
 import type { ExplorationMemory } from "../data/projects";
+import "./guidance.css";
 
 type Load<T> = {
   key: string;

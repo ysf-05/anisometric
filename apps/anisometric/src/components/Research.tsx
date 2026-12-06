@@ -3,6 +3,7 @@ import evidence from "../data/evidence.json" with { type: "json" };
 import { Notice, SectionHeading, Icon } from "./ui";
 import paperUrl from "../../../../output/pdf/BandGapAtlas_Research_Paper.pdf?url";
 import supplementUrl from "../../../../output/pdf/BandGapAtlas_Supplementary_Information.pdf?url";
+import "./guidance.css";
 const c = evidence.claims;
 export default function Research() {
   return (

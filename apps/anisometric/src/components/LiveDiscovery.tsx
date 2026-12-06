@@ -439,7 +439,7 @@ export default function LiveDiscovery({
           ["discover-objective", "Objective"],
           ["discover-materials", "Materials"],
           ["discover-screen", "Screen"],
-          ["discover-shortlist", "Compare & shortlist"],
+          ["discover-shortlist", "Shortlist"],
         ].map(([id, label], i) => (
           <a
             key={id}
@@ -771,7 +771,7 @@ export default function LiveDiscovery({
                                 : ""
                             }
                           >
-                            <td>
+                            <td data-label="Formula">
                               {row.error ? (
                                 row.original_formula
                               ) : (
@@ -792,19 +792,19 @@ export default function LiveDiscovery({
                                 row {row.row_index} · {row.user_id}
                               </small>
                             </td>
-                            <td>
+                            <td data-label="Predicted">
                               {row.point
                                 ? row.point.base.toFixed(3)
                                 : "Unavailable"}
                             </td>
-                            <td>
+                            <td data-label="Status">
                               {row.error
                                 ? `${row.error.code}: ${row.error.message}`
                                 : row.identity_status?.known_training
                                   ? "In training data (in-sample)"
                                   : "Predicted"}
                             </td>
-                            <td>
+                            <td data-label="Shortlist">
                               {row.point && (
                                 <Button
                                   onClick={() => onShortlist(response, row)}
@@ -1159,8 +1159,8 @@ export default function LiveDiscovery({
                                 : ""
                             }`}
                           >
-                            <td>{row.rank}</td>
-                            <td>
+                            <td data-label="Rank">{row.rank}</td>
+                            <td data-label="Formula">
                               <button
                                 onClick={() =>
                                   setSession((current) => ({
@@ -1181,9 +1181,13 @@ export default function LiveDiscovery({
                               </button>
                               <small className="row-id">{row.user_id}</small>
                             </td>
-                            <td>{row.base_prediction.toFixed(3)}</td>
-                            <td>{row.prediction.toFixed(3)}</td>
-                            <td>
+                            <td data-label="Predicted (eV)">
+                              {row.base_prediction.toFixed(3)}
+                            </td>
+                            <td data-label="Ranked value (eV)">
+                              {row.prediction.toFixed(3)}
+                            </td>
+                            <td data-label="Score">
                               {row.score.toFixed(4)}
                               <p className="micro-copy">
                                 {Object.entries(row.score_components)
@@ -1195,10 +1199,10 @@ export default function LiveDiscovery({
                                   .join("; ")}
                               </p>
                             </td>
-                            <td>
+                            <td data-label="Budget">
                               {row.selected ? "Selected" : "Outside budget"}
                             </td>
-                            <td>
+                            <td data-label="Shortlist">
                               <Button
                                 onClick={() => {
                                   const material = response.results.find(

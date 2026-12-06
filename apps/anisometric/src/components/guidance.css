@@ -693,3 +693,224 @@
     padding: 0 10px;
   }
 }
+
+/* Compare: add a material */
+.comparison-add {
+  margin: 16px 0 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  display: grid;
+  gap: 8px;
+  max-width: 720px;
+}
+.comparison-add > label {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.comparison-add-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.comparison-add-row .formula-field {
+  flex: 1 1 220px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 0 12px;
+  background: var(--bg);
+}
+.comparison-add-row .formula-field:focus-within {
+  border-color: var(--accent);
+}
+.comparison-add-error {
+  color: var(--warning);
+}
+.comparison-hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: 8px 0;
+}
+
+/* M10A Discover layout corrections */
+.staged-discovery .stage-body > p,
+.staged-discovery .stage-body .micro-copy,
+.staged-discovery .eligibility-review > p,
+.candidate-sources-intro {
+  max-width: 78ch;
+}
+.candidate-sources-intro {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+.source-finder .candidate-sources > label,
+.source-finder .candidate-parameters {
+  max-width: 900px;
+}
+.objective-grid > label,
+.objective-grid > fieldset {
+  justify-content: flex-start;
+}
+.objective-grid legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 6px;
+}
+.objective-grid legend + * {
+  clear: both;
+}
+.staged-discovery .row-id {
+  white-space: nowrap;
+}
+.staged-discovery .candidate-list td:first-child {
+  min-width: 96px;
+}
+.staged-discovery .comparison-pairs {
+  margin: 4px 0 20px;
+}
+.staged-discovery .comparison-pairs > summary,
+.staged-discovery .eligibility-review details > summary {
+  cursor: pointer;
+  font-size: 0.8125rem;
+  color: var(--accent-text);
+}
+.staged-discovery .strategy-comparison .section-heading {
+  margin-top: 8px;
+}
+.staged-discovery .eligibility-review > .button.ghost {
+  justify-self: start;
+  color: var(--accent-text);
+  min-height: 32px;
+  padding: 4px 0;
+}
+.staged-discovery .discovery-controls > .micro-copy {
+  margin: 0;
+}
+@media (max-width: 620px) {
+  .staged-discovery .stage-head h2 {
+    font-size: 1.25rem;
+  }
+  .stage-nav {
+    gap: 2px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  .stage-nav a {
+    white-space: nowrap;
+    font-size: 0.8125rem;
+  }
+  .staged-discovery .strategy-rows > div {
+    padding: 10px 12px;
+  }
+}
+
+/* M10A Research: formatting only */
+.research .research-title > p {
+  max-width: 64ch;
+}
+.research .research-accuracy {
+  padding-bottom: 20px;
+}
+.research .research-accuracy > p,
+.research .research-findings p {
+  max-width: 72ch;
+}
+
+/* M10A Explore */
+.live-explore .exploration-detail h2 {
+  margin: 8px 0 6px;
+}
+.live-explore .exploration-detail > p {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  margin: 6px 0;
+}
+.live-explore .exploration-detail .detail-number {
+  margin: 12px 0 4px;
+}
+.live-explore .exploration-candidates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+.live-explore > .micro-copy,
+.live-explore .live-projection > .micro-copy {
+  max-width: 82ch;
+}
+.view-explore .workspace-intro p {
+  max-width: 68ch;
+}
+@media (max-width: 620px) {
+  .staged-discovery .table-scroll table {
+    min-width: 0;
+    width: 100%;
+  }
+  .staged-discovery .table-scroll thead {
+    display: none;
+  }
+  .staged-discovery .table-scroll tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 14px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .staged-discovery .table-scroll tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .staged-discovery .table-scroll tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .staged-discovery .table-scroll tbody td[data-label="Shortlist"] {
+    grid-column: 1 / -1;
+  }
+  .staged-discovery .table-scroll tbody td[data-label="Shortlist"]::before,
+  .staged-discovery .table-scroll tbody td[data-label="Formula"]::before {
+    display: none;
+  }
+  .staged-discovery .candidate-list td:first-child {
+    min-width: 0;
+  }
+}
+@media (max-width: 620px) {
+  .live-explore .live-projection .explore-toolbar {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 8px;
+    align-items: end;
+  }
+  .live-explore .live-projection .explore-toolbar > button {
+    grid-column: span 3;
+  }
+  .live-explore .live-projection .explore-toolbar > button:nth-of-type(-n + 3) {
+    grid-column: span 4;
+  }
+  .live-explore .live-projection .explore-toolbar > label {
+    grid-column: 1 / -1;
+  }
+  .live-explore .live-projection .explore-toolbar > .button {
+    min-width: 0;
+    padding-left: 6px;
+    padding-right: 6px;
+    font-size: 0.8125rem;
+  }
+  .live-explore .explore-toolbar > .button.ghost {
+    justify-content: flex-start;
+  }
+}

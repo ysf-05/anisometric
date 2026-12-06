@@ -127,3 +127,10 @@ Frozen reference inference/outcomes/eight statistics tables replay exactly; Pyth
 4. The general browser suite runs with the offline-only preference so tests never contact the real COD; online lookup is tested only through the deterministic local fixture provider. Genuine provider checks are recorded separately as aggregate evidence.
 5. Keep the approved five stylesheets byte-exact; add new styles in separate files with existing tokens. Keep existing control names where accurate; rename where the old label was internal language and update tests without weakening scientific assertions.
 6. Editing the formula continues to clear the previous result and crystallography (existing safeguard), even though keeping it would be slightly more convenient.
+
+## 6 December 2026 — M10A product corrections
+
+1. Element colours follow the recognised Jmol convention, taken verbatim from installed MIT-licensed pymatgen data with its checksum recorded, softened for the approved style; the seven approved tones are retained. A deterministic per-structure guard (ΔE76 ≥ 28) takes precedence over convention when elements shown together would be hard to tell apart.
+2. Related-material context uses only data already authorised for display: the service's strict anchors and aggregate system flag, plus the independent suggestion catalogue. Training identities beyond strict anchors are not exposed, and no broader similarity is used for correction.
+3. Adding a material in Compare is a new live prediction using the selected materials' property and model; mixed models are refused and saved results are never recalculated.
+4. Where a layout fix would harm legibility (shrinking the projection's axis labels on mobile), the original scrollable behaviour is kept.

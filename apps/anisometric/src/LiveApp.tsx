@@ -311,7 +311,7 @@ export default function LiveApp() {
       return { bundledId: "" };
     }
   }
-  function saveInvestigation(compare = false) {
+  function saveInvestigation(compare = false): string | undefined {
     if (!response || !activeRow || activeRow.error) return;
     const existing = investigations.find(
       (v) =>
@@ -346,6 +346,104 @@ export default function LiveApp() {
         ? `${activeRow.original_formula} added to Compare. Save a project to keep it.`
         : `${activeRow.original_formula} saved to this session. Save a project to keep it.`,
     );
+    return id;
+  }
+  /** Identity of a selected structure record (ignores attachment progress). */
+  const structureKey = (selection?: StructureSelection) =>
+    selection?.packet?.record_key ?? `bundled:${selection?.bundledId ?? ""}`;
+  /** "Compare materials": include the current investigation and open Compare. */
+  function openComparison() {
+    const id = saveInvestigation(true);
+    navigate("compare");
+    if (id && activeRow)
+      setProjectNotice(
+        `${activeRow.original_formula} is in the comparison. Add another material below.`,
+      );
+  }
+  const comparisonGate = useRef(new RequestGate());
+  function comparedMaterials() {
+    return comparisons.flatMap((id) => {
+      if (id.startsWith("shortlist:")) {
+        const item = shortlist[id.slice("shortlist:".length)];
+        return item ? [{ response: item.response, row: item.row }] : [];
+      }
+      const inv = investigations.find((v) => v.id === id);
+      const row = inv?.response.results.find(
+        (r) => r.row_index === inv.rowIndex,
+      );
+      return inv && row ? [{ response: inv.response, row }] : [];
+    });
+  }
+  /**
+   * Predict one new formula live and add it to the comparison. Uses the
+   * property and model of the materials already selected; saved results are
+   * never recalculated. Resolves to an error message, or null on success.
+   */
+  function addToComparison(formula: string): Promise<string | null> {
+    const text = formula.trim();
+    if (!text) return Promise.resolve("Enter a chemical formula.");
+    const current = comparedMaterials();
+    if (current.length >= 4)
+      return Promise.resolve(
+        "A comparison holds up to four materials. Untick one first.",
+      );
+    const prop = (current[0]?.response.property_id ?? property) as PropertyId;
+    const spec = registry?.properties.find((p) => p.property_id === prop);
+    if (!spec)
+      return Promise.resolve(
+        "The local prediction service is not connected. Retry the connection.",
+      );
+    if (current[0] && current[0].response.model_version !== spec.model_version)
+      return Promise.resolve(
+        `The selected materials were predicted by ${current[0].response.model_version}, but new predictions use ${spec.model_version}, so they cannot be compared. Saved results are never recalculated.`,
+      );
+    if (current.some((m) => m.row.original_formula === text))
+      return Promise.resolve(`${text} is already in this comparison.`);
+    return new Promise((resolve) => {
+      void comparisonGate.current.run(
+        (signal) =>
+          live.predict(
+            {
+              property_id: prop,
+              model_version: spec.model_version,
+              candidates: [{ formula: text, user_id: "compare" }],
+              requested_outputs: outputs(spec),
+            },
+            signal,
+          ),
+        (value) => {
+          const row = value.results[0];
+          if (!row || row.error || !row.point)
+            return resolve(
+              row?.error
+                ? `${text} could not be predicted: ${row.error.message}`
+                : `No prediction was returned for ${text}.`,
+            );
+          const twin = current.find(
+            (m) => m.row.canonical_id === row.canonical_id,
+          );
+          if (twin)
+            return resolve(
+              `${text} is the same composition as ${twin.row.original_formula}, which is already in this comparison.`,
+            );
+          const id = crypto.randomUUID();
+          setInvestigations((list) => [
+            ...list,
+            {
+              id,
+              name: row.original_formula!,
+              savedAt: new Date().toISOString(),
+              response: value,
+              rowIndex: row.row_index,
+              structure: captureStructure(value, row),
+            },
+          ]);
+          setComparisons((list) => [...list, id].slice(-4));
+          resolve(null);
+        },
+        (reason) => resolve(failureText(reason)),
+      );
+    });
   }
   function switchList(name: string) {
     if (!name.trim() || name === shortlistName) return;
@@ -1177,6 +1275,18 @@ export default function LiveApp() {
                     detailed={detailed}
                     onSave={() => saveInvestigation()}
                     onCompare={() => saveInvestigation(true)}
+                    onOpenCompare={openComparison}
+                    inComparison={investigations.some(
+                      (v) =>
+                        v.response === response &&
+                        v.rowIndex === activeRow.row_index &&
+                        comparisons.includes(v.id) &&
+                        structureKey(v.structure) ===
+                          structureKey(captureStructure(response, activeRow)),
+                    )}
+                    onInvestigate={(f) =>
+                      analyse(f, response.property_id as PropertyId)
+                    }
                     onExplore={
                       response.summary.valid_rows
                         ? () => navigate("explore")
@@ -1316,6 +1426,11 @@ export default function LiveApp() {
                   openMaterial(r, row);
                 }}
                 onExample={() => compareJourney(["GaAs", "GaN"])}
+                onAdd={addToComparison}
+                addProperty={
+                  (comparedMaterials()[0]?.response.property_id ??
+                    property) as PropertyId
+                }
               />
             )}
             {view === "research" && <Research />}

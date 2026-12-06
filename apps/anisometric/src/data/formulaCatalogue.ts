@@ -312,3 +312,95 @@ export function suggestFormulas(
     .slice(0, limit)
     .map(({ entry, match }) => ({ ...entry, match }));
 }
+
+/** IUPAC periodic-table group (1–18) for main-group and transition elements. */
+const GROUPS: Record<string, number> = {};
+(
+  [
+    [1, "H Li Na K Rb Cs Fr"],
+    [2, "Be Mg Ca Sr Ba Ra"],
+    [3, "Sc Y"],
+    [4, "Ti Zr Hf"],
+    [5, "V Nb Ta"],
+    [6, "Cr Mo W"],
+    [7, "Mn Tc Re"],
+    [8, "Fe Ru Os"],
+    [9, "Co Rh Ir"],
+    [10, "Ni Pd Pt"],
+    [11, "Cu Ag Au"],
+    [12, "Zn Cd Hg"],
+    [13, "B Al Ga In Tl"],
+    [14, "C Si Ge Sn Pb"],
+    [15, "N P As Sb Bi"],
+    [16, "O S Se Te Po"],
+    [17, "F Cl Br I At"],
+  ] as const
+).forEach(([group, symbols]) =>
+  symbols.split(" ").forEach((e) => (GROUPS[e] = group)),
+);
+
+export type RelatedCompound = CatalogueEntry & {
+  relation: "same_group_swap" | "contains_all" | "other_swap";
+  /** e.g. "Zn → Cd" for a single substitution. */
+  swap?: string;
+};
+
+/**
+ * Familiar catalogue compounds related to a formula by elements only.
+ * `sameSystem`: exactly the same set of elements. `related`: a single
+ * element swapped (same periodic group first), or every query element plus
+ * others. A composition relationship for exploration — never a validated
+ * neighbour, a similarity score or a basis for correction. Draws only on the
+ * independent suggestion catalogue, not on benchmark or training data.
+ */
+export function relatedCompounds(
+  formula: string,
+  property: PropertyId,
+  limit = 6,
+) {
+  const query = new Set(elementTokens(formula.trim()));
+  const pool =
+    property === "critical_temperature_K"
+      ? entries.filter((e) => e.superconductor)
+      : entries;
+  const sameSystem: CatalogueEntry[] = [],
+    related: RelatedCompound[] = [];
+  if (!query.size) return { sameSystem, related };
+  for (const entry of pool) {
+    if (entry.formula === formula.trim()) continue;
+    const elements = new Set(elementTokens(entry.formula));
+    const shared = [...elements].filter((e) => query.has(e)).length;
+    if (shared === query.size && elements.size === query.size) {
+      sameSystem.push(entry);
+    } else if (elements.size === query.size && shared === query.size - 1) {
+      const from = [...query].find((e) => !elements.has(e))!,
+        to = [...elements].find((e) => !query.has(e))!;
+      const sameGroup =
+        GROUPS[from] !== undefined && GROUPS[from] === GROUPS[to];
+      // A different element alone is not a meaningful relationship.
+      if (query.size === 1 && !sameGroup) continue;
+      related.push({
+        ...entry,
+        relation: sameGroup ? "same_group_swap" : "other_swap",
+        swap: `${from} → ${to}`,
+      });
+    } else if (
+      query.size > 1 &&
+      shared === query.size &&
+      elements.size > query.size
+    ) {
+      related.push({ ...entry, relation: "contains_all" });
+    }
+  }
+  const rank = { same_group_swap: 0, contains_all: 1, other_swap: 2 };
+  const order = (a: CatalogueEntry, b: CatalogueEntry) =>
+    a.tier - b.tier ||
+    a.formula.length - b.formula.length ||
+    a.formula.localeCompare(b.formula);
+  return {
+    sameSystem: sameSystem.sort(order).slice(0, limit),
+    related: related
+      .sort((a, b) => rank[a.relation] - rank[b.relation] || order(a, b))
+      .slice(0, limit),
+  };
+}

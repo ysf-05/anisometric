@@ -1,6 +1,9 @@
 # BandGapAtlas research instructions
 
-## Current authorisation — M9C, 5 December 2026
+## Current authorisation — M10A, 6 December 2026
+- Product corrections on `claude/m10a-product-corrections` from M9C `795558f43ffa1bee5c693f5d67afc28ae7e6e4ad`: complete element colour system, working comparison journey, clearer chemical-analogue presentation, and layout corrections to Discover, Explore, Investigation and Research (formatting only). Record: `research/MILESTONE_10A_PRODUCT_CORRECTIONS.md`. Landing page preserved. No models, calibration, experiments, design overhaul, deployment, main merge or PR closure. Stop for researcher approval.
+
+## Previous authorisation — M9C, 5 December 2026
 - The researcher authorises M9C user-experience and product refinement on `claude/m9c-user-experience` from M9B baseline `9c430f690b17f24b84a777c9a5c7d2307368f512`. Record: `research/MILESTONE_9C_USER_EXPERIENCE.md`.
 - Scope: formula autocomplete from a permitted local catalogue (no benchmark records, labels or membership; no per-keystroke provider requests), concise copy, redesigned Investigation hierarchy, automatic deterministic structure selection over the existing bundled/cache/COD pipeline (offline option, bounded requests, explicit refresh, exact saved selections), a lightweight guided first-use journey, four-stage Discover, workspace consistency and completion of the Anisometric rebrand in user-facing surfaces.
 - Preserve the approved visual identity, frozen scientific code/models/calibration/schemas/descriptors, historical outcomes, Python services, TLS/provider policy and protected identifiers/paths. Present limitations contextually; do not conceal them or relabel ensemble SD as calibrated confidence.

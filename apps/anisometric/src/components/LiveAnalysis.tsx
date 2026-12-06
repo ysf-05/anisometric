@@ -4,6 +4,7 @@ import {
 } from "./ReviewEvidence";
 import PredictionInterval from "./PredictionInterval";
 import InfoTip from "./InfoTip";
+import AnalogueCard from "./AnalogueCard";
 import type { Theme, Accent } from "../brand";
 import { properties } from "../brand";
 import { Component, lazy, Suspense } from "react";
@@ -134,6 +135,9 @@ export default function LiveAnalysis({
   onCompare,
   onExplore,
   onDiscover,
+  onOpenCompare,
+  inComparison = false,
+  onInvestigate,
   theme,
   accent,
   structuralSelection,
@@ -155,6 +159,11 @@ export default function LiveAnalysis({
   onCompare?: () => void;
   onExplore?: () => void;
   onDiscover?: () => void;
+  /** Add to the comparison and open the Compare workspace. */
+  onOpenCompare?: () => void;
+  inComparison?: boolean;
+  /** Start a new live investigation of another formula. */
+  onInvestigate?: (formula: string) => void;
   theme: Theme;
   accent: Accent;
   lookup?: LookupState;
@@ -220,7 +229,12 @@ export default function LiveAnalysis({
           <Button kind={added ? "secondary" : "primary"} onClick={onShortlist}>
             {added ? "In shortlist" : "Add to shortlist"}
           </Button>
-          {onCompare && <Button onClick={onCompare}>Add to comparison</Button>}
+          {onCompare &&
+            (inComparison && onOpenCompare ? (
+              <Button onClick={onOpenCompare}>Open comparison</Button>
+            ) : (
+              <Button onClick={onCompare}>Add to comparison</Button>
+            ))}
           {onSave && (
             <Button kind="ghost" onClick={onSave}>
               Save investigation
@@ -440,51 +454,13 @@ export default function LiveAnalysis({
             determine structure, oxidation state or stability.
           </p>
         </section>
-        <section className="analogue-card">
-          <h2>Chemical analogues</h2>
-          {!row.analogue ? (
-            <p>
-              {tc
-                ? "Related-material adjustment is not available for Tc."
-                : "Analogue information is unavailable."}
-            </p>
-          ) : row.analogue.disabled_for_known_training ? (
-            <p>
-              This composition is in the training data, so no related-material
-              adjustment is applied.
-            </p>
-          ) : row.analogue.fallback || !row.analogue.selected_anchor ? (
-            <p>
-              No closely related training material qualifies, so the prediction
-              is not adjusted.
-            </p>
-          ) : (
-            <>
-              <p className="analogue-pair">
-                <Formula
-                  value={formulaFromCanonical(
-                    row.analogue.selected_anchor.canonical_id,
-                  )}
-                />
-                <span aria-hidden="true">→</span>
-                <Formula value={row.original_formula!} />
-              </p>
-              <p>
-                The closest related training material differs by swapping{" "}
-                <b>{row.analogue.selected_anchor.replaced_element}</b> for{" "}
-                <b>{row.analogue.selected_anchor.replacement_element}</b> at the
-                same proportions ({row.analogue.eligible_count} eligible). Its
-                adjustment: {row.analogue.applied_point_change >= 0 ? "+" : "−"}
-                {Math.abs(row.analogue.applied_point_change).toFixed(2)}{" "}
-                {response.units}.
-              </p>
-            </>
-          )}
-          <p className="micro-copy">
-            A composition relationship only — not a shared structure, phase or
-            mechanism.
-          </p>
-        </section>
+        <AnalogueCard
+          response={response}
+          row={row}
+          canonicalFormula={formulaFromCanonical}
+          onInvestigate={onInvestigate}
+          onExplore={onExplore}
+        />
       </div>
       {(row.warnings.length > 0 || Object.keys(row.unavailable).length > 0) && (
         <div className="investigation-notices">
@@ -507,11 +483,14 @@ export default function LiveAnalysis({
             {onCompare && (
               <button
                 type="button"
-                onClick={onCompare}
+                onClick={onOpenCompare ?? onCompare}
                 aria-label="Compare materials"
               >
                 <b>Compare materials</b>
-                <span>Line this up against other materials, side by side.</span>
+                <span>
+                  Open a side-by-side comparison with this material, then add
+                  others.
+                </span>
               </button>
             )}
             {onExplore && (

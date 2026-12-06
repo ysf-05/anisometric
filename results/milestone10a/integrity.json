@@ -1,0 +1,62 @@
+{
+  "approved_css_byte_exact": {
+    "apps/anisometric/src/components/exploration/exploration.css": true,
+    "apps/anisometric/src/components/projects.css": true,
+    "apps/anisometric/src/components/review-evidence.css": true,
+    "apps/anisometric/src/styles.css": true,
+    "apps/anisometric/src/viewer/viewer.css": true
+  },
+  "baseline": "795558f43ffa1bee5c693f5d67afc28ae7e6e4ad",
+  "changed_paths": {
+    ".gitignore": "d669dee4136513230cd7dc1e5962acfd31c2ca6018baa4936a4477dc9273ec54",
+    "AGENTS.md": "f22709bb23af8cf9816fdf540667a347d7fa8c5ad584fd6e0c8e12698b8941d2",
+    "apps/anisometric/README.md": "2260befd96e4c290239bae5aae6a1537ac999dcaa04cf8176b01f8843b162bff",
+    "apps/anisometric/src/LiveApp.tsx": "8eeb5f93fc392d81d0d13ddc6a4d64140d6f9e3f532ae45e5c429891d53477ae",
+    "apps/anisometric/src/components/AnalogueCard.tsx": "96f83e66dd03e981c0711c7e98eb99eb1123dcdc97b6112354538302fb479224",
+    "apps/anisometric/src/components/CandidateSources.tsx": "5caaf4bef04d30f179c3f49e8d6a22349c88394221252f43545873b28259a829",
+    "apps/anisometric/src/components/LiveAnalysis.tsx": "f748075a25c783783b5675f669e2047c831af8209c02b55c16895bf93217feea",
+    "apps/anisometric/src/components/LiveDiscovery.tsx": "b43a7887f8ee5e508bcfbdc105bbb25c18b341d3c5345ffea8ba3e5248669f3b",
+    "apps/anisometric/src/components/LiveExplore.tsx": "a807004377d0d0a6ca13644b2abc2a9187f929c6b26c76f01891477dd5d18d96",
+    "apps/anisometric/src/components/MaterialComparison.tsx": "261b79920d91f0ed7c89339b44ff270e6143afdb68fb7106b98aa680fd89e1a8",
+    "apps/anisometric/src/components/Research.tsx": "8f039f45fe80665712b8df9acbaed2f7a84dfde9c851bde62d4ee4c23eff1182",
+    "apps/anisometric/src/components/guidance.css": "67d8ca353bbd1e7248939740dfde1214ad924f8f85c3a78cc404c8a95c96cc4d",
+    "apps/anisometric/src/components/investigation.css": "ef73aa7cf360d76254beefac2d48d2ed11edb15cc575fba4102598afdb524654",
+    "apps/anisometric/src/data/formulaCatalogue.ts": "adc7c207d84fba0499001188426a2995d5ab34a89f6225a5d5fffbd47e30b5ac",
+    "apps/anisometric/src/viewer/CrystalCanvas.tsx": "f2e13614e657102f58fae4c0ff56bd7fbf9d618f20b2f42e5db664b77fcacf8f",
+    "apps/anisometric/src/viewer/CrystalViewer.tsx": "816a17a4ebee7f26d2d413007b27ab472171b870610f4b90916e2141cef4a316",
+    "apps/anisometric/src/viewer/elementColours.ts": "41e60800073795e2cddc358547398f36ef26ddc594bc2e2a102808911faae4a7",
+    "apps/anisometric/src/viewer/model.ts": "4f9a7bf0b289bd7bb34ade8be8ac0083a9b465041feed4a56a4dd5efecb9f260",
+    "apps/anisometric/tests/browser/m10a.spec.ts": "f4cba49707fe8ee470ca835a840c581d80880308d8a96501914ee7a5762ea49d",
+    "apps/anisometric/tests/m10a.test.mjs": "df421e46f3570004ed31d648a123b041c40f59f52398ac8cd0470325b68de00c",
+    "research/DECISIONS.md": "b78f7fa3ffc3ea4b067b69b8762249c6ad184d8e423dc557557f9aa44b7cc9d6",
+    "research/MILESTONE_10A_PRODUCT_CORRECTIONS.md": "283005b6519dd9cd8bfa8b34f560a874352d028e59825340e43d1ce998b962b1",
+    "research/RESEARCH_LOG.md": "47ec2cd6f2691c64bc1ae7ea81c682368ce52be0ff5291aac839fc5ebb94327e",
+    "results/milestone10a/api_parity.json": "5fbdf7ac942b5faf3b1e8dc5ed164795a254765a7131344ada213d2617fe3042",
+    "results/milestone10a/discovery_parity.json": "1b0b2bb6434f9f5a539867c7b0c85d3e0db066ce0895f368afc3a3b0de04bb83",
+    "results/milestone10a/eligibility_parity.json": "57842a9cc93d305085c1c9ffd552eeefe5582fe0b102a147d6baf478c8ece113",
+    "results/milestone10a/exploration_parity.json": "89a264b08f4a4e67054d6261bd2f5054aa843ab61f9d0e906a17dbdcbabc613b",
+    "scripts/verify_milestone10a_integrity.py": "1d15d776567139870fe72f63bf000aed940de482dd9ff3734d0ab6aab1638d3c"
+  },
+  "contract": "anisometric-m10a-integrity-v1",
+  "model_geometry_functions_unchanged": {
+    "cartesian": true,
+    "displaySites": true,
+    "validateStructure": true
+  },
+  "outside_scope": [],
+  "protected_data_transport_byte_exact": {
+    "apps/anisometric/src/data/discovery.ts": true,
+    "apps/anisometric/src/data/eligibility.ts": true,
+    "apps/anisometric/src/data/evidence.json": true,
+    "apps/anisometric/src/data/exploration.ts": true,
+    "apps/anisometric/src/data/fixtures.json": true,
+    "apps/anisometric/src/data/live.ts": true,
+    "apps/anisometric/src/data/review1Evidence.json": true,
+    "apps/anisometric/src/data/structureLookup.ts": true,
+    "apps/anisometric/src/data/structureSelection.ts": true,
+    "apps/anisometric/src/data/structures.ts": true,
+    "apps/anisometric/src/integration/curatedStructures.json": true,
+    "apps/anisometric/src/viewer/structures.json": true
+  },
+  "qualification": "Scope gate only: no scientific source, service, model, calibration, structure data or geometry differs from the M9C delivery."
+}

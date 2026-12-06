@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useId, useState } from "react";
 import type { ReactNode } from "react";
 import type { StructureDisplayState } from "../integration/structureDisplay";
-import { displaySites, elementColours, validateStructure } from "./model";
+import { displaySites, elementPalette, validateStructure } from "./model";
 import type { CameraAction, Representation } from "./model";
 import type { Accent, Theme } from "../brand";
 const CrystalCanvas = lazy(() => import("./CrystalCanvas"));
@@ -92,6 +92,7 @@ function AvailableViewer({
   const [repeats, setRepeats] = useState<1 | 2>(2);
   const [representation, setRepresentation] = useState<Representation>("sites");
   const elements = [...new Set(structure.sites.map((s) => s.elementLabel))];
+  const palette = elementPalette(elements);
   const [visible, setVisible] = useState(elements);
   const [selected, setSelected] = useState<number | null>(null);
   const [cellVisible, setCellVisible] = useState(true);
@@ -322,7 +323,14 @@ function AvailableViewer({
               );
             }}
           >
-            <i style={{ background: elementColours[element] ?? "#aab7bd" }} />
+            <i
+              data-element={element}
+              data-colour={palette[element]}
+              style={{
+                background: palette[element],
+                boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.18)",
+              }}
+            />
             <b>{element}</b>
             <span>{visible.includes(element) ? "Visible" : "Hidden"}</span>
           </button>
@@ -335,9 +343,26 @@ function AvailableViewer({
         <summary>
           Atomic site inspector{" "}
           <span>
-            {picked
-              ? `${picked.elementLabel} · site ${picked.sourceIndex + 1}`
-              : `${structure.sites.length} sites / unit cell`}
+            {picked ? (
+              <>
+                <i
+                  aria-hidden="true"
+                  data-colour={palette[picked.elementLabel]}
+                  style={{
+                    display: "inline-block",
+                    width: 9,
+                    height: 9,
+                    marginRight: 6,
+                    borderRadius: "50%",
+                    background: palette[picked.elementLabel],
+                    boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.18)",
+                  }}
+                />
+                {`${picked.elementLabel} · site ${picked.sourceIndex + 1}`}
+              </>
+            ) : (
+              `${structure.sites.length} sites / unit cell`
+            )}
           </span>
         </summary>
         <div className="crystal-inspector-body">

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { displaySites, elementColours, cartesian } from "./model";
+import { displaySites, elementPalette, cartesian } from "./model";
 import type {
   AvailableStructure,
   CameraAction,
@@ -64,6 +64,9 @@ export default function CrystalCanvas(props: CanvasProps) {
     controls.enableDamping = false;
     controls.autoRotateSpeed = 0.5;
     const sites = displaySites(props.structure, props.repeats);
+    const palette = elementPalette(
+      props.structure.sites.map((s) => s.elementLabel),
+    );
     const sphere = new THREE.SphereGeometry(0.19, 20, 14);
     const meshes: THREE.InstancedMesh[] = [];
     for (const element of new Set(sites.map((s) => s.elementLabel))) {
@@ -71,7 +74,7 @@ export default function CrystalCanvas(props: CanvasProps) {
         s.elementLabel === element ? [i] : [],
       );
       const material = new THREE.MeshStandardMaterial({
-        color: elementColours[element] ?? "#aab7bd",
+        color: palette[element],
         roughness: 0.37,
         metalness: 0.12,
       });
@@ -342,9 +345,7 @@ export default function CrystalCanvas(props: CanvasProps) {
         const material = mesh.material as THREE.MeshStandardMaterial;
         material.wireframe = settings.representation === "wireframe";
         material.emissive.set(
-          settings.theme === "dark"
-            ? (elementColours[mesh.userData.element] ?? "#aab7bd")
-            : 0x000000,
+          settings.theme === "dark" ? palette[mesh.userData.element] : 0x000000,
         );
         material.emissiveIntensity = 0.1;
       });
