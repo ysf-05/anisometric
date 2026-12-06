@@ -49,9 +49,9 @@ for (const theme of ["light", "dark"]) {
     for (const formula of ["ZnO", "GaAs", "TiO2", "Si"]) {
       await navigate(page, "Investigate");
       await expect(
-        page.getByRole("button", { name: "Request local material prediction" }),
+        page.getByRole("button", { name: "Investigate formula" }),
       ).toBeEnabled();
-      const input = page.getByRole("textbox", { name: "Chemical formula" });
+      const input = page.getByRole("combobox", { name: "Chemical formula" });
       await input.fill(formula);
       const pending = page.waitForResponse(
         (r) => r.url().endsWith("/v1/predictions") && r.status() === 200,
@@ -68,14 +68,14 @@ for (const theme of ["light", "dark"]) {
       await expect(page.locator(".hero-number")).toHaveText(
         actual.results[0].point.base.toFixed(2) + actual.units,
       );
-      await navigate(page, "Add investigation to comparison");
+      await navigate(page, "Add to comparison");
     }
     await navigate(page, "Compare");
     const table = page.getByLabel("Material comparison table");
     await expect(table.locator("thead th")).toHaveCount(5);
     const intervalRow = table.getByRole("row").filter({
       has: page.getByRole("rowheader", {
-        name: "Compatible conventional interval",
+        name: "Prediction interval",
         exact: true,
       }),
     });
@@ -94,6 +94,12 @@ for (const theme of ["light", "dark"]) {
     }
     await page.setViewportSize({ width: 1440, height: 1000 });
     await navigate(page, "Discover");
+    await page.locator("details.source-finder").waitFor({ state: "attached" });
+    await page.evaluate(() =>
+      document
+        .querySelectorAll("details.source-finder")
+        .forEach((d) => ((d as HTMLDetailsElement).open = true)),
+    );
     await page
       .getByLabel("Candidate source", { exact: true })
       .selectOption("cod");
@@ -114,6 +120,12 @@ for (const theme of ["light", "dark"]) {
       await expect(offline).not.toBeChecked();
       await fits(page, `${theme}-${width}-offline-source-control`);
     }
+    await page.locator("details.source-finder").waitFor({ state: "attached" });
+    await page.evaluate(() =>
+      document
+        .querySelectorAll("details.source-finder")
+        .forEach((d) => ((d as HTMLDetailsElement).open = true)),
+    );
     await page
       .getByLabel("Candidate source", { exact: true })
       .selectOption("manual");

@@ -1,4 +1,4 @@
-import { Button, Formula, Notice } from "./ui";
+import { Button, Formula } from "./ui";
 import { compatible } from "../data/projects";
 import { materialKey } from "../data/live";
 import type {
@@ -8,6 +8,7 @@ import type {
 } from "../data/live";
 import type { Investigation, StructureSelection } from "../data/projects";
 import { curatedRecords } from "../integration/curatedCatalogue";
+import "./guidance.css";
 
 // Presentation only; saved packets and exports retain their original values.
 const numberText = (value: number | null | undefined) =>
@@ -21,7 +22,10 @@ export default function MaterialComparison({
   structures,
   onShortlist,
   onInspect,
+  onExample,
 }: {
+  /** Guided start: predict two familiar materials and compare them. */
+  onExample?: () => void;
   investigations: Investigation[];
   shortlist: Record<string, SavedMaterial>;
   selections: string[];
@@ -93,31 +97,142 @@ export default function MaterialComparison({
         }
       : null;
   }
+  const interval = (m: SavedMaterial) =>
+    m.row.uncertainty?.intervals.find(
+      (i) =>
+        i.compatible_point === "base" &&
+        i.method === "standard_base" &&
+        i.model_version === m.response.model_version,
+    );
+  const rows = (
+    entries: [string, (m: SavedMaterial) => string][],
+  ): [string, (m: SavedMaterial) => string][] => entries;
+  const essential = rows([
+    [
+      "Predicted value",
+      (m) => `${m.row.point!.base.toPrecision(6)} ${m.response.units}`,
+    ],
+    [
+      "Prediction interval",
+      (m) => {
+        const i = interval(m);
+        return i
+          ? `${numberText(i.lower)}–${numberText(i.upper)} ${m.response.units}; nominal ${i.level * 100}%; width ${numberText(i.upper - i.lower)}`
+          : "Unavailable; no inherited interval";
+      },
+    ],
+    [
+      "Model spread (ensemble SD; not calibrated)",
+      (m) => numberText(m.row.uncertainty?.ensemble_sd),
+    ],
+    [
+      "Typical error near this value (OOF error scale)",
+      (m) => numberText(m.row.uncertainty?.predicted_error_scale),
+    ],
+    [
+      "Related-material adjustment (no interval)",
+      (m) =>
+        `${numberText(m.row.point?.analogue_corrected)}${m.row.analogue?.selected_anchor ? ` · anchor ${m.row.analogue.selected_anchor.canonical_id}` : ""}`,
+    ],
+    [
+      "Crystal structure reference",
+      (m) => {
+        const r = structure(m);
+        if (!r) return "None selected";
+        const cod = /\/cod\/(\d{7})\.html$/.exec(r.source ?? "")?.[1];
+        return `${r.name}; ${r.space}; ${cod ? `COD ${cod}` : "user-supplied CIF"}`;
+      },
+    ],
+    [
+      "Source",
+      (m) =>
+        m.origin?.candidate.sources.map((s) => s.kind).join(", ") ??
+        "Entered by you",
+    ],
+  ]);
+  const technical = rows([
+    [
+      "Composition / original identity",
+      (m) =>
+        `${m.row.canonical_id}; ${m.row.chemical_system}; original row ${m.row.row_index}, user ${m.row.user_id}`,
+    ],
+    [
+      "Atomic fractions",
+      (m) =>
+        Object.entries(m.row.atomic_fractions ?? {})
+          .map(([e, v]) => `${e}: ${numberText(v)}`)
+          .join("; "),
+    ],
+    [
+      "Analogue relationship",
+      (m) => m.row.analogue?.relationship ?? "Unsupported",
+    ],
+    [
+      "Source qualifications",
+      (m) =>
+        m.origin?.candidate.sources
+          .map((s) => s.kind + "; " + s.qualification)
+          .join(" | ") ?? "User composition; no prepared source provenance",
+    ],
+    [
+      "Structural source / reference",
+      (m) => {
+        const r = structure(m);
+        return r
+          ? `${r.source}; ${r.reference}`
+          : "No independently selected structure";
+      },
+    ],
+    [
+      "Structural cell / conditions",
+      (m) => {
+        const r = structure(m);
+        return r
+          ? `${r.cell}; ${r.conditions}. Conditions apply to the reference only.`
+          : "Unknown";
+      },
+    ],
+    ["Structural checksum", (m) => structure(m)?.hash ?? "Unavailable"],
+    [
+      "Model / serving artifact",
+      (m) =>
+        `${m.response.model_version}; ${m.response.provenance.serving_manifest_sha256}`,
+    ],
+    [
+      "Identity / limitations",
+      (m) =>
+        `${JSON.stringify(m.row.identity_status)}; ${m.row.warnings.map((w) => w.message).join("; ")}`,
+    ],
+  ]);
+  // Shared axis for the side-by-side interval chart (display only).
+  const shown = okay && selected.length >= 2 ? selected : [];
+  const lows = shown.map(
+    (c) => interval(c.material)?.lower ?? c.material.row.point!.base,
+  );
+  const highs = shown.map(
+    (c) => interval(c.material)?.upper ?? c.material.row.point!.base,
+  );
+  const axisLow = Math.min(0, ...lows),
+    axisHigh = Math.max(1, ...highs),
+    span = axisHigh - axisLow || 1;
+  const pct = (v: number) => `${((v - axisLow) / span) * 100}%`;
   return (
     <div className="material-comparison page-enter">
       <div className="workspace-intro">
         <div>
-          <p className="eyebrow">COMPARE / EXISTING SCIENTIFIC OUTPUTS</p>
-          <h1>Compare with context.</h1>
+          <p className="eyebrow">COMPARE</p>
+          <h1>Compare materials side by side.</h1>
           <p>
-            Select two to four saved investigations or shortlisted candidates.
-            No calculation is triggered. Prediction values and fractions use six
-            significant figures; saved records and exports retain full values.
+            Choose two to four saved materials. Nothing is recalculated — you
+            see exactly what was predicted.
           </p>
         </div>
       </div>
-      <Notice>
-        Compare only the same property, units, model version and serving
-        artifact. Structural records can have different measurement conditions;
-        their composition predictions are not condition-specific or
-        phase-specific measurements. No comparative synthesis or stability claim
-        follows.
-      </Notice>
       <fieldset className="comparison-choices">
         <legend>Materials to compare</legend>
         {choices.length ? (
           choices.map((c) => (
-            <label key={c.id}>
+            <label key={c.id} title={c.material.response.model_version}>
               <input
                 type="checkbox"
                 checked={selections.includes(c.id)}
@@ -130,174 +245,174 @@ export default function MaterialComparison({
                   )
                 }
               />
-              {c.label} · {c.material.response.units} ·{" "}
-              {c.material.response.model_version}
+              {c.label} · {c.material.response.units}
             </label>
           ))
         ) : (
-          <p>Save investigations or add materials to a shortlist first.</p>
+          <div className="comparison-empty">
+            <p>
+              Nothing to compare yet. Use <b>Add to comparison</b> on any
+              investigation, or add materials to your shortlist.
+            </p>
+            {onExample && (
+              <Button kind="primary" onClick={onExample}>
+                Compare GaAs and GaN
+              </Button>
+            )}
+          </div>
         )}
       </fieldset>
       {selected.length > 0 && !okay && (
         <p role="alert">
-          Incompatible properties, units, model versions or serving artifacts.
-          Choose a compatible group; no mixed comparison is displayed.
+          These materials were predicted for different properties or by
+          different model versions, so they cannot be compared. Choose a
+          compatible group.
         </p>
       )}
-      {selected.length < 2 && (
+      {choices.length > 0 && selected.length < 2 && (
         <p role="status">Choose at least two compatible materials.</p>
       )}
-      {okay && selected.length >= 2 && (
-        <div
-          className="table-scroll"
-          tabIndex={0}
-          aria-label="Material comparison table"
-        >
-          <table>
-            <thead>
-              <tr>
-                <th>Evidence</th>
-                {selected.map((c) => (
-                  <th key={c.id}>
-                    <Formula value={c.material.row.original_formula!} />
-                  </th>
+      {shown.length >= 2 && (
+        <>
+          <figure
+            className="comparison-chart"
+            aria-label="Predicted values and prediction intervals on a shared axis"
+          >
+            {shown.map((c) => {
+              const m = c.material,
+                i = interval(m);
+              return (
+                <div key={c.id} className="comparison-chart-row">
+                  <span className="comparison-chart-label">
+                    <Formula value={m.row.original_formula!} />
+                  </span>
+                  <span className="comparison-chart-track">
+                    {i && (
+                      <i
+                        className="comparison-chart-interval"
+                        style={{
+                          left: pct(i.lower),
+                          width: `calc(${pct(i.upper)} - ${pct(i.lower)})`,
+                        }}
+                      />
+                    )}
+                    <b
+                      className="comparison-chart-point"
+                      style={{ left: pct(m.row.point!.base) }}
+                    />
+                  </span>
+                  <span className="comparison-chart-value">
+                    {m.row.point!.base.toFixed(2)} {m.response.units}
+                  </span>
+                </div>
+              );
+            })}
+            <figcaption>
+              <span>
+                {axisLow.toFixed(1)}–{axisHigh.toFixed(1)}{" "}
+                {shown[0].material.response.units}
+              </span>
+              <span>
+                ● predicted value · bar: prediction interval (nominal 90%)
+              </span>
+            </figcaption>
+          </figure>
+          <p className="micro-copy comparison-note">
+            Overlapping intervals mean the model cannot reliably tell these
+            materials apart. Crystal structures are independent references and
+            may come from different measurement conditions; no stability or
+            synthesis comparison follows.
+          </p>
+          <div
+            className="table-scroll"
+            tabIndex={0}
+            aria-label="Material comparison table"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>Evidence</th>
+                  {selected.map((c) => (
+                    <th key={c.id}>
+                      <Formula value={c.material.row.original_formula!} />
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {essential.map(([label, render]) => (
+                  <tr key={label}>
+                    <th>{label}</th>
+                    {selected.map((c) => (
+                      <td key={c.id}>{render(c.material)}</td>
+                    ))}
+                  </tr>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                [
-                  "Conventional prediction",
-                  (m: SavedMaterial) =>
-                    `${m.row.point!.base.toPrecision(6)} ${m.response.units}`,
-                ],
-                [
-                  "Compatible conventional interval",
-                  (m: SavedMaterial) => {
-                    const i = m.row.uncertainty?.intervals.find(
-                      (i) =>
-                        i.compatible_point === "base" &&
-                        i.method === "standard_base" &&
-                        i.model_version === m.response.model_version,
-                    );
-                    return i
-                      ? `${numberText(i.lower)}–${numberText(i.upper)} ${m.response.units}; nominal ${i.level * 100}%; width ${numberText(i.upper - i.lower)}`
-                      : "Unavailable; no inherited interval";
-                  },
-                ],
-                [
-                  "Ensemble sample SD (not calibrated uncertainty)",
-                  (m: SavedMaterial) =>
-                    numberText(m.row.uncertainty?.ensemble_sd),
-                ],
-                [
-                  "Predicted-error scale",
-                  (m: SavedMaterial) =>
-                    numberText(m.row.uncertainty?.predicted_error_scale),
-                ],
-                [
-                  "Composition / original identity",
-                  (m: SavedMaterial) =>
-                    `${m.row.canonical_id}; ${m.row.chemical_system}; original row ${m.row.row_index}, user ${m.row.user_id}`,
-                ],
-                [
-                  "Atomic fractions",
-                  (m: SavedMaterial) =>
-                    Object.entries(m.row.atomic_fractions ?? {})
-                      .map(([e, v]) => `${e}: ${numberText(v)}`)
-                      .join("; "),
-                ],
-                [
-                  "Analogue correction (no inherited interval)",
-                  (m: SavedMaterial) =>
-                    `${numberText(m.row.point?.analogue_corrected)}; selected anchor ${m.row.analogue?.selected_anchor?.canonical_id ?? "none"}; ${m.row.analogue?.relationship ?? "Unsupported"}`,
-                ],
-                [
-                  "Source type",
-                  (m: SavedMaterial) =>
-                    m.origin?.candidate.sources
-                      .map((s) => s.kind + "; " + s.qualification)
-                      .join(" | ") ??
-                    "User composition; no prepared source provenance",
-                ],
-                [
-                  "Independent structural reference",
-                  (m: SavedMaterial) => {
-                    const r = structure(m);
-                    return r
-                      ? `${r.name}; ${r.space}; ${r.source}; ${r.reference}`
-                      : "No independently selected structure";
-                  },
-                ],
-                [
-                  "Structural cell / conditions",
-                  (m: SavedMaterial) => {
-                    const r = structure(m);
-                    return r
-                      ? `${r.cell}; ${r.conditions}. Conditions apply to the reference only.`
-                      : "Unknown";
-                  },
-                ],
-                [
-                  "Structural checksum",
-                  (m: SavedMaterial) => structure(m)?.hash ?? "Unavailable",
-                ],
-                [
-                  "Model / serving artifact",
-                  (m: SavedMaterial) =>
-                    `${m.response.model_version}; ${m.response.provenance.serving_manifest_sha256}`,
-                ],
-                [
-                  "Identity / limitations",
-                  (m: SavedMaterial) =>
-                    `${JSON.stringify(m.row.identity_status)}; ${m.row.warnings.map((w) => w.message).join("; ")}`,
-                ],
-              ].map(([label, render]) => (
-                <tr key={label as string}>
-                  <th>{label as string}</th>
+                <tr>
+                  <th>Actions</th>
                   {selected.map((c) => (
                     <td key={c.id}>
-                      {(render as (m: SavedMaterial) => string)(c.material)}
+                      <div className="comparison-actions">
+                        <Button
+                          onClick={() =>
+                            onInspect(
+                              c.material.response,
+                              c.material.row,
+                              c.material.structure,
+                            )
+                          }
+                        >
+                          Inspect {c.material.row.original_formula}
+                        </Button>
+                        <Button
+                          kind="ghost"
+                          onClick={() =>
+                            onShortlist(
+                              c.material.response,
+                              c.material.row,
+                              c.material.structure,
+                            )
+                          }
+                        >
+                          {shortlist[
+                            materialKey(c.material.response, c.material.row)
+                          ]
+                            ? "Remove from shortlist"
+                            : "Add to shortlist"}
+                        </Button>
+                      </div>
                     </td>
                   ))}
                 </tr>
-              ))}
-              <tr>
-                <th>Research actions</th>
-                {selected.map((c) => (
-                  <td key={c.id}>
-                    <Button
-                      onClick={() =>
-                        onInspect(
-                          c.material.response,
-                          c.material.row,
-                          c.material.structure,
-                        )
-                      }
-                    >
-                      Inspect {c.material.row.original_formula}
-                    </Button>
-                    <Button
-                      onClick={() =>
-                        onShortlist(
-                          c.material.response,
-                          c.material.row,
-                          c.material.structure,
-                        )
-                      }
-                    >
-                      {shortlist[
-                        materialKey(c.material.response, c.material.row)
-                      ]
-                        ? "Remove from shortlist"
-                        : "Add to shortlist"}
-                    </Button>
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </div>
+              </tbody>
+            </table>
+          </div>
+          <details className="stage-technical comparison-technical">
+            <summary>Technical comparison</summary>
+            <p className="micro-copy">
+              Values use six significant figures; saved records and exports keep
+              full precision.
+            </p>
+            <div
+              className="table-scroll"
+              tabIndex={0}
+              aria-label="Technical comparison table"
+            >
+              <table>
+                <tbody>
+                  {technical.map(([label, render]) => (
+                    <tr key={label}>
+                      <th>{label}</th>
+                      {selected.map((c) => (
+                        <td key={c.id}>{render(c.material)}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </>
       )}
     </div>
   );

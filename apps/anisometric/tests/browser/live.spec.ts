@@ -7,12 +7,12 @@ test("default mode uses genuine single predictions and conditional Tc; editing c
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Request local material prediction" }),
+    page.getByRole("button", { name: "Investigate formula" }),
   ).toBeEnabled();
   await expect(page.locator(".landing-disclosure")).toContainText(
-    "LIVE LOCAL SCIENTIFIC MODE",
+    "not experimental measurements",
   );
-  const input = page.getByRole("textbox", { name: "Chemical formula" });
+  const input = page.getByRole("combobox", { name: "Chemical formula" });
   await input.fill("ZnO");
   const prediction = page.waitForResponse(
     (response) =>
@@ -30,16 +30,16 @@ test("default mode uses genuine single predictions and conditional Tc; editing c
   await expect(page.locator(".analysis")).not.toContainText(
     /fixture|illustrative/i,
   );
-  await page.getByRole("textbox", { name: "Chemical formula" }).fill("ZnO0");
+  await page.getByRole("combobox", { name: "Chemical formula" }).fill("ZnO0");
   await expect(page.locator(".hero-number")).toHaveCount(0);
-  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".analysis")).toHaveCount(0);
   await expect(page.locator(".notice")).toContainText(/formula|stoichiometr/i);
   await page
     .locator("#workspace-property")
     .selectOption("critical_temperature_K");
-  await page.getByRole("textbox", { name: "Chemical formula" }).fill("MgB2");
-  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await page.getByRole("combobox", { name: "Chemical formula" }).fill("MgB2");
+  await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".hero-number")).toContainText("K");
   await expect(page.locator(".analysis")).toContainText(
     "cannot determine whether this composition is superconducting",
@@ -57,11 +57,11 @@ test("unavailable registry is visible and never activates synthetic mode", async
   await page.goto("/");
   await expect(page.getByRole("alert")).toContainText("transport_unavailable");
   await expect(
-    page.getByRole("button", { name: "Request local material prediction" }),
+    page.getByRole("button", { name: "Investigate formula" }),
   ).toBeDisabled();
   await expect(page.locator(".hero-number")).toHaveCount(0);
   await expect(page.locator(".landing-disclosure")).toContainText(
-    "LIVE LOCAL SCIENTIFIC MODE",
+    "not experimental measurements",
   );
 });
 
@@ -239,20 +239,18 @@ for (const change of ["formula", "property", "navigation"] as const) {
   }) => {
     await page.goto("/");
     await expect(
-      page.getByRole("button", { name: "Request local material prediction" }),
+      page.getByRole("button", { name: "Investigate formula" }),
     ).toBeEnabled();
     const held = await holdResponse(page, "/v1/predictions");
-    await page.getByRole("textbox", { name: "Chemical formula" }).fill("ZnO");
+    await page.getByRole("combobox", { name: "Chemical formula" }).fill("ZnO");
     await page
-      .getByRole("textbox", { name: "Chemical formula" })
+      .getByRole("combobox", { name: "Chemical formula" })
       .press("Enter");
     await held.ready;
-    await expect(
-      page.getByText("Calculating with the frozen local model…"),
-    ).toBeVisible();
+    await expect(page.getByText("Calculating prediction…")).toBeVisible();
     if (change === "formula")
       await page
-        .getByRole("textbox", { name: "Chemical formula" })
+        .getByRole("combobox", { name: "Chemical formula" })
         .fill("GaAs");
     else if (change === "property")
       await page
@@ -262,9 +260,7 @@ for (const change of ["formula", "property", "navigation"] as const) {
     held.release();
     await held.done;
     await expect(page.locator(".hero-number")).toHaveCount(0);
-    await expect(
-      page.getByText("Calculating with the frozen local model…"),
-    ).toHaveCount(0);
+    await expect(page.getByText("Calculating prediction…")).toHaveCount(0);
     if (change === "navigation")
       await expect(page.locator(".backdrop")).toHaveAttribute(
         "data-motion",
@@ -315,7 +311,7 @@ test("live desktop and small-screen views retain readable results and bounded ta
   await fs.mkdir(directory, { recursive: true });
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Request local material prediction" }),
+    page.getByRole("button", { name: "Investigate formula" }),
   ).toBeEnabled();
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -324,8 +320,8 @@ test("live desktop and small-screen views retain readable results and bounded ta
     fullPage: true,
     animations: "disabled",
   });
-  await page.getByRole("textbox", { name: "Chemical formula" }).fill("GaAs");
-  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await page.getByRole("combobox", { name: "Chemical formula" }).fill("GaAs");
+  await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".hero-number")).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({

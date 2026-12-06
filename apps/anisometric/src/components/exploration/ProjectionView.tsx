@@ -85,8 +85,8 @@ export default function ProjectionView({
             value={colour}
             onChange={(event) => setColour(event.target.value as typeof colour)}
           >
-            <option value="property">Conventional property point</option>
-            <option value="sd">Ensemble sample SD</option>
+            <option value="property">Predicted value</option>
+            <option value="sd">Model spread (ensemble SD)</option>
           </select>
         </label>
         <Button onClick={() => zoom(1.3)} label="Zoom projection in">
@@ -113,7 +113,7 @@ export default function ProjectionView({
       </div>
       <p className="micro-copy">
         {values.length
-          ? `${colour === "property" ? "Conventional point" : "Ensemble sample SD"} colour range ${low.toPrecision(3)}–${high.toPrecision(3)} ${projection.units}.`
+          ? `${colour === "property" ? "Predicted value" : "Model spread (ensemble SD)"} colour range ${low.toPrecision(3)}–${high.toPrecision(3)} ${projection.units}.`
           : "No values are available for this colour encoding."}{" "}
         SD describes model variability, not calibrated uncertainty. Ring:
         shortlisted. Solid outline: selected.

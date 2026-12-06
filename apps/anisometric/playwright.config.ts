@@ -24,6 +24,18 @@ export default defineConfig({
       ? { executablePath: process.env.ANISOMETRIC_BROWSER_EXECUTABLE }
       : {},
     headless: true,
+    // M9C: automatic structure lookup must not contact the real COD from the
+    // general regression suite. Specs that exercise online lookup opt out and
+    // use the deterministic local fixture provider instead.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: baseURL,
+          localStorage: [{ name: "anisometric.structuresOffline", value: "1" }],
+        },
+      ],
+    },
     viewport: { width: 1440, height: 1000 },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",

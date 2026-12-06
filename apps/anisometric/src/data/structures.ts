@@ -90,7 +90,9 @@ function envelope(
   if (
     value.contract !== STRUCTURAL_CONTRACT ||
     value.property_id !== context.property_id ||
-    value.canonical_id !== context.canonical_id
+    // An empty canonical_id is only used by locate(), which adopts the
+    // service identity and requires the caller to match it to the prediction.
+    (context.canonical_id !== "" && value.canonical_id !== context.canonical_id)
   )
     throw new ApiError(
       "incompatible_structure_response",
@@ -199,7 +201,40 @@ async function call(
   envelope(value, context);
   return value;
 }
+/**
+ * Local-only first step of automatic lookup, issued in parallel with the
+ * prediction: reads cached COD metadata and verified records without any
+ * provider request, and learns the structural service's canonical identity.
+ * The caller must confirm that identity equals the prediction row's before use.
+ */
+async function locate(
+  formula: string,
+  property_id: string,
+  signal: AbortSignal,
+): Promise<SearchPacket> {
+  const provisional = { formula, property_id, canonical_id: "" };
+  const value = (await call(
+    "search",
+    provisional,
+    { offline: true, refresh: false, limit: 24 },
+    signal,
+  )) as SearchPacket;
+  if (
+    typeof value.canonical_id !== "string" ||
+    !value.canonical_id ||
+    !Array.isArray(value.matches) ||
+    value.matches.length > 24 ||
+    !Array.isArray(value.cached_records) ||
+    value.cached_records.length > 24
+  )
+    throw new ApiError(
+      "incompatible_structure_response",
+      "Structural lookup returned an incomplete identity or exceeded its bounded scope.",
+    );
+  return value;
+}
 export const structural = {
+  locate,
   search: async (
     context: StructureContext,
     offline: boolean,

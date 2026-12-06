@@ -186,7 +186,7 @@ export default function NetworkView({
       )}
       <dl className="compact-facts">
         <div>
-          <dt>Conventional point</dt>
+          <dt>Predicted value</dt>
           <dd>
             {row.point?.base.toFixed(3)} {units}
           </dd>

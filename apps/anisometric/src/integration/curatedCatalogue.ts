@@ -35,3 +35,13 @@ export function curatedRecords(
     return found[0] as CrystalRecord;
   });
 }
+
+/** Whether attributed bundled references exist for this identity (no display validation). */
+export function hasBundledReference(property_id: string, canonical_id: string) {
+  return association.associations.some(
+    (entry) =>
+      entry.property_id === property_id &&
+      entry.canonical_id === canonical_id &&
+      entry.record_ids.length > 0,
+  );
+}

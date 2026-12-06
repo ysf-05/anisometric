@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { RequestGate, failureText } from "../data/live";
-import { structural, downloadCif } from "../data/structures";
+import { structural } from "../data/structures";
+import { rankMatches } from "../data/structureSelection";
 import type {
   StructureContext,
   RecordPacket,
@@ -15,31 +16,39 @@ export default function DynamicStructures({
   contextKey,
   selectionEpoch,
   selected,
-  savedCifBase64,
+  offline = false,
+  initialSearch = null,
   onRecord,
 }: {
   context: StructureContext;
   contextKey: string;
   selectionEpoch: number;
   selected: RecordPacket | null;
-  savedCifBase64?: string;
+  /** Application-wide offline preference; no provider request when true. */
+  offline?: boolean;
+  /** Results already obtained by automatic lookup for this material. */
+  initialSearch?: SearchPacket | null;
   onRecord: (packet: RecordPacket, requestKey: string, ticket: number) => void;
 }) {
-  const [offline, setOffline] = useState(false),
-    [search, setSearch] = useState<{ key: string; value: SearchPacket } | null>(
-      null,
-    ),
+  const [search, setSearch] = useState<{
+      key: string;
+      value: SearchPacket;
+    } | null>(null),
     [cached, setCached] = useState<{
       key: string;
       value: CachedStructure[];
     } | null>(null),
     [loading, setLoading] = useState(""),
-    [error, setError] = useState(""),
-    [exportError, setExportError] = useState("");
+    [error, setError] = useState("");
   const searchGate = useRef(new RequestGate()),
-    recordGate = useRef(new RequestGate()),
-    exportGate = useRef(new RequestGate());
-  const packet = search?.key === contextKey ? search.value : null,
+    recordGate = useRef(new RequestGate());
+  const packet =
+      search?.key === contextKey
+        ? search.value
+        : initialSearch?.canonical_id === context.canonical_id &&
+            initialSearch.property_id === context.property_id
+          ? initialSearch
+          : null,
     cache =
       cached?.key === contextKey
         ? cached.value
@@ -47,27 +56,27 @@ export default function DynamicStructures({
   useEffect(() => {
     searchGate.current.invalidate();
     recordGate.current.invalidate();
-    exportGate.current.invalidate();
     setLoading("");
     setError("");
-    setExportError("");
     return () => {
       searchGate.current.invalidate();
       recordGate.current.invalidate();
-      exportGate.current.invalidate();
     };
   }, [contextKey]);
   useEffect(() => {
+    searchGate.current.invalidate();
     recordGate.current.invalidate();
-    exportGate.current.invalidate();
     setLoading("");
-    setExportError("");
+  }, [offline]);
+  useEffect(() => {
+    recordGate.current.invalidate();
+    setLoading("");
   }, [selectionEpoch, selected?.record_key]);
   function searchCod(refresh = false) {
     setLoading(
       offline
-        ? "Reading local COD metadata…"
-        : "Searching COD metadata; conservative provider pacing may take several seconds…",
+        ? "Reading locally cached COD records…"
+        : "Searching COD; requests are spaced about 10 seconds apart…",
     );
     setError("");
     void searchGate.current.run(
@@ -105,8 +114,8 @@ export default function DynamicStructures({
   }) {
     setLoading(
       selection.record_key
-        ? "Checking verified cached CIF…"
-        : "Retrieving and validating the selected CIF; provider pacing may take several seconds…",
+        ? "Opening the verified cached CIF…"
+        : "Downloading and verifying the CIF; this can take about 10 seconds…",
     );
     setError("");
     void recordGate.current.run(
@@ -122,7 +131,7 @@ export default function DynamicStructures({
     );
   }
   function importFile(file: File) {
-    setLoading("Validating local CIF without sending it to a provider…");
+    setLoading("Checking your CIF locally — it is not sent to any provider…");
     setError("");
     void recordGate.current.run(
       (signal) => structural.import(context, file, signal),
@@ -136,56 +145,21 @@ export default function DynamicStructures({
       },
     );
   }
-  function exportFile() {
-    if (!selected) return;
-    if (savedCifBase64) {
-      const bytes = Uint8Array.from(atob(savedCifBase64), (c) =>
-        c.charCodeAt(0),
-      );
-      downloadCif(bytes.buffer, selected.record);
-      return;
-    }
-    setExportError("");
-    void exportGate.current.run(
-      (signal) => structural.export(context, selected.record_key, signal),
-      (bytes) => downloadCif(bytes, selected.record),
-      (reason) => setExportError(failureText(reason)),
-    );
-  }
   return (
     <div
       className="structural-tools"
       aria-label="Independent structure search and local CIF import"
     >
-      <p>
-        Search sends only this composition to COD. Imported files go only to
-        this computer’s loopback parser and bounded local cache, never to a
-        provider.
-      </p>
       <div className="structural-actions">
         <Button onClick={() => searchCod()} disabled={!!loading}>
-          Search COD
+          {offline ? "Show cached COD records" : "Search COD"}
         </Button>
         <Button onClick={localCache} disabled={!!loading}>
           Show verified local cache
         </Button>
-        <label>
-          <input
-            type="checkbox"
-            checked={offline}
-            onChange={(event) => {
-              searchGate.current.invalidate();
-              recordGate.current.invalidate();
-              setLoading("");
-              setOffline(event.target.checked);
-              setError("");
-            }}
-          />{" "}
-          Offline only
-        </label>
       </div>
       <label className="structural-import">
-        Import a local CIF (maximum 1 MB)
+        Import your own CIF (up to 1 MB; checked locally, never uploaded)
         <input
           type="file"
           accept=".cif,chemical/x-cif,text/plain"
@@ -205,23 +179,24 @@ export default function DynamicStructures({
         </p>
       )}
       {error && packet && (
-        <p>
-          Previous metadata is retained below with its original retrieval time;
-          it is not a successful fresh search.
+        <p className="micro-copy">
+          The list below is from an earlier search (
+          {packet.retrieved_at ?? "time unknown"}), not a fresh one.
         </p>
       )}
       {packet && (
         <details className="structural-matches" open>
           <summary>
-            COD metadata: {packet.matches.length} shown / {packet.total_matches}{" "}
-            matches · {packet.status}
+            COD records with this composition · {packet.matches.length} shown of{" "}
+            {packet.total_matches}
           </summary>
-          <p>{packet.qualification}</p>
-          <p>
+          <p className="micro-copy">
+            Ordered by the structure-selection policy (room-temperature,
+            documented records first). Labels are provisional until the CIF is
+            verified.{" "}
             {packet.retrieved_at
-              ? `Metadata retrieved ${packet.retrieved_at}. `
-              : "No cached metadata search. "}
-            Provider destination: {packet.provider}.
+              ? `Searched ${packet.retrieved_at} via ${packet.provider}.`
+              : "No COD search cached yet."}
           </p>
           {!packet.matches.length && (
             <p>
@@ -229,8 +204,16 @@ export default function DynamicStructures({
             </p>
           )}
           <div className="structural-result-list">
-            {packet.matches.map((match) => (
-              <div key={match.cod_id}>
+            {rankMatches(packet.matches, cache).map(({ match, reasons }) => (
+              <div
+                key={match.cod_id}
+                className={
+                  selected?.record.kind === "cod" &&
+                  selected.record.provider_id === match.cod_id
+                    ? "is-selected"
+                    : ""
+                }
+              >
                 <div>
                   <b>
                     COD {match.cod_id} ·{" "}
@@ -244,9 +227,7 @@ export default function DynamicStructures({
                       : " · Temperature not supplied"}
                   </p>
                   <p>{match.reference}</p>
-                  <span>
-                    Provisional metadata; actual CIF validation pending.
-                  </span>
+                  <span>{reasons.join(" · ")} · Provisional metadata</span>
                 </div>
                 <Button
                   onClick={() => load({ cod_id: match.cod_id })}
@@ -312,10 +293,8 @@ export default function DynamicStructures({
                 ? `Independently sourced COD ${selected.record.provider_id}`
                 : "User-supplied structural file"}
             </b>{" "}
-            · {selected.status}. This record is independent of the composition
-            prediction.
+            · {selected.status}.
           </p>
-          <Button onClick={exportFile}>Export selected original CIF</Button>
           {selected.record.kind === "cod" && !offline && (
             <Button
               onClick={() =>
@@ -326,7 +305,6 @@ export default function DynamicStructures({
               Refresh selected COD CIF
             </Button>
           )}
-          {exportError && <p role="alert">{exportError}</p>}
         </div>
       )}
     </div>

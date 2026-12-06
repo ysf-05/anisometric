@@ -63,6 +63,8 @@ test.afterAll(async () => {
       fixture.kill("SIGTERM");
     });
 });
+// Online structure lookup, served only by the deterministic fixture provider.
+test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(async ({ page }) => {
   await page.route("**/structures/v1/**", async (route) => {
     const response = await forward(route);
@@ -72,9 +74,9 @@ test.beforeEach(async ({ page }) => {
 async function predict(page: Page, formula: string) {
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Request local material prediction" }),
+    page.getByRole("button", { name: "Investigate formula" }),
   ).toBeEnabled();
-  const input = page.getByRole("textbox", { name: "Chemical formula" });
+  const input = page.getByRole("combobox", { name: "Chemical formula" });
   await input.fill(formula);
   const pending = page.waitForResponse(
     (r) => r.url().endsWith("/v1/predictions") && r.status() === 200,
@@ -85,6 +87,9 @@ async function predict(page: Page, formula: string) {
   await expect(page.locator(".hero-number")).toHaveText(
     `${result.results[0].point.base.toFixed(2)}${result.units}`,
   );
+  // M9C: manual search/import tools sit behind "Change structure".
+  await page.getByRole("button", { name: "Change structure" }).click();
+  await expect(tools(page)).toBeVisible();
   return result;
 }
 async function importCif(page: Page, id = "2300450") {
@@ -113,7 +118,7 @@ test("multiple independently converted records preserve genuine values and scien
     .getByRole("button", { name: "Search COD", exact: true })
     .click();
   await expect(page.locator(".structural-matches").first()).toContainText(
-    "2 shown / 2 matches",
+    "2 shown of 2",
   );
   await expect(tools(page)).toContainText("Provisional metadata");
   await page
@@ -150,9 +155,7 @@ test("equivalent formula imports remain user-supplied, export original bytes and
     "Source rights and publication permission have not been independently verified",
   );
   const download = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Export selected original CIF" })
-    .click();
+  await page.getByRole("button", { name: "Export CIF" }).click();
   const file = await download;
   expect(await fs.readFile((await file.path())!)).toEqual(
     await fs.readFile(cif("2300450")),
@@ -160,7 +163,7 @@ test("equivalent formula imports remain user-supplied, export original bytes and
   await page
     .getByRole("button", { name: "Return to verified offline catalogue" })
     .click();
-  await tools(page).getByLabel("Offline only").check();
+  await page.getByLabel("Offline only").check();
   await page.getByRole("button", { name: "Show verified local cache" }).click();
   await tools(page)
     .getByRole("button", { name: /View cached/ })
@@ -239,9 +242,7 @@ for (const [code, status] of [
     await page.getByRole("button", { name: "Search COD", exact: true }).click();
     await expect(tools(page).getByRole("alert")).toContainText(code);
     await expect(page.locator(".hero-number")).toHaveText(point);
-    await expect(page.locator(".fixture-banner").first()).toContainText(
-      "Live local scientific mode",
-    );
+    await expect(page.locator(".mode-indicator")).toContainText("Live local");
   });
 }
 
@@ -309,7 +310,7 @@ test("late metadata is discarded after a rapid formula and property change", asy
   await page
     .locator("#workspace-property")
     .selectOption("critical_temperature_K");
-  const input = page.getByRole("textbox", { name: "Chemical formula" });
+  const input = page.getByRole("combobox", { name: "Chemical formula" });
   await input.fill("MgB2");
   release();
   await input.press("Enter");
@@ -342,13 +343,11 @@ test("structural connection failure and scientific failure stay independent with
       }),
     }),
   );
-  await page.getByRole("textbox", { name: "Chemical formula" }).fill("GaAs");
-  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await page.getByRole("combobox", { name: "Chemical formula" }).fill("GaAs");
+  await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.getByRole("alert")).toContainText("service_failure");
   await expect(page.locator(".hero-number")).toHaveCount(0);
-  await expect(page.locator(".fixture-banner").first()).toContainText(
-    "Live local scientific mode",
-  );
+  await expect(page.locator(".mode-indicator")).toContainText("Live local");
   const status = await page.request.get(
     `http://127.0.0.1:${port}/structures/v1/status`,
   );
@@ -387,4 +386,106 @@ test("dynamic provenance and imported geometry remain usable at 390 and 320 pixe
       animations: "disabled",
     });
   }
+});
+
+test("automatic lookup runs beside the prediction, prefers bundled references and never substitutes a structure", async ({
+  page,
+}) => {
+  const calls: { path: string; body: Record<string, unknown> }[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/structures/v1/"))
+      calls.push({
+        path: r.url().split("/structures/v1/")[1],
+        body: JSON.parse(r.postData() ?? "{}"),
+      });
+  });
+  await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: "Investigate formula" }),
+  ).toBeEnabled();
+  const input = page.getByRole("combobox", { name: "Chemical formula" });
+  // Bundled composition: one local, offline lookup only; no provider search.
+  await input.fill("ZnO");
+  await input.press("Enter");
+  await expect(page.locator(".viewer-source-tag")).toContainText("2300450");
+  await expect(page.locator(".structure-meta")).toContainText(
+    "Bundled reference",
+  );
+  expect(calls.map((c) => [c.path, c.body.offline])).toEqual([
+    ["search", true],
+  ]);
+  // Unbundled composition with no fixture record: one bounded search, then a
+  // compact explicit state. The prediction is shown regardless.
+  calls.length = 0;
+  const box = page.getByRole("combobox", { name: "Chemical formula" });
+  await box.fill("Mg7Te3");
+  await box.press("Enter");
+  await expect(page.locator(".hero-number")).toBeVisible();
+  await expect(page.locator(".structure-unavailable")).toContainText(
+    "had no record with exactly this composition",
+  );
+  await expect(page.locator(".crystal-canvas canvas")).toHaveCount(0);
+  expect(calls.map((c) => [c.path, c.body.offline])).toEqual([
+    ["search", true],
+    ["search", false],
+  ]);
+  // Offline only: a new uncached composition is never searched online.
+  await page.getByLabel("Offline only").check();
+  calls.length = 0;
+  await box.fill("Mg5Te2");
+  await box.press("Enter");
+  await expect(page.locator(".structure-unavailable")).toContainText(
+    "Offline only is on",
+  );
+  expect(calls.every((c) => c.body.offline === true)).toBe(true);
+  // A saved investigation reopens exactly, without any structural request.
+  await page.getByRole("button", { name: "Save investigation" }).click();
+  await page.getByLabel("Offline only").uncheck();
+  await page.getByRole("button", { name: /Experimental shortlist/ }).click();
+  calls.length = 0;
+  await page.getByRole("button", { name: "Reopen Mg5Te2" }).click();
+  await expect(page.locator(".hero-number")).toBeVisible();
+  await expect(page.locator(".structure-unavailable")).toContainText(
+    "No crystal structure was saved with this investigation",
+  );
+  expect(calls).toEqual([]);
+});
+
+test("formula suggestions are keyboard operable and send nothing while typing", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: "Investigate formula" }),
+  ).toBeEnabled();
+  page.on("request", (r) => requests.push(r.url()));
+  const input = page.getByRole("combobox", { name: "Chemical formula" });
+  await input.pressSequentially("Mg");
+  const list = page.getByRole("listbox", { name: "Formula suggestions" });
+  await expect(list).toBeVisible();
+  await expect(input).toHaveAttribute("aria-expanded", "true");
+  await expect(list.getByRole("option").first()).toContainText("MgO");
+  await expect(list).toContainText("Magnesium oxide");
+  expect(requests).toEqual([]);
+  await input.press("ArrowDown");
+  await input.press("ArrowDown");
+  await expect(input).toHaveAttribute("aria-activedescendant", /.+/);
+  await input.press("Escape");
+  await expect(list).toBeHidden();
+  await input.press("ArrowDown");
+  await expect(list).toBeVisible();
+  const pending = page.waitForResponse(
+    (r) => r.url().endsWith("/v1/predictions") && r.status() === 200,
+  );
+  await input.press("Enter");
+  const result = await (await pending).json();
+  expect(result.results[0].original_formula).toBe("MgO");
+  await expect(page.locator(".material-head h1")).toHaveText("MgO");
+  await expect(list).toBeHidden();
+  // Arbitrary formulas outside the catalogue still work.
+  const box = page.getByRole("combobox", { name: "Chemical formula" });
+  await box.fill("Mg7Te3");
+  await box.press("Enter");
+  await expect(page.locator(".material-head h1")).toHaveText("Mg7Te3");
 });

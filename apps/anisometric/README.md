@@ -7,16 +7,16 @@ The authoritative final worktree is `/Users/yusufsami/Pythonprojects/Anisometric
 Installed prerequisites: Node `>=24.12 <25`, npm, the preserved Python 3.11 scientific environment, original trusted M7 native serving bundle and pinned Gemmi 0.7.5 display parser. The final worktree already has local dependencies and ignored links to those trusted prerequisites. A clone alone cannot infer. The launcher checks hashes/runtime without fitting, rebuilding or acquiring artifacts.
 
 ```bash
-cd /Users/yusufsami/Pythonprojects/Anisometric-m9b-final-integration
+cd /Users/yusufsami/Pythonprojects/Anisometric-m9c-user-experience
 python3 scripts/run_anisometric.py \
   --science-root /Users/yusufsami/Pythonprojects/BandGapAtlas \
-  --frontend-port 5173 --api-port 8781 --structural-port 8782 --production --check
+  --frontend-port 4173 --api-port 8791 --structural-port 8792 --production --check
 python3 scripts/run_anisometric.py \
   --science-root /Users/yusufsami/Pythonprojects/BandGapAtlas \
-  --frontend-port 5173 --api-port 8781 --structural-port 8782 --production
+  --frontend-port 4173 --api-port 8791 --structural-port 8792 --production
 ```
 
-Open **http://127.0.0.1:5173/**. These ports distinguish the final version from an older functional session on 4173/8771/8772. Ports must be free; no existing process is reclaimed. Ctrl-C stops only owned children. The default launcher ports remain 4173/8769/8770; the explicit command above identifies this final version. Both frontend ports are existing allowlisted loopback origins. Neither API enables a public host.
+Open **http://127.0.0.1:4173/**. The M9C review uses 4173/8791/8792 because the M9B review instance still occupies 5173/8781/8782; the frontend port must be one of the two allowlisted loopback origins (4173 or 5173). Ports must be free; no existing process is reclaimed. Ctrl-C stops only owned children. Neither API enables a public host.
 
 Project storage defaults to `~/.local/share/anisometric/projects-v1/projects.sqlite`; the bounded independent structural cache defaults to `~/.cache/anisometric/structures-v1`. `--project-store` selects a private SQLite file outside the checkout and passes it to both APIs. `--structure-cache` selects a separate private cache directory. **Never run regression tests against researcher storage.** Final QA used `~/.local/share/anisometric/m9b-final-qa/projects.sqlite` and `~/.cache/anisometric/m9b-final-qa`.
 
@@ -28,15 +28,28 @@ For a new checkout, install frontend dependencies with `npm --prefix apps/anisom
 
 | Workspace | Finished behaviour |
 | --- | --- |
-| Home / Investigate | Formula entry and keyboard submit; genuine band-gap or conditional Tc response; original row/user/canonical identity; conventional point and compatible base interval; ensemble variability, error scale, strict analogue context, support, warnings and provenance. |
-| Independent crystallography | Five attributed offline references; explicit bounded COD search/record verification; separate selected polymorphs; local CIF import, original-byte export and saved attachments; camera/site/visibility controls, textual metadata and honest WebGL failure. A structural selection never changes the composition estimate. |
-| Discover | Manual/CSV populations; COD metadata, heuristic hypothetical suggestions and verified cached CIF compositions; authoritative Python validation/deduplication/removal with all source sightings; complete-pool frozen inference, benchmark-identity review, explicit unrestricted research mode, strategy comparison and safe exports. Tc remains manual conditional regression only. |
+| Home | Formula autocomplete from a local hand-curated catalogue of familiar compounds (keyboard/ARIA combobox; no benchmark labels or membership; no keystroke leaves the browser), arbitrary formula entry, and three live starting journeys: investigate ZnO, compare GaAs/GaN, screen candidates for a 1.1–1.8 eV target. |
+| Investigate | Material header (formula, verified catalogue name, plain benchmark-status chip with exact definition on demand); predicted value, nominal-90% interval chart, model spread (ensemble SD), typical error near this value (OOF error scale) with on-demand definitions; contextual historical reliability line (operational 0.8–2.5 eV regime when applicable); explicit disagreement notice when the related-material adjustment differs by ≥0.1 eV; composition bar, chemical analogues, next steps; full technical/provenance detail in disclosures (or expanded by the Personalise detail setting). |
+| Independent crystallography | Automatic lookup starts in parallel with the prediction: bundled attributed references first, then local cache, then bounded COD search and verification through the unchanged trusted pipeline, using the deterministic `anisometric-structure-selection-v1` policy (see below). Compact progress/unavailable states, "Why this structure?", ranked alternatives, polymorph switching, local CIF import/export and provenance. Offline-only preference; saved selections reopen exactly with no automatic fetch. A structural selection never changes the composition estimate. |
+| Discover | Four stages: objective (property, target range with examples, budget), materials (typed/CSV input plus COD metadata, heuristic hypothetical suggestions and verified cached CIF compositions), screen (complete-pool frozen inference, benchmark-identity eligibility, explicit research mode, strategy comparison), compare and shortlist (ranked order, budget, exports, saved runs). Tc remains manual conditional regression only. |
 | Explore | Supplied live chemical-space projection, periodic summary and compositional analogue network; original row selection, display filters, pan/zoom/colour, fixed-anchor context and explicit transfer to Discover. Display filters never change the screening pool. |
 | Shortlists | Named lists, selection notes, source sightings, saved investigations/runs, reopen without recalculation and historical Python-safe CSV/provenance exports. |
-| Compare | Two to four compatible saved investigations/shortlist items; conventional point/interval, variability/error scale, fractions, analogue context, independent structural conditions/checksum, model/source identity and limitations. No winner score; mixed properties/versions are blocked. |
+| Compare | Two to four compatible saved investigations/shortlist items on a shared-axis interval chart, essential evidence rows and a technical comparison disclosure (identities, fractions, structural conditions/checksums, model/serving artifacts, limitations). No winner score; mixed properties/versions are blocked. Guided GaAs/GaN start when empty. |
 | Projects | Explicit create/save/rename/open; research notes; retained source populations, selected CIF attachments and fetched exploration packets; saved JSON/summary, browser-only recovery draft, bounded unverified import, recoverable delete/restore and conflict handling. |
 | Research | Source-bound aggregate findings including primary nulls, operational subgroup accuracy/coverage, limitations and local manuscript/SI PDF access. |
 | Appearance / accessibility | Approved serif/Geist visual system, light/dark and blue/purple choices, keyboard controls, visible focus, reduced motion and bounded mobile scientific tables/plots. |
+
+## Automatic structure selection (M9C)
+
+When a formula is submitted, structure lookup runs alongside — never ahead of — the prediction. Policy `anisometric-structure-selection-v1`, implemented only in the frontend orchestration over the existing structural API:
+
+1. Exact composition only. The structural service already admits only exact-composition, non-theoretical, non-duplicate COD entries; the trusted parser rejects disordered/partial-occupancy and unsupported CIFs, and the record's canonical identity must equal the prediction's.
+2. An attributed bundled reference for this composition is used first, with no network request.
+3. Otherwise cached COD metadata/records are read locally; only if none exist (and offline-only is off) is one bounded COD search made (existing 24-hour metadata cache, 10-second provider pacing, TLS and destinations unchanged).
+4. Up to 24 returned records are ranked: measured near room temperature (273–313 K) first, then no reported temperature, then non-ambient; named phase and dated reference preferred; already-verified local records next; lowest COD ID last. At most three new CIFs are downloaded per lookup (five verifications in total). A verified CIF reporting non-ambient temperature or pressure (>1000 kPa) is used only if no ambient candidate verifies, and is labelled.
+5. Provider failure ends the lookup with a compact message; no other provider and no substitute structure is used. A local "worker busy" response (for example after rapid formula switching) is waited for, bounded to about 50 seconds, before any provider request.
+
+The policy is a documentation/conditions preference. It does not establish phase stability, accuracy or a link to the measurement behind the predicted value. The chosen record, its reasons and the policy identifier are saved with the session/project; reopening never searches again unless the user asks.
 
 ## Saving, backups and recovery
 

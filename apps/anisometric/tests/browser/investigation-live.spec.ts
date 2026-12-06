@@ -5,13 +5,13 @@ test("reviewed presentation uses genuine compatible intervals and natural eviden
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Request local material prediction" }),
+    page.getByRole("button", { name: "Investigate formula" }),
   ).toBeEnabled();
-  await page.getByRole("textbox", { name: "Chemical formula" }).fill("GaAs");
+  await page.getByRole("combobox", { name: "Chemical formula" }).fill("GaAs");
   const pending = page.waitForResponse(
     (r) => r.url().endsWith("/v1/predictions") && r.status() === 200,
   );
-  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   const value = await (await pending).json();
   const row = value.results[0];
   await expect(page.locator(".crystal-canvas canvas")).toHaveAttribute(
@@ -26,17 +26,17 @@ test("reviewed presentation uses genuine compatible intervals and natural eviden
   );
   await expect(page.locator(".investigation-interval svg")).toHaveAttribute(
     "aria-label",
-    new RegExp(`base interval ${interval.lower} to ${interval.upper}`),
+    new RegExp(`prediction interval ${interval.lower} to ${interval.upper}`),
   );
   await expect(page.locator(".hero-number")).toHaveText(
     `${row.point.base.toFixed(2)}eV`,
   );
   const geometry = await page.evaluate(() => {
     const evidence = document.querySelector(
-        ".analysis-primary > .viewer-prediction",
+        ".investigation-grid > .viewer-prediction",
       )!,
       structure = document.querySelector(
-        ".analysis-primary > .viewer-structure",
+        ".investigation-grid > .viewer-structure",
       )!,
       button = document.querySelector(".crystal-camera button")!;
     return {
@@ -64,8 +64,8 @@ test("reviewed presentation uses genuine compatible intervals and natural eviden
   await page
     .locator("#workspace-property")
     .selectOption("critical_temperature_K");
-  await page.getByRole("textbox", { name: "Chemical formula" }).fill("MgB2");
-  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await page.getByRole("combobox", { name: "Chemical formula" }).fill("MgB2");
+  await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".hero-number")).toContainText("K");
   await expect(page.locator(".investigation-interval rect")).toHaveCount(0);
   await expect(page.locator(".analysis")).toContainText(
@@ -77,17 +77,17 @@ test("unmatched live structures remain compact below usable evidence", async ({
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Request local material prediction" }),
+    page.getByRole("button", { name: "Investigate formula" }),
   ).toBeEnabled();
-  await page.getByRole("textbox", { name: "Chemical formula" }).fill("Fe2O3");
-  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await page.getByRole("combobox", { name: "Chemical formula" }).fill("Mg7Te3");
+  await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(
-    page.locator(".viewer-structure > .crystal-empty"),
+    page.locator(".viewer-structure .structure-unavailable"),
   ).toBeVisible();
   await expect(page.locator(".hero-number")).toBeVisible();
   expect(
     await page
-      .locator(".viewer-structure > .crystal-empty")
+      .locator(".viewer-structure .structure-unavailable")
       .evaluate((e) => e.getBoundingClientRect().height),
   ).toBeLessThan(320);
 });

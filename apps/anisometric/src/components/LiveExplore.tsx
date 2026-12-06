@@ -241,9 +241,9 @@ export default function LiveExplore({
   if (!source)
     return (
       <div className="live-explore">
-        <Empty title="No validated exploration population">
-          Submit a genuine formula or candidate pool in Investigate or Discover.
-          An edited or unavailable pool is never replaced with saved fixtures.
+        <Empty title="Nothing to explore yet">
+          Investigate a material or predict a list of candidates in Discover,
+          then come back here to see how they relate to known chemistry.
         </Empty>
         <Button onClick={onDiscover}>Open Discover</Button>
       </div>
@@ -272,7 +272,7 @@ export default function LiveExplore({
     <div className="live-explore page-enter">
       <div className="explore-toolbar">
         <label>
-          Selected input row
+          Focus material
           <select
             aria-label="Explore selected input row"
             value={selected?.row_index ?? ""}
@@ -294,18 +294,18 @@ export default function LiveExplore({
           </select>
         </label>
         <Button onClick={onUseInDiscover}>
-          Use this population in Discover
+          Screen these materials in Discover
         </Button>
-        <Button onClick={onDiscover}>
-          Open Discover without replacing its pool
+        <Button kind="ghost" onClick={onDiscover}>
+          Open Discover (keep its current list)
         </Button>
       </div>
       <p className="micro-copy">
         {source.units === "K" ? "Conditional Tc" : "Band gap"} ·{" "}
-        {source.model_version} · {source.summary.input_rows} original rows /{" "}
-        {source.summary.unique_valid_compositions} valid canonical compositions.
-        Equivalent rows and original user IDs remain available in the row
-        selector. Display filters never change the validated pool or ranking.
+        {source.model_version} · {source.summary.input_rows} rows,{" "}
+        {source.summary.unique_valid_compositions} unique valid compositions.
+        Display filters change only what is shown, never your results or
+        rankings.
       </p>
       <div
         className="view-tabs"
@@ -442,7 +442,7 @@ export default function LiveExplore({
           </section>
           {selected && (
             <aside className="exploration-detail" aria-live="polite">
-              <p className="eyebrow">Selected candidate</p>
+              <p className="eyebrow">Selected material</p>
               <h2>
                 <Formula value={selected.original_formula!} />
               </h2>
@@ -453,11 +453,11 @@ export default function LiveExplore({
               <div className="detail-number">
                 {selected.point!.base.toFixed(3)} <small>{source.units}</small>
               </div>
-              <p>Conventional point · composition-only</p>
+              <p>Predicted from composition alone</p>
               <p>
-                Ensemble sample SD:{" "}
+                Model spread (ensemble SD):{" "}
                 {selected.uncertainty?.ensemble_sd?.toFixed(3) ?? "Unavailable"}{" "}
-                {source.units}. Model variability only.
+                {source.units} — variability, not a calibrated uncertainty.
               </p>
               <p>{selected.chemical_system}</p>
               {!visibleIds.has(selected.canonical_id!) && (
@@ -477,7 +477,7 @@ export default function LiveExplore({
                 </Button>
               </div>
               <p className="micro-copy">
-                Original rows sharing this canonical identity:
+                Input rows with this same composition:
               </p>
               <ul>
                 {rowsById(selected.canonical_id!).map((row) => (
@@ -491,7 +491,7 @@ export default function LiveExplore({
               </ul>
               {selected.warnings.map((warning, i) => (
                 <Notice compact key={`${warning.code}:${i}`}>
-                  {warning.code}: {warning.message}
+                  {warning.message}
                 </Notice>
               ))}
             </aside>

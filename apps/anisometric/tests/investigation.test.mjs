@@ -55,10 +55,10 @@ test("interval presentation preserves supplied bounds and separates correction w
           html.includes(`${values.interval.lower} to ${values.interval.upper}`),
         );
       } else {
-        assert.match(html, /No compatible base interval supplied/);
+        assert.match(html, /No compatible prediction interval supplied/);
       }
       if (values.corrected !== null) {
-        assert.match(html, /does not inherit the base interval/);
+        assert.match(html, /does not inherit the interval/);
       } else {
         assert.ok(!html.includes('class="corrected-point"'));
       }

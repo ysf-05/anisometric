@@ -17,10 +17,10 @@ test.afterEach(async ({ page }) => {
 async function predict(page: Page, formula: string, property = BG) {
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Request local material prediction" }),
+    page.getByRole("button", { name: "Investigate formula" }),
   ).toBeEnabled();
   await page.locator("#landing-property").selectOption(property);
-  const input = page.getByRole("textbox", { name: "Chemical formula" });
+  const input = page.getByRole("combobox", { name: "Chemical formula" });
   await input.fill(formula);
   const pending = page.waitForResponse(
     (r) => r.url().endsWith("/v1/predictions") && r.status() === 200,
@@ -67,7 +67,7 @@ for (const [formula, property, cod, sites] of [
     );
     await expect(page.locator(".viewer-record-condition")).toBeVisible();
     await expect(page.locator(".viewer-structure")).toContainText(
-      "not predicted by the model or used as a",
+      "not used by the model",
     );
     if (property === TC) {
       await expect(page.locator(".analysis")).toContainText(
@@ -125,21 +125,23 @@ test("renderer is lazy and unmatched/invalid compositions never manufacture a st
   page.on("request", (r) => requested.push(r.url()));
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Request local material prediction" }),
+    page.getByRole("button", { name: "Investigate formula" }),
   ).toBeEnabled();
   expect(requested.some((url) => url.includes("CrystalCanvas"))).toBe(false);
-  await predict(page, "Fe2O3");
-  await expect(page.locator(".crystal-empty")).toContainText(
-    "small bundled catalogue",
+  await predict(page, "Mg7Te3");
+  // M9C: no bundled reference and offline-only (suite default) gives a
+  // compact explicit unavailable state — never a substituted structure.
+  await expect(page.locator(".structure-unavailable")).toContainText(
+    "No structure shown",
   );
   await expect(canvas(page)).toHaveCount(0);
   expect(requested.some((url) => url.includes("CrystalCanvas"))).toBe(false);
   await predict(page, "ZnO");
   await rendered(page);
-  await page.getByRole("textbox", { name: "Chemical formula" }).fill("ZnO0");
+  await page.getByRole("combobox", { name: "Chemical formula" }).fill("ZnO0");
   await expect(canvas(page)).toHaveCount(0);
   await expect(page.locator(".hero-number")).toHaveCount(0);
-  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".notice")).toContainText(/formula|stoichiometr/i);
   await expect(page.locator(".viewer-source-tag")).toHaveCount(0);
 });
@@ -166,7 +168,7 @@ test("edits and rapid property changes remove old crystallography before any lat
     },
     { times: 1 },
   );
-  const input = page.getByRole("textbox", { name: "Chemical formula" });
+  const input = page.getByRole("combobox", { name: "Chemical formula" });
   await input.fill("GaAs");
   await input.press("Enter");
   await ready;
@@ -208,7 +210,7 @@ test("Discover and Explore investigation links retain original row/user identity
   );
   await page
     .getByRole("button", {
-      name: "Explore this validated population",
+      name: "Explore related materials",
       exact: true,
     })
     .click();
@@ -274,7 +276,7 @@ test("a failed display module or failed API never removes valid scientific evide
   );
   await predict(page, "ZnO");
   await expect(page.getByRole("alert")).toContainText(
-    "display module could not load",
+    "structure viewer could not load",
   );
   await expect(page.locator(".hero-number")).toBeVisible();
   await expect(page.locator(".analysis")).not.toContainText(
@@ -293,13 +295,11 @@ test("a failed display module or failed API never removes valid scientific evide
       }),
     }),
   );
-  await page.getByRole("textbox", { name: "Chemical formula" }).fill("GaAs");
-  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await page.getByRole("combobox", { name: "Chemical formula" }).fill("GaAs");
+  await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.getByRole("alert")).toContainText("service_failure");
   await expect(page.locator(".hero-number")).toHaveCount(0);
-  await expect(page.locator(".fixture-banner").first()).toContainText(
-    "Live local scientific mode",
-  );
+  await expect(page.locator(".mode-indicator")).toContainText("Live local");
 });
 test("navigation disposes owned WebGL contexts instead of accumulating renderers", async ({
   page,

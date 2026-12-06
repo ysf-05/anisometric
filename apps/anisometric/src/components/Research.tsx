@@ -8,21 +8,22 @@ export default function Research() {
   return (
     <div className="research page-enter">
       <div className="research-title">
-        <p className="eyebrow">RESEARCH / THE BANDGAPATLAS FRAMEWORK</p>
+        <p className="eyebrow">RESEARCH / THE STUDY BEHIND ANISOMETRIC</p>
         <h1>
           Evidence, with its
           <br />
           <span className="subtle">boundaries intact.</span>
         </h1>
         <p>
-          Five related questions. Two material properties.
-          <br />
-          One investigation into what useful prediction actually means.
+          How accurate are the predictions, when do related materials help, and
+          how far can the uncertainty be trusted? Five questions, two material
+          properties, reported with their negative results.
         </p>
         <div className="research-links">
           <a
             className="button primary"
             href={paperUrl}
+            download="Anisometric_Research_Paper.pdf"
             target="_blank"
             rel="noreferrer"
           >
@@ -32,6 +33,7 @@ export default function Research() {
           <a
             className="button secondary"
             href={supplementUrl}
+            download="Anisometric_Supplementary_Information.pdf"
             target="_blank"
             rel="noreferrer"
           >
@@ -56,9 +58,10 @@ export default function Research() {
         </span>
       </div>
       <Notice>
-        These are verified aggregate research results, distinct from invented
-        interface previews elsewhere in Anisometric. The study is AI-assisted
-        and not presented as peer-reviewed or prospectively validated discovery.
+        Verified aggregate results from the original study (conducted under the
+        working title BandGapAtlas, which the manuscript retains). The study is
+        AI-assisted and has not been peer reviewed or prospectively validated,
+        and no independent external predictive validation has been performed.
       </Notice>
       <section className="research-accuracy">
         <SectionHeading

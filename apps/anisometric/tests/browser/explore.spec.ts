@@ -120,7 +120,7 @@ test("live PCA selection, hover, zoom, pan, colour, filters, shortlist and origi
   await expect(camera).toHaveAttribute("transform", initial!);
   await page.getByLabel("Projection colour").selectOption("sd");
   await expect(page.locator(".live-projection")).toContainText(
-    "Ensemble sample SD colour range",
+    "Model spread (ensemble SD) colour range",
   );
   const zinc = projection.points.find(
     (point: { user_id: string }) => point.user_id === "zinc-alias",
@@ -249,12 +249,12 @@ test("Investigate uses its current population and can transfer exact original ID
   await predictPool(page);
   await explore(page);
   await page.getByRole("button", { name: "Anisometric home" }).click();
-  await page.getByRole("textbox", { name: "Chemical formula" }).fill("TiO2");
-  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await page.getByRole("combobox", { name: "Chemical formula" }).fill("TiO2");
+  await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".hero-number")).toBeVisible();
   await page
     .getByRole("button", {
-      name: "Explore this validated population",
+      name: "Explore related materials",
       exact: true,
     })
     .click();
@@ -265,7 +265,7 @@ test("Investigate uses its current population and can transfer exact original ID
   await expect(page.locator(".exploration-detail h2")).toHaveText("TiO2");
   await page
     .getByRole("button", {
-      name: "Use this population in Discover",
+      name: "Screen these materials in Discover",
       exact: true,
     })
     .click();
@@ -286,17 +286,17 @@ test("Tc gets its own projection and elemental summary with explicit unsupported
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Request local material prediction" }),
+    page.getByRole("button", { name: "Investigate formula" }),
   ).toBeEnabled();
   await page
     .locator("#landing-property")
     .selectOption("critical_temperature_K");
-  await page.getByRole("textbox", { name: "Chemical formula" }).fill("MgB2");
-  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await page.getByRole("combobox", { name: "Chemical formula" }).fill("MgB2");
+  await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".hero-number")).toContainText("K");
   await page
     .getByRole("button", {
-      name: "Explore this validated population",
+      name: "Explore related materials",
       exact: true,
     })
     .click();
@@ -332,7 +332,7 @@ test("late projection after an edited pool cannot restore stale candidates", asy
   await delayed.done;
   await page.getByRole("button", { name: "Explore", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "No validated exploration population" }),
+    page.getByRole("heading", { name: "Nothing to explore yet" }),
   ).toBeVisible();
   await expect(page.locator(".exploration-point")).toHaveCount(0);
   await page.getByRole("button", { name: "Discover", exact: true }).click();
@@ -375,14 +375,14 @@ test("late band-gap data cannot overwrite a changed property population", async 
   await page
     .locator("#landing-property")
     .selectOption("critical_temperature_K");
-  await page.getByRole("textbox", { name: "Chemical formula" }).fill("MgB2");
-  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await page.getByRole("combobox", { name: "Chemical formula" }).fill("MgB2");
+  await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".hero-number")).toContainText("K");
   delayed.release();
   await delayed.done;
   await page
     .getByRole("button", {
-      name: "Explore this validated population",
+      name: "Explore related materials",
       exact: true,
     })
     .click();
@@ -451,10 +451,10 @@ test("all-invalid source shows honest empty projection and row errors without ma
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Request local material prediction" }),
+    page.getByRole("button", { name: "Investigate formula" }),
   ).toBeEnabled();
-  await page.getByRole("textbox", { name: "Chemical formula" }).fill("ZnO0");
-  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await page.getByRole("combobox", { name: "Chemical formula" }).fill("ZnO0");
+  await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".notice")).toContainText(/formula|stoichiometr/i);
   await page.getByRole("button", { name: "Explore", exact: true }).click();
   await expect(page.locator(".live-projection")).toHaveCount(0);

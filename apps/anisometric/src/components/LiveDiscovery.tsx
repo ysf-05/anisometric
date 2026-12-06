@@ -9,7 +9,8 @@ import type { Population } from "../data/discovery";
 import { useEffect, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { PropertyId } from "../brand";
-import { Button, Empty, Formula, Notice, SectionHeading } from "./ui";
+import { Button, Formula, Notice, SectionHeading } from "./ui";
+import "./guidance.css";
 import {
   live,
   outputs,
@@ -90,6 +91,12 @@ export default function LiveDiscovery({
     [error, setError] = useState(""),
     [rankLoading, setRankLoading] = useState(false),
     [rankError, setRankError] = useState("");
+  // The source disclosure stays open once opened, even while edits discard a
+  // prepared population; it opens automatically when one exists.
+  const [sourcesOpen, setSourcesOpen] = useState(!!session.population);
+  useEffect(() => {
+    if (session.population) setSourcesOpen(true);
+  }, [session.population]);
   const gate = useRef(new RequestGate()),
     fileGate = useRef(new RequestGate()),
     exportGate = useRef(new RequestGate());
@@ -391,51 +398,74 @@ export default function LiveDiscovery({
     response?.results.find(
       (row) => !row.error && row.canonical_id === session.selected,
     );
+  const rankable = !!entry?.capabilities.includes("ranking");
+  const rangeInvalid =
+    !Number.isFinite(session.range[0]) ||
+    !Number.isFinite(session.range[1]) ||
+    session.range[0] < 0 ||
+    session.range[1] < session.range[0] ||
+    !Number.isInteger(session.budget) ||
+    session.budget < 1 ||
+    session.budget > 128;
+  const stage = (n: number, title: string, hint: string, done = false) => (
+    <header className="stage-head">
+      <span className={`stage-number ${done ? "done" : ""}`} aria-hidden="true">
+        {done ? "✓" : n}
+      </span>
+      <div>
+        <h2>
+          <span className="sr-only">Step {n}: </span>
+          {title}
+        </h2>
+        <p>{hint}</p>
+      </div>
+    </header>
+  );
   return (
-    <div className="discovery page-enter">
+    <div className="discovery page-enter staged-discovery">
       <div className="workspace-intro">
         <div>
-          <p className="eyebrow">DISCOVER / LOCAL CANDIDATE PREDICTIONS</p>
-          <h1>
-            A better question.
-            <br />
-            <span className="subtle">A considered shortlist.</span>
-          </h1>
-          <p>Submit a complete candidate pool to the frozen Python service.</p>
+          <p className="eyebrow">DISCOVER</p>
+          <h1>Screen materials against a target.</h1>
+          <p>
+            Set the property range you need, give Anisometric a list of
+            materials, and rank them to decide what to test first. Rankings are
+            model estimates for prioritising — not proof that a material works.
+          </p>
         </div>
-        <Button onClick={() => file.current?.click()}>Import CSV</Button>
-        <input
-          type="file"
-          ref={file}
-          accept=".csv,text/csv"
-          className="sr-only"
-          aria-label="Import candidate CSV"
-          onChange={(event) => {
-            upload(event.target.files?.[0]);
-            event.currentTarget.value = "";
-          }}
-        />
       </div>
-      {session.property === "experimental_bandgap_eV" ? (
-        <CandidateSources
-          recipe={recipe}
-          setRecipe={setRecipe}
-          pool={session.population}
-          text={session.text}
-          format={session.format}
-          onInvalidate={() => edit({})}
-          onPool={(population) => edit({ population })}
-        />
-      ) : (
-        <Notice>
-          Candidate sourcing and hypothetical generation are unavailable for Tc.
-          Manual conditional predictions remain available.
-        </Notice>
-      )}
-      <section className="pool-editor">
-        <div className="inline-actions">
+      <nav className="stage-nav" aria-label="Discovery steps">
+        {[
+          ["discover-objective", "Objective"],
+          ["discover-materials", "Materials"],
+          ["discover-screen", "Screen"],
+          ["discover-shortlist", "Compare & shortlist"],
+        ].map(([id, label], i) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            onClick={(e) => {
+              e.preventDefault();
+              document
+                .getElementById(id)
+                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          >
+            <span>{i + 1}</span>
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <section className="discover-stage" id="discover-objective">
+        {stage(
+          1,
+          "Define your objective",
+          "Which property, which range, and how many materials could you realistically test?",
+        )}
+        <div className="stage-body objective-grid">
           <label>
-            Material property{" "}
+            Property
             <select
               aria-label="Batch material property"
               value={session.property}
@@ -448,495 +478,593 @@ export default function LiveDiscovery({
               ))}
             </select>
           </label>
-          <label>
-            Input format{" "}
-            <select
-              aria-label="Candidate input format"
-              value={session.format}
-              onChange={(e) =>
-                edit({ format: e.target.value as LiveSession["format"] })
-              }
-            >
-              <option value="formulas">One formula per line</option>
-              <option value="csv">CSV: formula, optional user_id</option>
-            </select>
-          </label>
-        </div>
-        {session.population && (
-          <Notice>
-            Inference will use exactly {session.population.candidates.length}{" "}
-            reviewed compositions from {session.population.population_id}.
-            Editing manual input clears that source population; source controls
-            do not send the text below externally.
-          </Notice>
-        )}
-        <label htmlFor="live-candidate-pool">Candidate formulas or CSV</label>
-        <textarea
-          id="live-candidate-pool"
-          value={session.text}
-          rows={6}
-          maxLength={2_000_000}
-          onChange={(e) => edit({ text: e.target.value })}
-        />
-        <div className="inline-actions">
-          <Button
-            kind="primary"
-            onClick={run}
-            disabled={
-              loading ||
-              !entry ||
-              (!!session.population && !session.population.candidates.length)
-            }
-          >
-            Predict candidate pool
-          </Button>
-          {response && <Button onClick={exportBatch}>Export batch CSV</Button>}
-          {response && onSaveRun && (
-            <Button onClick={onSaveRun}>Save candidate run</Button>
-          )}
-          {onExplore && (
-            <Button
-              disabled={!response?.summary.valid_rows}
-              onClick={onExplore}
-            >
-              Explore candidate pool
-            </Button>
-          )}
-        </div>
-        <p className="micro-copy">
-          Local Python processing. Save a project to retain this population and
-          configuration. Snapshot exports do not recalculate predictions.
-          Maximum 128 input rows per complete HTTP pool; CSV up to 2 MB. CSV
-          preserves supplied user IDs and row errors. Canonical equivalents
-          share a scientific identity; duplicates remain visible in direct
-          manual inference. Prepared populations instead use Python
-          deduplication with original source associations.
-        </p>
-      </section>
-      {session.property === "experimental_bandgap_eV" && (
-        <>
-          <OperationalEvidence />
-          <section
-            className="eligibility-review"
-            aria-label="Discovery identity eligibility"
-          >
-            <h2>Review the ranking population.</h2>
-            <label>
-              Ranking population mode{" "}
-              <select
-                aria-label="Ranking population mode"
-                disabled={loading}
-                value={session.rankingMode}
-                onChange={(e) => changeMode(e.target.value as RankingMode)}
-              >
-                <option value="discovery">
-                  Discovery · exclude known benchmark identities
-                </option>
-                <option value="research">
-                  Unrestricted research comparison · include known compounds
-                </option>
-              </select>
-            </label>
-            <p>
-              Original predictions/source rows stay visible. Default discovery
-              ranking excludes fitting, previously evaluated and other
-              benchmark-known compositions; not identified is not scientific
-              novelty. Research mode intentionally includes valid known
-              compounds.
-            </p>
-            {session.rankingMode === "research" && (
-              <p>
-                Unrestricted research comparisons retain all original request
-                rows, including explicit invalid-row errors; only valid unique
-                compositions receive ranks. Discovery mode sends only the
-                explicitly eligible rows.
-              </p>
-            )}
-            {reviewLoading && (
-              <p role="status">
-                Reviewing identities through the frozen scientific service…
-              </p>
-            )}
-            {session.eligibility ? (
-              <>
-                <p>
-                  <b>
-                    {session.eligibility.summary.eligible_compositions} eligible
-                    unique compositions
-                  </b>{" "}
-                  / {session.eligibility.summary.input_valid_compositions}{" "}
-                  original valid unique compositions;{" "}
-                  {session.eligibility.summary.eligible_rows} eligible original
-                  rows / {session.eligibility.summary.input_rows};{" "}
-                  {session.eligibility.summary.excluded_rows} excluded rows.
-                  Mode: {session.eligibility.mode}.
-                </p>
-                <p className="micro-copy">
-                  Categories below are mutually exclusive (fitting takes
-                  priority over evaluated). Frozen flag row counts can overlap:
-                  fitting{" "}
-                  {session.eligibility.summary.frozen_flag_rows_may_overlap
-                    ?.known_training ?? "unavailable"}
-                  ; previously evaluated{" "}
-                  {session.eligibility.summary.frozen_flag_rows_may_overlap
-                    ?.previously_evaluated ?? "unavailable"}
-                  .
-                </p>
-                <ul>
-                  {Object.entries(session.eligibility.summary.categories).map(
-                    ([kind, count]) => (
-                      <li key={kind}>
-                        {kind.replaceAll("_", " ")}: {count.rows} rows /{" "}
-                        {count.compositions} compositions
-                      </li>
-                    ),
-                  )}
-                </ul>
-                <details>
-                  <summary>Exact reviewed ranking inputs</summary>
-                  {session.eligibility.rows.map((row) => (
-                    <p key={row.row_index}>
-                      {row.row_index} / {row.user_id}: {row.original_formula} ·{" "}
-                      {row.category.replaceAll("_", " ")} ·{" "}
-                      {row.eligible ? "eligible" : "excluded"}
-                    </p>
-                  ))}
-                </details>
-                <p className="micro-copy">
-                  Review SHA-256: {session.eligibility.review_sha256}.
-                  Comparison/export rechecks this exact acknowledged population.
-                </p>
-                <Button
-                  onClick={() =>
-                    downloadProvenance(
-                      session.eligibility,
-                      "anisometric_ranking_eligibility.json",
-                    )
+          {rankable && (
+            <>
+              <fieldset>
+                <legend>Target band gap (eV)</legend>
+                <div className="range-inputs">
+                  <input
+                    type="number"
+                    min="0"
+                    step=".1"
+                    aria-label="Target lower bound in eV"
+                    value={session.range[0]}
+                    onChange={(e) =>
+                      changeRanking({
+                        range: [Number(e.target.value), session.range[1]],
+                      })
+                    }
+                  />
+                  <span>to</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step=".1"
+                    aria-label="Target upper bound in eV"
+                    value={session.range[1]}
+                    onChange={(e) =>
+                      changeRanking({
+                        range: [session.range[0], Number(e.target.value)],
+                      })
+                    }
+                  />
+                </div>
+              </fieldset>
+              <label>
+                Experimental budget
+                <input
+                  type="number"
+                  min="1"
+                  max="128"
+                  step="1"
+                  aria-label="Experimental budget"
+                  value={session.budget}
+                  onChange={(e) =>
+                    changeRanking({ budget: Number(e.target.value) })
                   }
-                >
-                  Export ranking eligibility JSON
-                </Button>
-                {!session.eligibility.summary.eligible_compositions && (
-                  <Notice>
-                    No eligible compositions remain. Provide other inputs or
-                    explicitly select unrestricted research comparison; no
-                    replacement population is used.
-                  </Notice>
-                )}
-              </>
-            ) : (
-              <p>
-                Authoritative eligibility has not been reviewed for these
-                inputs; ranking is disabled. Successful original predictions
-                remain available.
-              </p>
-            )}
-          </section>
-        </>
-      )}
-      {entry?.capabilities.includes("ranking") && (
-        <section
-          className="discovery-controls"
-          aria-label="Ranking configuration"
-        >
-          <fieldset>
-            <legend>Target range / eV</legend>
-            <input
-              type="number"
-              min="0"
-              step=".1"
-              aria-label="Target lower bound in eV"
-              value={session.range[0]}
-              onChange={(e) =>
-                changeRanking({
-                  range: [Number(e.target.value), session.range[1]],
-                })
-              }
-            />
-            <span>to</span>
-            <input
-              type="number"
-              min="0"
-              step=".1"
-              aria-label="Target upper bound in eV"
-              value={session.range[1]}
-              onChange={(e) =>
-                changeRanking({
-                  range: [session.range[0], Number(e.target.value)],
-                })
-              }
-            />
-          </fieldset>
-          <label>
-            Experimental budget
-            <input
-              type="number"
-              min="1"
-              max="128"
-              step="1"
-              aria-label="Experimental budget"
-              value={session.budget}
-              onChange={(e) =>
-                changeRanking({ budget: Number(e.target.value) })
-              }
-            />
-          </label>
-          <label>
-            Ranking strategy
-            <select
-              aria-label="Ranking strategy"
-              value={
-                strategies.includes(
-                  session.strategy as (typeof strategies)[number],
-                )
-                  ? session.strategy
-                  : ""
-              }
-              onChange={(e) =>
-                setSession((current) => ({
-                  ...current,
-                  strategy: e.target.value,
-                }))
-              }
-            >
-              <option value="" disabled>
-                Choose a supported strategy
-              </option>
-              {strategies.map((strategy) => (
-                <option key={strategy} value={strategy}>
-                  {labels[strategy]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button
-            onClick={compare}
-            disabled={
-              !Number.isFinite(session.range[0]) ||
-              !Number.isFinite(session.range[1]) ||
-              session.range[0] < 0 ||
-              session.range[1] < session.range[0] ||
-              !Number.isInteger(session.budget) ||
-              session.budget < 1 ||
-              session.budget > 128 ||
-              !response?.summary.valid_rows ||
-              !strategies.length ||
-              rankLoading ||
-              reviewLoading ||
-              !session.eligibility?.summary.eligible_compositions ||
-              session.eligibility.mode !== session.rankingMode
-            }
-          >
-            Compare supported strategies
-          </Button>
-        </section>
-      )}
-      {entry?.capabilities.includes("ranking") &&
-        (!Number.isFinite(session.range[0]) ||
-          !Number.isFinite(session.range[1]) ||
-          session.range[0] < 0 ||
-          session.range[1] < session.range[0] ||
-          !Number.isInteger(session.budget) ||
-          session.budget < 1 ||
-          session.budget > 128) && (
-          <p role="alert">
+                />
+                <small>How many top-ranked materials to select.</small>
+              </label>
+            </>
+          )}
+        </div>
+        {rankable && (
+          <div className="objective-examples">
+            <span>Examples</span>
+            {(
+              [
+                ["Default window", [0.8, 2.5]],
+                ["Solar absorber", [1.1, 1.8]],
+                ["Visible-light photocatalyst", [1.8, 2.8]],
+              ] as const
+            ).map(([label, [lo, hi]]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={
+                  session.range[0] === lo && session.range[1] === hi
+                }
+                onClick={() => changeRanking({ range: [lo, hi] })}
+              >
+                {label}{" "}
+                <small>
+                  {lo}–{hi} eV
+                </small>
+              </button>
+            ))}
+          </div>
+        )}
+        {rankable && rangeInvalid && (
+          <p role="alert" className="form-error">
             Use finite nonnegative target bounds in increasing order and an
             integer budget from 1 to 128.
           </p>
         )}
-      {entry && !entry.capabilities.includes("ranking") && (
-        <Notice>
-          Tc discovery ranking is unavailable. This model cannot detect
-          superconductivity or establish high-Tc discovery.
-        </Notice>
-      )}
-      {entry?.capabilities.includes("ranking") &&
-        !strategies.includes("classifier") && (
-          <Notice>
+        {rankable && !strategies.includes("classifier") && (
+          <p className="micro-copy">
             Classifier, strict-corrected and pure-strict ranking are unavailable
-            for this target window. Arbitrary ranges support exploratory
-            midpoint, dispersion and random comparisons only.
+            for this target window. Outside the default 0.8–2.5 eV window only
+            exploratory strategies (closest to range midpoint, ensemble-spread
+            penalty, random order) are offered; they have no retrospective
+            validation for this range.
+          </p>
+        )}
+        {entry && !rankable && (
+          <Notice>
+            Tc discovery ranking is unavailable. The Tc model assumes a material
+            is already a superconductor and cannot detect superconductivity; you
+            can still predict a list of known superconductors.
           </Notice>
         )}
-      {rankLoading && (
-        <p role="status">
-          Comparing strategies on the same complete validated population…
-        </p>
-      )}
-      {rankError && (
-        <p role="alert" className="form-error">
-          {rankError}
-        </p>
-      )}
-      {loading && <p role="status">Calculating the complete candidate pool…</p>}
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
-      {!response && !loading && !error && (
-        <Empty title="No live batch results">
-          Review the input and submit it to the local scientific service.
-        </Empty>
-      )}
-      {response && (
-        <>
-          <div className="discovery-overview">
-            <div>
-              <span className="eyebrow">INPUT ROWS</span>
-              <b>{response.summary.input_rows}</b>
+      </section>
+
+      <section className="discover-stage" id="discover-materials">
+        {stage(
+          2,
+          "Choose or generate materials",
+          "Type or paste formulas, import a CSV, or find candidates from COD and suggestion tools.",
+          !!response,
+        )}
+        <div className="stage-body">
+          <div className="materials-input">
+            <div className="materials-input-head">
+              <label htmlFor="live-candidate-pool">
+                Candidate formulas or CSV
+              </label>
+              <div className="inline-actions">
+                <label className="compact-select">
+                  Format{" "}
+                  <select
+                    aria-label="Candidate input format"
+                    value={session.format}
+                    onChange={(e) =>
+                      edit({ format: e.target.value as LiveSession["format"] })
+                    }
+                  >
+                    <option value="formulas">One formula per line</option>
+                    <option value="csv">CSV: formula, optional user_id</option>
+                  </select>
+                </label>
+                <Button kind="ghost" onClick={() => file.current?.click()}>
+                  Import CSV
+                </Button>
+                <input
+                  type="file"
+                  ref={file}
+                  accept=".csv,text/csv"
+                  className="sr-only"
+                  aria-label="Import candidate CSV"
+                  onChange={(event) => {
+                    upload(event.target.files?.[0]);
+                    event.currentTarget.value = "";
+                  }}
+                />
+              </div>
             </div>
-            <div>
-              <span className="eyebrow">
-                VALID / INVALID / CANONICAL DUPLICATES
-              </span>
-              <b>
-                {response.summary.valid_rows} / {response.summary.invalid_rows}{" "}
-                / {response.summary.duplicate_valid_rows}
-              </b>
-            </div>
-            <p>
-              Live local outputs · {response.model_version}. Model estimates are
-              not experimental validation.
+            {session.population && (
+              <Notice compact>
+                Using exactly {session.population.candidates.length} reviewed
+                compositions from a prepared source population. Editing the list
+                below discards it.
+              </Notice>
+            )}
+            <textarea
+              id="live-candidate-pool"
+              value={session.text}
+              rows={6}
+              maxLength={2_000_000}
+              onChange={(e) => edit({ text: e.target.value })}
+            />
+            <p className="micro-copy">
+              Up to 128 rows per run (CSV up to 2 MB). Your list is processed on
+              this computer.
             </p>
           </div>
-          {!response.summary.valid_rows && (
-            <Notice>
-              No valid candidates were returned. Review row errors or supply
-              formulas before ranking.
-            </Notice>
+          {session.property === "experimental_bandgap_eV" ? (
+            <details
+              className="source-finder"
+              open={sourcesOpen}
+              onToggle={(e) => setSourcesOpen(e.currentTarget.open)}
+            >
+              <summary>
+                Find or generate candidates
+                <span>
+                  COD records · hypothetical suggestions · cached CIF
+                  compositions
+                </span>
+              </summary>
+              <CandidateSources
+                recipe={recipe}
+                setRecipe={setRecipe}
+                pool={session.population}
+                text={session.text}
+                format={session.format}
+                onInvalidate={() => edit({})}
+                onPool={(population) => edit({ population })}
+              />
+            </details>
+          ) : (
+            <p className="micro-copy">
+              Candidate sourcing and hypothetical generation are unavailable for
+              Tc. Enter Tc candidates manually.
+            </p>
           )}
-          <div className="discovery-grid">
-            <section className="candidate-list">
-              <SectionHeading title="Candidate predictions" />
-              <div
-                className="table-scroll"
-                tabIndex={0}
-                aria-label="Candidate batch results"
-              >
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Row / user ID</th>
-                      <th>Formula</th>
-                      <th>Canonical identity</th>
-                      <th>Conventional point</th>
-                      <th>State / error</th>
-                      <th>Shortlist</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {response.results.map((row) => (
-                      <tr
-                        key={row.row_index}
-                        className={
-                          row.canonical_id === session.selected ? "active" : ""
-                        }
-                      >
-                        <td>
-                          {row.row_index} / {row.user_id}
-                        </td>
-                        <td>
-                          {row.error ? (
-                            row.original_formula
-                          ) : (
-                            <button
-                              aria-label={`Inspect candidate row ${row.row_index}`}
-                              onClick={() =>
-                                setSession((current) => ({
-                                  ...current,
-                                  selected: row.canonical_id,
-                                  selectedRowIndex: row.row_index,
-                                }))
-                              }
-                            >
-                              <Formula value={row.original_formula!} />
-                            </button>
-                          )}
-                        </td>
-                        <td>{row.canonical_id ?? "Unavailable"}</td>
-                        <td>
-                          {row.point
-                            ? `${row.point.base.toFixed(3)} ${response.units}`
-                            : "Unavailable"}
-                        </td>
-                        <td>
-                          {row.error
-                            ? `${row.error.code}: ${row.error.message}`
-                            : row.identity_status?.known_training
-                              ? "Known training; in-sample"
-                              : "Model prediction"}
-                        </td>
-                        <td>
-                          {row.point && (
-                            <Button onClick={() => onShortlist(response, row)}>
-                              {shortlist[materialKey(response, row)]
-                                ? "In shortlist"
-                                : "Add to shortlist"}
-                            </Button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-            {detail?.point && (
-              <aside className="candidate-detail" aria-live="polite">
-                <p className="eyebrow">SELECTED CANDIDATE</p>
-                <h2>
-                  <Formula value={detail.original_formula!} />
-                </h2>
-                <p>{detail.chemical_system}</p>
-                <p>
-                  Input row {detail.row_index} · user {detail.user_id}
-                </p>
-                <div className="detail-number">
-                  {detail.point.base.toFixed(3)} <small>{response.units}</small>
-                </div>
-                <p>Conventional point · live local</p>
-                <IdentityDisclosure row={detail} />
-                <CandidateProvenance
-                  origin={originForRow(session.population, detail)}
-                />
-                <p className="micro-copy">{detail.canonical_id}</p>
-                <p>
-                  Ensemble SD:{" "}
-                  {detail.uncertainty?.ensemble_sd?.toFixed(3) ?? "Unavailable"}{" "}
-                  {response.units}. Model variability only.
-                </p>
-                <Button
-                  kind="primary"
-                  onClick={() => onAnalyse(response, detail)}
-                >
-                  Inspect material
-                </Button>
-              </aside>
+          <div className="inline-actions stage-actions">
+            <Button
+              kind="primary"
+              onClick={run}
+              disabled={
+                loading ||
+                !entry ||
+                (!!session.population && !session.population.candidates.length)
+              }
+            >
+              Predict candidate pool
+            </Button>
+            {loading && (
+              <p role="status">Calculating the complete candidate pool…</p>
             )}
           </div>
-          {session.comparison && (
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+          <details className="stage-technical">
+            <summary>Processing details</summary>
+            <p className="micro-copy">
+              Every row is predicted by the frozen local model, including
+              invalid rows (reported with their error). CSV preserves supplied
+              user IDs. Equivalent compositions share one scientific identity;
+              duplicates stay visible in direct input, while prepared source
+              populations are deduplicated in Python with their original source
+              associations. Save a project to keep this population and its
+              configuration; snapshot exports never recalculate predictions.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section className="discover-stage" id="discover-screen">
+        {stage(
+          3,
+          "Screen and inspect results",
+          "Check the predictions, then rank the eligible materials against your objective.",
+          !!session.comparison,
+        )}
+        <div className="stage-body">
+          {!response && !loading && (
+            <p className="stage-empty">
+              Predict your candidate list in step 2 to see results here.
+            </p>
+          )}
+          {response && (
+            <>
+              <div className="discovery-overview">
+                <div>
+                  <span className="eyebrow">INPUT ROWS</span>
+                  <b>{response.summary.input_rows}</b>
+                </div>
+                <div>
+                  <span className="eyebrow">VALID / INVALID / DUPLICATES</span>
+                  <b>
+                    {response.summary.valid_rows} /{" "}
+                    {response.summary.invalid_rows} /{" "}
+                    {response.summary.duplicate_valid_rows}
+                  </b>
+                </div>
+                <p>
+                  Model estimates from composition alone ·{" "}
+                  {response.model_version}
+                </p>
+              </div>
+              {!response.summary.valid_rows && (
+                <Notice>
+                  No valid candidates were returned. Review the row errors or
+                  supply other formulas.
+                </Notice>
+              )}
+              <div className="discovery-grid">
+                <section className="candidate-list">
+                  <h3>Predicted values</h3>
+                  <div
+                    className="table-scroll"
+                    tabIndex={0}
+                    aria-label="Candidate batch results"
+                  >
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Formula</th>
+                          <th>Predicted ({response.units})</th>
+                          <th>Status</th>
+                          <th>Shortlist</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {response.results.map((row) => (
+                          <tr
+                            key={row.row_index}
+                            className={
+                              row.canonical_id === session.selected
+                                ? "active"
+                                : ""
+                            }
+                          >
+                            <td>
+                              {row.error ? (
+                                row.original_formula
+                              ) : (
+                                <button
+                                  aria-label={`Inspect candidate row ${row.row_index}`}
+                                  onClick={() =>
+                                    setSession((current) => ({
+                                      ...current,
+                                      selected: row.canonical_id,
+                                      selectedRowIndex: row.row_index,
+                                    }))
+                                  }
+                                >
+                                  <Formula value={row.original_formula!} />
+                                </button>
+                              )}
+                              <small className="row-id">
+                                row {row.row_index} · {row.user_id}
+                              </small>
+                            </td>
+                            <td>
+                              {row.point
+                                ? row.point.base.toFixed(3)
+                                : "Unavailable"}
+                            </td>
+                            <td>
+                              {row.error
+                                ? `${row.error.code}: ${row.error.message}`
+                                : row.identity_status?.known_training
+                                  ? "In training data (in-sample)"
+                                  : "Predicted"}
+                            </td>
+                            <td>
+                              {row.point && (
+                                <Button
+                                  onClick={() => onShortlist(response, row)}
+                                >
+                                  {shortlist[materialKey(response, row)]
+                                    ? "In shortlist"
+                                    : "Add to shortlist"}
+                                </Button>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+                {detail?.point && (
+                  <aside className="candidate-detail" aria-live="polite">
+                    <p className="eyebrow">SELECTED</p>
+                    <h2>
+                      <Formula value={detail.original_formula!} />
+                    </h2>
+                    <div className="detail-number">
+                      {detail.point.base.toFixed(3)}{" "}
+                      <small>{response.units}</small>
+                    </div>
+                    <p className="micro-copy">
+                      Predicted value · model spread ±
+                      {detail.uncertainty?.ensemble_sd?.toFixed(3) ??
+                        " unavailable"}{" "}
+                      {response.units} (variability, not a calibrated
+                      uncertainty)
+                    </p>
+                    <IdentityDisclosure row={detail} />
+                    <CandidateProvenance
+                      origin={originForRow(session.population, detail)}
+                    />
+                    <p className="micro-copy">
+                      Input row {detail.row_index} · user {detail.user_id} ·{" "}
+                      {detail.chemical_system} · {detail.canonical_id}
+                    </p>
+                    <Button
+                      kind="primary"
+                      onClick={() => onAnalyse(response, detail)}
+                    >
+                      Inspect material
+                    </Button>
+                  </aside>
+                )}
+              </div>
+            </>
+          )}
+          {session.property === "experimental_bandgap_eV" && response && (
+            <section
+              className="eligibility-review"
+              aria-label="Discovery identity eligibility"
+            >
+              <h3>Which materials are ranked?</h3>
+              <label>
+                Ranking population{" "}
+                <select
+                  aria-label="Ranking population mode"
+                  disabled={loading}
+                  value={session.rankingMode}
+                  onChange={(e) => changeMode(e.target.value as RankingMode)}
+                >
+                  <option value="discovery">
+                    Discovery · exclude known benchmark identities
+                  </option>
+                  <option value="research">
+                    Unrestricted research comparison · include known compounds
+                  </option>
+                </select>
+              </label>
+              <p className="micro-copy">
+                {session.rankingMode === "discovery"
+                  ? "Discovery mode skips compositions already in the training or benchmark data, so rankings focus on materials the model has not seen. Not appearing there does not make a material new."
+                  : "Research mode ranks every valid composition, including well-known ones — useful for comparing familiar materials. All original rows stay listed, including explicit invalid-row errors; only valid unique compositions receive ranks."}
+              </p>
+              {reviewLoading && (
+                <p role="status">Checking which materials are eligible…</p>
+              )}
+              {session.eligibility ? (
+                <>
+                  <p>
+                    <b>
+                      {session.eligibility.summary.eligible_compositions}{" "}
+                      eligible unique compositions
+                    </b>{" "}
+                    of {session.eligibility.summary.input_valid_compositions}{" "}
+                    valid ({session.eligibility.summary.excluded_rows} rows
+                    excluded). Mode: {session.eligibility.mode}.
+                  </p>
+                  <Button
+                    kind="ghost"
+                    onClick={() =>
+                      downloadProvenance(
+                        session.eligibility,
+                        "anisometric_ranking_eligibility.json",
+                      )
+                    }
+                  >
+                    Export ranking eligibility JSON
+                  </Button>
+                  <details>
+                    <summary>Exclusion details</summary>
+                    <ul>
+                      {Object.entries(
+                        session.eligibility.summary.categories,
+                      ).map(([kind, count]) => (
+                        <li key={kind}>
+                          {kind.replaceAll("_", " ")}: {count.rows} rows /{" "}
+                          {count.compositions} compositions
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="micro-copy">
+                      Categories are mutually exclusive (fitting takes priority
+                      over evaluated). Frozen flag row counts can overlap:
+                      fitting{" "}
+                      {session.eligibility.summary.frozen_flag_rows_may_overlap
+                        ?.known_training ?? "unavailable"}
+                      ; previously evaluated{" "}
+                      {session.eligibility.summary.frozen_flag_rows_may_overlap
+                        ?.previously_evaluated ?? "unavailable"}
+                      . {session.eligibility.summary.eligible_rows} eligible
+                      original rows / {session.eligibility.summary.input_rows};
+                      mode {session.eligibility.mode}.
+                    </p>
+                    <details>
+                      <summary>Exact reviewed ranking inputs</summary>
+                      {session.eligibility.rows.map((row) => (
+                        <p key={row.row_index}>
+                          {row.row_index} / {row.user_id}:{" "}
+                          {row.original_formula} ·{" "}
+                          {row.category.replaceAll("_", " ")} ·{" "}
+                          {row.eligible ? "eligible" : "excluded"}
+                        </p>
+                      ))}
+                    </details>
+                    <p className="micro-copy">
+                      Review SHA-256: {session.eligibility.review_sha256}.
+                      Comparison/export rechecks this exact acknowledged
+                      population.
+                    </p>
+                  </details>
+                  {!session.eligibility.summary.eligible_compositions && (
+                    <Notice>
+                      No eligible compositions remain. Provide other inputs or
+                      explicitly select unrestricted research comparison; no
+                      replacement population is used.
+                    </Notice>
+                  )}
+                </>
+              ) : (
+                !reviewLoading && (
+                  <p className="micro-copy">
+                    Eligibility has not been checked for these inputs yet, so
+                    ranking is disabled. Your predictions remain available.
+                  </p>
+                )
+              )}
+            </section>
+          )}
+          {rankable && response && (
+            <section
+              className="discovery-controls"
+              aria-label="Ranking configuration"
+            >
+              <label>
+                Ranking strategy
+                <select
+                  aria-label="Ranking strategy"
+                  value={
+                    strategies.includes(
+                      session.strategy as (typeof strategies)[number],
+                    )
+                      ? session.strategy
+                      : ""
+                  }
+                  onChange={(e) =>
+                    setSession((current) => ({
+                      ...current,
+                      strategy: e.target.value,
+                    }))
+                  }
+                >
+                  <option value="" disabled>
+                    Choose a supported strategy
+                  </option>
+                  {strategies.map((strategy) => (
+                    <option key={strategy} value={strategy}>
+                      {labels[strategy]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Button
+                kind="primary"
+                onClick={compare}
+                disabled={
+                  rangeInvalid ||
+                  !response?.summary.valid_rows ||
+                  !strategies.length ||
+                  rankLoading ||
+                  reviewLoading ||
+                  !session.eligibility?.summary.eligible_compositions ||
+                  session.eligibility.mode !== session.rankingMode
+                }
+              >
+                Compare supported strategies
+              </Button>
+              <p className="micro-copy">
+                Ranks the same eligible population with every supported strategy
+                so you can see how the choice of strategy changes the selection.
+              </p>
+            </section>
+          )}
+          {rankLoading && (
+            <p role="status">
+              Comparing strategies on the same complete validated population…
+            </p>
+          )}
+          {rankError && (
+            <p role="alert" className="form-error">
+              {rankError}
+            </p>
+          )}
+          {session.property === "experimental_bandgap_eV" && (
+            <details className="stage-technical">
+              <summary>How reliable is screening?</summary>
+              <OperationalEvidence />
+            </details>
+          )}
+        </div>
+      </section>
+
+      <section className="discover-stage" id="discover-shortlist">
+        {stage(
+          4,
+          "Compare and shortlist candidates",
+          "Pick the strategy that matches your objective and keep the most promising materials.",
+        )}
+        <div className="stage-body">
+          {!session.comparison && (
+            <p className="stage-empty">
+              Rank your candidates in step 3 to compare strategies and build a
+              shortlist.
+            </p>
+          )}
+          {session.comparison && response && (
             <section className="strategy-comparison">
-              <SectionHeading
-                title="Selection is a choice of objective"
-                eyebrow="LIVE STRATEGY COMPARISON"
-              />
               <p>
-                All strategies use the same complete validated candidate ranking
-                population (
+                All strategies rank the same population (
                 {session.rankingMode === "research"
                   ? session.candidates?.length
                   : session.eligibility?.summary.eligible_rows}{" "}
-                original request rows /{" "}
-                {session.eligibility?.summary.eligible_compositions} unique;
-                mode {session.rankingMode}). Original predictions and excluded
-                rows remain visible. Invalid rows are reported above; canonical
-                duplicates count once. Rankings do not inherit retrospective
-                precision for this pool.
-              </p>
-              <p className="micro-copy">
-                Population SHA-256:{" "}
-                {session.comparison.comparison.candidate_pool_sha256}
+                rows / {session.eligibility?.summary.eligible_compositions}{" "}
+                unique; mode {session.rankingMode}). A strong historical ranking
+                does not guarantee performance on a new list.
               </p>
               <div className="strategy-rows">
                 {session.comparison.rankings.map((result) => (
@@ -945,6 +1073,7 @@ export default function LiveDiscovery({
                       className={
                         session.strategy === result.strategy ? "active" : ""
                       }
+                      aria-pressed={session.strategy === result.strategy}
                       onClick={() =>
                         setSession((current) => ({
                           ...current,
@@ -959,7 +1088,8 @@ export default function LiveDiscovery({
                       {result.candidate_compositions} unique
                     </span>
                     <span>
-                      {result.selected_diversity.chemical_systems} systems
+                      {result.selected_diversity.chemical_systems} chemical
+                      systems
                     </span>
                     <span>
                       {result.scientific_status ===
@@ -982,20 +1112,25 @@ export default function LiveDiscovery({
                     {pair.jaccard?.toFixed(3) ?? "unavailable"}
                   </p>
                 ))}
+                <p className="micro-copy">
+                  Population SHA-256:{" "}
+                  {session.comparison.comparison.candidate_pool_sha256}
+                </p>
               </details>
               {ranked ? (
                 <>
                   <SectionHeading title={labels[ranked.strategy]}>
                     <Button onClick={exportRanking}>Export ranking CSV</Button>
                   </SectionHeading>
-                  <p>{ranked.warning}</p>
+                  {ranked.warning && (
+                    <p className="micro-copy">{ranked.warning}</p>
+                  )}
                   <p className="micro-copy">
-                    Ranked point follows the selected strategy; the conventional
-                    base remains separate. Classifier scores are uncalibrated
-                    and are not membership probabilities. Score units:{" "}
-                    {ranked.score_units}. Budget selected:{" "}
-                    {ranked.achieved_unique_budget} of requested{" "}
-                    {ranked.requested_budget}.
+                    Top {ranked.achieved_unique_budget} of requested{" "}
+                    {ranked.requested_budget} selected. The ranked value follows
+                    the strategy; the predicted value is shown separately.
+                    Classifier scores are uncalibrated and are not
+                    probabilities. Score units: {ranked.score_units}.
                   </p>
                   <div
                     className="table-scroll"
@@ -1006,11 +1141,11 @@ export default function LiveDiscovery({
                       <thead>
                         <tr>
                           <th>Rank</th>
-                          <th>Formula / user ID</th>
-                          <th>Conventional base / eV</th>
-                          <th>Ranked point / eV</th>
+                          <th>Formula</th>
+                          <th>Predicted / eV</th>
+                          <th>Ranked value / eV</th>
                           <th>Score / {ranked.score_units}</th>
-                          <th>Budget state</th>
+                          <th>Budget</th>
                           <th>Shortlist</th>
                         </tr>
                       </thead>
@@ -1018,11 +1153,11 @@ export default function LiveDiscovery({
                         {ranked.rankings.map((row) => (
                           <tr
                             key={row.canonical_id}
-                            className={
+                            className={`${row.selected ? "within-budget" : ""} ${
                               row.canonical_id === session.selected
                                 ? "active"
                                 : ""
-                            }
+                            }`}
                           >
                             <td>{row.rank}</td>
                             <td>
@@ -1044,7 +1179,7 @@ export default function LiveDiscovery({
                               >
                                 <Formula value={row.formula} />
                               </button>
-                              <p>{row.user_id}</p>
+                              <small className="row-id">{row.user_id}</small>
                             </td>
                             <td>{row.base_prediction.toFixed(3)}</td>
                             <td>{row.prediction.toFixed(3)}</td>
@@ -1094,15 +1229,31 @@ export default function LiveDiscovery({
               )}
             </section>
           )}
-          {response.units === "K" && (
+          {response && (
+            <div className="inline-actions stage-actions">
+              {onSaveRun && (
+                <Button onClick={onSaveRun}>Save candidate run</Button>
+              )}
+              <Button onClick={exportBatch}>Export batch CSV</Button>
+              {onExplore && (
+                <Button
+                  disabled={!response?.summary.valid_rows}
+                  onClick={onExplore}
+                >
+                  Explore candidate pool
+                </Button>
+              )}
+            </div>
+          )}
+          {response?.units === "K" && (
             <Notice>
               No Tc discovery ranking, calibrated Tc intervals or
               superconductivity detection are available. Tc predictions are
               conditional on known-superconductor sampling.
             </Notice>
           )}
-        </>
-      )}
+        </div>
+      </section>
     </div>
   );
 }

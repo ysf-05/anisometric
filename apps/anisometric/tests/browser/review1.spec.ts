@@ -64,10 +64,12 @@ test("reviewed operational evidence is prominent and interval context remains co
   await expect(evidence).toContainText("2.6483 eV");
   await page.getByRole("button", { name: "Investigate", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Request local material prediction" }),
+    page.getByRole("button", { name: "Investigate formula" }),
   ).toBeEnabled();
-  await page.getByRole("textbox", { name: "Chemical formula" }).fill("NaGa3O7");
-  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await page
+    .getByRole("combobox", { name: "Chemical formula" })
+    .fill("NaGa3O7");
+  await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".hero-number")).toBeVisible();
   await expect(page.locator(".interval-history")).toContainText(
     "Historical predicted-gap regime",
@@ -75,7 +77,10 @@ test("reviewed operational evidence is prominent and interval context remains co
   await expect(page.locator(".interval-history")).toContainText(
     "not conditional or individual coverage guarantees",
   );
-  await expect(page.locator(".review-identity")).toContainText(
+  await expect(page.locator(".identity-chip")).toContainText(
+    "Not in the benchmark references",
+  );
+  await expect(page.locator(".identity-chip")).toContainText(
     "not a novelty claim",
   );
 });
@@ -171,7 +176,10 @@ test("empty discovery eligibility blocks ranking without replacing successful kn
   await page
     .getByRole("button", { name: "Inspect material", exact: true })
     .click();
-  await expect(page.locator(".review-identity")).toContainText(
+  await expect(page.locator(".identity-chip")).toContainText(
+    "In the training data",
+  );
+  await expect(page.locator(".technical-grid")).toContainText(
     "Known fitting composition",
   );
 });
@@ -236,20 +244,30 @@ test("identity service failure preserves successful predictions and never enable
   await expect(page.locator(".discovery")).toContainText(
     "Controlled identity-review failure",
   );
-  await expect(page.locator(".fixture-banner").first()).toContainText(
-    "Live local scientific mode",
-  );
+  await expect(page.locator(".mode-indicator")).toContainText("Live local");
 });
 test("unsupported chemical heuristics yield explicit rejections while accepted suggestions remain exploratory", async ({
   page,
 }) => {
   await page.goto("/#discover");
+  await page.locator("details.source-finder").waitFor({ state: "attached" });
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("details.source-finder")
+      .forEach((d) => ((d as HTMLDetailsElement).open = true)),
+  );
   await page
     .getByLabel("Candidate source", { exact: true })
     .selectOption("generate");
   await page.getByLabel("Suggestion seed formula").fill("ClO3");
   await page.getByLabel("Replace seed element").fill("Cl");
   await page.getByLabel("Suggestion replacement elements").fill("F");
+  await page.locator("details.source-finder").waitFor({ state: "attached" });
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("details.source-finder")
+      .forEach((d) => ((d as HTMLDetailsElement).open = true)),
+  );
   await page
     .getByRole("button", { name: "Prepare candidate population", exact: true })
     .click();
@@ -262,6 +280,12 @@ test("unsupported chemical heuristics yield explicit rejections while accepted s
   await page.getByLabel("Suggestion seed formula").fill("GaAs");
   await page.getByLabel("Replace seed element").fill("Ga");
   await page.getByLabel("Suggestion replacement elements").fill("Al");
+  await page.locator("details.source-finder").waitFor({ state: "attached" });
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("details.source-finder")
+      .forEach((d) => ((d as HTMLDetailsElement).open = true)),
+  );
   await page
     .getByRole("button", { name: "Prepare candidate population", exact: true })
     .click();

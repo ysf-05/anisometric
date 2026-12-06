@@ -71,7 +71,11 @@ test("scientific components render explicit compatibility, qualifications and ac
       "/src/components/Research.tsx",
     );
     const research = renderToStaticMarkup(React.createElement(Research));
-    assert.match(research, /verified aggregate research results/);
+    assert.match(
+      research,
+      /Verified aggregate results from the original study/,
+    );
+    assert.match(research, /no independent external predictive validation/);
     assert.match(research, /primary full-population endpoint/);
     assert.match(research, /not a new-pool precision guarantee/);
     const { default: App } = await server.ssrLoadModule(

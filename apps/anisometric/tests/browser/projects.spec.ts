@@ -6,13 +6,15 @@ const BG = "experimental_bandgap_eV";
 async function predict(page: Page, formula: string, property = BG) {
   if (!page.url().startsWith("http")) await page.goto("/");
   if (
-    !(await page.getByRole("textbox", { name: "Chemical formula" }).isVisible())
+    !(await page
+      .getByRole("combobox", { name: "Chemical formula" })
+      .isVisible())
   )
     await page
       .getByRole("button", { name: "Investigate", exact: true })
       .click();
   await expect(
-    page.getByRole("button", { name: "Request local material prediction" }),
+    page.getByRole("button", { name: "Investigate formula" }),
   ).toBeEnabled();
   await page
     .locator(
@@ -21,7 +23,7 @@ async function predict(page: Page, formula: string, property = BG) {
         : "#landing-property",
     )
     .selectOption(property);
-  const input = page.getByRole("textbox", { name: "Chemical formula" });
+  const input = page.getByRole("combobox", { name: "Chemical formula" });
   await input.fill(formula);
   const event = page.waitForResponse(
     (r) => r.url().endsWith("/v1/predictions") && r.status() === 200,
@@ -119,9 +121,21 @@ test("generated screening configuration, ranking and exploration snapshot surviv
   await expect(
     page.getByRole("button", { name: "Predict candidate pool", exact: true }),
   ).toBeEnabled();
+  await page.locator("details.source-finder").waitFor({ state: "attached" });
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("details.source-finder")
+      .forEach((d) => ((d as HTMLDetailsElement).open = true)),
+  );
   await page
     .getByLabel("Candidate source", { exact: true })
     .selectOption("generate");
+  await page.locator("details.source-finder").waitFor({ state: "attached" });
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("details.source-finder")
+      .forEach((d) => ((d as HTMLDetailsElement).open = true)),
+  );
   await page
     .getByRole("button", { name: "Prepare candidate population", exact: true })
     .click();
@@ -163,6 +177,12 @@ test("generated screening configuration, ranking and exploration snapshot surviv
       requests++;
   });
   await page.getByRole("button", { name: "Discover", exact: true }).click();
+  await page.locator("details.source-finder").waitFor({ state: "attached" });
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("details.source-finder")
+      .forEach((d) => ((d as HTMLDetailsElement).open = true)),
+  );
   await expect(
     page.getByLabel("Candidate source", { exact: true }),
   ).toHaveValue("generate");
@@ -179,17 +199,13 @@ test("compatible comparison leads to shortlist and mixed-property comparison is 
   page,
 }) => {
   await predict(page, "ZnO");
-  await page
-    .getByRole("button", { name: "Add investigation to comparison" })
-    .click();
+  await page.getByRole("button", { name: "Add to comparison" }).click();
   await predict(page, "GaAs");
-  await page
-    .getByRole("button", { name: "Add investigation to comparison" })
-    .click();
+  await page.getByRole("button", { name: "Add to comparison" }).click();
   await page.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(page.getByLabel("Material comparison table")).toBeVisible();
   await expect(page.locator(".material-comparison")).toContainText(
-    "Compatible conventional interval",
+    "Prediction interval",
   );
   await page
     .getByRole("button", { name: "Add to shortlist", exact: true })
@@ -200,12 +216,10 @@ test("compatible comparison leads to shortlist and mixed-property comparison is 
   ).toBeVisible();
   await capture(page, "comparison-desktop");
   await predict(page, "MgB2", "critical_temperature_K");
-  await page
-    .getByRole("button", { name: "Add investigation to comparison" })
-    .click();
+  await page.getByRole("button", { name: "Add to comparison" }).click();
   await page.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(page.locator(".material-comparison [role=alert]")).toContainText(
-    "Incompatible properties",
+    "cannot be compared",
   );
   await expect(page.getByLabel("Material comparison table")).toHaveCount(0);
 });
@@ -234,7 +248,7 @@ test("unavailable project service retains draft and recovery import cannot becom
     buffer: Buffer.from(recovery),
   });
   await expect(page.locator(".project-status")).toContainText(
-    "Imported historical snapshots",
+    "not re-verified",
   );
   await expect(page.getByLabel("Research notes")).toHaveValue(
     "Keep this draft.",
@@ -324,6 +338,7 @@ test("local CIF attachment reopens and exports exact bytes with structural servi
   const original = await fs.readFile(
     path.resolve("public/structures/cod/2300450.cif"),
   );
+  await page.getByRole("button", { name: "Change structure" }).click();
   await page.getByLabel("Import local CIF").setInputFiles({
     name: "reference.cif",
     mimeType: "chemical/x-cif",
@@ -350,9 +365,7 @@ test("local CIF attachment reopens and exports exact bytes with structural servi
     page.locator("[data-testid=dynamic-structure-provenance]"),
   ).toContainText("User-supplied local CIF");
   const download = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Export selected original CIF" })
-    .click();
+  await page.getByRole("button", { name: "Export CIF" }).click();
   const bytes = await fs.readFile((await (await download).path())!);
   expect(bytes).toEqual(original);
 });
@@ -398,6 +411,12 @@ test("canonical shortlist retains source sightings across prepared populations",
     page.getByRole("button", { name: "Predict candidate pool", exact: true }),
   ).toBeEnabled();
   await page.getByLabel("Candidate formulas or CSV").fill("ZnO");
+  await page.locator("details.source-finder").waitFor({ state: "attached" });
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("details.source-finder")
+      .forEach((d) => ((d as HTMLDetailsElement).open = true)),
+  );
   await page
     .getByRole("button", { name: "Prepare candidate population", exact: true })
     .click();
@@ -411,6 +430,12 @@ test("canonical shortlist retains source sightings across prepared populations",
     .getByRole("button", { name: "Add to shortlist", exact: true })
     .click();
   await page.getByLabel("Candidate formulas or CSV").fill("Zn2O2");
+  await page.locator("details.source-finder").waitFor({ state: "attached" });
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("details.source-finder")
+      .forEach((d) => ((d as HTMLDetailsElement).open = true)),
+  );
   await page
     .getByRole("button", { name: "Prepare candidate population", exact: true })
     .click();
@@ -443,19 +468,18 @@ test("saved phase references remain attached to distinct investigations of one c
 }) => {
   await predict(page, "TiO2");
   await page.getByRole("button", { name: "Anatase COD 5000223" }).click();
-  await page
-    .getByRole("button", { name: "Add investigation to comparison" })
-    .click();
+  await page.getByRole("button", { name: "Add to comparison" }).click();
   await page.getByRole("button", { name: "Rutile COD 9009083" }).click();
-  await page
-    .getByRole("button", { name: "Add investigation to comparison" })
-    .click();
+  await page.getByRole("button", { name: "Add to comparison" }).click();
   await page.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(page.getByLabel("Material comparison table")).toBeVisible();
   const table = page.getByLabel("Material comparison table");
   await expect(table).toContainText("5000223");
   await expect(table).toContainText("9009083");
-  await expect(table).toContainText("Conditions apply to the reference only");
+  await page.getByText("Technical comparison", { exact: true }).click();
+  await expect(page.getByLabel("Technical comparison table")).toContainText(
+    "Conditions apply to the reference only",
+  );
   await table
     .getByRole("button", { name: "Inspect TiO2", exact: true })
     .first()

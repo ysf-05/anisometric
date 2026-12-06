@@ -348,7 +348,7 @@ export default function App() {
           {view === "research" ? (
             <span>
               Verified aggregate evidence · sourced from the completed
-              BandGapAtlas investigation.
+              Anisometric research study.
             </span>
           ) : (
             <span>

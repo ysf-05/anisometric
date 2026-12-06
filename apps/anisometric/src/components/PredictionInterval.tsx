@@ -32,7 +32,7 @@ export default function PredictionInterval({
       <svg
         viewBox="0 0 400 116"
         role="img"
-        aria-label={`${description} Conventional point ${point} ${units}. ${interval ? `Nominal ${interval.level * 100}% base interval ${interval.lower} to ${interval.upper} ${units}.` : "No compatible base interval supplied."} ${corrected !== null ? `Separate analogue-corrected point ${corrected} ${units}; it does not inherit the base interval.` : ""}`}
+        aria-label={`${description} Predicted value ${point} ${units}. ${interval ? `Nominal ${interval.level * 100}% prediction interval ${interval.lower} to ${interval.upper} ${units}.` : "No compatible prediction interval supplied."} ${corrected !== null ? `Separate related-material adjustment ${corrected} ${units}; it does not inherit the interval.` : ""}`}
       >
         <path className="chart-axis" d="M24 80H376" />
         {[0, 1, 2, 3, 4].map((n) => (
@@ -68,9 +68,9 @@ export default function PredictionInterval({
         ))}
       </div>
       <figcaption>
-        <span>● Conventional point ({units})</span>
-        {interval && <span>━ Compatible base interval</span>}
-        {corrected !== null && <span>◇ Separate analogue correction</span>}
+        <span>● Predicted value ({units})</span>
+        {interval && <span>━ Prediction interval</span>}
+        {corrected !== null && <span>◇ Related-material adjustment</span>}
       </figcaption>
     </figure>
   );

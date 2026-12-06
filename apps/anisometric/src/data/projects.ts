@@ -36,6 +36,8 @@ export type StructureSelection = {
   packet?: RecordPacket;
   cifBase64?: string;
   attachmentError?: string;
+  /** Present when the record was chosen by the automatic selection policy. */
+  selection?: import("./structureSelection").AutomaticSelection;
 };
 export type Investigation = {
   id: string;

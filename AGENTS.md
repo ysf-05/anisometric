@@ -1,6 +1,12 @@
 # BandGapAtlas research instructions
 
-## Current authorisation — M9B, 5 December 2026
+## Current authorisation — M9C, 5 December 2026
+- The researcher authorises M9C user-experience and product refinement on `claude/m9c-user-experience` from M9B baseline `9c430f690b17f24b84a777c9a5c7d2307368f512`. Record: `research/MILESTONE_9C_USER_EXPERIENCE.md`.
+- Scope: formula autocomplete from a permitted local catalogue (no benchmark records, labels or membership; no per-keystroke provider requests), concise copy, redesigned Investigation hierarchy, automatic deterministic structure selection over the existing bundled/cache/COD pipeline (offline option, bounded requests, explicit refresh, exact saved selections), a lightweight guided first-use journey, four-stage Discover, workspace consistency and completion of the Anisometric rebrand in user-facing surfaces.
+- Preserve the approved visual identity, frozen scientific code/models/calibration/schemas/descriptors, historical outcomes, Python services, TLS/provider policy and protected identifiers/paths. Present limitations contextually; do not conceal them or relabel ensemble SD as calibrated confidence.
+- Commit/push only to the private `ysf-05/anisometric` branch `claude/m9c-user-experience`. No main merge, PR closure, public deployment, new models/experiments or external curation. Restricted artifacts, genuine outputs, projects, cache, captures and logs stay local. Stop for researcher approval.
+
+## Previous authorisation — M9B, 5 December 2026
 - Final completion and verification are recorded in `research/MILESTONE_9B_FINAL_INTEGRATION.md`; final researcher approval is the delivery boundary.
 - The researcher approves the final M9A visual direction and authorises final local integration/verification on `codex/m9b-final-integration`, from functional baseline `f1d80b575df65e44dcfdb32f14b54967e72c749e` and design `50323adb74d4b0b42904e9e905ffec8d359d3b27`.
 - Integrate the five production CSS files, associated documentation and presentation regressions. Verify actual live workspaces and resolve confirmed proportionate defects; preserve the approved identity. No additional major features or aesthetic redesign.

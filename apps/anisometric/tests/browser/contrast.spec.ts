@@ -91,9 +91,9 @@ test("rendered text contrast for both accents, themes and surfaces", async ({
                   ".landing-description",
                   ".property-field label",
                   ".search-submit",
-                  ".landing-disclosure span",
+                  ".landing-disclosure",
                 ]
-              : [".fixture-banner", ".workspace-intro h1"];
+              : [".mode-indicator", ".workspace-intro h1"];
           for (const selector of selectors) {
             const el = document.querySelector(selector)!;
             const style = getComputedStyle(el);

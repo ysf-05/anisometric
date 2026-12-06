@@ -73,6 +73,12 @@ async function start(page: Page, source = "generate") {
   await expect(
     page.getByRole("button", { name: "Predict candidate pool", exact: true }),
   ).toBeEnabled();
+  await page.locator("details.source-finder").waitFor({ state: "attached" });
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("details.source-finder")
+      .forEach((d) => ((d as HTMLDetailsElement).open = true)),
+  );
   await page
     .getByLabel("Candidate source", { exact: true })
     .selectOption(source);
@@ -83,6 +89,12 @@ async function prepare(page: Page) {
       r.url().includes("/discovery/v1/") &&
       r.request().method() === "POST" &&
       r.status() === 200,
+  );
+  await page.locator("details.source-finder").waitFor({ state: "attached" });
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("details.source-finder")
+      .forEach((d) => ((d as HTMLDetailsElement).open = true)),
   );
   await page
     .getByRole("button", { name: "Prepare candidate population", exact: true })
@@ -186,7 +198,7 @@ test("COD records deduplicate without losing source provenance through Investiga
   );
   await page
     .getByRole("button", {
-      name: "Explore this validated population",
+      name: "Explore related materials",
       exact: true,
     })
     .click();
@@ -290,6 +302,12 @@ test("provider failure, broad queries and expired manifests stay errors while ma
       }),
     }),
   );
+  await page.locator("details.source-finder").waitFor({ state: "attached" });
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("details.source-finder")
+      .forEach((d) => ((d as HTMLDetailsElement).open = true)),
+  );
   await page
     .getByRole("button", { name: "Prepare candidate population", exact: true })
     .click();
@@ -297,6 +315,12 @@ test("provider failure, broad queries and expired manifests stay errors while ma
     "query_too_broad",
   );
   await page.route("**/discovery/v1/documented", (route) => route.abort());
+  await page.locator("details.source-finder").waitFor({ state: "attached" });
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("details.source-finder")
+      .forEach((d) => ((d as HTMLDetailsElement).open = true)),
+  );
   await page
     .getByRole("button", { name: "Prepare candidate population", exact: true })
     .click();
@@ -305,6 +329,12 @@ test("provider failure, broad queries and expired manifests stay errors while ma
   );
   const result = await predictPool(page);
   expect(result.summary.valid_rows).toBe(3);
+  await page.locator("details.source-finder").waitFor({ state: "attached" });
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("details.source-finder")
+      .forEach((d) => ((d as HTMLDetailsElement).open = true)),
+  );
   await page
     .getByLabel("Candidate source", { exact: true })
     .selectOption("generate");
@@ -352,6 +382,12 @@ test("stale source responses cannot replace edited seed or new manual input", as
       }
     },
     { times: 1 },
+  );
+  await page.locator("details.source-finder").waitFor({ state: "attached" });
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("details.source-finder")
+      .forEach((d) => ((d as HTMLDetailsElement).open = true)),
   );
   await page
     .getByRole("button", { name: "Prepare candidate population", exact: true })
