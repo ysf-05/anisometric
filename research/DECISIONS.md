@@ -134,3 +134,20 @@ Frozen reference inference/outcomes/eight statistics tables replay exactly; Pyth
 2. Related-material context uses only data already authorised for display: the service's strict anchors and aggregate system flag, plus the independent suggestion catalogue. Training identities beyond strict anchors are not exposed, and no broader similarity is used for correction.
 3. Adding a material in Compare is a new live prediction using the selected materials' property and model; mixed models are refused and saved results are never recalculated.
 4. Where a layout fix would harm legibility (shrinking the projection's axis labels on mobile), the original scrollable behaviour is kept.
+
+## 6 December 2026 — M10B.1 audit and protocol freeze (before comparative experiments)
+
+1. **Separate investigation.** M10B.1 is a new branch and worktree. Version 1 protocols, models, quantiles, receipts, serving bundle and results are preserved byte-for-byte and not refitted. Promotion is a scientific recommendation only; serving, application, website and Research changes need separate authorisation.
+2. **Design and confirmation pools.** Use the original fold-0 train+development roles as the design pool and calibration+test as the confirmation pool. They are already system-disjoint, they separate design from confirmation outcomes computationally, and Stage B scores all 1,674 compositions three times. Repeated nested CV over all data was rejected because design and confirmation would overlap. Prior exposure (M1 labels, M4 calibration, M5 test) means this is not blind, independent or external validation.
+3. **Matched original baseline.** O0 is the Version 1 method refit unchanged inside every fold, because the frozen fitted model was trained on part of every Stage B test fold and larger training sets would confound method gains with data volume. The frozen model appears only in the secondary historical anchor.
+4. **Responsibilities.** Nested system-grouped inner fit / selection / calibration (≈65/15/20%), with no refit after selection.
+5. **Criterion revised before experiments.** Stage B has no element unseen in inner fit, so unseen-element non-inferiority became the farthest nearest-distance tertile. Element extrapolation stays a secondary holdout diagnostic.
+6. **Interval strategy follows the evidence.** In-sample OOF analysis shows that prediction-adaptive conformal redistributes width rather than narrowing it. Interval methods are therefore judged at matched coverage, with conditional window coverage reported. Zero-inflated {0} ∪ [a, b] sets are added (U5), with three-part width reporting so their length is not gamed.
+7. **Staged budget.**
+   - Tier 1: tuned GBMs with MAE/Huber losses, hurdle, broad audited descriptors, conformal variants, analogue add-on.
+   - Tier 1b: MEGNet16 / CGCNN92 embedding statistics and a cross-fitted multi-family stack.
+   - Tier 2: Roost first, then MODNet, then CrabNet-type, gated by a 30-minute pilot within 0.02 eV of Tier 1 and a 12-hour cap. No environment may leave less than 4 GiB of free disk.
+   - Up to 6 point and 3 interval finalists, frozen before Stage B.
+8. **Leakage and exclusions.** Text-mined element embeddings (matscholar200, mat2vec) are sensitivity-only. LLM and text-trained predictors are excluded. New descriptor blocks are audited; heuristic gap-like elemental quantities are labelled and ablated. Structure-aware and multi-fidelity arms are deferred, because there are no phase-linked structures or authorised computed-label corpus and computed gaps must not be conflated with experimental ones. TabPFN needs approval of its terms.
+9. **Materiality.** Promotion thresholds (0.010 eV; non-inferiority 0.020 eV; interval rule) are complemented by descriptive materiality thresholds (≥ 5% overall and ≥ 10% window MAE; ≥ 10% width or +5 points window coverage) so that small but significant gains are not overstated.
+10. **Tc.** Assessed separately. The noise floor (3.4 K mean deviation among training repeats) and the absence of any Version 1 Tc tuning or intervals are recorded. The same geometry applies under a later dated amendment.

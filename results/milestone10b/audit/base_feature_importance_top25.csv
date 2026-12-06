@@ -1,0 +1,26 @@
+feature,total_gain,share,property
+MagpieData mean NpValence,10272.275390625,0.19825036494511641,NpValence
+MagpieData minimum GSvolume_pa,2954.7158203125,0.05702470654366108,GSvolume_pa
+MagpieData avg_dev Column,2436.42236328125,0.04702187240051808,Column
+MagpieData mean MeltingT,2426.291015625,0.04682634187842261,MeltingT
+MagpieData range NdValence,2386.500244140625,0.04605839761405597,NdValence
+MagpieData maximum NdValence,1789.7242431640625,0.03454088513653153,NdValence
+MagpieData maximum MendeleevNumber,1759.9373779296875,0.03396601183156978,MendeleevNumber
+MagpieData avg_dev Electronegativity,1562.6500244140625,0.030158453296950983,Electronegativity
+MagpieData avg_dev SpaceGroupNumber,1536.287109375,0.029649660714123505,SpaceGroupNumber
+MagpieData range Electronegativity,1156.1490478515625,0.022313164508489233,Electronegativity
+MagpieData maximum Number,1149.6370849609375,0.022187486509167516,Number
+MagpieData mean AtomicWeight,1100.1724853515625,0.021232841647000712,AtomicWeight
+MagpieData mean GSmagmom,1042.804931640625,0.020125673271279242,GSmagmom
+MagpieData mean Number,989.4642333984375,0.019096221422413108,Number
+MagpieData mean GSvolume_pa,845.6248779296875,0.016320185575362574,GSvolume_pa
+MagpieData mean Electronegativity,843.9329223632812,0.016287531582380933,Electronegativity
+MagpieData avg_dev NpUnfilled,813.4132690429688,0.015698515791948326,NpUnfilled
+MagpieData avg_dev NpValence,749.0755615234375,0.014456826535143541,NpValence
+MagpieData mean CovalentRadius,718.5383911132812,0.01386747267263613,CovalentRadius
+MagpieData mean NpUnfilled,708.3541870117188,0.01367092204455883,NpUnfilled
+MagpieData range SpaceGroupNumber,641.2387084960938,0.012375623037940276,SpaceGroupNumber
+MagpieData mean NdValence,619.9439086914062,0.011964642834219743,NdValence
+MagpieData avg_dev Number,614.0703125,0.011851285029429066,Number
+MagpieData range NValence,537.5382080078125,0.010374249312547764,NValence
+MagpieData avg_dev CovalentRadius,531.8334350585938,0.010264149721551223,CovalentRadius

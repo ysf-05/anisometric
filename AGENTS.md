@@ -1,6 +1,12 @@
 # BandGapAtlas research instructions
 
-## Current authorisation — M10A, 6 December 2026
+## Current authorisation — M10B.1, 6 December 2026
+- M10B.1 predictive science audit and model improvement protocol, on `claude/m10b-predictive-science` from M10A `d5e99310464a488d1097976181c6ba111534d389` (private `ysf-05/anisometric`; isolated worktree `Anisometric-m10b-predictive-science`). The original investigation and serving models are preserved as Version 1.
+- Deliverables: `research/MILESTONE_10B1_SCIENTIFIC_AUDIT.md`, `research/M10B1_LITERATURE_REVIEW.md`, the frozen protocol `research/protocol_m10b.md` (v1.1) with `configs/m10b_protocol.json`, and identity-only partitions (`results/milestone10b/freeze_receipt.json`). Commit and push permitted documentation, code and aggregate evidence to this branch only. **Stop for researcher review before any comparative experiment.**
+- The band gap comes first; Tc is assessed separately and runs only under a later amendment. Design uses only the original train+development pool. Calibration+test is a re-partitioned confirmation pool, not independent or external validation. Historical results (0.4757, 0.7155, 2.6483 eV; 90.66 / 83.96%) are preserved references, not optimisation targets.
+- Do not replace serving models, update the application, website or Research section, or alter historical results. No data extension, Dong–Cole ground truth, computed / experimental conflation or unlinked COD attachment. No restricted or record-level data to external services. No dependency installation, main merge, PR closure or deployment without authorisation.
+
+## Previous authorisation — M10A, 6 December 2026
 - Product corrections on `claude/m10a-product-corrections` from M9C `795558f43ffa1bee5c693f5d67afc28ae7e6e4ad`: complete element colour system, working comparison journey, clearer chemical-analogue presentation, and layout corrections to Discover, Explore, Investigation and Research (formatting only). Record: `research/MILESTONE_10A_PRODUCT_CORRECTIONS.md`. Landing page preserved. No models, calibration, experiments, design overhaul, deployment, main merge or PR closure. Stop for researcher approval.
 
 ## Previous authorisation — M9C, 5 December 2026

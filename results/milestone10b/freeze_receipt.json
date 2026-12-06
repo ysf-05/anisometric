@@ -1,0 +1,38 @@
+{
+  "frozen_at_utc": "2026-12-06T17:33:16.193400+00:00",
+  "statement": "identity-only partitions frozen before any M10B comparative experiment; no targets read, no models fitted",
+  "code_revision_base": "d5e99310464a488d1097976181c6ba111534d389",
+  "protocol_sha256": "76072ae976acd32339a21d53f226d18f17d58d1ca8d5455490479890f8cb9cfc",
+  "config_sha256": "23cdf6c442cf99309b5a8d1f38f968e6c5b9473c15fe554e3a470ee05d281278",
+  "code_sha256": {
+    "src/bandgap_atlas/m10b_protocol.py": "0fd242b2483b9ca5a1d3310bb555d21fc6570f338405a485de13deec8554fef0",
+    "scripts/m10b_freeze_splits.py": "0f117e530f4016986401de40b8d0ffcab697cae991dbe142262f2f0c9ce53652",
+    "scripts/m10b_audit_diagnostics.py": "2634720af57ae4a07a6e764fbba005d4f9e146df991cf22b9500ec6f12a95b0d",
+    "tests/test_m10b_protocol.py": "43aca19428537e3000f1ebb606f05f88a70b7b1596e83b507844cb72419e4d82"
+  },
+  "document_sha256": {
+    "research/MILESTONE_10B1_SCIENTIFIC_AUDIT.md": "842a79392c2c9ab676a800bf70e70d6d829794fc4de3e1811ef2b2798e669be3",
+    "research/M10B1_LITERATURE_REVIEW.md": "e4e711b4b70e20f3629be82c45d3e2a80d7e2eb10f76a2f963561a8f7d5f3411"
+  },
+  "input_sha256": {
+    "raw": "783e7d1461eb83b00b2f2942da4b95fda5e58a0d1ae26b581c24cf8a82ca75b2",
+    "active_roles": "c85612dbc53aac3eede8d74cc0d30426e3575ea0bd04f5095f59439218bf1b1f",
+    "audited_compositions": "faed53abe9b48c6035d4a3f7255f732d14b7195e7ea82ccd7982bfccdcd30968"
+  },
+  "partition_manifest_rows": 88309,
+  "partition_manifest_canonical_sha256": "763ef9e39b110b87ca59403a621d995c3e25e4d8a62a543d9176de4470528acf",
+  "partition_manifest_file_sha256": "763ef9e39b110b87ca59403a621d995c3e25e4d8a62a543d9176de4470528acf",
+  "partition_summary_sha256": "704101c75c212437d59052669142e9bf1ed333e9380813372b5f59d5f67cb1d3",
+  "pools": {
+    "design": {
+      "records": 2929,
+      "compositions": 2927,
+      "systems": 2372
+    },
+    "evaluation": {
+      "records": 1675,
+      "compositions": 1674,
+      "systems": 1333
+    }
+  }
+}

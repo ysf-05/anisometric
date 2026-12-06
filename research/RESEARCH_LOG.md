@@ -1,5 +1,34 @@
 # Research log
 
+## 6 December 2026 — M10B.1 predictive science audit and frozen improvement protocol (no experiments)
+
+The researcher authorised a new investigation to improve accuracy, chemical generalisation and uncertainty, preserving Version 1. Work is on `claude/m10b-predictive-science` from M10A `d5e9931`.
+
+**Setup.** A new isolated worktree. Ignored local inputs were copied or linked read-only; the raw checksum matches.
+
+**Diagnostics** (`scripts/m10b_audit_diagnostics.py`, aggregates only). They use only design-pool outcomes: M4 system-grouped training OOF (2,360) and M4 development predictions (569). Tc variability uses Version 1 train-role measurements only. No calibration or test record-level labels or predictions were read and nothing was fitted.
+
+**Demonstrated findings:**
+- Zeros cause 40% of OOF error; 41% of zeros are predicted above 0.1 eV.
+- 20.5% of the predicted window is reported zeros, with MAE 1.36 eV, causing 38% of window error. Window MAE is 0.742 eV, close to the historical 0.7155 eV.
+- The positive slope is 0.60, with a −1.36 eV bias above 3 eV. Halides and oxides are worst (MAE 1.21 / 0.93 eV).
+- Magpie-safe is complete with no duplicate vectors; Np- and Nd-valence statistics carry 31% of gain.
+- In-sample OOF bin-wise conformal quantiles restore window coverage (82.9% → 90.0%) but **widen** intervals (mean 1.91 → 1.97 eV; window 2.47 → 3.02 eV). Narrower intervals must come from lower point error and zero-aware sets.
+- Frozen Stage B partitions contain no element unseen in inner fit.
+- Tc training repeats deviate by 3.4 K on average from the composition median, against the historical 9.5 K MAE.
+
+**Literature and documentation checks.**
+- The official Matbench `expt_gap` leaderboard uses random folds. XStack, a cross-fitted, tuned, multi-family composition stack, scores 0.2773 eV against RF/Magpie 0.4461 and a hurdle CatBoost 0.4419 eV.
+- Matbench removed compositions whose reports spanned more than 0.1 eV, so measurement variability is hidden.
+- Roost (aviary) defaults to text-mined matscholar200 embeddings; CrabNet's publication repository includes mat2vec featurisation.
+- 38 bibliography entries were added from Crossref, arXiv, NeurIPS or official records.
+
+**Protocol and partitions.** Protocol v1.1 is a pre-experiment revision of the uncommitted v1.0 draft, frozen with identity-only partitions and hashes. Design pool = original train+development. Confirmation pool = calibration+test, 5 folds × 3 seeds, not independent. O0 is refit on identical folds; the historical anchor is secondary on the consumed test. The protocol fixes a staged Tier-1 / 1b / 2 matrix, stopping rules, promotion and materiality criteria, and a separate Tc plan.
+
+**Resources.** M2 (4P + 4E cores, 8-core GPU), 8 GiB memory and only 11 GiB of free disk. LightGBM, CatBoost, torch, TensorFlow, MODNet, CrabNet and aviary are not installed.
+
+**Not done.** No comparative training, fitting, tuning, calibration, dependency installation, serving, application, website or Research change, or historical-result change. Stopped for researcher review. See [MILESTONE_10B1_SCIENTIFIC_AUDIT.md](MILESTONE_10B1_SCIENTIFIC_AUDIT.md).
+
 ## 4 December 2026 — final Anisometric M8D.3–M8D.4 functional completion
 
 The researcher authorised the combined final functional milestone, private isolated-branch delivery and a stop for functional review. Implemented on `codex/m8d4-functional-completion` from exact M8D.2 gate `a0b369e`, leaving the M8E branch, curation database, pilot/source archive and earlier audit documentation in place. Added local projects and saved investigations/runs, named shortlists/notes/source sightings, independent structural attachments, compatible comparison, reproducible snapshot/recovery exports, request/state continuity and the Replit design handoff. Frozen scientific engine/schemas/configuration/artifacts and historical research evidence remain unchanged.
