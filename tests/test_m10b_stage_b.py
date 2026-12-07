@@ -226,3 +226,37 @@ def test_scoring_refuses_tampered_predictions(tmp_path, monkeypatch):
     monkeypatch.setattr(report, "load_rows", lambda: rows)
     with pytest.raises(ValueError, match="Sealed prediction file changed"):
         report.build()
+
+
+def _load_script(name):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(name, sa.ROOT / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_secondary_scoring_refuses_tampered_checkpoint(tmp_path, monkeypatch):
+    sec = _load_script("m10b_stage_b_secondary")
+    local, out = tmp_path / "secondary", tmp_path / "out"
+    (local / "H_anchor").mkdir(parents=True)
+    out.mkdir()
+    (local / "H_anchor" / "o0.pkl").write_bytes(b"sealed")
+    monkeypatch.setattr(sec, "LOCAL", local)
+    monkeypatch.setattr(sec, "OUT", out)
+    sec.seal()
+    (local / "H_anchor" / "o0.pkl").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="Sealed secondary file changed"):
+        sec.score()
+
+
+def test_clipped_interval_zero_inclusion_equals_zero_label_coverage():
+    rng = np.random.default_rng(3)
+    centre = rng.uniform(0, 3, 400)
+    y = np.where(rng.random(400) < 0.5, 0.0, rng.uniform(0.1, 4, 400))
+    lo, hi, _ = sb.constant_interval(np.array([f"c{i}" for i in range(400)]), y, centre, centre, 0.9)
+    zero_in = lo <= 0.0
+    covered = (y >= lo) & (y <= hi)
+    assert np.array_equal(zero_in[y == 0], covered[y == 0])
+    assert np.all(lo >= 0.0)

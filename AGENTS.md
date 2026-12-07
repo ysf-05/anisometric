@@ -1,9 +1,14 @@
 # BandGapAtlas research instructions
 
-## Current authorisation — M10B Stage A, 6–7 December 2026
+## Current authorisation — M10B Stage B, 7 December 2026
+- The researcher approved Stage A (`ac36acc`) and authorised the frozen Stage B confirmation of six point finalists (A1-E1a, E1a, F1-D3, F1-D2, Z1, E1b) and three E1a interval finalists, against O0, O0-S and O0-U0. Selection, criteria, thresholds, search spaces and populations are unchanged. They also authorised the protocol-defined historical-anchor and element-holdout evaluations for promoted candidates, which are secondary and descriptive. The researcher approved omitting E1b from the element holdouts for cost (recorded in DECISIONS).
+- Delivered: `research/MILESTONE_10B_STAGE_B_RESULTS.md`, `research/M10B_STAGE_B_EXECUTION_SPEC.md`, the runner, scorer, supplement and secondary scripts, tests, and aggregate tables, figures and receipts under `results/milestone10b/stage_b/`. Record-level predictions and checkpoints stay in the ignored `results/milestone10b/local/stage_b/`.
+- **Stop for researcher review.** Do not replace the serving model or modify the application, website or Research section. Do not begin Tc, neural, hurdle-extension, descriptor, dataset or structure-aware work. The E1a + U4 recommendation is scientific only.
+
+## Previous authorisation — M10B Stage A, 6–7 December 2026
 - Stage A comparative model development, on `claude/m10b-predictive-science` from the approved M10B.1 commit `5531a09`. The researcher approved the grouped design/confirmation geometry, the frozen thresholds, project-local LightGBM/CatBoost in a separate `.venv-m10b`, Tier 1 and a bounded Tier 1b. They deferred Tier 2 neural models, TabPFN and text-trained embeddings. Their decisions are recorded in the pre-experiment amendment `research/M10B_STAGE_A_AMENDMENT.md` (`cacca83`).
 - Delivered: `research/MILESTONE_10B_STAGE_A_RESULTS.md`, the prepared finalist freeze `research/M10B_STAGE_B_FREEZE.md`, code, tests, and aggregate tables, figures and receipts under `results/milestone10b/stage_a/`. Record-level predictions stay in the ignored `results/milestone10b/local/stage_a/`.
-- **Stop for researcher review. Do not run Stage B, the historical anchor or the element holdout.** Do not replace serving models, update the application, website or Research section, or begin Tc. Additional datasets, multi-fidelity, structure-aware models and neural experiments are separate future decisions.
+- (Superseded by Stage B.) Stage A stopped for review without running Stage B, the historical anchor or the element holdout. Do not replace serving models, update the application, website or Research section, or begin Tc. Additional datasets, multi-fidelity, structure-aware models and neural experiments are separate future decisions.
 
 ## Previous authorisation — M10B.1, 6 December 2026
 - M10B.1 predictive science audit and model improvement protocol, on `claude/m10b-predictive-science` from M10A `d5e99310464a488d1097976181c6ba111534d389` (private `ysf-05/anisometric`; isolated worktree `Anisometric-m10b-predictive-science`). The original investigation and serving models are preserved as Version 1.

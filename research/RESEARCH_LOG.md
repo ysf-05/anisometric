@@ -1,5 +1,21 @@
 # Research log
 
+## 7 December 2026 — M10B Stage B confirmatory evaluation (evaluation pool)
+
+Frozen 5-fold × 3-repeat chemical-system confirmation on E (1,674 compositions, 1,333 systems), with O0 refit on identical populations. The integrity gate and an exact Stage A reproduction dry run were recorded before execution (`31b09c9`). Budget: 6.58 h and 6.04 h per worker of the 10 h cap. All 180 checkpoints were sealed before scoring (`eaf92e1`).
+
+* **Repeat-averaged composition-balanced MAE** (eV): O0 0.460; O0-S 0.445; F1-D3 0.370; F1-D2 0.371; E1a 0.368; A1-E1a 0.363; Z1 0.388; E1b 0.436.
+* **Promoted** (Holm, non-inferiority and the minimum gain): A1-E1a, E1a, F1-D3, F1-D2 and E1b. **Not promoted:** Z1, which fails positive-gap non-inferiority. **Material:** the four D2-based pipelines (about −20% overall and in the fixed window).
+* **Stability:** E1a improves all 15 units (−0.060 to −0.125 eV). No subgroup is worse than O0.
+* **Weaknesses:**
+  * Gaps above 3 eV are underpredicted (E1a bias −0.86 eV).
+  * The gain on compositions with reported gaps in 0.8–2.5 eV is not demonstrated (−0.021 eV, CI includes 0).
+  * No change is demonstrated for compositions without a common anion.
+* **Intervals:** E1a-U4, U2 and U0 all pass and are material, 22–29% narrower than O0-U0. U4 holds positives at 0.912 and the fixed window at 0.893. Every procedure undercovers gaps above 3 eV.
+* **Screening (descriptive):** E1a precision@50 is 0.767 against 0.680 for O0. No screening superiority is claimed.
+* **Recommendation:** E1a with E1a-U4. A1-E1a is not recommended: its increment is −0.005 eV, below the 0.010 eV minimum, and it has no compatible interval. This is a recommendation only, and Version 1 remains in service.
+* **Secondary:** the historical anchor and element holdouts are descriptive. E1b is omitted from the holdouts with researcher approval. See `research/MILESTONE_10B_STAGE_B_RESULTS.md` §9.
+
 ## 7 December 2026 — M10B Stage A comparative model development (design pool only)
 
 Run under the dated pre-experiment amendment (`cacca83`), on the five Stage A outer folds of the design pool. No evaluation-pool labels were loaded. Budgets: Tier 1 ≈ 4.5 h of 6 h, including the ablation; Tier 1b 0.6 h of 3 h.

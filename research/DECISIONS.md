@@ -170,3 +170,27 @@ Frozen reference inference/outcomes/eight statistics tables replay exactly; Pyth
 5. **Not evaluated.** Combining D2 with the hurdle or the stack is the most promising untested candidate. It needs a new dated Stage A amendment, so it is not added to Stage B.
 6. **Neural experiments.** The recommendation is not to start Tier 2 now. The rationale is in the results document, §9.
 
+
+## 7 December 2026 — M10B Stage B confirmation
+
+1. **Weighting reconciled before execution, not changed.** Fitting is record-weighted, as in Stage A. Selection, evaluation, the E1b simplex and conformal scores are composition-balanced or use the composition maximum. Recorded in the execution spec §3 before the run.
+2. **Budget metering.** The protocol's 10 h wall cap is metered per worker as process time, excluding suspended time. Both workers stayed within it (6.58 h and 6.04 h). Every finalist completed in all 15 units.
+3. **Seal before scoring.** All 180 prediction checkpoints were hashed and pushed (`eaf92e1`) before the frozen scorer (hash unchanged) read any label.
+4. **Promotion (frozen rules).**
+   * Promoted: A1-E1a, E1a, F1-D3, F1-D2 and E1b.
+   * Z1 is not promoted: it fails positive-gap non-inferiority (upper bound +0.042 eV against the +0.020 eV margin).
+   * Material: A1-E1a, E1a, F1-D3 and F1-D2.
+   * All three E1a interval finalists pass the interval rule and are material.
+5. **Post-seal supplement labelled descriptive.**
+   * Zero inclusion and positive-range length were omitted by the frozen scorer, and are added as the standing instruction requires.
+   * Post hoc comparisons between finalists are added without multiplicity control.
+   * Neither affects promotion. The frozen scorer was left unchanged to keep its recorded hash.
+6. **Serving recommendation: E1a with E1a-U4 nominal-90% intervals.**
+   * A1-E1a was not preferred. Its increment over E1a (−0.005 eV, post hoc) is below the frozen 0.010 eV minimum meaningful improvement, it applies to 23% of compositions, and E1a intervals are invalid for A1-corrected points.
+   * F1-D3 is statistically indistinguishable from E1a but has no confirmed interval procedure.
+   * U4 is preferred for near-nominal positive and window coverage.
+   * This is a recommendation only. Version 1 remains the serving model.
+7. **Secondary scope deviation (researcher-approved before any secondary outcome).**
+   * Element holdouts omit E1b, which saves about 20 h of laptop compute; E1b is promoted, not material, and not a serving candidate.
+   * The historical anchor includes all five promoted candidates.
+   * A partial E1b-inclusive holdout unit was set aside unscored, not deleted.
