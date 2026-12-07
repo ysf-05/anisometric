@@ -1,0 +1,29 @@
+{
+  "outputs": {
+    "intervals.csv": "cda2c3f11ff0bd4b7a2c2a8db0fb2c88e0995f24366633cc5a1b7c50f14968d7",
+    "paired_bootstrap.csv": "b87fe9109678b28ed4e2ab46a1d8824ec07f52cfc933be8d886f7922ba02dbd7",
+    "point_metrics.csv": "fddb576f68bff3612c25ec3e3f9e44a4efc88f2a526312d97a3af0a1bace9567",
+    "promotion_interval.csv": "d4b75cd5a160b256c86bfe7ad4a591faf9e8c6ac6a3e514bb88f3565cd9c7818",
+    "promotion_point.csv": "00f2ba46123fe658e52220459d4141324ae45ec83ae734e529d5d552410873b7",
+    "screening.csv": "55b7eb399c21ef5f10aee9979bd1551b8a890f348b9454b24206564db87d01de",
+    "screening_by_repeat.csv": "3fc6c7d0b4c844903fe7f9c96ef7d5dad798bfb7b663fb79193faf2deb13ac71",
+    "stability_by_repeat.csv": "f0aaa8d2179b461a9dfcd0fa605f5c149a649b2b937bf81c9c0ae18639095ff1",
+    "stability_by_unit.csv": "9a864b416b2222d1f7b41812cd779eae791141e3b22828728c2391dd6e135039",
+    "unit_selections_and_cost.csv": "061bae72adbc9b3d1a553b3f06f9e35c7cb1bb5fc50cdd7c0fd1b37ba1e21e13"
+  },
+  "seal_receipt_sha256": "f1345c6a3702cbf977c7c51d3e214eacbbc2ce07f59e349b0c4948a409f68d88",
+  "sealed_files_verified": 180,
+  "e1b_complete": true,
+  "suppression": "errors suppressed for n < 10",
+  "bootstrap": {
+    "block": "chemical_system",
+    "universe": "all evaluation-pool systems (1,333), shared draws for all candidates and populations",
+    "replicates": 2000,
+    "seed": 20261214
+  },
+  "supplement": {
+    "interval_zero_inclusion.csv": "8ecd312289a6795ca71db23f967c8e54d169e04ac49d41ac8b0ae4d091f60785",
+    "pairwise_finalists_posthoc.csv": "3f8c5c49b5228b37c82d3c5d26cacd962af1fb5edc8c543a5045af6116ccb20b"
+  },
+  "supplement_sealed_files_verified": 180
+}
