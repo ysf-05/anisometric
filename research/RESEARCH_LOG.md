@@ -14,7 +14,13 @@ Frozen 5-fold × 3-repeat chemical-system confirmation on E (1,674 compositions,
 * **Intervals:** E1a-U4, U2 and U0 all pass and are material, 22–29% narrower than O0-U0. U4 holds positives at 0.912 and the fixed window at 0.893. Every procedure undercovers gaps above 3 eV.
 * **Screening (descriptive):** E1a precision@50 is 0.767 against 0.680 for O0. No screening superiority is claimed.
 * **Recommendation:** E1a with E1a-U4. A1-E1a is not recommended: its increment is −0.005 eV, below the 0.010 eV minimum, and it has no compatible interval. This is a recommendation only, and Version 1 remains in service.
-* **Secondary:** the historical anchor and element holdouts are descriptive. E1b is omitted from the holdouts with researcher approval. See `research/MILESTONE_10B_STAGE_B_RESULTS.md` §9.
+* **Secondary (descriptive, sealed at `58797bb` before scoring):**
+  * The refit O0 reproduces the historical anchor exactly (MAE 0.4757 eV).
+  * On the anchor, E1a reaches 0.3875 eV (−18.5%).
+  * E1a-U4 window coverage is 0.909, against 0.840 for O0-U0.
+  * Element holdouts: gains with O, Se, Cu and Ga held out. With S held out, the D2 pipelines are worse than O0 (E1a +0.024 eV). Held-out O gives errors above 1.2 eV for all pipelines.
+  * E1b is omitted from the holdouts with researcher approval.
+  * See `research/MILESTONE_10B_STAGE_B_RESULTS.md` §9.
 
 ## 7 December 2026 — M10B Stage A comparative model development (design pool only)
 

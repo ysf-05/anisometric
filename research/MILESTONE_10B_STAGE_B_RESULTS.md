@@ -6,7 +6,7 @@
 * **Frozen inputs:**
   * finalist freeze [M10B_STAGE_B_FREEZE.md](M10B_STAGE_B_FREEZE.md);
   * execution specification [M10B_STAGE_B_EXECUTION_SPEC.md](M10B_STAGE_B_EXECUTION_SPEC.md), committed with every code and config hash before the confirmation run (`31b09c9`).
-* **Seal:** all 180 prediction checkpoints were hashed and pushed (`eaf92e1`) before any outcome was scored.
+* **Seal:** all 180 prediction checkpoints were hashed and pushed (`eaf92e1`) before any outcome was scored. The 136 secondary checkpoints were sealed separately (`58797bb`), also before scoring.
 * **Aggregate evidence:** `results/milestone10b/stage_b/`. It holds tables, figures, receipts and `report_manifest.json` with output hashes.
 * **Record-level data:** predictions, fitted specifications and secondary checkpoints stay in the ignored `results/milestone10b/local/stage_b/`.
 
@@ -47,6 +47,11 @@
    * Gaps above 3 eV are still underpredicted: E1a bias −0.86 eV, U4 coverage 0.755.
    * Compositions whose *reported* gap lies in 0.8–2.5 eV improve by only −0.021 eV, with a 95% CI including zero.
    * Compositions without a common anion show no demonstrated change.
+   * Element shift is not solved. In descriptive element holdouts, every pipeline's error roughly triples when oxygen is unseen. With sulfur unseen, all D2-based pipelines are worse than O0 (E1a +0.024 eV). See §9.
+6. **Secondary checks (descriptive).**
+   * The refit O0 reproduces the historical M5 anchor exactly.
+   * On that consumed test, E1a is 18.5% better than O0.
+   * E1a-U4 raises window coverage from 0.840 to 0.909 at 25% lower overall width.
 
 ## 2. Execution and integrity
 
@@ -234,7 +239,7 @@ The frozen criteria and the evidence were weighed as follows. Lowest overall MAE
 | vs the simpler single model F1-D3 | Indistinguishable (−0.0025 [−0.0054, +0.0006]) | F1-D3 is one model simpler, but **no confirmed interval procedure exists for F1-D3**. The interval finalists were calibrated on E1a. E1a costs one extra LightGBM on the same D2 descriptors (D3 is a correlation-filtered subset of D2) |
 | vs A1-E1a | −0.0054 eV [−0.0091, −0.0019] (post hoc), below the frozen 0.010 eV minimum meaningful improvement. Applies only to 23% of compositions with a strict analogue. Needs analogue lookup plus out-of-fold training residuals at serving | **The increment is real but small, and E1a intervals are invalid for A1 points.** Serving A1 would mean either showing intervals that do not belong to the served point or serving no confirmed interval. A1 is kept as an option for a future, separately authorised A1-compatible uncertainty study. Its benefit is largest for gaps above 3 eV (−0.039 eV) |
 | vs E1b | Promoted but not material. Worse than E1a everywhere (+0.068 eV overall, post hoc) and about 4× the training cost | Not recommended |
-| Generalisation | Farthest-tertile gain −0.050 eV. No subgroup worse than O0. Element holdouts in §9 (descriptive) | Supports E1a |
+| Generalisation | Farthest-tertile gain −0.050 eV. No subgroup worse than O0. Historical anchor −18.5% vs O0. Element holdouts (§9, descriptive, one repeat): gains with O, Se, Cu and Ga held out, but **worse than O0 with S held out (+0.024 eV)** | Supports E1a within distribution. No claim of robustness to unseen elements |
 | Uncertainty | U4: near-nominal positive (0.912) and window (0.893) coverage, 23% narrower overall. Simple: two conformal quantiles, split at a 0.1 eV predicted gap | U4 over U2 (positives and window undercovered) and U0 (positives 0.869). Wide gaps remain undercovered |
 | Screening | Higher precision and enrichment than O0 at K = 50 (descriptive) | Consistent |
 | Complexity and inference | Composition-only (no structure). D2 = the Magpie-safe set plus six matminer composition featurisers. Two LightGBM models and two conformal quantiles. No analogue database needed | Simple. Inference latency was not measured |
@@ -253,7 +258,75 @@ The secondary analyses run only on promoted candidates and O0. They are never us
 * The historical anchor includes all five promoted candidates.
 * A partial E1b-inclusive holdout unit was set aside unscored in the ignored local folder, not deleted.
 
-_Results to be added after the secondary checkpoints are sealed and scored (`receipt_seal_secondary.json`, `secondary_results.csv`)._
+**Integrity.**
+
+* All 136 secondary checkpoints were hashed into `receipt_seal_secondary.json` before scoring, and that receipt was committed and pushed (commit `58797bb`).
+* The 136 checkpoints are 11 for the anchor and 125 for the 25 holdout units.
+* `scripts/m10b_stage_b_secondary.py score` verifies every hash before it reads a prediction.
+* The refit O0 on the anchor reproduces the historical M5 values exactly:
+  * MAE 0.4757 eV;
+  * O0-predicted-window MAE 0.7155 eV;
+  * O0-U0 90% coverage 0.9066 overall and 0.8396 in the window;
+  * mean width 2.078 eV.
+* Source: `results/milestone10b/stage_b/secondary_results.csv`.
+
+### 9.1 Historical anchor
+
+The anchor uses 921 test compositions, all unique, so the record and composition-balanced MAE are identical. The window is the O0-predicted [0.8, 2.5] eV, 318 records. This test was consumed in M5, so the anchor is a consistency check, not new evidence.
+
+| Pipeline | MAE (eV) | Window MAE (eV) | MAE vs O0 |
+|---|---:|---:|---:|
+| O0 | 0.4757 | 0.7155 | — |
+| O0-S | 0.4613 | 0.6989 | −3.0% |
+| F1-D3 | 0.3921 | 0.5708 | −17.6% |
+| F1-D2 | 0.3889 | 0.5571 | −18.2% |
+| **E1a** | **0.3875** | 0.5597 | **−18.5%** |
+| A1-E1a | 0.3884 | 0.5577 | −18.4% |
+| E1b | 0.4487 | 0.6565 | −5.7% |
+
+* The ordering is consistent with the confirmation pool.
+* The four D2-based pipelines improve on O0 by 17–19% overall and 20–22% in the window. They are within about 0.005 eV of each other overall.
+* E1b remains clearly weaker.
+* The confirmation-pool advantage of A1-E1a over E1a (−0.005 eV) does **not** appear here: A1-E1a is +0.0009 eV. No anchor uncertainty interval is computed, and with one 921-composition test set this difference is not interpretable.
+
+90% intervals (record-level; window = O0-predicted window):
+
+| Interval | Coverage | Width (eV) | Window coverage | Window width (eV) |
+|---|---:|---:|---:|---:|
+| O0-U0 (Version 1) | 0.907 | 2.078 | 0.840 | 2.648 |
+| E1a-U0 | 0.906 | 1.618 | 0.868 | 2.001 |
+| E1a-U2 | 0.900 | 1.519 | 0.868 | 2.153 |
+| **E1a-U4** | 0.903 | 1.564 | **0.909** | 2.449 |
+
+* **E1a-U4 versus Version 1:** E1a-U4 keeps nominal overall coverage at 25% lower mean width than O0-U0. It raises window coverage from 0.840 to 0.909, with narrower window intervals than O0-U0.
+* **Window width within E1a:** U4 is wider in the window than U0 or U2. U4 spends width where the error is.
+* **Other levels:**
+  * At 80%, E1a-U4 window coverage is 0.818 against 0.635 for O0-U0.
+  * At 95%, E1a-U4 undercovers slightly: 0.940 overall and in the window, against a nominal 0.95. U0 and U2 cover 0.953 and 0.950.
+* These intervals are calibrated for E1a. They are not intervals for A1-E1a predictions.
+
+### 9.2 Element holdouts (repeat 0)
+
+Each element is removed from every inner role and scored on the E outer-test compositions that contain it. Errors are composition-balanced. All five elements have at least 143 compositions, so none is suppressed. Only point predictions were scored here; holdout intervals were not part of the secondary scoring.
+
+| Held-out element (compositions) | O0 MAE | O0-S | F1-D3 | F1-D2 | E1a | A1-E1a |
+|---|---:|---:|---:|---:|---:|---:|
+| O (391) | 1.548 | −0.007 | −0.273 | **−0.303** | −0.289 | −0.292 |
+| S (243) | 0.827 | **−0.005** | +0.044 | +0.012 | +0.024 | +0.006 |
+| Se (245) | 0.625 | −0.018 | −0.072 | −0.063 | −0.073 | **−0.082** |
+| Cu (143) | 0.680 | −0.003 | −0.040 | −0.033 | −0.042 | **−0.044** |
+| Ga (157) | 0.358 | −0.001 | −0.020 | −0.013 | −0.022 | **−0.036** |
+
+The O0 column is in eV. The other columns are differences from O0 in eV; negative is better.
+
+* **Element shift costs every model a lot.** Removing oxygen roughly triples the error for all pipelines: O0 has 1.55 eV on held-out oxides against 0.46 eV in the confirmation pool. The D2 pipelines remain far better than O0 there, at about −0.29 eV, but still give errors above 1.2 eV. No candidate makes element extrapolation reliable.
+* **Sulfur is a deterioration, reported rather than hidden.**
+  * With S held out, every D2-based pipeline is worse than O0: E1a by +0.024 eV and F1-D3 by +0.044 eV.
+  * Only O0-S is marginally better.
+  * The D2 descriptor gains seen within distribution do not transfer when sulfur chemistry is absent from training.
+* **Se, Cu and Ga.** The D2 pipelines improve on O0 by 0.01–0.08 eV, and A1-E1a is best in all three. The analogue correction can only use strict same-group anchors from inner fit, so this is plausible, but it is a single repeat with no uncertainty interval.
+* **E1b** was not run in the holdouts (scope deviation above).
+* **Status.** These results are descriptive. They do not change any promotion decision or the serving recommendation in §8. They were not used to retune anything. They show that the recommended model's advantage is a within-distribution, chemical-system-grouped result and should not be presented as robustness to unseen elements.
 
 ## 10. Computational cost
 
@@ -292,6 +365,7 @@ Mean process seconds per unit (`unit_selections_and_cost.csv`). These were measu
 * **Zero labels.** Zero is a reported label, and some may reflect measurement or curation rather than metallic behaviour.
 * **Composition only.** Polymorphs share one prediction.
 * **Exchangeability.** Coverage is marginal under exchangeability, with no guarantee under chemistry shift.
+* **Element shift.** Element holdouts are descriptive, single-repeat and point-only. Held-out oxygen gives errors above 1.2 eV for every pipeline. With sulfur held out, the D2-based pipelines are worse than O0. E1b was not run in the holdouts (researcher-approved cost deviation).
 * **Distance tertiles.** These are not a monotone difficulty measure in this dataset.
 * **Timings.** Timings were measured under contention, and serving latency was not measured.
 
