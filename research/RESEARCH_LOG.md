@@ -1,5 +1,30 @@
 # Research log
 
+## 7 December 2026 — M10B Stage A comparative model development (design pool only)
+
+Run under the dated pre-experiment amendment (`cacca83`), on the five Stage A outer folds of the design pool. No evaluation-pool labels were loaded. Budgets: Tier 1 ≈ 4.5 h of 6 h, including the ablation; Tier 1b 0.6 h of 3 h.
+
+* **Pooled composition-balanced MAE** (eV):
+
+  | Pipeline | MAE |
+  |---|---:|
+  | O0 | 0.527 |
+  | Best tuned learner on the original descriptors (LightGBM D0) | 0.501 |
+  | Z1 hurdle | 0.464 |
+  | F1 LightGBM with matminer composition featurisers, D2 | 0.429 |
+  | F1, D3 | 0.428 |
+  | E1a = mean of F1-D3 and F1-D2 | 0.424 |
+  | A1-E1a | 0.421 |
+  | E1b stack | 0.496 |
+  | P1 embeddings | 0.508 |
+
+  The D2-based pipelines improve every fold, and reduce zero, positive, fixed-window, > 3 eV and farthest-tertile errors.
+* **Main driver.** The largest single contributor is the charge-balance flag `compound possible`. Removing it costs +0.026 eV [0.011, 0.040], mostly on zeros. Removing the gap-like elemental heuristics costs +0.009 eV [−0.002, 0.021], which is not demonstrated. Most of the gain is spread across the added featurisers.
+* **Hurdle.** It halves false-window zeros but worsens positives (+0.099 eV) and large gaps.
+* **Intervals.** E1a conformal intervals are 15–20% narrower at matched 90% coverage. Undercoverage of positives (0.86–0.89) and > 3 eV gaps (0.59–0.81) persists.
+* **Gate.** 13 of 18 gate-eligible pipelines pass the frozen gate. The six point and three interval finalists are frozen in `research/M10B_STAGE_B_FREEZE.md`; Stage B was not run.
+* **Adaptive selection.** Family and best-pipeline selection used Stage A results and is labelled exploratory.
+
 ## 6 December 2026 — M10B.1 predictive science audit and frozen improvement protocol (no experiments)
 
 The researcher authorised a new investigation to improve accuracy, chemical generalisation and uncertainty, preserving Version 1. Work is on `claude/m10b-predictive-science` from M10A `d5e9931`.

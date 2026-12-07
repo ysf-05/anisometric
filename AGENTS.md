@@ -1,6 +1,11 @@
 # BandGapAtlas research instructions
 
-## Current authorisation — M10B.1, 6 December 2026
+## Current authorisation — M10B Stage A, 6–7 December 2026
+- Stage A comparative model development, on `claude/m10b-predictive-science` from the approved M10B.1 commit `5531a09`. The researcher approved the grouped design/confirmation geometry, the frozen thresholds, project-local LightGBM/CatBoost in a separate `.venv-m10b`, Tier 1 and a bounded Tier 1b. They deferred Tier 2 neural models, TabPFN and text-trained embeddings. Their decisions are recorded in the pre-experiment amendment `research/M10B_STAGE_A_AMENDMENT.md` (`cacca83`).
+- Delivered: `research/MILESTONE_10B_STAGE_A_RESULTS.md`, the prepared finalist freeze `research/M10B_STAGE_B_FREEZE.md`, code, tests, and aggregate tables, figures and receipts under `results/milestone10b/stage_a/`. Record-level predictions stay in the ignored `results/milestone10b/local/stage_a/`.
+- **Stop for researcher review. Do not run Stage B, the historical anchor or the element holdout.** Do not replace serving models, update the application, website or Research section, or begin Tc. Additional datasets, multi-fidelity, structure-aware models and neural experiments are separate future decisions.
+
+## Previous authorisation — M10B.1, 6 December 2026
 - M10B.1 predictive science audit and model improvement protocol, on `claude/m10b-predictive-science` from M10A `d5e99310464a488d1097976181c6ba111534d389` (private `ysf-05/anisometric`; isolated worktree `Anisometric-m10b-predictive-science`). The original investigation and serving models are preserved as Version 1.
 - Deliverables: `research/MILESTONE_10B1_SCIENTIFIC_AUDIT.md`, `research/M10B1_LITERATURE_REVIEW.md`, the frozen protocol `research/protocol_m10b.md` (v1.1) with `configs/m10b_protocol.json`, and identity-only partitions (`results/milestone10b/freeze_receipt.json`). Commit and push permitted documentation, code and aggregate evidence to this branch only. **Stop for researcher review before any comparative experiment.**
 - The band gap comes first; Tc is assessed separately and runs only under a later amendment. Design uses only the original train+development pool. Calibration+test is a re-partitioned confirmation pool, not independent or external validation. Historical results (0.4757, 0.7155, 2.6483 eV; 90.66 / 83.96%) are preserved references, not optimisation targets.

@@ -151,3 +151,22 @@ Frozen reference inference/outcomes/eight statistics tables replay exactly; Pyth
 8. **Leakage and exclusions.** Text-mined element embeddings (matscholar200, mat2vec) are sensitivity-only. LLM and text-trained predictors are excluded. New descriptor blocks are audited; heuristic gap-like elemental quantities are labelled and ablated. Structure-aware and multi-fidelity arms are deferred, because there are no phase-linked structures or authorised computed-label corpus and computed gaps must not be conflated with experimental ones. TabPFN needs approval of its terms.
 9. **Materiality.** Promotion thresholds (0.010 eV; non-inferiority 0.020 eV; interval rule) are complemented by descriptive materiality thresholds (≥ 5% overall and ≥ 10% window MAE; ≥ 10% width or +5 points window coverage) so that small but significant gains are not overstated.
 10. **Tc.** Assessed separately. The noise floor (3.4 K mean deviation among training repeats) and the absence of any Version 1 Tc tuning or intervals are recorded. The same geometry applies under a later dated amendment.
+
+## 7 December 2026 — M10B Stage A execution and finalist freeze
+
+1. **Budgets and environment.**
+   * Tier 1 and Tier 1b ran within their pre-agreed budgets in a separate `.venv-m10b`; the shared `.venv` was not modified.
+   * The stack's expert set was not cut, because the pilot projected Tier 1b well under 3 h.
+2. **Adaptive selections, recorded as exploratory.**
+   * Best Tier 1 learner: LightGBM on D0. It sets the F1 learner and the Z1, P1 and A1 bases.
+   * Best point pipeline: E1a. It sets the uncertainty base and A1.
+   * Stage B is the only confirmation.
+3. **Reporting additions, made after outcomes and labelled as such.** None changes a criterion.
+   * The Z1 soft combination is reported but is gate-ineligible.
+   * A Stage A preview of the §5 non-inferiority checks is reported.
+   * Per-fold deltas are reported.
+   * F1 descriptor ablations were added to honour decision 8 of the M10B.1 freeze ("heuristic gap-like elemental quantities are labelled and ablated"), plus a `compound possible` mechanism ablation. They are sensitivity analyses and gate-ineligible.
+4. **Finalist cap applied literally.** Six point finalists are frozen by largest Stage A improvement, even though four are D2 near-duplicates and Z1 previews as non-inferiority-failing. Interval finalists are E1a-U4, U2 and U0. No threshold was weakened.
+5. **Not evaluated.** Combining D2 with the hurdle or the stack is the most promising untested candidate. It needs a new dated Stage A amendment, so it is not added to Stage B.
+6. **Neural experiments.** The recommendation is not to start Tier 2 now. The rationale is in the results document, §9.
+
