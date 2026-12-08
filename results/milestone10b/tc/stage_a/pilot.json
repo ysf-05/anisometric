@@ -1,0 +1,16 @@
+{
+  "finished_utc": "2026-12-08T11:19:22.160760+00:00",
+  "rule": "largest n in [15, 20, 30, 40] whose projected search wall time (pilot mean seconds per fit x 40 n, divided by 2 workers) is at most 3.5 h",
+  "mean_seconds_per_fit": 3.6534690955850238,
+  "projected_search_hours": {
+    "15": 0.3044557579654186,
+    "20": 0.4059410106205582,
+    "30": 0.6089115159308373,
+    "40": 0.8118820212411164
+  },
+  "chosen_n": 40,
+  "d3_columns_fold0": 207,
+  "statement": "timing only; pilot predictions discarded, never used for selection",
+  "machine": "macOS-26.5-arm64-arm-64bit",
+  "cpu_count": 8
+}

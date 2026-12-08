@@ -171,6 +171,13 @@ Frozen reference inference/outcomes/eight statistics tables replay exactly; Pyth
 6. **Neural experiments.** The recommendation is not to start Tier 2 now. The rationale is in the results document, §9.
 
 
+## 8 December 2026 — M10B-Tc Stage A gate and confirmation freeze
+
+1. **Tie rule.** Following the band-gap Stage B freeze precedent, the 0.10 K simplicity tie rule decides only the boundary (4th) slot. Pipelines ranked inside the cap are never displaced. A first implementation that treated everything within 0.10 K of the 4th-ranked as one tied group was corrected before the results document and freeze were written; both outcomes are disclosed. Result: E1-Tc, LightGBM-D2, XGBoost-D2, LightGBM-D3.
+2. **Interval finalists.** Only U2 passes the frozen Tc-range coverage floor (0.80). U0 and CQR undercover Tc ≥ 100 K and are not finalists. They remain reported.
+3. **D2 versus D1.** Stage A shows no demonstrable gain from the band-gap Matminer block over D1 (post hoc). The frozen gate still selects by improvement, so D2 pipelines are the finalists. The D1 simplification is recorded for any later serving decision only.
+4. **Stop.** No confirmation-pool outcome was accessed. Stage B needs separate authorisation (proposed budget 3 h, 1 GiB).
+
 ## 8 December 2026 — M10B-Tc protocol (before any Tc fit)
 
 1. **Band gap closed.** The researcher approved E1a with E1a-U4 intervals as the recommended Version 2 band-gap serving candidate (`a91222e`). Stage A/B evidence, Version 1 artifacts and historical results are preserved. Serving construction and application integration are separate decisions.

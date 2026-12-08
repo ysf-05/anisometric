@@ -1,5 +1,33 @@
 # Research log
 
+## 8 December 2026 — M10B-Tc Stage A (critical temperature, design pool only)
+
+The Tc protocol amendment, configuration, identity-only partitions and the label-free D2 block were committed before any fit (`76d6ade`). A timing pilot fixed n = 40 configurations per search by the frozen rule. Stage A took about 1.8 h wall (budget 6 h) and 22 MB. No confirmation-pool (Version 1 Tc test) label was loaded.
+
+* **Composition-median MAE** (K, 12,131 design compositions):
+  * O0-Tc 9.06; FR-Tc 8.75; XGBoost-D0 8.78;
+  * D1/D2/D3 tuned 8.06–8.14;
+  * **E1-Tc 7.98** (−1.09 K [−1.28, −0.91], −12%).
+  * Measurement-weighted MAE: 8.79 → 7.70.
+* **Where the gain comes from** (post hoc):
+  * tuning −0.29 K;
+  * adding fractions −0.7 K;
+  * band-gap Matminer block ≈ 0 (not demonstrated);
+  * log1p target +0.19 K worse.
+* **Subgroups and noise:**
+  * Every Tc range, family and distance tertile improves.
+  * High Tc is still underpredicted (bias −10 to −14 K at ≥ 77 / ≥ 100 K).
+  * Repeated reports deviate 3.2 K from their median (5.6 K for Cu∧O).
+* **Intervals (90%):**
+  * Only U2 (learned scale) keeps every Tc range ≥ 0.80. U0 undercovers ≥ 100 K (0.78–0.80) and CQR fails there (0.55–0.58).
+  * E1-Tc-U2: 0.909 coverage, 36.1 K mean width (−6.6 K vs O0-Tc-U0).
+* **Gate:**
+  * Point finalists: E1-Tc, LightGBM-D2, XGBoost-D2, LightGBM-D3.
+  * Interval finalists: E1-Tc-U2, LightGBM-D2-U2.
+  * The tie-rule implementation was corrected to the band-gap boundary-slot precedent before the freeze; this is disclosed.
+* **Confirmation freeze prepared:** `research/M10B_TC_STAGE_B_FREEZE.md`.
+* **Stopped** before any confirmation outcome. See `research/MILESTONE_10B_TC_STAGE_A_RESULTS.md`.
+
 ## 7 December 2026 — M10B Stage B confirmatory evaluation (evaluation pool)
 
 Frozen 5-fold × 3-repeat chemical-system confirmation on E (1,674 compositions, 1,333 systems), with O0 refit on identical populations. The integrity gate and an exact Stage A reproduction dry run were recorded before execution (`31b09c9`). Budget: 6.58 h and 6.04 h per worker of the 10 h cap. All 180 checkpoints were sealed before scoring (`eaf92e1`).

@@ -1,0 +1,61 @@
+{
+  "finished_utc": "2026-12-08T12:33:31.915659+00:00",
+  "best_single": "T_lgbm_D2",
+  "E1_members": [
+    "T_xgb_D2",
+    "T_lgbm_D2"
+  ],
+  "pooled_outer": [
+    {
+      "pipeline": "O0_Tc",
+      "pooled_outer_MAE_K": 9.063799680141548,
+      "compositions": 12131
+    },
+    {
+      "pipeline": "FR_Tc",
+      "pooled_outer_MAE_K": 8.74884777742016,
+      "compositions": 12131
+    },
+    {
+      "pipeline": "T_xgb_D0",
+      "pooled_outer_MAE_K": 8.775008017711144,
+      "compositions": 12131
+    },
+    {
+      "pipeline": "T_xgb_D1",
+      "pooled_outer_MAE_K": 8.099315534322875,
+      "compositions": 12131
+    },
+    {
+      "pipeline": "T_xgb_D2",
+      "pooled_outer_MAE_K": 8.099061255000837,
+      "compositions": 12131
+    },
+    {
+      "pipeline": "T_xgb_D3",
+      "pooled_outer_MAE_K": 8.141717683369599,
+      "compositions": 12131
+    },
+    {
+      "pipeline": "T_lgbm_D0",
+      "pooled_outer_MAE_K": 8.888680726659935,
+      "compositions": 12131
+    },
+    {
+      "pipeline": "T_lgbm_D1",
+      "pooled_outer_MAE_K": 8.132632623195388,
+      "compositions": 12131
+    },
+    {
+      "pipeline": "T_lgbm_D2",
+      "pooled_outer_MAE_K": 8.058405481602978,
+      "compositions": 12131
+    },
+    {
+      "pipeline": "T_lgbm_D3",
+      "pooled_outer_MAE_K": 8.132625298664795,
+      "compositions": 12131
+    }
+  ],
+  "statement": "adaptive choice from Stage A pooled outer composition-median MAE (exploratory, as frozen); Stage B confirms"
+}

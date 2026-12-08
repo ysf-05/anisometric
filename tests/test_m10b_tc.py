@@ -76,3 +76,29 @@ def test_frozen_partitions_reproduce_from_identities():
     receipt = json.loads((tc.OUT / "freeze_receipt.json").read_text())
     manifest = tc.partition_manifest(tc.verified_identities(), tc.load_config())
     assert tc.manifest_sha256(manifest) == receipt["partition_manifest_canonical_sha256"]
+
+
+def _load_report():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("tc_report", tc.ROOT / "scripts" / "m10b_tc_stage_a_report.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@needs_local
+def test_gate_tie_rule_applies_only_to_the_boundary_slot():
+    rep = _load_report()
+    names = ["O0_Tc", "A", "B", "C", "D", "E", "F"]
+    deltas = {"A": -1.10, "B": -1.00, "C": -0.99, "D": -0.96, "E": -0.93, "F": -0.20}
+    g = pd.DataFrame([{"candidate": n, "population": "all", "estimand": "composition_median", "delta_K": d,
+                       "upper90": d + 0.1} for n, d in deltas.items()])
+    costs = pd.DataFrame([{"pipeline": n, "columns": c} for n, c in
+                          {"A": 274, "B": 274, "C": 274, "D": 244, "E": 210, "F": 118}.items()])
+    it = pd.DataFrame([{"base": "A", "method": "U0", "level": 0.9, "population": "all", "coverage_median": 0.9, "mean_width_K": 1.0}])
+    chosen, ranked, _, _ = rep.finalists(g, costs, it, names)
+    # F fails the 0.25 K gate; A-C are inside the cap and stay despite being within 0.10 K of D;
+    # the 4th slot goes to the simpler E (210 columns), which is within 0.10 K of D.
+    assert chosen == ["A", "B", "C", "E"]
+    assert "F" not in ranked.index
