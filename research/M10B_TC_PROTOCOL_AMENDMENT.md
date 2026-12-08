@@ -187,3 +187,18 @@ A relative margin is used because subgroup MAE ranges from a few kelvin to about
   * Aggregate tables, figures and receipts go to `results/milestone10b/tc/`.
   * Every fold checkpoint is hashed. Receipts hold code, configuration and input hashes, environment versions and per-fit timings.
 * **Stop.** After the Stage A report and the Tc confirmation freeze, work stops before any confirmation-pool label is read.
+
+## Erratum E1 (8 December 2026, before any Stage B fit or confirmation outcome)
+
+This erratum is appended without changing any text above. The frozen bytes above it still hash to `7907c1cd…` (SHA-256 of the file up to this heading), and the Stage B runner verifies that prefix.
+
+* **What was wrong.** §2 says Stage B models are "trained only within the confirmation pool, as in band-gap Stage B". The comparison is inaccurate.
+  * Band-gap Stage B (protocol_m10b §1.5) trained each outer fold on the **design pool plus the other four evaluation folds**.
+  * Tc Stage B, as frozen in `configs/m10b_tc.json` and the committed partition manifest (`B_confirmation` rows), trains **only within the confirmation pool**. No design-pool composition appears in any Stage B role.
+* **What is unchanged.** The frozen Tc geometry, partitions, criteria, populations and finalists. The Tc design is what the manifest implements and what the researcher approved, so it is kept.
+* **Consequences for interpretation.**
+  * Stage B inner-fit sets are about 1,480–1,580 compositions, about a quarter of Stage A's roughly 6,300 and about an eighth of the 12,131-composition design pool.
+  * Stage B therefore tests whether the improvement over O0-Tc holds **in a small-data regime on chemically distinct systems**.
+  * Absolute Stage B errors are expected to be higher than a model trained on all available data. They are **not** estimates of the error of a serving model trained on the full Tc data.
+  * The paired comparison against O0-Tc remains fair, because both are refit on identical units.
+  * A Stage B advantage measured at about 1,550 training compositions is not guaranteed to have the same size at serving scale. Stage A, at about 6,300, is the only in-protocol evidence at a larger scale, and it is exploratory after selection.
