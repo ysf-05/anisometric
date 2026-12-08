@@ -1,10 +1,15 @@
 # BandGapAtlas research instructions
 
-## Current authorisation — M10B-Tc, 8 December 2026
+## Current authorisation — M10B-Tc Stage B, 8 December 2026
+- The researcher approved Tc Stage A (`78204f4`) and authorised the frozen Tc Stage B confirmation of E1-Tc, LightGBM-D2, XGBoost-D2 and LightGBM-D3 (points) and E1-Tc-U2 and LightGBM-D2-U2 (intervals), against O0-Tc and O0-Tc-U0. Budget: 3 h, 1 GiB. This is intended as the final comparative model-development experiment in the current scope.
+- Delivered: `research/MILESTONE_10B_TC_STAGE_B_RESULTS.md`, `research/M10B_TC_STAGE_B_EXECUTION_SPEC.md`, protocol erratum E1, `research/M10B_VERSION2_INTEGRATION_FEASIBILITY.md`, the runner, scorer, supplement and tests, and aggregate tables, figures and receipts under `results/milestone10b/tc/stage_b/`. Record-level predictions and models stay in the ignored `results/milestone10b/local/tc/stage_b/`.
+- **Stop for researcher review.** Do not replace serving models or modify the website, application or Research section. Do not begin further experiments, neural models, family holdouts, external validation or descriptor work. The Tc model predicts conditional Tc of reported superconductors; its intervals target the composition median.
+
+## Previous authorisation — M10B-Tc, 8 December 2026
 - The researcher approved the band-gap delivery (`a91222e`): E1a with E1a-U4 intervals is the recommended Version 2 band-gap serving candidate. The band-gap investigation is complete within its current scope. Serving-model construction and application integration are authorised separately. No further band-gap optimisation, neural, additional-data or structure-aware work.
 - Authorised: a focused Tc improvement study. That covers the dated Tc protocol `research/M10B_TC_PROTOCOL_AMENDMENT.md` (`configs/m10b_tc.json`, identity-only freeze `results/milestone10b/tc/freeze_receipt.json`), Tc Stage A on the design pool (Version 1 train+development) with uncertainty intervals, and the Tc confirmation freeze.
 - Delivered: `research/MILESTONE_10B_TC_STAGE_A_RESULTS.md`, the prepared confirmation freeze `research/M10B_TC_STAGE_B_FREEZE.md`, the Tc engine, scripts and tests, and aggregate tables, figures and receipts under `results/milestone10b/tc/`.
-- **Stop before any confirmation-pool (Version 1 Tc test) outcome is accessed.** Do not modify the website, serving models, Research section or manuscript. Record-level data, predictions and models stay in the ignored `results/milestone10b/local/tc/`. No superconductivity-detection probabilities or discovery claims.
+- (Superseded by Tc Stage B.) **Stop before any confirmation-pool (Version 1 Tc test) outcome is accessed.** Do not modify the website, serving models, Research section or manuscript. Record-level data, predictions and models stay in the ignored `results/milestone10b/local/tc/`. No superconductivity-detection probabilities or discovery claims.
 
 ## Previous authorisation — M10B Stage B, 7 December 2026
 - The researcher approved Stage A (`ac36acc`) and authorised the frozen Stage B confirmation of six point finalists (A1-E1a, E1a, F1-D3, F1-D2, Z1, E1b) and three E1a interval finalists, against O0, O0-S and O0-U0. Selection, criteria, thresholds, search spaces and populations are unchanged. They also authorised the protocol-defined historical-anchor and element-holdout evaluations for promoted candidates, which are secondary and descriptive. The researcher approved omitting E1b from the element holdouts for cost (recorded in DECISIONS).

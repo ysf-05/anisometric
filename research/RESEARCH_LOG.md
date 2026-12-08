@@ -1,5 +1,13 @@
 # Research log
 
+## 8 December 2026 — M10B-Tc Stage B confirmation (confirmation pool)
+
+* **Steps.** Verify gate passed (no Tc value read); protocol erratum E1 appended; Stage A dry run exact; execution freeze `7520885`. Ran 15 units (5 folds × 3 repeats; 1.73 h / 1.64 h per worker); sealed 135 checkpoints (`2adb875`); then ran the frozen scorer.
+* **Point.** Composition-median MAE: O0-Tc 12.09 K; LightGBM-D3 10.76, E1-Tc 10.81, LightGBM-D2 10.85, XGBoost-D2 11.10 (FR-Tc 10.72, descriptive). Only LightGBM-D3 is promoted; the others fail Fe-based non-inferiority on power. All four are material.
+* **Intervals.** E1-Tc-U2 and LightGBM-D2-U2 are accepted (coverage 0.917 / 0.910, minimum bin ≥ 0.878) but do not beat O0-Tc-U0 on width (−1.9 K, CI includes 0). The reference fails at Tc ≥ 100 K (0.689).
+* **Recommendation.** LightGBM-D3 point model with no confirmed interval; interval options left to the researcher. Combined integration assessment: `research/M10B_VERSION2_INTEGRATION_FEASIBILITY.md`.
+* **Documents.** `research/MILESTONE_10B_TC_STAGE_B_RESULTS.md` and `research/M10B_TC_STAGE_B_EXECUTION_SPEC.md`. Outputs in `results/milestone10b/tc/stage_b/`.
+
 ## 8 December 2026 — M10B-Tc Stage A (critical temperature, design pool only)
 
 The Tc protocol amendment, configuration, identity-only partitions and the label-free D2 block were committed before any fit (`76d6ade`). A timing pilot fixed n = 40 configurations per search by the frozen rule. Stage A took about 1.8 h wall (budget 6 h) and 22 MB. No confirmation-pool (Version 1 Tc test) label was loaded.

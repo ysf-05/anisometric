@@ -171,6 +171,23 @@ Frozen reference inference/outcomes/eight statistics tables replay exactly; Pyth
 6. **Neural experiments.** The recommendation is not to start Tier 2 now. The rationale is in the results document, §9.
 
 
+## 8 December 2026 — M10B-Tc Stage B confirmation
+
+1. **Protocol erratum E1 (before any Stage B fit).** The Tc protocol wrongly said Stage B trains within the confirmation pool "as in band-gap Stage B". Band-gap Stage B trained on design plus the other evaluation folds. The frozen Tc geometry (confirmation pool only, inner fit about 1,550) is kept. The erratum is appended to the protocol; the frozen prefix is byte-identical and hash-verified by the runner.
+2. **Integrity.**
+   * The verify gate passed without reading any Tc value.
+   * The Stage A fold-0 dry run reproduced every prediction and interval bound exactly (0.0 K).
+   * The execution freeze (`7520885`) was committed before any fit.
+   * All 135 checkpoints were sealed and pushed (`2adb875`) before the scorer read outcomes.
+   * Finalist membership and the Stage A tie-rule interpretation are unchanged.
+3. **Budget.** The per-worker meter recorded 1.73 h and 1.64 h, within the 3 h cap. Wall clock was 3 h 08 min, on battery with Low Power Mode. The researcher authorised a documented technical overrun in case the cap was reached; it was not needed.
+4. **Promotion (frozen rules).**
+   * Only **LightGBM-D3** is promoted: −1.34 K [−1.82, −0.82], −11.1%, material.
+   * E1-Tc, LightGBM-D2 and XGBoost-D2 pass Holm and are material. Each fails only the Fe∧(pnictogen|chalcogen) non-inferiority bound (upper bounds +0.64 / +0.70 / +1.01 K against the +0.45 K margin), with negative point estimates. The rule is applied unchanged.
+5. **Intervals.** E1-Tc-U2 and LightGBM-D2-U2 pass acceptance but do not beat O0-Tc-U0 on width (CIs include zero), and are not material. O0-Tc-U0 itself fails acceptance (Tc ≥ 100 K coverage 0.689). U2 is therefore a candidate *first* Tc interval procedure, not an improvement.
+6. **Serving (frozen rule): LightGBM-D3 points, with no confirmed compatible interval.** Interval options (a) none, (b) a separately authorised D3-U2 study, or (c) a documented departure to LightGBM-D2 + U2 are left to the researcher. (a) is recommended under the frozen rules.
+7. **Post hoc supplement (descriptive).** FR-Tc (the Version 1 fractions baseline, not a finalist) improved −1.37 K. No finalist is distinguishable from it (LightGBM-D3 − FR-Tc +0.03 K [−0.58, +0.64]). At about 1,550 training compositions, the confirmed gain over Version 1 is largely fraction information. FR-Tc cannot be promoted.
+
 ## 8 December 2026 — M10B-Tc Stage A gate and confirmation freeze
 
 1. **Tie rule.** Following the band-gap Stage B freeze precedent, the 0.10 K simplicity tie rule decides only the boundary (4th) slot. Pipelines ranked inside the cap are never displaced. A first implementation that treated everything within 0.10 K of the 4th-ranked as one tied group was corrected before the results document and freeze were written; both outcomes are disclosed. Result: E1-Tc, LightGBM-D2, XGBoost-D2, LightGBM-D3.

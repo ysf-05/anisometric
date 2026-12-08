@@ -174,3 +174,10 @@ The rule chooses only among **promoted** point finalists. If none is promoted, O
 | `results/milestone10b/tc/stage_b/receipt_dryrun.json` | `b76708df3e56718e8888e5e277418493d82054719b292fd98fc269519b85ccb2` |
 
 The protocol hash above covers the file including erratum E1. Its frozen prefix still hashes to `7907c1cdc67b798c2a1ad33e6b658c8465d9a4318b6cf8c0a9a9606a336d768d`. The Stage A runner `scripts/m10b_tc_stage_a.py` checks the whole protocol file, so after the erratum it would refuse to resume. Stage A is complete, and its checkpoints and receipts are unchanged.
+
+## 7. Execution record (appended after the run; nothing above changed)
+
+* **Run.** 17:40–20:48 on 8 December 2026, two workers. Per-worker metered step time was 1.73 h and 1.64 h, within the 3 h cap; total compute 3.37 h.
+* **Wall clock.** The machine ran on battery with Low Power Mode on, and the wall clock exceeded the metered time. At 20:35 the researcher authorised, in advance, a documented technical overrun should the cap be reached. It was not reached, and no unit was rerun.
+* **Seal.** 135 checkpoints sealed and pushed in `2adb875` before scoring. Local storage is 10 MB.
+* **Scorer.** Run unchanged after the seal. A post hoc descriptive supplement (`scripts/m10b_tc_stage_b_supplement.py`, FR-Tc comparisons) was written afterwards and changes no decision.
