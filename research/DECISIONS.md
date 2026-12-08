@@ -171,6 +171,18 @@ Frozen reference inference/outcomes/eight statistics tables replay exactly; Pyth
 6. **Neural experiments.** The recommendation is not to start Tier 2 now. The rationale is in the results document, §9.
 
 
+## 8 December 2026 — M10B-Tc protocol (before any Tc fit)
+
+1. **Band gap closed.** The researcher approved E1a with E1a-U4 intervals as the recommended Version 2 band-gap serving candidate (`a91222e`). Stage A/B evidence, Version 1 artifacts and historical results are preserved. Serving construction and application integration are separate decisions.
+2. **Tc geometry.** As protocol §10: the design pool is Version 1 train+development (12,131 compositions, 2,693 systems); the confirmation pool is the consumed Version 1 test (3,033 / 672), re-folded 5 × 3 in Stage B. Stage B trains within the confirmation pool only, so its inner-fit sets are about 1,600 compositions; this is recorded as a known consequence of the frozen geometry.
+3. **Descriptors.** D2 = D0 + fractions + the 30-column band-gap Matminer block. Including fractions uses Version 1's consumed-test result (fractions 9.32 K vs `magpie_safe` 9.53 K); this is disclosed. D0, D1, D2 and D3 are all searched, so no winner is preselected.
+4. **Thresholds.**
+   * Minimum point improvement: 0.25 K, about 2.6% of the 9.5 K Version 1 MAE and comparable to the band-gap 0.010 eV.
+   * Non-inferiority margin: relative, +5% of O0-Tc's MAE in each subgroup, because subgroup errors range over an order of magnitude.
+   * Interval acceptance: 90% coverage at least 0.89, with every Tc bin covered at least 0.80 (empirical, not a guarantee).
+5. **Interval estimand.** Intervals target the composition-median Tc. Measurement-level coverage is descriptive, and repeated-measurement spread is reported as a separate noise floor.
+6. **Budget.** Stage A is capped at 6 h wall and 1 GiB. The search size n comes from a fold-0 timing pilot by a fixed rule.
+
 ## 7 December 2026 — M10B Stage B confirmation
 
 1. **Weighting reconciled before execution, not changed.** Fitting is record-weighted, as in Stage A. Selection, evaluation, the E1b simplex and conformal scores are composition-balanced or use the composition maximum. Recorded in the execution spec §3 before the run.

@@ -1,0 +1,83 @@
+{
+  "frozen_at_utc": "2026-12-08T11:14:24.729257+00:00",
+  "statement": "identity-only Tc partitions and label-free D2 block frozen before any M10B-Tc fit; no Tc value read",
+  "code_revision_base": "a91222ebce70318865305fdb00d0d19e160352ff",
+  "protocol_sha256": "7907c1cdc67b798c2a1ad33e6b658c8465d9a4318b6cf8c0a9a9606a336d768d",
+  "config_sha256": "352f3f2527a8535599b456b68cbbcceb0f5fdd07aa1f6de23a3e2b82afa69fea",
+  "code_sha256": {
+    "src/bandgap_atlas/m10b_tc.py": "76b61adad1bb584d25ce77d33219f6b38fe6a1e167da1cad3ff5e4a0cf83a9d5",
+    "src/bandgap_atlas/m10b_protocol.py": "0fd242b2483b9ca5a1d3310bb555d21fc6570f338405a485de13deec8554fef0",
+    "src/bandgap_atlas/m10b_stage_a.py": "c29331c11cb13180415272de2bf9b24b011b06b032d41fe7d9f87aa0a820e7db",
+    "scripts/m10b_tc_freeze.py": "76a354acedd0af8506ee389e148e1b11e68130e105a31bf4f14f7dff9c027cb1"
+  },
+  "input_sha256": {
+    "identities": "8e8ecfbf681a0d6b4945a9300043046ff3b770e1df7bda5d4ebd6a6409a2f031",
+    "roles": "10098d93dc81e58470268393c44ab8a2ed4000fc791b87080ead09dab45393b6",
+    "lineage": "26c1d5428ce095e18b04d16a9c78296feda7f632116a459b4ade16b8f3a3b4a1",
+    "fractions": "ea19cc541e47fb510941f86d9d25c155db1e57d3e22f088181669450ddd27282",
+    "magpie_safe": "4528381664c5855786665957a95270190d5f90ba1aedb4388f64b5f7b9a737ca",
+    "raw_unique_m": "b68ae6b55ea8581eff8b1ffba073a899db7e2d2f7f3b781bb0802f643f51e5f7"
+  },
+  "d2_block_sha256": "e6d42099c816379849941921253ccf64f78c63b0f1eef6192dd0cf6b995fce2e",
+  "d2_block_columns": [
+    "0-norm",
+    "2-norm",
+    "3-norm",
+    "5-norm",
+    "7-norm",
+    "10-norm",
+    "avg s valence electrons",
+    "avg p valence electrons",
+    "avg d valence electrons",
+    "avg f valence electrons",
+    "frac s valence electrons",
+    "frac p valence electrons",
+    "frac d valence electrons",
+    "frac f valence electrons",
+    "compound possible",
+    "max ionic char",
+    "avg ionic char",
+    "band center",
+    "transition metal fraction",
+    "HOMO_energy",
+    "LUMO_energy",
+    "gap_AO",
+    "HOMO_character_s",
+    "HOMO_character_p",
+    "HOMO_character_d",
+    "HOMO_character_f",
+    "LUMO_character_s",
+    "LUMO_character_p",
+    "LUMO_character_d",
+    "LUMO_character_f"
+  ],
+  "d2_block_missing_fraction": {
+    "HOMO_energy": 0.002308098127143234,
+    "LUMO_energy": 0.002308098127143234,
+    "gap_AO": 0.002308098127143234,
+    "HOMO_character_s": 0.002308098127143234,
+    "HOMO_character_p": 0.002308098127143234,
+    "HOMO_character_d": 0.002308098127143234,
+    "HOMO_character_f": 0.002308098127143234,
+    "LUMO_character_s": 0.002308098127143234,
+    "LUMO_character_p": 0.002308098127143234,
+    "LUMO_character_d": 0.002308098127143234,
+    "LUMO_character_f": 0.002308098127143234
+  },
+  "partition_manifest_rows": 106150,
+  "partition_manifest_canonical_sha256": "fd319dfdccc3eaddd8628fd627b07e7498eacdcad455f113eebef6a77c21efac",
+  "partition_manifest_file_sha256": "166d25d717d5cfa1355b50907cb5b25ab1c0c2ef4a1b544308e8fc12cd9f26e0",
+  "partition_summary_sha256": "11692d27ebac437b97c94a71c1aee5102f7908295d2831ca364fa0ebb6d98b1a",
+  "pools": {
+    "confirmation": {
+      "compositions": 3033,
+      "systems": 672,
+      "measurements": 4395
+    },
+    "design": {
+      "compositions": 12131,
+      "systems": 2693,
+      "measurements": 16868
+    }
+  }
+}
