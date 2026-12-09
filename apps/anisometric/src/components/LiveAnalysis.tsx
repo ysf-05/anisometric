@@ -5,6 +5,20 @@ import {
 import PredictionInterval from "./PredictionInterval";
 import InfoTip from "./InfoTip";
 import AnalogueCard from "./AnalogueCard";
+import {
+  HistoricalBanner,
+  LevelChoice,
+  PredictionEvidence,
+  SupportCaution,
+  qualification,
+} from "./VersionContext";
+import {
+  cautions,
+  compatibleInterval,
+  identityText,
+  isV2,
+} from "../data/version";
+import type { RegistryEntry } from "../data/live";
 import type { Theme, Accent } from "../brand";
 import { properties } from "../brand";
 import { Component, lazy, Suspense } from "react";
@@ -148,7 +162,16 @@ export default function LiveAnalysis({
   onLookup,
   historical = false,
   detailed = false,
+  entry,
+  onRepredict,
+  onIntervalLevel,
 }: {
+  /** Registry entry of the model that produced this response, if it is live. */
+  entry?: RegistryEntry | null;
+  /** Explicit new Version 2 prediction of a historical record's formula. */
+  onRepredict?: () => void;
+  /** Predict again at another nominal interval level (Version 2 band gap). */
+  onIntervalLevel?: (level: 0.8 | 0.9 | 0.95) => void;
   structuralSelection?: StructureSelection;
   onStructureSelection?: (v: StructureSelection) => void;
   response: PredictionResponse;
@@ -181,17 +204,20 @@ export default function LiveAnalysis({
           : "No prediction was returned for this input."}
       </Notice>
     );
-  const interval = row.uncertainty?.intervals.find(
-    (i) =>
-      i.method === "standard_base" &&
-      i.compatible_point === "base" &&
-      i.model_version === response.model_version,
-  );
+  const v2 = isV2(response);
+  const interval = compatibleInterval(response, row);
   const tc = response.units === "K";
+  const weak = v2 && cautions(row).some((c) => c !== "imputed_descriptors");
+  // Contextual notes, shown only where they apply (M10B Stage B, procedure-level).
+  const wideGap =
+    v2 && !tc && (row.point.base >= 3 || (interval?.upper ?? 0) > 3);
+  const highTc = v2 && tc && row.point.base >= 40;
   const spec = properties.find((p) => p.id === response.property_id);
   const propertyName = spec?.label ?? response.property_id;
   const name = compoundName(row.original_formula!);
-  const chip = identityChip(row.identity_status);
+  const chip = v2
+    ? identityText(row, response)
+    : identityChip(row.identity_status);
   const point = row.point.base;
   const corrected = row.point.analogue_corrected;
   const difference = typeof corrected === "number" ? corrected - point : null;
@@ -205,10 +231,22 @@ export default function LiveAnalysis({
     response.model_version === ev.model_version;
   const operational = bandGapEvidence && point >= 0.8 && point <= 2.5;
   const fmt = (v: number) => `${v.toFixed(2)} ${response.units}`;
+  // Version 2 shows support cautions and the Tc interval statement above;
+  // the same warnings are not repeated below (they stay in the saved packet).
+  const notices = v2
+    ? row.warnings.filter(
+        (w) =>
+          !["unseen_elements", "missing_features_imputed"].includes(w.code),
+      )
+    : row.warnings;
+  const unavailable = Object.entries(row.unavailable).filter(
+    ([key]) => !(v2 && tc && key === "intervals"),
+  );
   const fractions = Object.entries(row.atomic_fractions ?? {});
   const total = fractions.reduce((a, [, f]) => a + f, 0) || 1;
   return (
     <div className="analysis page-enter live-investigation">
+      <HistoricalBanner response={response} onRepredict={onRepredict} />
       <header className="material-head">
         <div>
           <p className="eyebrow">{propertyName.toUpperCase()}</p>
@@ -242,7 +280,7 @@ export default function LiveAnalysis({
           )}
         </div>
       </header>
-      {tc && (
+      {tc && !v2 && (
         <Notice>
           This estimates the critical temperature{" "}
           <b>assuming the material is a known superconductor</b>. It cannot
@@ -250,13 +288,22 @@ export default function LiveAnalysis({
           prediction interval, related-material adjustment or discovery ranking.
         </Notice>
       )}
+      {tc && v2 && (
+        <Notice>
+          This is the critical temperature expected{" "}
+          <b>if the material is a known superconductor</b>. It cannot tell
+          whether this composition superconducts, and no calibrated interval
+          exists for this model.
+        </Notice>
+      )}
       <div className="investigation-grid">
         <aside
-          className="viewer-prediction prediction-card"
+          className={`viewer-prediction prediction-card ${weak ? "weak-support" : ""}`}
           aria-label="Live composition prediction"
         >
           <p className="eyebrow">
             PREDICTED {(spec?.short ?? propertyName).toUpperCase()}
+            {weak && <span className="weak-support-tag">Limited support</span>}
           </p>
           <div className="hero-number">
             {point.toFixed(2)}
@@ -265,7 +312,13 @@ export default function LiveAnalysis({
           <p className="prediction-caption">
             Estimated from the composition alone — crystal structure and phase
             are not model inputs.
+            {v2 && (
+              <InfoTip label="what is predicted">
+                {qualification(entry, "estimand") ?? response.target_estimand}
+              </InfoTip>
+            )}
           </p>
+          {v2 && <SupportCaution row={row} />}
           <PredictionInterval
             point={point}
             corrected={disagrees ? corrected : null}
@@ -273,72 +326,106 @@ export default function LiveAnalysis({
             units={response.units}
             description="Composition-only prediction."
           />
-          <dl className="prediction-facts">
-            <div>
-              <dt>
-                Prediction interval
-                <InfoTip label="the prediction interval">
-                  A standard nominal {interval ? interval.level * 100 : 90}%
-                  conformal interval around the predicted value. Historically
-                  such intervals contained the reported value for{" "}
-                  {(
-                    ev.overall_interval.values.composition_coverage * 100
-                  ).toFixed(0)}
-                  % of held-out compositions overall but{" "}
-                  {(
-                    ev.operational_interval.values.composition_coverage * 100
-                  ).toFixed(0)}
-                  % of predictions between 0.8 and 2.5 eV. It is not a
-                  probability for this material, and coverage can fail for
-                  unfamiliar chemistry.
-                </InfoTip>
-              </dt>
-              <dd>
-                {interval ? (
-                  <>
-                    {interval.lower.toFixed(2)}–{interval.upper.toFixed(2)}{" "}
-                    {response.units}
-                    <small>nominal {interval.level * 100}%</small>
-                  </>
-                ) : (
-                  <small>
-                    {tc ? "No calibrated Tc intervals exist" : "Not available"}
-                  </small>
+          {v2 ? (
+            <dl className="prediction-facts">
+              <div className="interval-fact">
+                <dt>
+                  Prediction interval
+                  <InfoTip label="the prediction interval">
+                    {tc
+                      ? qualification(entry, "no_interval")
+                      : qualification(entry, "interval")}
+                  </InfoTip>
+                </dt>
+                <dd>
+                  {interval ? (
+                    <>
+                      {interval.lower.toFixed(2)}–{interval.upper.toFixed(2)}{" "}
+                      {response.units}
+                      <small>nominal {Math.round(interval.level * 100)}%</small>
+                    </>
+                  ) : (
+                    <small>{tc ? "None for Tc" : "Not available"}</small>
+                  )}
+                </dd>
+                {interval && (
+                  <LevelChoice
+                    level={interval.level}
+                    onLevel={historical ? undefined : onIntervalLevel}
+                  />
                 )}
-              </dd>
-            </div>
-            <div>
-              <dt>
-                Model spread
-                <InfoTip label="model spread">
-                  Ensemble sample standard deviation: how much the individual
-                  models of the ensemble disagree. It describes model
-                  variability — not a calibrated uncertainty or a probability.
-                </InfoTip>
-              </dt>
-              <dd>
-                {typeof row.uncertainty?.ensemble_sd === "number"
-                  ? fmt(row.uncertainty.ensemble_sd)
-                  : "Unavailable"}
-              </dd>
-            </div>
-            <div>
-              <dt>
-                Typical error near this value
-                <InfoTip label="typical error">
-                  Out-of-fold (OOF) predicted-error scale: the median absolute
-                  error of frozen training predictions in the same
-                  predicted-value range. A model estimate — not a calibrated
-                  interval or probability.
-                </InfoTip>
-              </dt>
-              <dd>
-                {typeof row.uncertainty?.predicted_error_scale === "number"
-                  ? fmt(row.uncertainty.predicted_error_scale)
-                  : "Unavailable"}
-              </dd>
-            </div>
-          </dl>
+              </div>
+            </dl>
+          ) : (
+            <dl className="prediction-facts">
+              <div>
+                <dt>
+                  Prediction interval
+                  <InfoTip label="the prediction interval">
+                    A standard nominal {interval ? interval.level * 100 : 90}%
+                    conformal interval around the predicted value. Historically
+                    such intervals contained the reported value for{" "}
+                    {(
+                      ev.overall_interval.values.composition_coverage * 100
+                    ).toFixed(0)}
+                    % of held-out compositions overall but{" "}
+                    {(
+                      ev.operational_interval.values.composition_coverage * 100
+                    ).toFixed(0)}
+                    % of predictions between 0.8 and 2.5 eV. It is not a
+                    probability for this material, and coverage can fail for
+                    unfamiliar chemistry.
+                  </InfoTip>
+                </dt>
+                <dd>
+                  {interval ? (
+                    <>
+                      {interval.lower.toFixed(2)}–{interval.upper.toFixed(2)}{" "}
+                      {response.units}
+                      <small>nominal {interval.level * 100}%</small>
+                    </>
+                  ) : (
+                    <small>
+                      {tc
+                        ? "No calibrated Tc intervals exist"
+                        : "Not available"}
+                    </small>
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  Model spread
+                  <InfoTip label="model spread">
+                    Ensemble sample standard deviation: how much the individual
+                    models of the ensemble disagree. It describes model
+                    variability — not a calibrated uncertainty or a probability.
+                  </InfoTip>
+                </dt>
+                <dd>
+                  {typeof row.uncertainty?.ensemble_sd === "number"
+                    ? fmt(row.uncertainty.ensemble_sd)
+                    : "Unavailable"}
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  Typical error near this value
+                  <InfoTip label="typical error">
+                    Out-of-fold (OOF) predicted-error scale: the median absolute
+                    error of frozen training predictions in the same
+                    predicted-value range. A model estimate — not a calibrated
+                    interval or probability.
+                  </InfoTip>
+                </dt>
+                <dd>
+                  {typeof row.uncertainty?.predicted_error_scale === "number"
+                    ? fmt(row.uncertainty.predicted_error_scale)
+                    : "Unavailable"}
+                </dd>
+              </div>
+            </dl>
+          )}
           {disagrees && (
             <div className="disagreement" role="note">
               <b>
@@ -349,6 +436,18 @@ export default function LiveAnalysis({
               It is a separate method, not necessarily more accurate, and the
               interval above does not apply to it.
             </div>
+          )}
+          {wideGap && (
+            <p className="context-line">
+              <b>Wide gaps tend to be underestimated.</b>{" "}
+              {qualification(entry, "wide_gap")}
+            </p>
+          )}
+          {highTc && (
+            <p className="context-line">
+              <b>High Tc tends to be underestimated.</b>{" "}
+              {qualification(entry, "high_tc")}
+            </p>
           )}
           {bandGapEvidence && (
             <p className="reliability-line">
@@ -374,7 +473,20 @@ export default function LiveAnalysis({
               )}
             </p>
           )}
-          {!tc && (
+          {v2 && entry && (
+            <details
+              className="evidence-details"
+              key={`evidence-v2-${detailed}`}
+              open={detailed}
+            >
+              <summary>How reliable is this prediction?</summary>
+              <PredictionEvidence entry={entry} />
+              <p className="micro-copy">
+                {qualification(entry, "chemical_support")}
+              </p>
+            </details>
+          )}
+          {!tc && !v2 && (
             <details
               className="evidence-details"
               key={`evidence-${detailed}`}
@@ -462,14 +574,14 @@ export default function LiveAnalysis({
           onExplore={onExplore}
         />
       </div>
-      {(row.warnings.length > 0 || Object.keys(row.unavailable).length > 0) && (
+      {(notices.length > 0 || unavailable.length > 0) && (
         <div className="investigation-notices">
-          {row.warnings.map((warning, i) => (
+          {notices.map((warning, i) => (
             <Notice key={`${warning.code}:${i}`} compact>
               {warning.message}
             </Notice>
           ))}
-          {Object.entries(row.unavailable).map(([key, reason]) => (
+          {unavailable.map(([key, reason]) => (
             <Notice key={key} compact>
               {reason}
             </Notice>
@@ -522,58 +634,159 @@ export default function LiveAnalysis({
         open={detailed}
       >
         <summary>Model, support & scientific boundaries</summary>
-        <div className="technical-grid">
-          <div>
-            <h3>Data and model</h3>
-            <p>{response.model_version}</p>
-            <p>Target: {response.target_estimand}</p>
-            <p>
-              Input row {row.row_index} / user ID: {row.user_id}
-            </p>
-            <p>Source DOI: {response.provenance.dataset_doi}</p>
-            <p>Scientific status: {response.provenance.scientific_status}</p>
-            <p>{response.provenance.licensing}</p>
-          </div>
-          <div>
-            <h3>Support diagnostics</h3>
-            <p>
-              Fraction L1: {row.chemical_support?.fraction_L1 ?? "unavailable"};
-              descriptor RMS:{" "}
-              {row.chemical_support?.robust_RMS ?? "unavailable"}. Descriptive,
-              not a calibrated confidence threshold.
-            </p>
-            <p>Identity: {row.canonical_id}</p>
-            <p>Benchmark status: {identityLabel(row.identity_status)}</p>
-            <p>
-              Known training: {String(row.identity_status?.known_training)};
-              previously evaluated:{" "}
-              {String(row.identity_status?.previously_evaluated)}
-            </p>
-            {row.analogue && (
+        {v2 ? (
+          <div className="technical-grid">
+            <div>
+              <h3>Data and model</h3>
               <p>
-                Strict analogue: {row.analogue.relationship}
-                {row.analogue.selected_anchor
-                  ? `; anchor ${row.analogue.selected_anchor.canonical_id}; preserved fractions ${JSON.stringify(row.analogue.selected_anchor.preserved_shared_fractions)}`
-                  : ""}
-                ; analogue-corrected point{" "}
-                {typeof corrected === "number" ? corrected : "unavailable"}.
+                {response.model_version} · schema {response.schema_version}
               </p>
-            )}
-            {row.warnings.map((w, i) => (
-              <p key={i}>Warning code: {w.code}</p>
-            ))}
+              {entry && "point_estimator" in entry && (
+                <p>{entry.point_estimator}</p>
+              )}
+              <p>Target: {response.target_estimand}</p>
+              {interval && "group" in interval && (
+                <p>
+                  Interval group:{" "}
+                  {interval.group === "predicted_below_threshold"
+                    ? `predicted below ${interval.group_threshold} eV`
+                    : `predicted at or above ${interval.group_threshold} eV`}
+                  ; half-width {interval.quantile.toFixed(4)} eV at nominal{" "}
+                  {Math.round(interval.level * 100)}%.
+                </p>
+              )}
+              <p>
+                Input row {row.row_index} / user ID: {row.user_id}
+              </p>
+              <p>Source DOI: {response.provenance.dataset_doi}</p>
+              <p>{response.provenance.licensing}</p>
+            </div>
+            <div>
+              <h3>Chemical support</h3>
+              {row.chemical_support && "cautions" in row.chemical_support ? (
+                <>
+                  <p>
+                    Nearest training composition: fraction L1{" "}
+                    {row.chemical_support.fraction_L1.toFixed(3)}; descriptor
+                    RMS {row.chemical_support.robust_RMS.toFixed(3)}.
+                    Descriptive, not a calibrated confidence.
+                  </p>
+                  <p>
+                    Chemical system {row.chemical_system}:{" "}
+                    {row.chemical_support.familiar_system
+                      ? "present in training"
+                      : "absent from training"}
+                    .
+                  </p>
+                  <p>
+                    Unavailable descriptors filled with training medians:{" "}
+                    {row.chemical_support.imputed_descriptor_count} of{" "}
+                    {row.chemical_support.descriptor_count}
+                    {row.chemical_support.imputed_feature_names.length
+                      ? ` (${row.chemical_support.imputed_feature_names.slice(0, 8).join(", ")}${row.chemical_support.imputed_feature_names.length > 8 ? ", …" : ""})`
+                      : ""}
+                    .
+                  </p>
+                  {row.chemical_support.outside_training_feature_names.length >
+                    0 && (
+                    <p>
+                      Outside the training range:{" "}
+                      {row.chemical_support.outside_training_feature_names
+                        .slice(0, 6)
+                        .join(", ")}
+                      {row.chemical_support.outside_training_feature_names
+                        .length > 6
+                        ? ", …"
+                        : ""}
+                      .
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p>Support diagnostics were not returned.</p>
+              )}
+              <p>Identity: {row.canonical_id}</p>
+              <p>
+                Reference membership:{" "}
+                {row.identity_status?.cohorts.length
+                  ? row.identity_status.cohorts
+                      .map((c) => (c === "train" ? "training" : c))
+                      .join(", ")
+                  : "neither training nor calibration"}
+              </p>
+            </div>
+            <div>
+              <h3>Provenance</h3>
+              <p className="mono">
+                Serving manifest: {response.provenance.serving_manifest_sha256}
+              </p>
+              <p className="mono">
+                Construction freeze:{" "}
+                {response.provenance.research_freeze_sha256}
+              </p>
+              {"application_reference_sha256" in response.provenance && (
+                <p className="mono">
+                  Reference membership:{" "}
+                  {response.provenance.application_reference_sha256}
+                </p>
+              )}
+              <p>{response.provenance.canonicalisation}</p>
+            </div>
           </div>
-          <div>
-            <h3>Provenance</h3>
-            <p className="mono">
-              Serving SHA-256: {response.provenance.serving_manifest_sha256}
-            </p>
-            <p className="mono">
-              Research freeze: {response.provenance.research_freeze_sha256}
-            </p>
-            <p>{response.provenance.canonicalisation}</p>
+        ) : (
+          <div className="technical-grid">
+            <div>
+              <h3>Data and model</h3>
+              <p>{response.model_version}</p>
+              <p>Target: {response.target_estimand}</p>
+              <p>
+                Input row {row.row_index} / user ID: {row.user_id}
+              </p>
+              <p>Source DOI: {response.provenance.dataset_doi}</p>
+              <p>Scientific status: {response.provenance.scientific_status}</p>
+              <p>{response.provenance.licensing}</p>
+            </div>
+            <div>
+              <h3>Support diagnostics</h3>
+              <p>
+                Fraction L1:{" "}
+                {row.chemical_support?.fraction_L1 ?? "unavailable"}; descriptor
+                RMS: {row.chemical_support?.robust_RMS ?? "unavailable"}.
+                Descriptive, not a calibrated confidence threshold.
+              </p>
+              <p>Identity: {row.canonical_id}</p>
+              <p>Benchmark status: {identityLabel(row.identity_status)}</p>
+              <p>
+                Known training: {String(row.identity_status?.known_training)};
+                previously evaluated:{" "}
+                {String(row.identity_status?.previously_evaluated)}
+              </p>
+              {row.analogue && (
+                <p>
+                  Strict analogue: {row.analogue.relationship}
+                  {row.analogue.selected_anchor
+                    ? `; anchor ${row.analogue.selected_anchor.canonical_id}; preserved fractions ${JSON.stringify(row.analogue.selected_anchor.preserved_shared_fractions)}`
+                    : ""}
+                  ; analogue-corrected point{" "}
+                  {typeof corrected === "number" ? corrected : "unavailable"}.
+                </p>
+              )}
+              {row.warnings.map((w, i) => (
+                <p key={i}>Warning code: {w.code}</p>
+              ))}
+            </div>
+            <div>
+              <h3>Provenance</h3>
+              <p className="mono">
+                Serving SHA-256: {response.provenance.serving_manifest_sha256}
+              </p>
+              <p className="mono">
+                Research freeze: {response.provenance.research_freeze_sha256}
+              </p>
+              <p>{response.provenance.canonicalisation}</p>
+            </div>
           </div>
-        </div>
+        )}
       </details>
     </div>
   );

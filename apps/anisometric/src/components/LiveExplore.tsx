@@ -28,6 +28,8 @@ import "./exploration/exploration.css";
 import type { Dispatch, SetStateAction } from "react";
 import type { ExplorationMemory } from "../data/projects";
 import "./guidance.css";
+import { GenerationTag, SupportCaution } from "./VersionContext";
+import { compatibleInterval, isV2 } from "../data/version";
 
 type Load<T> = {
   key: string;
@@ -134,6 +136,16 @@ export default function LiveExplore({
       } catch {
         /* Incompatible snapshot is not displayed. */
       }
+    }
+    if (source.model_version !== entry.model_version) {
+      // Historical populations are never re-projected with another model.
+      setPool({
+        key,
+        status: "error",
+        error:
+          "historical_population: These materials were predicted by an earlier model version and no chemical-space view was saved with them. Predict them again with Version 2 to explore; projections from different versions are not comparable.",
+      });
+      return;
     }
     setPool({ key, status: "loading" });
     return scheduleRequest(
@@ -454,12 +466,32 @@ export default function LiveExplore({
               <div className="detail-number">
                 {selected.point!.base.toFixed(3)} <small>{source.units}</small>
               </div>
-              <p>Predicted from composition alone</p>
               <p>
-                Model spread (ensemble SD):{" "}
-                {selected.uncertainty?.ensemble_sd?.toFixed(3) ?? "Unavailable"}{" "}
-                {source.units} — variability, not a calibrated uncertainty.
+                Predicted from composition alone{" "}
+                <GenerationTag response={source} />
               </p>
+              {isV2(source) ? (
+                <>
+                  <p>
+                    {(() => {
+                      const i = compatibleInterval(source, selected);
+                      return i
+                        ? `Prediction interval ${i.lower.toFixed(2)}–${i.upper.toFixed(2)} ${source.units} (nominal ${Math.round(i.level * 100)}%).`
+                        : source.units === "K"
+                          ? "Conditional on superconductivity; no calibrated interval."
+                          : "No compatible interval returned.";
+                    })()}
+                  </p>
+                  <SupportCaution row={selected} />
+                </>
+              ) : (
+                <p>
+                  Model spread (ensemble SD):{" "}
+                  {selected.uncertainty?.ensemble_sd?.toFixed(3) ??
+                    "Unavailable"}{" "}
+                  {source.units} — variability, not a calibrated uncertainty.
+                </p>
+              )}
               <p>{selected.chemical_system}</p>
               {!visibleIds.has(selected.canonical_id!) && (
                 <Notice compact>
@@ -490,11 +522,19 @@ export default function LiveExplore({
                   </li>
                 ))}
               </ul>
-              {selected.warnings.map((warning, i) => (
-                <Notice compact key={`${warning.code}:${i}`}>
-                  {warning.message}
-                </Notice>
-              ))}
+              {selected.warnings
+                .filter(
+                  (w) =>
+                    !isV2(source) ||
+                    !["unseen_elements", "missing_features_imputed"].includes(
+                      w.code,
+                    ),
+                )
+                .map((warning, i) => (
+                  <Notice compact key={`${warning.code}:${i}`}>
+                    {warning.message}
+                  </Notice>
+                ))}
             </aside>
           )}
         </div>
@@ -529,6 +569,9 @@ export default function LiveExplore({
         </p>
         <p>{source.provenance.licensing}</p>
         <p>
+          {isV2(source)
+            ? "Version 2 coordinates come from a projection fitted on the Version 2 training compositions; they are not comparable with Version 1 coordinates. "
+            : "Version 1 historical coordinates; not comparable with Version 2. "}
           Display-only PCA proximity and elemental frequencies are not
           calibrated confidence, physical coordinates or importance scores.
           Composition-only analogue relationships imply no structure, phase,

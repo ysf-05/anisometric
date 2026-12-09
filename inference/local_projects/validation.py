@@ -6,14 +6,16 @@ from .store import digest, require
 
 
 def validate_state(state):
-    from local_scientific_api.server import SCHEMA
+    from local_scientific_api.server import contract_for
     checked = set()
 
     def scientific(value, kind):
         require(isinstance(value, dict))
         key = (kind, digest(value))
         if key not in checked:
-            require(Draft202012Validator({'$defs': SCHEMA['$defs'], '$ref': '#/$defs/'+kind}).is_valid(value), 'Saved scientific response has an incompatible schema.')
+            contract = contract_for(value)
+            require(contract is not None, 'Saved scientific response has an unsupported schema version.')
+            require(Draft202012Validator({'$defs': contract['$defs'], '$ref': '#/$defs/'+kind}).is_valid(value), 'Saved scientific response has an incompatible schema.')
             require(value.get('mode') == 'live', 'Synthetic packets cannot enter research projects.')
             checked.add(key)
 
@@ -80,6 +82,8 @@ def validate_state(state):
     for packet in e.get('cached', {}).values():
         scientific(packet.get('projection'), 'ProjectionResponse')
         scientific(packet.get('periodic'), 'PeriodicTableResponse')
+        # Projection coordinates of different model versions are never paired.
+        require(packet['projection']['model_version'] == packet['periodic']['model_version'], 'Cached exploration mixes model versions.')
     for value in state['structures'].values():
         require(isinstance(value, dict))
         if value.get('packet'):

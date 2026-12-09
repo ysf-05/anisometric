@@ -4,6 +4,7 @@ import { Notice, SectionHeading, Icon } from "./ui";
 import paperUrl from "../../../../output/pdf/BandGapAtlas_Research_Paper.pdf?url";
 import supplementUrl from "../../../../output/pdf/BandGapAtlas_Supplementary_Information.pdf?url";
 import "./guidance.css";
+import "./version.css";
 const c = evidence.claims;
 export default function Research() {
   return (
@@ -40,6 +41,17 @@ export default function Research() {
           >
             Supplementary information <span>{evidence.M7.pages[1]} pages</span>
           </a>
+        </div>
+      </div>
+      <div className="historical-banner research-version-banner" role="note">
+        <div>
+          <b>Version 1 results</b> · bandgap-m5-system-v1 and tc-m6-system-v1
+          <p>
+            Everything in this section, including the paper, describes the
+            original Version 1 models. Current predictions come from the Version
+            2 models; their evidence appears with each prediction. These
+            historical figures are not the accuracy of current predictions.
+          </p>
         </div>
       </div>
       <div className="research-source-strip">

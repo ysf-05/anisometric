@@ -52,6 +52,8 @@ import type {
   RegistryResponse,
   SavedMaterial,
 } from "./data/live";
+import { GenerationTag } from "./components/VersionContext";
+import { isV2 } from "./data/version";
 
 const views: View[] = [
   "home",
@@ -567,9 +569,20 @@ export default function LiveApp() {
       heading.current?.focus({ preventScroll: true }),
     );
   }
-  function analyse(input: string, prop = property) {
+  function analyse(
+    input: string,
+    prop = property,
+    level: 0.8 | 0.9 | 0.95 = 0.9,
+    keepStructure = false,
+  ) {
     const spec = registry?.properties.find((p) => p.property_id === prop);
-    clearRequest();
+    if (keepStructure) {
+      // A new interval level is a new explicit prediction of the same formula;
+      // the independent structural lookup is not restarted.
+      gate.current.invalidate();
+      exportGate.current.invalidate();
+      setError("");
+    } else clearRequest();
     setOpenedSnapshot(false);
     setExploreSource("investigate");
     setFormula(input);
@@ -592,7 +605,8 @@ export default function LiveApp() {
     }
     setLoading(true);
     // Structural lookup runs independently; it never delays the prediction.
-    if (input.trim()) structureLookup.start(input, prop, offline);
+    if (input.trim() && !keepStructure)
+      structureLookup.start(input, prop, offline);
     void gate.current.run(
       (signal) =>
         live.predict(
@@ -601,6 +615,9 @@ export default function LiveApp() {
             model_version: spec.model_version,
             candidates: [{ formula: input, user_id: "single" }],
             requested_outputs: outputs(spec),
+            ...(spec.capabilities.includes("intervals")
+              ? { interval_level: level }
+              : {}),
           },
           signal,
         ),
@@ -999,7 +1016,7 @@ export default function LiveApp() {
         <div className="header-actions">
           <span
             className="mode-indicator"
-            title="Predictions are calculated on this computer by the frozen Anisometric model. They are model estimates, not experimental measurements."
+            title="Predictions are calculated on this computer by the Anisometric Version 2 model. They are model estimates, not experimental measurements."
           >
             <i aria-hidden="true" />
             Live local
@@ -1271,8 +1288,32 @@ export default function LiveApp() {
                         offline,
                       )
                     }
-                    historical={openedSnapshot}
+                    historical={openedSnapshot || !isV2(response)}
                     detailed={detailed}
+                    entry={registry?.properties.find(
+                      (p) =>
+                        p.property_id === response.property_id &&
+                        p.model_version === response.model_version,
+                    )}
+                    onRepredict={
+                      isV2(response) || !registry
+                        ? undefined
+                        : () => {
+                            setOpenedSnapshot(false);
+                            analyse(
+                              activeRow.original_formula!,
+                              response.property_id as PropertyId,
+                            );
+                          }
+                    }
+                    onIntervalLevel={(level) =>
+                      analyse(
+                        activeRow.original_formula!,
+                        response.property_id as PropertyId,
+                        level,
+                        true,
+                      )
+                    }
                     onSave={() => saveInvestigation()}
                     onCompare={() => saveInvestigation(true)}
                     onOpenCompare={openComparison}
@@ -1557,7 +1598,8 @@ export default function LiveApp() {
                                     {response.property_id ===
                                     "critical_temperature_K"
                                       ? "Tc (conditional)"
-                                      : "Band gap"}
+                                      : "Band gap"}{" "}
+                                    <GenerationTag response={response} />
                                   </small>
                                 </td>
                                 <td>
@@ -1636,7 +1678,8 @@ export default function LiveApp() {
                     {investigations.map((inv) => (
                       <article key={inv.id}>
                         <b>{inv.name}</b> ·{" "}
-                        {new Date(inv.savedAt).toLocaleString()}
+                        {new Date(inv.savedAt).toLocaleString()}{" "}
+                        <GenerationTag response={inv.response} />
                         <div className="inline-actions">
                           <Button
                             onClick={() => {

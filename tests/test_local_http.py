@@ -158,17 +158,20 @@ def test_missing_artifacts_service_failure_and_busy(service):
         assert call(port, '/v1/predictions', PREDICT)[0] == 200
 
 
-@pytest.mark.parametrize('bundle,digest,expected', [
-    ('missing-private-bundle', '0' * 64, 'artifact_or_runtime_unavailable'),
-    ('artifacts/local/m7-reference-v1', '0' * 64, 'untrusted_manifest'),
+@pytest.mark.parametrize('bundle,digest,expected,generation', [
+    ('missing-private-bundle', '0' * 64, 'artifact_or_runtime_unavailable', ['--generation', 'v1']),
+    ('artifacts/local/m7-reference-v1', '0' * 64, 'untrusted_manifest', ['--generation', 'v1']),
+    ('missing-private-bundle', '0' * 64, 'artifact_or_runtime_unavailable', ['--application-reference', 'missing-reference', '--trusted-reference-sha256', '0' * 64]),
+    ('results/milestone10c/local/v2_bundle', '0' * 64, 'untrusted_manifest', ['--application-reference', 'missing-reference', '--trusted-reference-sha256', '0' * 64]),
+    ('results/milestone10c/local/v2_bundle', '0' * 64, 'artifact_missing', []),
 ])
-def test_operator_startup_fails_closed_without_reconstruction(bundle, digest, expected):
+def test_operator_startup_fails_closed_without_reconstruction(bundle, digest, expected, generation):
     import re
     import selectors
     import subprocess
     import sys
 
-    command = [sys.executable, '-m', 'local_scientific_api', '--bundle', bundle,
+    command = [sys.executable, '-m', 'local_scientific_api', *generation, '--bundle', bundle,
                '--trusted-manifest-sha256', digest, '--port', '0']
     process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     try:

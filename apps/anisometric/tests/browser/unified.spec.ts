@@ -71,11 +71,9 @@ for (const [formula, property, cod, sites] of [
     );
     if (property === TC) {
       await expect(page.locator(".analysis")).toContainText(
-        "cannot determine whether this composition is superconducting",
+        "It cannot tell whether this composition superconducts",
       );
-      await expect(page.locator(".analysis")).toContainText(
-        "No calibrated Tc intervals exist",
-      );
+      await expect(page.locator(".analysis")).toContainText("None for Tc");
     }
     await capture(page, `live-${cod}-desktop`);
   });

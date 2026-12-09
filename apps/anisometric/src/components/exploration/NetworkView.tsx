@@ -34,6 +34,9 @@ export default function NetworkView({
     edges.find((edge) => edge.selected) ??
     edges[0];
   const anchor = network.nodes.find((node) => node.id === edge?.target);
+  // Version 2 relationships are descriptive: no anchor adjusts the prediction.
+  const descriptive = "numerical_correction" in analogue;
+  const chosen = descriptive ? "closest" : "model-selected";
   return (
     <section
       className="live-network"
@@ -44,11 +47,17 @@ export default function NetworkView({
         {row.canonical_id}
       </p>
       <p>
-        {analogue.disabled_for_known_training
-          ? "Known training composition: self correction is disabled."
-          : analogue.fallback
-            ? "No eligible strict analogue; the conventional point remains unchanged."
-            : `${analogue.eligible_count} eligible composition relationships. The model-selected anchor remains fixed by the frozen Python rule.`}
+        {descriptive
+          ? analogue.disabled_for_known_training
+            ? "This composition is itself in the training data, so relationships are not listed."
+            : analogue.fallback
+              ? "No training composition differs from this one by a single same-group element swap at the same proportions."
+              : `${analogue.eligible_count} training ${analogue.eligible_count === 1 ? "composition differs" : "compositions differ"} by a single same-group element swap. Shown for context only; Version 2 does not adjust the prediction.`
+          : analogue.disabled_for_known_training
+            ? "Known training composition: self correction is disabled."
+            : analogue.fallback
+              ? "No eligible strict analogue; the conventional point remains unchanged."
+              : `${analogue.eligible_count} eligible composition relationships. The model-selected anchor remains fixed by the frozen Python rule.`}
       </p>
       <div className="projection-scroll">
         <svg
@@ -71,7 +80,7 @@ export default function NetworkView({
                   className={`exploration-anchor ${item.selected ? "model-anchor" : ""} ${edge?.target === item.target ? "inspected" : ""}`}
                   role="button"
                   tabIndex={0}
-                  aria-label={`Inspect eligible analogue ${node?.formula ?? item.target}${item.selected ? ", model-selected anchor" : ""}`}
+                  aria-label={`Inspect eligible analogue ${node?.formula ?? item.target}${item.selected ? `, ${chosen} relationship` : ""}`}
                   aria-pressed={edge?.target === item.target}
                   onClick={() => setInspected(item.target)}
                   onKeyDown={(event) => {
@@ -137,7 +146,7 @@ export default function NetworkView({
               >
                 {network.nodes.find((node) => node.id === item.target)
                   ?.formula ?? item.target}
-                {item.selected ? " · model-selected" : ""}
+                {item.selected ? ` · ${chosen}` : ""}
               </button>
             ))}
           </div>
@@ -150,11 +159,17 @@ export default function NetworkView({
                   <dd>{edge.target}</dd>
                 </div>
                 <div>
-                  <dt>Model-selected anchor?</dt>
+                  <dt>
+                    {descriptive
+                      ? "Closest by descriptor distance?"
+                      : "Model-selected anchor?"}
+                  </dt>
                   <dd>
                     {edge.selected
                       ? "Yes"
-                      : "No; inspecting does not change the correction"}
+                      : descriptive
+                        ? "No"
+                        : "No; inspecting does not change the correction"}
                   </dd>
                 </div>
                 <div>
@@ -191,26 +206,28 @@ export default function NetworkView({
             {row.point?.base.toFixed(3)} {units}
           </dd>
         </div>
-        <div>
-          <dt>Fixed analogue-corrected point</dt>
-          <dd>
-            {row.point?.analogue_corrected?.toFixed(3) ?? "Unavailable"} {units}
-          </dd>
-        </div>
-        <div>
-          <dt>Applied correction from model-selected anchor</dt>
-          <dd>
-            {analogue.applied_point_change.toFixed(3)} {units}
-          </dd>
-        </div>
+        {!descriptive && (
+          <>
+            <div>
+              <dt>Fixed analogue-corrected point</dt>
+              <dd>
+                {row.point?.analogue_corrected?.toFixed(3) ?? "Unavailable"}{" "}
+                {units}
+              </dd>
+            </div>
+            <div>
+              <dt>Applied correction from model-selected anchor</dt>
+              <dd>
+                {analogue.applied_point_change?.toFixed(3)} {units}
+              </dd>
+            </div>
+          </>
+        )}
       </dl>
       <p className="micro-copy">
-        Distances are descriptive diagnostics, not calibrated reliability.{" "}
-        {analogue.relationship}. No shared crystal structure, phase, mechanism
-        or oxidation state follows. Private anchor measurements, training row
-        positions and measurement-derived pure-copy values are not supplied by
-        this exploration route. The correction does not inherit a
-        conventional-point interval.
+        {descriptive
+          ? "Distances are descriptive, not a calibrated confidence. A shared composition pattern does not imply a shared structure, phase, mechanism or oxidation state. Measured values of related compounds are not shown or used."
+          : `Distances are descriptive diagnostics, not calibrated reliability. ${analogue.relationship}. No shared crystal structure, phase, mechanism or oxidation state follows. Private anchor measurements, training row positions and measurement-derived pure-copy values are not supplied by this exploration route. The correction does not inherit a conventional-point interval.`}
       </p>
       {row.warnings.map((warning, i) => (
         <Notice compact key={`${warning.code}:${i}`}>

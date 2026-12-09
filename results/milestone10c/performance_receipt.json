@@ -1,0 +1,119 @@
+{
+  "contract": "anisometric-m10c2-performance-1",
+  "measured_utc": "2026-12-09T11:15:53.183820+00:00",
+  "schema_version": "2.0.0",
+  "model_versions": [
+    "bandgap-m10c-e1a-v2",
+    "tc-m10c-lgbm-d3-v2"
+  ],
+  "serving_manifest_sha256": "38c760c30ec4b5453ad7608758abc9c232c475734ccdb5e404df6c8880513481",
+  "machine": {
+    "platform": "macOS-26.5-arm64-arm-64bit",
+    "processor": "arm",
+    "python": "3.11.17"
+  },
+  "method": "Wall-clock loopback HTTP round trips including validation, featurisation, inference, support diagnostics and JSON transport. Cold = compositions new to the bounded feature cache; repeated = identical request again. Timing inputs are generated ternary formulas (seeded per run); no prediction values are recorded.",
+  "generator_seed": 1563085672,
+  "results": {
+    "single_investigation_cold": {
+      "n": 5,
+      "median_s": 0.1186,
+      "min_s": 0.1126,
+      "max_s": 0.1946
+    },
+    "single_investigation_repeated": {
+      "n": 15,
+      "median_s": 0.0033,
+      "min_s": 0.0031,
+      "max_s": 0.0043
+    },
+    "single_tc_investigation_cold": {
+      "n": 5,
+      "median_s": 0.1169,
+      "min_s": 0.1119,
+      "max_s": 0.1311
+    },
+    "batch_10_cold": {
+      "n": 3,
+      "median_s": 0.1375,
+      "min_s": 0.1344,
+      "max_s": 0.1379,
+      "per_composition_s": 0.0137
+    },
+    "batch_10_repeated": {
+      "n": 3,
+      "median_s": 0.0132,
+      "min_s": 0.0129,
+      "max_s": 0.0136
+    },
+    "batch_32_cold": {
+      "n": 3,
+      "median_s": 0.1909,
+      "min_s": 0.1816,
+      "max_s": 0.1911,
+      "per_composition_s": 0.006
+    },
+    "batch_32_repeated": {
+      "n": 3,
+      "median_s": 0.0359,
+      "min_s": 0.0349,
+      "max_s": 0.0364
+    },
+    "batch_128_cold": {
+      "n": 3,
+      "median_s": 0.3631,
+      "min_s": 0.3628,
+      "max_s": 0.3684,
+      "per_composition_s": 0.0028
+    },
+    "batch_128_repeated": {
+      "n": 3,
+      "median_s": 0.1337,
+      "min_s": 0.133,
+      "max_s": 0.1485
+    },
+    "batch_128_rows_64_unique_cold": {
+      "n": 1,
+      "median_s": 0.2753,
+      "min_s": 0.2753,
+      "max_s": 0.2753
+    },
+    "discover_128_eligibility_review": {
+      "n": 1,
+      "median_s": 0.3085,
+      "min_s": 0.3085,
+      "max_s": 0.3085
+    },
+    "discover_128_strategy_comparison": {
+      "n": 1,
+      "median_s": 0.2714,
+      "min_s": 0.2714,
+      "max_s": 0.2714
+    },
+    "explore_128_projection": {
+      "n": 1,
+      "median_s": 0.0645,
+      "min_s": 0.0645,
+      "max_s": 0.0645
+    },
+    "explore_128_periodic": {
+      "n": 1,
+      "median_s": 0.3225,
+      "min_s": 0.3225,
+      "max_s": 0.3225
+    },
+    "explore_network_single": {
+      "n": 1,
+      "median_s": 0.0059,
+      "min_s": 0.0059,
+      "max_s": 0.0059
+    }
+  },
+  "engine_in_process_max_batch": {
+    "engine_startup_s": 0.457,
+    "engine_1000_band_gap_cold_s": 1.732,
+    "engine_1000_band_gap_repeated_s": 0.679,
+    "engine_1000_tc_cold_s": 2.127,
+    "valid_rows": 1000
+  }
+}

@@ -25,7 +25,10 @@ export default function ProjectionView({
   label: (point: Point) => string;
   onSelect: (point: Point) => void;
 }) {
-  const { camera, colour } = memory;
+  const { camera } = memory;
+  // Version 2 has no ensemble spread, so it can only be coloured by the prediction.
+  const spread = projection.points.some((p) => p.ensemble_sd !== null);
+  const colour = spread ? memory.colour : "property";
   const setCamera = (
     update:
       | ExplorationMemory["camera"]
@@ -86,7 +89,7 @@ export default function ProjectionView({
             onChange={(event) => setColour(event.target.value as typeof colour)}
           >
             <option value="property">Predicted value</option>
-            <option value="sd">Model spread (ensemble SD)</option>
+            {spread && <option value="sd">Model spread (ensemble SD)</option>}
           </select>
         </label>
         <Button onClick={() => zoom(1.3)} label="Zoom projection in">
@@ -223,9 +226,12 @@ export default function ProjectionView({
                     onBlur={() => setHover(null)}
                   >
                     <title>
-                      {label(point)}; {point.chemical_system}; base{" "}
-                      {point.base_prediction} {projection.units}; SD{" "}
-                      {point.ensemble_sd ?? "unavailable"}; user {point.user_id}
+                      {label(point)}; {point.chemical_system}; predicted{" "}
+                      {point.base_prediction} {projection.units}
+                      {spread
+                        ? `; SD ${point.ensemble_sd ?? "unavailable"}`
+                        : ""}
+                      ; user {point.user_id}
                     </title>
                     <circle
                       className="exploration-hit"
@@ -275,9 +281,11 @@ export default function ProjectionView({
       </div>
       {hover && (
         <p className="exploration-hover" role="tooltip">
-          {label(hover)} · {hover.chemical_system} · user {hover.user_id} · base{" "}
-          {hover.base_prediction.toFixed(3)} {projection.units} · sample SD{" "}
-          {hover.ensemble_sd?.toFixed(3) ?? "unavailable"} {projection.units}
+          {label(hover)} · {hover.chemical_system} · user {hover.user_id} ·
+          predicted {hover.base_prediction.toFixed(3)} {projection.units}
+          {spread
+            ? ` · sample SD ${hover.ensemble_sd?.toFixed(3) ?? "unavailable"} ${projection.units}`
+            : ""}
         </p>
       )}
       <p className="micro-copy">

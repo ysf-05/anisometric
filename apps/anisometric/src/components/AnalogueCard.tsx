@@ -78,6 +78,8 @@ export default function AnalogueCard({
   const fmt = (v: number) =>
     `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(2)} ${response.units}`;
 
+  // Version 2 lists relationships for context only; nothing adjusts the prediction.
+  const descriptive = !!analogue && "numerical_correction" in analogue;
   let state: "eligible" | "ineligible" | "training" | "missing" | "tc";
   if (tc) state = "tc";
   else if (!analogue) state = "missing";
@@ -90,13 +92,16 @@ export default function AnalogueCard({
       <h2>Chemical analogues</h2>
       <div className="analogue-tier">
         <h3>
-          Strict analogues
+          {descriptive ? "Substitution relationships" : "Strict analogues"}
           <InfoTip label="strict analogues">
             Training compositions that differ from this one by swapping a single
             element for another from the same periodic group (not f-block) at
-            the same proportions. Only these are used for the related-material
-            adjustment. They share a composition pattern, not necessarily a
-            structure, phase or mechanism.
+            the same proportions.{" "}
+            {descriptive
+              ? "They are shown for context and never change the prediction."
+              : "Only these are used for the related-material adjustment."}{" "}
+            They share a composition pattern, not necessarily a structure, phase
+            or mechanism.
           </InfoTip>
         </h3>
         {state === "eligible" && (
@@ -106,13 +111,16 @@ export default function AnalogueCard({
                 <li key={a.formula} className={a.selected ? "selected" : ""}>
                   <Formula value={a.formula} />
                   <span>{a.swap}</span>
-                  {a.selected && <b>used for adjustment</b>}
+                  {a.selected && (
+                    <b>{descriptive ? "closest" : "used for adjustment"}</b>
+                  )}
                 </li>
               ))}
             </ul>
             <p className="micro-copy">
-              {analogue!.eligible_count} eligible. The closest one adjusts the
-              prediction by {fmt(analogue!.applied_point_change)}.
+              {descriptive
+                ? `${analogue!.eligible_count} related training ${analogue!.eligible_count === 1 ? "composition" : "compositions"}. Shown for context; the prediction is not adjusted.`
+                : `${analogue!.eligible_count} eligible. The closest one adjusts the prediction by ${fmt(analogue!.applied_point_change ?? 0)}.`}
             </p>
           </>
         )}
@@ -120,14 +128,16 @@ export default function AnalogueCard({
           <p className="analogue-empty">
             None. No training composition differs from{" "}
             <Formula value={row.original_formula!} /> by one same-group element
-            swap at the same proportions, so the prediction is not adjusted.
-            This is a property of the data, not an error.
+            swap at the same proportions
+            {descriptive ? "." : ", so the prediction is not adjusted."} This is
+            a property of the data, not an error.
           </p>
         )}
         {state === "training" && (
           <p className="analogue-empty">
-            Not applied: this composition is itself in the training data, so an
-            analogue adjustment would be in-sample.
+            {descriptive
+              ? "Not listed: this composition is itself in the training data."
+              : "Not applied: this composition is itself in the training data, so an analogue adjustment would be in-sample."}
           </p>
         )}
         {state === "missing" && (
@@ -139,8 +149,8 @@ export default function AnalogueCard({
         )}
         {state === "tc" && (
           <p className="analogue-empty">
-            Not available for critical temperature: Tc has no analogue
-            adjustment.
+            Not available for critical temperature: substitution relationships
+            are offered for band gaps only.
           </p>
         )}
       </div>

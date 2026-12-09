@@ -140,7 +140,11 @@ test("hypothetical suggestions use genuine complete-pool ranking and removal cre
     .getByRole("button", { name: "Compare supported strategies" })
     .click();
   const comparison = await (await pending).json();
-  expect(comparison.rankings.length).toBeGreaterThan(2);
+  // Version 2: point-based ranking and the seeded random reference.
+  expect(comparison.rankings.map((r: any) => r.strategy).sort()).toEqual([
+    "point",
+    "random",
+  ]);
   expect(
     new Set(comparison.rankings.map((r: any) => r.candidate_pool_sha256)).size,
   ).toBe(1);

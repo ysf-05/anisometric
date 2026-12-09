@@ -59,8 +59,11 @@ for (const theme of ["light", "dark"]) {
       await input.press("Enter");
       const actual = await (await pending).json();
       expect(actual.mode).toBe("live");
+      // Version 2: the U4 interval belongs to the E1a point.
       const interval = actual.results[0].uncertainty.intervals.find(
-        (i: { method: string }) => i.method === "standard_base",
+        (i: { method: string; compatible_point: string }) =>
+          i.method === "u4_mondrian_split_conformal" &&
+          i.compatible_point === "e1a",
       );
       intervalBounds.push(
         `${interval.lower.toPrecision(6)}–${interval.upper.toPrecision(6)} eV`,

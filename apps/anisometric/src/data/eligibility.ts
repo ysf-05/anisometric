@@ -5,10 +5,7 @@ import type {
   PredictionResponse,
   ComparisonResponse,
 } from "./live.ts";
-import type {
-  ComparisonRequest,
-  RankingRequest,
-} from "../../../../inference/schemas/v1.0.0";
+import type { ComparisonRequest, RankingRequest } from "./live.ts";
 export const REVIEW_CONTRACT = "anisometric-discovery-review-v1";
 export type RankingMode = "discovery" | "research";
 export type EligibilityReport = {

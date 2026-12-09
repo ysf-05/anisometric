@@ -30,8 +30,19 @@ def test_five_record_association_matches_frozen_python_identities_and_current_so
 def test_launcher_rejects_missing_scientific_runtime_without_creating_artifacts(tmp_path):
     launcher = module('run_anisometric')
     with pytest.raises(ValueError, match='Missing operator scientific Python runtime'):
-        launcher.configuration(tmp_path, 8767)
+        launcher.configuration(tmp_path, 8767, 'v1')
     assert list(tmp_path.iterdir()) == []
+
+
+def test_launcher_version2_uses_committed_trusted_digests_only(monkeypatch):
+    launcher = module('run_anisometric')
+    digest, reference = launcher.trusted_v2()
+    assert digest == json.loads((ROOT / 'results/milestone10c/receipt_build.json').read_text())['bundle_manifest_sha256']
+    assert reference == json.loads((ROOT / 'results/milestone10c/application_reference_receipt.json').read_text())['application_reference_sha256']
+    monkeypatch.setattr(launcher, 'V2_BUNDLE', ROOT / 'missing-v2-bundle')
+    if (ROOT / '.venv-v2/bin/python').is_file():
+        with pytest.raises(ValueError, match='no automatic reconstruction'):
+            launcher.configuration(ROOT, 8767, 'v2')
 
 
 def test_launcher_checks_occupied_loopback_port_without_terminating_owner():

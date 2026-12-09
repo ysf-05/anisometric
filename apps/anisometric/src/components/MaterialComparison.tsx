@@ -12,6 +12,8 @@ import type {
 import type { Investigation, StructureSelection } from "../data/projects";
 import { curatedRecords } from "../integration/curatedCatalogue";
 import "./guidance.css";
+import { GenerationTag } from "./VersionContext";
+import { compatibleInterval, generationLabel, isV2 } from "../data/version";
 
 // Presentation only; saved packets and exports retain their original values.
 const numberText = (value: number | null | undefined) =>
@@ -165,8 +167,14 @@ export default function MaterialComparison({
         hash: r.cif_sha256,
       };
     }
-    const variants = curatedRecords(m.response, m.row),
-      r = variants.find((v) => v.id === s?.bundledId) ?? variants[0];
+    let variants: ReturnType<typeof curatedRecords> = [];
+    try {
+      variants = curatedRecords(m.response, m.row);
+    } catch {
+      // No validated display association for this record: show none, never guess.
+      variants = [];
+    }
+    const r = variants.find((v) => v.id === s?.bundledId) ?? variants[0];
     return r
       ? {
           name: r.phase,
@@ -179,13 +187,11 @@ export default function MaterialComparison({
         }
       : null;
   }
-  const interval = (m: SavedMaterial) =>
-    m.row.uncertainty?.intervals.find(
-      (i) =>
-        i.compatible_point === "base" &&
-        i.method === "standard_base" &&
-        i.model_version === m.response.model_version,
-    );
+  const interval = (m: SavedMaterial) => compatibleInterval(m.response, m.row);
+  // Version 2 removed ensemble spread, error scale and analogue correction;
+  // their rows appear only when every compared material is a Version 1 record.
+  const version1Only =
+    selected.length > 0 && selected.every((c) => !isV2(c.material.response));
   const rows = (
     entries: [string, (m: SavedMaterial) => string][],
   ): [string, (m: SavedMaterial) => string][] => entries;
@@ -199,23 +205,47 @@ export default function MaterialComparison({
       (m) => {
         const i = interval(m);
         return i
-          ? `${numberText(i.lower)}–${numberText(i.upper)} ${m.response.units}; nominal ${i.level * 100}%; width ${numberText(i.upper - i.lower)}`
-          : "Unavailable; no inherited interval";
+          ? `${numberText(i.lower)}–${numberText(i.upper)} ${m.response.units}; nominal ${Math.round(i.level * 100)}%; width ${numberText(i.upper - i.lower)}`
+          : m.response.units === "K"
+            ? "None (no calibrated Tc interval)"
+            : "Unavailable; no inherited interval";
       },
     ],
-    [
-      "Model spread (ensemble SD; not calibrated)",
-      (m) => numberText(m.row.uncertainty?.ensemble_sd),
-    ],
-    [
-      "Typical error near this value (OOF error scale)",
-      (m) => numberText(m.row.uncertainty?.predicted_error_scale),
-    ],
-    [
-      "Related-material adjustment (no interval)",
-      (m) =>
-        `${numberText(m.row.point?.analogue_corrected)}${m.row.analogue?.selected_anchor ? ` · anchor ${m.row.analogue.selected_anchor.canonical_id}` : ""}`,
-    ],
+    ...(version1Only
+      ? rows([
+          [
+            "Model spread (ensemble SD; not calibrated)",
+            (m) => numberText(m.row.uncertainty?.ensemble_sd),
+          ],
+          [
+            "Typical error near this value (OOF error scale)",
+            (m) => numberText(m.row.uncertainty?.predicted_error_scale),
+          ],
+          [
+            "Related-material adjustment (no interval)",
+            (m) =>
+              `${numberText(m.row.point?.analogue_corrected)}${m.row.analogue?.selected_anchor ? ` · anchor ${m.row.analogue.selected_anchor.canonical_id}` : ""}`,
+          ],
+        ])
+      : rows([
+          [
+            "Chemical support",
+            (m) => {
+              const s = m.row.chemical_support;
+              if (!s || !("cautions" in s)) return "Unavailable";
+              const notes = [
+                s.unseen_elements.length
+                  ? `unseen: ${s.unseen_elements.join(", ")}`
+                  : "",
+                s.imputed_descriptor_count
+                  ? `${s.imputed_descriptor_count}/${s.descriptor_count} descriptors filled in`
+                  : "",
+                s.familiar_system ? "" : "unfamiliar chemical system",
+              ].filter(Boolean);
+              return notes.length ? notes.join("; ") : "No caution";
+            },
+          ],
+        ])),
     [
       "Crystal structure reference",
       (m) => {
@@ -278,7 +308,7 @@ export default function MaterialComparison({
     [
       "Model / serving artifact",
       (m) =>
-        `${m.response.model_version}; ${m.response.provenance.serving_manifest_sha256}`,
+        `${generationLabel(m.response)}; ${m.response.model_version}; schema ${m.response.schema_version}; ${m.response.provenance.serving_manifest_sha256}`,
     ],
     [
       "Identity / limitations",
@@ -327,7 +357,8 @@ export default function MaterialComparison({
                   )
                 }
               />
-              {c.label} · {c.material.response.units}
+              {c.label} · {c.material.response.units}{" "}
+              <GenerationTag response={c.material.response} />
             </label>
           ))
         ) : (
@@ -346,9 +377,10 @@ export default function MaterialComparison({
       {addForm}
       {selected.length > 0 && !okay && (
         <p role="alert">
-          These materials were predicted for different properties or by
-          different model versions, so they cannot be compared. Choose a
-          compatible group.
+          {new Set(selected.map((c) => c.material.response.schema_version))
+            .size > 1
+            ? "Version 1 historical records and Version 2 predictions come from different models and cannot be compared side by side. Compare within one version, or predict the historical material again with Version 2."
+            : "These materials were predicted for different properties or by different model versions, so they cannot be compared. Choose a compatible group."}
         </p>
       )}
       {choices.length > 0 && selected.length < 2 && (
@@ -399,7 +431,19 @@ export default function MaterialComparison({
                 {shown[0].material.response.units}
               </span>
               <span>
-                ● predicted value · bar: prediction interval (nominal 90%)
+                ● predicted value · bar: prediction interval
+                {(() => {
+                  const levels = new Set(
+                    shown
+                      .map((c) => interval(c.material)?.level)
+                      .filter((v) => v !== undefined),
+                  );
+                  return levels.size === 1
+                    ? ` (nominal ${Math.round([...levels][0]! * 100)}%)`
+                    : levels.size > 1
+                      ? " (levels differ; see table)"
+                      : "";
+                })()}
               </span>
             </figcaption>
           </figure>

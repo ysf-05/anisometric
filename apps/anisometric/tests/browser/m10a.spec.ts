@@ -173,12 +173,15 @@ test("analogue states: eligible list, genuine ineligibility and missing output",
   const card = page.locator(".analogue-card");
   await expect(card).toHaveAttribute("data-analogue-state", "eligible");
   await expect(card.locator(".analogue-list li")).toHaveCount(3);
+  // Version 2 relationships are descriptive: the closest is marked, nothing adjusts.
   await expect(card.locator(".analogue-list li.selected")).toContainText(
-    "used for adjustment",
+    "closest",
   );
-  await investigate(page, "ZnO");
+  await expect(card).toContainText("the prediction is not adjusted");
+  await investigate(page, "YBa2Cu3O7");
   await expect(card).toHaveAttribute("data-analogue-state", "ineligible");
   await expect(card).toContainText("not an error");
+  await investigate(page, "ZnO");
   await expect(
     card.getByRole("button", { name: "Investigate ZnS", exact: true }),
   ).toBeVisible();

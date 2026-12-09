@@ -23,13 +23,40 @@ def port(value):
     return number
 
 
-def configuration(science_root, api_port):
-    python = science_root / '.venv/bin/python'
-    bundle = science_root / 'artifacts/local/m7-reference-v1'
-    if not python.is_file():
-        raise ValueError('Missing operator scientific Python runtime (.venv/bin/python); supply --science-root with the preserved environment.')
-    if not (bundle / 'manifest.json').is_file():
-        raise ValueError('Missing preserved serving bundle (artifacts/local/m7-reference-v1/manifest.json); no automatic reconstruction is permitted.')
+V2_BUNDLE = ROOT / 'results/milestone10c/local/v2_bundle'
+V2_REFERENCE = ROOT / 'results/milestone10c/local/v2_application/application_reference.json'
+
+
+def trusted_v2():
+    """Committed M10C.1 digests only; never computed from the untrusted local files."""
+    build = json.loads((ROOT / 'results/milestone10c/receipt_build.json').read_text())
+    check = json.loads((ROOT / 'results/milestone10c/receipt_check.json').read_text())
+    reference = json.loads((ROOT / 'results/milestone10c/application_reference_receipt.json').read_text())
+    if not check.get('all_passed') or check['bundle_manifest_sha256'] != build['bundle_manifest_sha256'] or reference['bundle_manifest_sha256'] != build['bundle_manifest_sha256']:
+        raise ValueError('Version 2 receipts disagree or a construction check did not pass; the bundle is not trusted.')
+    return build['bundle_manifest_sha256'], reference['application_reference_sha256']
+
+
+def configuration(science_root, api_port, generation='v2'):
+    if generation == 'v2':
+        python = ROOT / '.venv-v2/bin/python'
+        bundle = V2_BUNDLE
+        if not python.is_file():
+            raise ValueError('Missing the pinned Version 2 application runtime (.venv-v2); create it from requirements.lock and inference/local_scientific_api/requirements.lock.')
+        if not (bundle / 'manifest.json').is_file() or not V2_REFERENCE.is_file():
+            raise ValueError('Missing the trusted Version 2 bundle or application reference under results/milestone10c/local; no automatic reconstruction is permitted.')
+        digest, reference_digest = trusted_v2()
+        library_root = ROOT
+    else:
+        python = science_root / '.venv/bin/python'
+        bundle = science_root / 'artifacts/local/m7-reference-v1'
+        if not python.is_file():
+            raise ValueError('Missing operator scientific Python runtime (.venv/bin/python); supply --science-root with the preserved environment.')
+        if not (bundle / 'manifest.json').is_file():
+            raise ValueError('Missing preserved serving bundle (artifacts/local/m7-reference-v1/manifest.json); no automatic reconstruction is permitted.')
+        digest = json.loads((ROOT / 'results/milestone7/bundle_receipt.json').read_text())['manifest_sha256']
+        reference_digest = None
+        library_root = science_root
     if not (APP / 'node_modules/.bin/vite').is_file():
         raise ValueError('Missing local frontend dependencies; run npm --prefix apps/anisometric ci.')
     try:
@@ -38,28 +65,39 @@ def configuration(science_root, api_port):
         raise ValueError('Node 24.12+ within 24.x and npm are required.') from exc
     if int(node[0]) != 24 or int(node[1]) < 12:
         raise ValueError('Node must be 24.12+ within 24.x.')
-    digest = json.loads((ROOT / 'results/milestone7/bundle_receipt.json').read_text())['manifest_sha256']
     env = os.environ.copy()
     env['PYTHONPATH'] = os.pathsep.join(str(ROOT / folder) for folder in ['src', 'secondary', 'inference'])
-    library = str(science_root / '.cache/openmp/libomp/23.1.6/lib')
+    library = str(library_root / '.cache/openmp/libomp/23.1.6/lib')
     env['DYLD_FALLBACK_LIBRARY_PATH'] = library + (os.pathsep + env['DYLD_FALLBACK_LIBRARY_PATH'] if env.get('DYLD_FALLBACK_LIBRARY_PATH') else '')
     env['VITE_SCIENTIFIC_API_PORT'] = str(api_port)
-    return python, bundle, digest, env
+    return python, bundle, digest, reference_digest, env
 
 
-def verify_runtime(python, bundle, digest, env):
-    # Operator-only preflight: same frozen Engine validation as serving startup.
+def verify_runtime(python, bundle, digest, env, reference_digest=None):
+    # Operator-only preflight: same frozen validation as serving startup.
     # No queries, fitting, reconstruction or trusted-hash replacement.
-    check = """import sys
+    if reference_digest is None:
+        check = """import sys
 from bandgap_engine import Engine
 try:
     Engine(sys.argv[1], expected_manifest_sha256=sys.argv[2])
 except Exception as exc:
     print('Scientific prerequisite failed: ' + getattr(exc, 'code', type(exc).__name__), file=sys.stderr)
     raise SystemExit(2) from None
-print('Scientific bundle hashes and pinned runtime verified; no inference/refit.')
+print('Version 1 bundle hashes and pinned runtime verified; no inference/refit.')
 """
-    subprocess.run([str(python), '-c', check, str(bundle), digest], env=env, cwd=ROOT, check=True)
+        subprocess.run([str(python), '-c', check, str(bundle), digest], env=env, cwd=ROOT, check=True)
+        return
+    check = """import sys
+from bandgap_engine.engine_v2 import EngineV2
+try:
+    EngineV2(sys.argv[1], expected_manifest_sha256=sys.argv[2], application_reference=sys.argv[3], expected_reference_sha256=sys.argv[4])
+except Exception as exc:
+    print('Scientific prerequisite failed: ' + getattr(exc, 'code', type(exc).__name__), file=sys.stderr)
+    raise SystemExit(2) from None
+print('Version 2 bundle, application reference and pinned runtime verified; no inference/refit.')
+"""
+    subprocess.run([str(python), '-c', check, str(bundle), digest, str(V2_REFERENCE), reference_digest], env=env, cwd=ROOT, check=True)
 
 
 def ensure_free(number):
@@ -95,8 +133,8 @@ def stop_owned(children):
 def launch(args):
     if args.project_store.resolve().is_relative_to(ROOT) or args.project_store.is_symlink():
         raise ValueError('Project storage must be an ordinary private SQLite file outside the repository/static workspace.')
-    python, bundle, digest, env = configuration(args.science_root.resolve(), args.api_port)
-    verify_runtime(python, bundle, digest, env)
+    python, bundle, digest, reference_digest, env = configuration(args.science_root.resolve(), args.api_port, args.generation)
+    verify_runtime(python, bundle, digest, env, reference_digest)
     structural_env = env.copy()
     structural_env['PYTHONPATH'] = str(ROOT / '.cache/structural-deps') + os.pathsep + env['PYTHONPATH']
     env['VITE_STRUCTURE_API_PORT'] = str(args.structural_port)
@@ -122,7 +160,8 @@ def launch(args):
         subprocess.run(['npm', 'run', 'build'], cwd=APP, env=env, check=True)
     children = []
     try:
-        api = subprocess.Popen([str(python), '-m', 'local_scientific_api', '--bundle', str(bundle), '--trusted-manifest-sha256', digest, '--port', str(args.api_port), '--project-store', str(args.project_store)], cwd=ROOT, env=env, start_new_session=os.name == 'posix')
+        generation = ['--generation', args.generation] + (['--application-reference', str(V2_REFERENCE), '--trusted-reference-sha256', reference_digest] if args.generation == 'v2' else [])
+        api = subprocess.Popen([str(python), '-m', 'local_scientific_api', *generation, '--bundle', str(bundle), '--trusted-manifest-sha256', digest, '--port', str(args.api_port), '--project-store', str(args.project_store)], cwd=ROOT, env=env, start_new_session=os.name == 'posix')
         children.append(api)
         deadline = time.monotonic() + 20
         while True:
@@ -131,7 +170,7 @@ def launch(args):
             try:
                 with urlopen(f'http://127.0.0.1:{args.api_port}/v1/properties', timeout=1) as response:
                     registry = json.load(response)
-                    if registry.get('schema_version') != '1.0.0' or {entry['property_id'] for entry in registry.get('properties', [])} != {'experimental_bandgap_eV', 'critical_temperature_K'} or any(entry['serving_manifest_sha256'] != digest for entry in registry['properties']):
+                    if registry.get('schema_version') != ('2.0.0' if args.generation == 'v2' else '1.0.0') or {entry['property_id'] for entry in registry.get('properties', [])} != {'experimental_bandgap_eV', 'critical_temperature_K'} or any(entry['serving_manifest_sha256'] != digest for entry in registry['properties']):
                         raise ValueError('Owned API registry is incompatible with the trusted scientific contract.')
                 break
             except (URLError, TimeoutError):
@@ -175,7 +214,8 @@ def launch(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--science-root', type=Path, default=ROOT, help='Operator checkout holding the existing .venv, native bundle and OpenMP; no artifact copies are made.')
+    parser.add_argument('--generation', choices=['v2', 'v1'], default='v2', help='Scientific model generation. Version 2 (trusted M10C.1 bundle) is the default; v1 serves the preserved Version 1 bundle for historical regression.')
+    parser.add_argument('--science-root', type=Path, default=ROOT, help='Version 1 only: operator checkout holding the existing .venv, Version 1 bundle and OpenMP; no artifact copies are made.')
     parser.add_argument('--frontend-port', type=int, choices=[4173, 5173], default=4173, help='Existing allowlisted loopback browser origin only.')
     parser.add_argument('--api-port', type=port, default=8769)
     parser.add_argument('--structural-port', type=port, default=8770)

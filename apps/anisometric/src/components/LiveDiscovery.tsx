@@ -12,6 +12,13 @@ import type { PropertyId } from "../brand";
 import { Button, Formula, Notice, SectionHeading } from "./ui";
 import "./guidance.css";
 import {
+  GenerationTag,
+  HistoricalBanner,
+  ScreeningEvidence,
+  SupportCaution,
+} from "./VersionContext";
+import { compatibleInterval, isV2 } from "../data/version";
+import {
   live,
   outputs,
   RequestGate,
@@ -58,7 +65,7 @@ export const createLiveSession = (): LiveSession => ({
   selectedRowIndex: null,
   range: [0.8, 2.5],
   budget: 3,
-  strategy: "ensemble_penalty",
+  strategy: "point",
   comparison: null,
 });
 
@@ -261,10 +268,15 @@ export default function LiveDiscovery({
     );
   }
   const strategies = entry ? supportedStrategies(entry, session.range) : [];
+  const v2Entry = !!entry && "strategies" in entry;
+  // A saved Version 1 run is shown as recorded; it is never re-ranked with Version 2.
+  const historicalRun = !!session.response && !isV2(session.response);
   const labels: Record<string, string> = {
-    point: "Conventional midpoint distance",
+    point: v2Entry
+      ? "Closest to target midpoint"
+      : "Conventional midpoint distance",
     ensemble_penalty: "Ensemble dispersion penalty",
-    random: "Seeded random control",
+    random: v2Entry ? "Seeded random reference" : "Seeded random control",
     strict_corrected: "Analogue corrected point",
     pure_strict: "Pure strict composition analogue",
     classifier: "Direct window classifier",
@@ -292,7 +304,8 @@ export default function LiveDiscovery({
       !session.candidates ||
       !session.response ||
       session.property !== "experimental_bandgap_eV" ||
-      !entry
+      !entry ||
+      session.response.model_version !== entry.model_version
     )
       return;
     setReviewLoading(true);
@@ -323,7 +336,8 @@ export default function LiveDiscovery({
       !strategies.length ||
       !session.eligibility ||
       !session.eligibility.summary.eligible_compositions ||
-      session.eligibility.mode !== session.rankingMode
+      session.eligibility.mode !== session.rankingMode ||
+      session.response.model_version !== entry.model_version
     )
       return;
     clearRanking();
@@ -346,7 +360,15 @@ export default function LiveDiscovery({
           signal,
         ),
       (comparison) => {
-        setSession((current) => ({ ...current, comparison }));
+        setSession((current) => ({
+          ...current,
+          comparison,
+          strategy: comparison.rankings.some(
+            (r) => r.strategy === current.strategy,
+          )
+            ? current.strategy
+            : (comparison.rankings[0]?.strategy ?? current.strategy),
+        }));
         setRankLoading(false);
       },
       (error) => {
@@ -560,7 +582,15 @@ export default function LiveDiscovery({
             integer budget from 1 to 128.
           </p>
         )}
-        {rankable && !strategies.includes("classifier") && (
+        {rankable && v2Entry && (
+          <p className="micro-copy">
+            Candidates are ranked by how close their predicted band gap is to
+            the middle of your range; a seeded random order is shown alongside
+            as a reference. Intervals are displayed but never used as a
+            probability of falling in the range.
+          </p>
+        )}
+        {rankable && !v2Entry && !strategies.includes("classifier") && (
           <p className="micro-copy">
             Classifier, strict-corrected and pure-strict ranking are unavailable
             for this target window. Outside the default 0.8–2.5 eV window only
@@ -735,9 +765,10 @@ export default function LiveDiscovery({
                 </div>
                 <p>
                   Model estimates from composition alone ·{" "}
-                  {response.model_version}
+                  {response.model_version} <GenerationTag response={response} />
                 </p>
               </div>
+              <HistoricalBanner response={response} />
               {!response.summary.valid_rows && (
                 <Notice>
                   No valid candidates were returned. Review the row errors or
@@ -802,7 +833,17 @@ export default function LiveDiscovery({
                                 ? `${row.error.code}: ${row.error.message}`
                                 : row.identity_status?.known_training
                                   ? "In training data (in-sample)"
-                                  : "Predicted"}
+                                  : isV2(response) &&
+                                      row.identity_status?.previously_evaluated
+                                    ? "In calibration set"
+                                    : isV2(response) &&
+                                        row.chemical_support &&
+                                        "cautions" in row.chemical_support &&
+                                        row.chemical_support.cautions.some(
+                                          (c) => c !== "imputed_descriptors",
+                                        )
+                                      ? "Limited support"
+                                      : "Predicted"}
                             </td>
                             <td data-label="Shortlist">
                               {row.point && (
@@ -831,13 +872,29 @@ export default function LiveDiscovery({
                       {detail.point.base.toFixed(3)}{" "}
                       <small>{response.units}</small>
                     </div>
-                    <p className="micro-copy">
-                      Predicted value · model spread ±
-                      {detail.uncertainty?.ensemble_sd?.toFixed(3) ??
-                        " unavailable"}{" "}
-                      {response.units} (variability, not a calibrated
-                      uncertainty)
-                    </p>
+                    {isV2(response) ? (
+                      <>
+                        <p className="micro-copy">
+                          {(() => {
+                            const i = compatibleInterval(response, detail);
+                            return i
+                              ? `Prediction interval ${i.lower.toFixed(2)}–${i.upper.toFixed(2)} ${response.units} (nominal ${Math.round(i.level * 100)}%; not a probability for this material)`
+                              : response.units === "K"
+                                ? "Conditional on superconductivity; no calibrated interval."
+                                : "No compatible interval returned.";
+                          })()}
+                        </p>
+                        <SupportCaution row={detail} />
+                      </>
+                    ) : (
+                      <p className="micro-copy">
+                        Predicted value · model spread ±
+                        {detail.uncertainty?.ensemble_sd?.toFixed(3) ??
+                          " unavailable"}{" "}
+                        {response.units} (variability, not a calibrated
+                        uncertainty)
+                      </p>
+                    )}
                     <IdentityDisclosure row={detail} />
                     <CandidateProvenance
                       origin={originForRow(session.population, detail)}
@@ -872,7 +929,9 @@ export default function LiveDiscovery({
                   onChange={(e) => changeMode(e.target.value as RankingMode)}
                 >
                   <option value="discovery">
-                    Discovery · exclude known benchmark identities
+                    {v2Entry
+                      ? "Discovery · exclude training and calibration compositions"
+                      : "Discovery · exclude known benchmark identities"}
                   </option>
                   <option value="research">
                     Unrestricted research comparison · include known compounds
@@ -880,9 +939,11 @@ export default function LiveDiscovery({
                 </select>
               </label>
               <p className="micro-copy">
-                {session.rankingMode === "discovery"
-                  ? "Discovery mode skips compositions already in the training or benchmark data, so rankings focus on materials the model has not seen. Not appearing there does not make a material new."
-                  : "Research mode ranks every valid composition, including well-known ones — useful for comparing familiar materials. All original rows stay listed, including explicit invalid-row errors; only valid unique compositions receive ranks."}
+                {session.rankingMode === "discovery" && v2Entry
+                  ? "Discovery mode skips compositions the Version 2 model was trained on or calibrated with, so rankings focus on materials it has not seen. Not appearing there does not make a material new."
+                  : session.rankingMode === "discovery"
+                    ? "Discovery mode skips compositions already in the training or benchmark data, so rankings focus on materials the model has not seen. Not appearing there does not make a material new."
+                    : "Research mode ranks every valid composition, including well-known ones — useful for comparing familiar materials. All original rows stay listed, including explicit invalid-row errors; only valid unique compositions receive ranks."}
               </p>
               {reviewLoading && (
                 <p role="status">Checking which materials are eligible…</p>
@@ -969,7 +1030,14 @@ export default function LiveDiscovery({
               )}
             </section>
           )}
-          {rankable && response && (
+          {rankable && response && historicalRun && (
+            <Notice>
+              This saved run was ranked with the Version 1 model and is shown
+              exactly as recorded. Predict the candidate pool again (step 2) to
+              rank it with Version 2.
+            </Notice>
+          )}
+          {rankable && response && !historicalRun && (
             <section
               className="discovery-controls"
               aria-label="Ranking configuration"
@@ -1036,7 +1104,11 @@ export default function LiveDiscovery({
           {session.property === "experimental_bandgap_eV" && (
             <details className="stage-technical">
               <summary>How reliable is screening?</summary>
-              <OperationalEvidence />
+              {v2Entry ? (
+                <ScreeningEvidence entry={entry} />
+              ) : (
+                <OperationalEvidence />
+              )}
             </details>
           )}
         </div>
@@ -1092,13 +1164,17 @@ export default function LiveDiscovery({
                       systems
                     </span>
                     <span>
-                      {result.scientific_status ===
-                      "exploratory_range_not_retrospectively_validated"
-                        ? "Exploratory range; no retrospective validation"
-                        : result.scientific_status ===
-                            "evaluated_rule_new_pool_without_performance_guarantee"
-                          ? "Evaluated rule; no new-pool performance guarantee"
-                          : result.scientific_status}
+                      {(
+                        {
+                          exploratory_range_not_retrospectively_validated:
+                            "Exploratory range; no retrospective validation",
+                          evaluated_rule_new_pool_without_performance_guarantee:
+                            "Evaluated rule; no new-pool performance guarantee",
+                          descriptive_point_prioritisation_no_performance_guarantee:
+                            "Descriptive prioritisation; no performance guarantee",
+                          seeded_random_reference: "Reference order",
+                        } as Record<string, string>
+                      )[result.scientific_status] ?? result.scientific_status}
                     </span>
                   </div>
                 ))}
@@ -1127,10 +1203,11 @@ export default function LiveDiscovery({
                   )}
                   <p className="micro-copy">
                     Top {ranked.achieved_unique_budget} of requested{" "}
-                    {ranked.requested_budget} selected. The ranked value follows
-                    the strategy; the predicted value is shown separately.
-                    Classifier scores are uncalibrated and are not
-                    probabilities. Score units: {ranked.score_units}.
+                    {ranked.requested_budget} selected.{" "}
+                    {isV2(ranked)
+                      ? "The score is the predicted value's distance from the target midpoint (or a seeded order). Intervals are shown for context and never enter the score."
+                      : "The ranked value follows the strategy; the predicted value is shown separately. Classifier scores are uncalibrated and are not probabilities."}{" "}
+                    Score units: {ranked.score_units}.
                   </p>
                   <div
                     className="table-scroll"
@@ -1143,7 +1220,11 @@ export default function LiveDiscovery({
                           <th>Rank</th>
                           <th>Formula</th>
                           <th>Predicted / eV</th>
-                          <th>Ranked value / eV</th>
+                          <th>
+                            {isV2(ranked)
+                              ? "Interval / eV"
+                              : "Ranked value / eV"}
+                          </th>
                           <th>Score / {ranked.score_units}</th>
                           <th>Budget</th>
                           <th>Shortlist</th>
@@ -1185,7 +1266,11 @@ export default function LiveDiscovery({
                               {row.base_prediction.toFixed(3)}
                             </td>
                             <td data-label="Ranked value (eV)">
-                              {row.prediction.toFixed(3)}
+                              {"interval" in row
+                                ? row.interval
+                                  ? `${row.interval.lower.toFixed(2)}–${row.interval.upper.toFixed(2)}`
+                                  : "—"
+                                : row.prediction.toFixed(3)}
                             </td>
                             <td data-label="Score">
                               {row.score.toFixed(4)}

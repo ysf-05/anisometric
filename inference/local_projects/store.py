@@ -19,7 +19,8 @@ LIMITATION = ('Saved composition-only model outputs, not experimentally validate
               'ensemble variability and classifier/ranking scores are not individual probabilities. '
               'Independent structures are display references, not model inputs or structure-specific property estimates. '
               'Hypothetical suggestions do not establish chemical validity, stability or synthesis feasibility. '
-              'Local restricted derivatives; export does not grant redistribution rights.')
+              'Local restricted derivatives; export does not grant redistribution rights. '
+              'Each saved result keeps the model version, schema and serving-manifest hash that produced it; Version 1 and Version 2 values are not interchangeable.')
 
 
 def encoded(value):
@@ -63,15 +64,17 @@ def unpack(document):
     require(isinstance(packets, dict) and len(packets) <= 512)
     for key, value in packets.items():
         require(isinstance(key, str) and key.startswith('p') and isinstance(value, dict))
-        if value.get('schema_version') == '1.0.0' and value.get('mode') == 'live':
-            # Existing scientific definitions are reused unchanged.
+        if value.get('schema_version') in {'1.0.0', '2.0.0'} and value.get('mode') == 'live':
+            # Each packet is checked against the unchanged contract of its own version:
+            # Version 1 history stays Version 1; it is never migrated or recomputed.
             from jsonschema import Draft202012Validator
-            from local_scientific_api.server import SCHEMA
+            from local_scientific_api.server import SCHEMAS
             kind = ('ComparisonResponse' if 'rankings' in value and 'comparison' in value else
                     'RankingResponse' if 'strategy' in value and 'rankings' in value else
                     'ProjectionResponse' if 'points' in value else
                     'PeriodicTableResponse' if 'elements' in value else 'PredictionResponse')
-            require(Draft202012Validator({'$defs': SCHEMA['$defs'], '$ref': '#/$defs/'+kind}).is_valid(value), 'Saved scientific packet does not match its unchanged schema.')
+            contract = SCHEMAS[value['schema_version']]
+            require(Draft202012Validator({'$defs': contract['$defs'], '$ref': '#/$defs/'+kind}).is_valid(value), 'Saved scientific packet does not match its unchanged schema.')
         else:
             require(value.get('contract') in {'anisometric-discovery-v1', 'anisometric-discovery-review-v1', 'anisometric-structures-v1'}, 'Unknown project packet contract.')
     def walk(value, depth=0):

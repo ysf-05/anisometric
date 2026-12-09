@@ -1,0 +1,1994 @@
+{
+  "$defs": {
+    "Analogue": {
+      "additionalProperties": false,
+      "properties": {
+        "alpha": {
+          "type": "null"
+        },
+        "anchor_value_policy": {
+          "type": "string"
+        },
+        "applied_point_change": {
+          "type": "null"
+        },
+        "disabled_for_known_training": {
+          "type": "boolean"
+        },
+        "eligible_count": {
+          "type": "integer"
+        },
+        "experimental_anchor_values_exposed": {
+          "const": false
+        },
+        "fallback": {
+          "type": "boolean"
+        },
+        "numerical_correction": {
+          "const": false
+        },
+        "relationship": {
+          "type": "string"
+        },
+        "residual_contribution": {
+          "type": "null"
+        },
+        "selected_anchor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Anchor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "eligible_count",
+        "selected_anchor",
+        "alpha",
+        "residual_contribution",
+        "applied_point_change",
+        "fallback",
+        "disabled_for_known_training",
+        "numerical_correction",
+        "relationship",
+        "experimental_anchor_values_exposed",
+        "anchor_value_policy"
+      ],
+      "type": "object"
+    },
+    "AnalogueGraph": {
+      "additionalProperties": false,
+      "properties": {
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/GraphEdge"
+          },
+          "type": "array"
+        },
+        "layout": {
+          "type": "null"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/GraphNode"
+          },
+          "type": "array"
+        },
+        "relationship_only": {
+          "const": true
+        }
+      },
+      "required": [
+        "nodes",
+        "edges",
+        "layout",
+        "relationship_only"
+      ],
+      "type": "object"
+    },
+    "Anchor": {
+      "additionalProperties": false,
+      "properties": {
+        "canonical_id": {
+          "type": "string"
+        },
+        "distance": {
+          "type": "number"
+        },
+        "fraction_L1": {
+          "type": "number"
+        },
+        "preserved_shared_fractions": {
+          "type": "object"
+        },
+        "replaced_element": {
+          "type": "string"
+        },
+        "replacement_element": {
+          "type": "string"
+        },
+        "selected": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "canonical_id",
+        "replaced_element",
+        "replacement_element",
+        "distance",
+        "fraction_L1",
+        "preserved_shared_fractions",
+        "selected"
+      ],
+      "type": "object"
+    },
+    "Candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "formula": {
+          "type": "string"
+        },
+        "user_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "formula"
+      ],
+      "type": "object"
+    },
+    "CandidateComparison": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_pool_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "comparisons": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "first": {
+                "type": "string"
+              },
+              "intersection": {
+                "type": "integer"
+              },
+              "jaccard": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "second": {
+                "type": "string"
+              },
+              "shared_canonical_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "union": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "first",
+              "second",
+              "intersection",
+              "union",
+              "jaccard",
+              "shared_canonical_ids"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "requested_budget": {
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "strategies": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "achieved_unique_budget": {
+                "type": "integer"
+              },
+              "diversity": {
+                "$ref": "#/$defs/Diversity"
+              },
+              "strategy": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "strategy",
+              "achieved_unique_budget",
+              "diversity"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "candidate_pool_sha256",
+        "strategies",
+        "comparisons"
+      ],
+      "type": "object"
+    },
+    "ChemicalSupport": {
+      "additionalProperties": false,
+      "properties": {
+        "cautions": {
+          "items": {
+            "enum": [
+              "unseen_elements",
+              "heavily_imputed",
+              "imputed_descriptors"
+            ]
+          },
+          "type": "array"
+        },
+        "descriptor_count": {
+          "type": "integer"
+        },
+        "eligible_anchor_count": {
+          "type": "integer"
+        },
+        "familiar_system": {
+          "type": "boolean"
+        },
+        "fraction_L1": {
+          "type": "number"
+        },
+        "imputation": {
+          "enum": [
+            "none",
+            "partial",
+            "heavy"
+          ]
+        },
+        "imputed_descriptor_count": {
+          "type": "integer"
+        },
+        "imputed_feature_indices": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "imputed_feature_names": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "outside_training_feature_indices": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "outside_training_feature_names": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "robust_RMS": {
+          "type": "number"
+        },
+        "unseen_elements": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "familiar_system",
+        "unseen_elements",
+        "outside_training_feature_indices",
+        "outside_training_feature_names",
+        "imputed_feature_indices",
+        "imputed_feature_names",
+        "imputed_descriptor_count",
+        "descriptor_count",
+        "imputation",
+        "cautions",
+        "fraction_L1",
+        "robust_RMS",
+        "eligible_anchor_count",
+        "reference"
+      ],
+      "type": "object"
+    },
+    "ComparisonRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "budget": {
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/Candidate"
+          },
+          "maxItems": 1000,
+          "type": "array"
+        },
+        "interval_level": {
+          "enum": [
+            0.8,
+            0.9,
+            0.95
+          ]
+        },
+        "model_version": {
+          "type": "string"
+        },
+        "property_id": {
+          "const": "experimental_bandgap_eV"
+        },
+        "strategies": {
+          "items": {
+            "enum": [
+              "point",
+              "random"
+            ]
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "target_range": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "property_id",
+        "candidates",
+        "target_range",
+        "budget"
+      ],
+      "type": "object"
+    },
+    "ComparisonResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "comparison": {
+          "$ref": "#/$defs/CandidateComparison"
+        },
+        "mode": {
+          "enum": [
+            "live",
+            "synthetic_fixture"
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "rankings": {
+          "items": {
+            "$ref": "#/$defs/RankingResponse"
+          },
+          "type": "array"
+        },
+        "schema_version": {
+          "const": "2.0.0"
+        }
+      },
+      "required": [
+        "schema_version",
+        "mode",
+        "rankings",
+        "comparison",
+        "provenance"
+      ],
+      "type": "object"
+    },
+    "Diversity": {
+      "additionalProperties": false,
+      "properties": {
+        "chemical_systems": {
+          "type": "integer"
+        },
+        "compositions": {
+          "type": "integer"
+        },
+        "elements": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "mean_pairwise_fraction_L1": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "compositions",
+        "chemical_systems",
+        "elements",
+        "mean_pairwise_fraction_L1"
+      ],
+      "type": "object"
+    },
+    "Element": {
+      "additionalProperties": false,
+      "properties": {
+        "atomic_number": {
+          "type": "integer"
+        },
+        "block": {
+          "type": "string"
+        },
+        "candidate_compositions": {
+          "type": "integer"
+        },
+        "candidate_frequency": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "group": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "memberships": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "atomic_fraction": {
+                "type": "number"
+              },
+              "canonical_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "canonical_id",
+              "atomic_fraction"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "period": {
+          "type": "integer"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "training_available": {
+          "type": "boolean"
+        },
+        "training_compositions": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "symbol",
+        "name",
+        "atomic_number",
+        "group",
+        "period",
+        "block",
+        "training_available",
+        "training_compositions",
+        "candidate_compositions",
+        "candidate_frequency",
+        "memberships"
+      ],
+      "type": "object"
+    },
+    "ErrorResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "$ref": "#/$defs/Issue"
+        },
+        "schema_version": {
+          "const": "2.0.0"
+        }
+      },
+      "required": [
+        "schema_version",
+        "error"
+      ],
+      "type": "object"
+    },
+    "GraphEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "distance": {
+          "type": "number"
+        },
+        "fraction_L1": {
+          "type": "number"
+        },
+        "preserved_shared_fractions": {
+          "type": "object"
+        },
+        "replaced_element": {
+          "type": "string"
+        },
+        "replacement_element": {
+          "type": "string"
+        },
+        "selected": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "replaced_element",
+        "replacement_element",
+        "distance",
+        "fraction_L1",
+        "preserved_shared_fractions",
+        "selected"
+      ],
+      "type": "object"
+    },
+    "GraphNode": {
+      "additionalProperties": false,
+      "properties": {
+        "formula": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "query",
+            "training_analogue"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "role"
+      ],
+      "type": "object"
+    },
+    "IdentityStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "cohorts": {
+          "items": {
+            "enum": [
+              "train",
+              "calibration"
+            ]
+          },
+          "type": "array"
+        },
+        "familiar_chemical_system": {
+          "type": "boolean"
+        },
+        "known_training": {
+          "type": "boolean"
+        },
+        "new_to_dataset": {
+          "type": "boolean"
+        },
+        "previously_evaluated": {
+          "type": "boolean"
+        },
+        "unseen_elements": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "known_training",
+        "previously_evaluated",
+        "cohorts",
+        "new_to_dataset",
+        "familiar_chemical_system",
+        "unseen_elements"
+      ],
+      "type": "object"
+    },
+    "Interval": {
+      "additionalProperties": false,
+      "properties": {
+        "compatible_point": {
+          "const": "e1a"
+        },
+        "group": {
+          "enum": [
+            "predicted_below_threshold",
+            "predicted_at_or_above_threshold"
+          ]
+        },
+        "group_threshold": {
+          "type": "number"
+        },
+        "level": {
+          "enum": [
+            0.8,
+            0.9,
+            0.95
+          ]
+        },
+        "lower": {
+          "type": "number"
+        },
+        "method": {
+          "const": "u4_mondrian_split_conformal"
+        },
+        "model_version": {
+          "type": "string"
+        },
+        "quantile": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string"
+        },
+        "upper": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "method",
+        "level",
+        "lower",
+        "upper",
+        "compatible_point",
+        "model_version",
+        "status",
+        "group",
+        "group_threshold",
+        "quantile"
+      ],
+      "type": "object"
+    },
+    "Issue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "type": "object"
+    },
+    "PeriodicTableResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_compositions": {
+          "type": "integer"
+        },
+        "elements": {
+          "items": {
+            "$ref": "#/$defs/Element"
+          },
+          "type": "array"
+        },
+        "importance_scores": {
+          "type": "null"
+        },
+        "metadata_source": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "live",
+            "synthetic_fixture"
+          ]
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "property_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "training_identity_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "mode",
+        "property_id",
+        "model_version",
+        "training_identity_sha256",
+        "elements",
+        "candidate_compositions",
+        "metadata_source",
+        "importance_scores"
+      ],
+      "type": "object"
+    },
+    "PointPrediction": {
+      "additionalProperties": false,
+      "properties": {
+        "analogue_corrected": {
+          "type": "null"
+        },
+        "base": {
+          "type": "number"
+        },
+        "ensemble_mean": {
+          "type": "null"
+        },
+        "pure_strict": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "base",
+        "ensemble_mean",
+        "analogue_corrected",
+        "pure_strict"
+      ],
+      "type": "object"
+    },
+    "PredictionRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/Candidate"
+          },
+          "maxItems": 1000,
+          "type": "array"
+        },
+        "interval_level": {
+          "enum": [
+            0.8,
+            0.9,
+            0.95
+          ]
+        },
+        "model_version": {
+          "type": "string"
+        },
+        "property_id": {
+          "enum": [
+            "experimental_bandgap_eV",
+            "critical_temperature_K"
+          ]
+        },
+        "requested_outputs": {
+          "items": {
+            "enum": [
+              "base",
+              "intervals",
+              "support",
+              "analogue",
+              "projection",
+              "network"
+            ]
+          },
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "property_id",
+        "candidates"
+      ],
+      "type": "object"
+    },
+    "PredictionResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "engine_version": {
+          "const": "2.0.0"
+        },
+        "interval_level": {
+          "anyOf": [
+            {
+              "enum": [
+                0.8,
+                0.9,
+                0.95
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mode": {
+          "enum": [
+            "live",
+            "synthetic_fixture"
+          ]
+        },
+        "model_version": {
+          "type": "string"
+        },
+        "property_id": {
+          "enum": [
+            "experimental_bandgap_eV",
+            "critical_temperature_K"
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "requested_outputs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/PredictionRow"
+          },
+          "type": "array"
+        },
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "summary": {
+          "additionalProperties": false,
+          "properties": {
+            "duplicate_valid_rows": {
+              "type": "integer"
+            },
+            "input_rows": {
+              "type": "integer"
+            },
+            "invalid_rows": {
+              "type": "integer"
+            },
+            "unique_valid_compositions": {
+              "type": "integer"
+            },
+            "valid_rows": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "input_rows",
+            "valid_rows",
+            "invalid_rows",
+            "unique_valid_compositions",
+            "duplicate_valid_rows"
+          ],
+          "type": "object"
+        },
+        "target_estimand": {
+          "type": "string"
+        },
+        "units": {
+          "enum": [
+            "eV",
+            "K"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "engine_version",
+        "mode",
+        "property_id",
+        "model_version",
+        "units",
+        "target_estimand",
+        "requested_outputs",
+        "interval_level",
+        "results",
+        "summary",
+        "provenance"
+      ],
+      "type": "object"
+    },
+    "PredictionRow": {
+      "additionalProperties": false,
+      "properties": {
+        "analogue": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Analogue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "atomic_fractions": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "canonical_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "chemical_support": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ChemicalSupport"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "chemical_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classifiers": {
+          "type": "null"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Issue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "identity_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IdentityStatus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "network": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AnalogueGraph"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "original_formula": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "point": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PointPrediction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "projection": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Projection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "row_index": {
+          "type": "integer"
+        },
+        "unavailable": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "uncertainty": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Uncertainty"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "user_id": {
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "#/$defs/Issue"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "row_index",
+        "user_id",
+        "original_formula",
+        "canonical_id",
+        "chemical_system",
+        "atomic_fractions",
+        "identity_status",
+        "point",
+        "uncertainty",
+        "chemical_support",
+        "analogue",
+        "classifiers",
+        "projection",
+        "network",
+        "unavailable",
+        "warnings",
+        "error"
+      ],
+      "type": "object"
+    },
+    "Projection": {
+      "additionalProperties": false,
+      "properties": {
+        "coordinates": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "display_only": {
+          "const": true
+        },
+        "method": {
+          "type": "string"
+        },
+        "not_a_reliability_score": {
+          "const": true
+        },
+        "projection_version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "coordinates",
+        "method",
+        "display_only",
+        "projection_version",
+        "not_a_reliability_score"
+      ],
+      "type": "object"
+    },
+    "ProjectionResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "comparable_with_version1": {
+          "const": false
+        },
+        "display_only": {
+          "const": true
+        },
+        "mode": {
+          "enum": [
+            "live",
+            "synthetic_fixture"
+          ]
+        },
+        "model_version": {
+          "type": "string"
+        },
+        "points": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "analogue": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Analogue"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "base_prediction": {
+                "type": "number"
+              },
+              "canonical_id": {
+                "type": "string"
+              },
+              "chemical_system": {
+                "type": "string"
+              },
+              "coordinates": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "ensemble_sd": {
+                "type": "null"
+              },
+              "selection_status": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "user_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "canonical_id",
+              "user_id",
+              "chemical_system",
+              "coordinates",
+              "base_prediction",
+              "ensemble_sd",
+              "analogue",
+              "selection_status"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "projection_version": {
+          "type": "string"
+        },
+        "property_id": {
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "units": {
+          "type": "string"
+        },
+        "warning": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "mode",
+        "property_id",
+        "model_version",
+        "provenance",
+        "units",
+        "display_only",
+        "projection_version",
+        "comparable_with_version1",
+        "points",
+        "warning"
+      ],
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "application_reference_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "bundle_schema_version": {
+          "const": "2.0.0"
+        },
+        "canonicalisation": {
+          "type": "string"
+        },
+        "dataset_doi": {
+          "type": "string"
+        },
+        "feature_signature_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "licensing": {
+          "type": "string"
+        },
+        "model_version": {
+          "type": "string"
+        },
+        "research_freeze_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "scientific_status": {
+          "type": "string"
+        },
+        "serving_manifest_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "training_identity_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model_version",
+        "research_freeze_sha256",
+        "serving_manifest_sha256",
+        "dataset_doi",
+        "feature_signature_sha256",
+        "canonicalisation",
+        "training_identity_sha256",
+        "scientific_status",
+        "licensing",
+        "bundle_schema_version",
+        "application_reference_sha256"
+      ],
+      "type": "object"
+    },
+    "Qualification": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "title",
+        "message"
+      ],
+      "type": "object"
+    },
+    "RankingRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "budget": {
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/Candidate"
+          },
+          "maxItems": 1000,
+          "type": "array"
+        },
+        "interval_level": {
+          "enum": [
+            0.8,
+            0.9,
+            0.95
+          ]
+        },
+        "model_version": {
+          "type": "string"
+        },
+        "property_id": {
+          "const": "experimental_bandgap_eV"
+        },
+        "strategy": {
+          "enum": [
+            "point",
+            "random"
+          ]
+        },
+        "target_range": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "property_id",
+        "candidates",
+        "target_range",
+        "budget"
+      ],
+      "type": "object"
+    },
+    "RankingResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "achieved_unique_budget": {
+          "type": "integer"
+        },
+        "candidate_compositions": {
+          "type": "integer"
+        },
+        "candidate_pool_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "historically_evaluated_budgets": {
+          "maxItems": 0,
+          "type": "array"
+        },
+        "inclusive_window": {
+          "const": true
+        },
+        "input_mapping": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "canonical_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Issue"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "row_index": {
+                "type": "integer"
+              },
+              "user_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "row_index",
+              "user_id",
+              "canonical_id",
+              "error"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "input_summary": {
+          "additionalProperties": false,
+          "properties": {
+            "duplicate_valid_rows": {
+              "type": "integer"
+            },
+            "input_rows": {
+              "type": "integer"
+            },
+            "invalid_rows": {
+              "type": "integer"
+            },
+            "unique_valid_compositions": {
+              "type": "integer"
+            },
+            "valid_rows": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "input_rows",
+            "valid_rows",
+            "invalid_rows",
+            "unique_valid_compositions",
+            "duplicate_valid_rows"
+          ],
+          "type": "object"
+        },
+        "interval_level": {
+          "anyOf": [
+            {
+              "enum": [
+                0.8,
+                0.9,
+                0.95
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "invalid_rows": {
+          "items": {
+            "$ref": "#/$defs/PredictionRow"
+          },
+          "type": "array"
+        },
+        "lambda": {
+          "type": "null"
+        },
+        "mode": {
+          "enum": [
+            "live",
+            "synthetic_fixture"
+          ]
+        },
+        "model_version": {
+          "type": "string"
+        },
+        "pool_diversity": {
+          "$ref": "#/$defs/Diversity"
+        },
+        "property_id": {
+          "const": "experimental_bandgap_eV"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "rankings": {
+          "items": {
+            "$ref": "#/$defs/RankingRow"
+          },
+          "type": "array"
+        },
+        "requested_budget": {
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "scientific_status": {
+          "enum": [
+            "descriptive_point_prioritisation_no_performance_guarantee",
+            "seeded_random_reference"
+          ]
+        },
+        "score_units": {
+          "type": "string"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "selected_diversity": {
+          "$ref": "#/$defs/Diversity"
+        },
+        "strategy": {
+          "enum": [
+            "point",
+            "random"
+          ]
+        },
+        "target_range": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "units": {
+          "const": "eV"
+        },
+        "warning": {
+          "type": "string"
+        },
+        "window_id": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "schema_version",
+        "mode",
+        "property_id",
+        "model_version",
+        "strategy",
+        "units",
+        "score_units",
+        "target_range",
+        "inclusive_window",
+        "window_id",
+        "interval_level",
+        "requested_budget",
+        "achieved_unique_budget",
+        "candidate_compositions",
+        "candidate_pool_sha256",
+        "scientific_status",
+        "historically_evaluated_budgets",
+        "seed",
+        "lambda",
+        "rankings",
+        "selected_diversity",
+        "pool_diversity",
+        "input_summary",
+        "invalid_rows",
+        "input_mapping",
+        "provenance",
+        "warning"
+      ],
+      "type": "object"
+    },
+    "RankingRow": {
+      "additionalProperties": false,
+      "properties": {
+        "analogue": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Analogue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "atomic_fractions": {
+          "type": "object"
+        },
+        "base_prediction": {
+          "type": "number"
+        },
+        "canonical_id": {
+          "type": "string"
+        },
+        "cautions": {
+          "items": {
+            "enum": [
+              "unseen_elements",
+              "heavily_imputed",
+              "imputed_descriptors"
+            ]
+          },
+          "type": "array"
+        },
+        "chemical_system": {
+          "type": "string"
+        },
+        "formula": {
+          "type": "string"
+        },
+        "identity_status": {
+          "$ref": "#/$defs/IdentityStatus"
+        },
+        "interval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Interval"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prediction": {
+          "type": "number"
+        },
+        "rank": {
+          "type": "integer"
+        },
+        "score": {
+          "type": "number"
+        },
+        "score_components": {
+          "additionalProperties": false,
+          "properties": {
+            "classifier_score": {
+              "type": "null"
+            },
+            "dispersion_penalty": {
+              "type": "null"
+            },
+            "midpoint_distance": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "random_order": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "midpoint_distance",
+            "dispersion_penalty",
+            "classifier_score",
+            "random_order"
+          ],
+          "type": "object"
+        },
+        "selected": {
+          "type": "boolean"
+        },
+        "user_id": {
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "#/$defs/Issue"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "canonical_id",
+        "user_id",
+        "formula",
+        "chemical_system",
+        "prediction",
+        "base_prediction",
+        "interval",
+        "score",
+        "score_components",
+        "analogue",
+        "identity_status",
+        "atomic_fractions",
+        "cautions",
+        "warnings",
+        "rank",
+        "selected"
+      ],
+      "type": "object"
+    },
+    "RegistryEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "calibration": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "canonicalisation": {
+          "type": "string"
+        },
+        "capabilities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dataset_doi": {
+          "type": "string"
+        },
+        "dataset_provenance": {
+          "type": "object"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "object"
+        },
+        "feature_names": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "feature_signature_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "licensing": {
+          "type": "string"
+        },
+        "model_version": {
+          "type": "string"
+        },
+        "native_artifact_hashes": {
+          "type": "object"
+        },
+        "point_estimator": {
+          "type": "string"
+        },
+        "preprocessing": {
+          "type": "object"
+        },
+        "projection": {
+          "type": "object"
+        },
+        "property_id": {
+          "enum": [
+            "experimental_bandgap_eV",
+            "critical_temperature_K"
+          ]
+        },
+        "qualifications": {
+          "items": {
+            "$ref": "#/$defs/Qualification"
+          },
+          "type": "array"
+        },
+        "removed_version1_outputs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "required_warning": {
+          "type": "string"
+        },
+        "research_freeze_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "runtime_versions": {
+          "type": "object"
+        },
+        "serving_manifest_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "strategies": {
+          "items": {
+            "enum": [
+              "point",
+              "random"
+            ]
+          },
+          "type": "array"
+        },
+        "target_estimand": {
+          "type": "string"
+        },
+        "training_reference": {
+          "type": "object"
+        },
+        "uncertainty_definitions": {
+          "type": "object"
+        },
+        "units": {
+          "type": "string"
+        },
+        "windows": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "property_id",
+        "display_name",
+        "units",
+        "target_estimand",
+        "model_version",
+        "dataset_doi",
+        "canonicalisation",
+        "capabilities",
+        "required_warning",
+        "licensing",
+        "projection",
+        "windows",
+        "strategies",
+        "feature_names",
+        "feature_signature_sha256",
+        "serving_manifest_sha256",
+        "research_freeze_sha256",
+        "dataset_provenance",
+        "preprocessing",
+        "point_estimator",
+        "calibration",
+        "training_reference",
+        "native_artifact_hashes",
+        "runtime_versions",
+        "uncertainty_definitions",
+        "removed_version1_outputs",
+        "qualifications",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "RegistryResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "engine_version": {
+          "const": "2.0.0"
+        },
+        "limits": {
+          "additionalProperties": false,
+          "properties": {
+            "max_candidates": {
+              "type": "integer"
+            },
+            "max_formula_chars": {
+              "type": "integer"
+            },
+            "max_nesting": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "max_candidates",
+            "max_formula_chars",
+            "max_nesting"
+          ],
+          "type": "object"
+        },
+        "properties": {
+          "items": {
+            "$ref": "#/$defs/RegistryEntry"
+          },
+          "type": "array"
+        },
+        "schema_version": {
+          "const": "2.0.0"
+        }
+      },
+      "required": [
+        "schema_version",
+        "engine_version",
+        "properties",
+        "limits"
+      ],
+      "type": "object"
+    },
+    "Uncertainty": {
+      "additionalProperties": false,
+      "properties": {
+        "ensemble_members": {
+          "type": "null"
+        },
+        "ensemble_sd": {
+          "type": "null"
+        },
+        "intervals": {
+          "items": {
+            "$ref": "#/$defs/Interval"
+          },
+          "type": "array"
+        },
+        "predicted_bin": {
+          "type": "null"
+        },
+        "predicted_error_scale": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "ensemble_sd",
+        "ensemble_members",
+        "predicted_error_scale",
+        "predicted_bin",
+        "intervals"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:anisometric:application:2.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anisometric application contract 2.0.0 (Version 2 serving bundle)"
+}

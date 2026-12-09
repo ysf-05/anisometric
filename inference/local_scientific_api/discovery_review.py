@@ -10,6 +10,11 @@ from .server import MAX_ROWS, Application, validate
 
 CONTRACT = 'anisometric-discovery-review-v1'
 POLICY = 'exclude-all-reference-known-v1'
+POLICY_V2 = 'exclude-all-reference-known-v2'
+QUALIFICATION_V2 = ('Identity flags concern only these supplied queries and the Version 2 reference populations: fitting means the Version 2 training '
+                    'compositions (fit + selection); evaluated means the held-out Version 2 calibration cohort. Not identified is not novelty, temporal '
+                    'independence or chemical validity. Default discovery excludes both; research mode intentionally includes valid known compounds. '
+                    'Scientific scores and methods are unchanged.')
 ROUTES = {'/v1/discovery/eligibility', '/v1/discovery/comparisons', '/v1/discovery/exports/rankings'}
 
 
@@ -50,12 +55,13 @@ def eligibility(response, candidates, mode):
         raise RequestError('service_failure', 'Identity review does not match the complete original input mapping.')
     eligible_candidates = [dict(candidates[i]) for i, row in enumerate(rows) if row['eligible']]
     kinds = ['fitting', 'evaluated', 'other_benchmark', 'not_identified', 'invalid', 'unresolved']
-    report = {'contract': CONTRACT, 'policy': POLICY, 'mode': mode, 'property_id': response['property_id'], 'model_version': response['model_version'],
+    version2 = response.get('schema_version') == '2.0.0'
+    report = {'contract': CONTRACT, 'policy': POLICY_V2 if version2 else POLICY, 'mode': mode, 'property_id': response['property_id'], 'model_version': response['model_version'],
               'serving_manifest_sha256': response['provenance']['serving_manifest_sha256'], 'source_input_sha256': digest(candidates), 'rows': rows,
               'eligible_candidates': eligible_candidates, 'eligible_input_mapping': [{'eligible_row_index': i, 'original_row_index': row['row_index'], 'user_id': row['user_id'], 'canonical_id': row['canonical_id']} for i, row in enumerate(row for row in rows if row['eligible'])], 'summary': {'input_rows': len(rows), 'input_valid_compositions': len(identities),
                   'frozen_flag_rows_may_overlap': {key: sum(bool((row['identity_status'] or {}).get(key)) for row in rows) for key in ['known_training', 'previously_evaluated', 'new_to_dataset']}, 'eligible_rows': len(eligible_candidates), 'eligible_compositions': len({row['canonical_id'] for row in rows if row['eligible']}),
                   'excluded_rows': sum(not row['eligible'] for row in rows), 'categories': {kind: {'rows': sum(row['category'] == kind for row in rows), 'compositions': len({row['canonical_id'] for row in rows if row['category'] == kind and row['canonical_id']})} for kind in kinds}},
-              'qualification': 'Identity flags concern only these supplied queries and available frozen benchmark references. Not identified is not novelty, temporal independence or chemical validity. Default discovery excludes fitting/evaluated/other reference-known identities; research mode intentionally includes valid known compounds. Scientific scores/methods are unchanged.'}
+              'qualification': QUALIFICATION_V2 if version2 else 'Identity flags concern only these supplied queries and available frozen benchmark references. Not identified is not novelty, temporal independence or chemical validity. Default discovery excludes fitting/evaluated/other reference-known identities; research mode intentionally includes valid known compounds. Scientific scores/methods are unchanged.'}
     report['review_sha256'] = digest(report)
     return report
 
@@ -64,13 +70,13 @@ class ReviewedApplication(Application):
     def review(self, body):
         self.service._fields(body, {'property_id', 'candidates'}, {'model_version', 'eligibility_mode'})
         request = {key: body[key] for key in ['property_id', 'candidates', 'model_version'] if key in body}
-        validate(request, 'PredictionRequest')
+        validate(request, 'PredictionRequest', self.schema)
         if body['property_id'] != BANDGAP:
             raise RequestError('unsupported_screening', 'Discovery eligibility/ranking is band-gap-only; no Tc screening is supported.')
         if not 1 <= len(body['candidates']) <= MAX_ROWS:
             raise RequestError('workload_limit', 'Review one complete population of 1–128 original rows; never combine independently ranked batches.')
         response = self.service.predict({**request, 'requested_outputs': ['base']})
-        validate(response, 'PredictionResponse')
+        validate(response, 'PredictionResponse', self.schema)
         if response['mode'] != 'live':
             raise RequestError('service_failure', 'Identity review requires a genuine frozen-service response.')
         return eligibility(response, body['candidates'], body.get('eligibility_mode', 'discovery'))
@@ -94,9 +100,9 @@ class ReviewedApplication(Application):
             raise RequestError('empty_eligible_population', 'No eligible compositions remain. Supply other inputs or explicitly choose unrestricted research comparison; no population was substituted.')
         request = {key: value for key, value in body.items() if key not in {'eligibility_mode', 'review_sha256'}}
         request['candidates'] = report['eligible_candidates']
-        validate(request, 'RankingRequest' if exporting else 'ComparisonRequest')
+        validate(request, 'RankingRequest' if exporting else 'ComparisonRequest', self.schema)
         result = self.service.rank(request) if exporting else self.service.compare(request)
-        validate(result, 'RankingResponse' if exporting else 'ComparisonResponse')
+        validate(result, 'RankingResponse' if exporting else 'ComparisonResponse', self.schema)
         if result['mode'] != 'live':
             raise RequestError('service_failure', 'Ranked response must remain genuine.')
         if exporting:

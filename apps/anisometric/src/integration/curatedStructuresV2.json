@@ -1,0 +1,12 @@
+{
+  "contract": "curated-composition-display-identity-binding-v2",
+  "statement": "The five-record display association was validated with the canonicalisation sources below. Version 2 uses the same unchanged identity code, so the same composition associations apply to Version 2 responses. Structures remain display references, never model inputs.",
+  "base_serving_manifest_sha256": "4555d86e8366a14b826956133f400b90da9452f5057ecc9bb9e01b356cc40f25",
+  "serving_manifest_sha256": "38c760c30ec4b5453ad7608758abc9c232c475734ccdb5e404df6c8880513481",
+  "catalogue_sha256": "e92c2bd31e0de1908d730c666a0c818b3dd8953a1448f126186ce90667a99e96",
+  "canonicalisation_sources_sha256": {
+    "inference/bandgap_engine/formulas.py": "7d32fd628d8534156ad0e588cac918c24ba60cf714ebcf1adac5f777df460dbb",
+    "src/bandgap_atlas/chemistry.py": "263e91323aeee06d4dc79e0eab07d3e63ab84f694112abdc514151bfd51891e2",
+    "secondary/bandgap_superconductivity/data.py": "4355369468d0f8d6b94d42e5bc1154f296a76491b682fcf1a35c01e718f4a481"
+  }
+}

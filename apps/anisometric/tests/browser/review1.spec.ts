@@ -50,7 +50,7 @@ async function predict(page: Page) {
   await expect(page.locator(".discovery-overview")).toBeVisible();
   return report;
 }
-test("reviewed operational evidence is prominent and interval context remains conventional/historical", async ({
+test("historical Version 1 evidence stays labelled and current predictions carry Version 2 interval context", async ({
   page,
 }) => {
   await page.goto("/#research");
@@ -62,6 +62,9 @@ test("reviewed operational evidence is prominent and interval context remains co
   await expect(evidence).toContainText("0.7075 eV");
   await expect(evidence).toContainText("83.96% / n=318");
   await expect(evidence).toContainText("2.6483 eV");
+  await expect(page.locator(".research-version-banner")).toContainText(
+    "Version 1 results",
+  );
   await page.getByRole("button", { name: "Investigate", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Investigate formula" }),
@@ -71,14 +74,14 @@ test("reviewed operational evidence is prominent and interval context remains co
     .fill("NaGa3O7");
   await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".hero-number")).toBeVisible();
-  await expect(page.locator(".interval-history")).toContainText(
-    "Historical predicted-gap regime",
-  );
-  await expect(page.locator(".interval-history")).toContainText(
-    "not conditional or individual coverage guarantees",
+  // Version 1 historical interval strata are not attached to Version 2 predictions.
+  await expect(page.locator(".interval-history")).toHaveCount(0);
+  await page.getByText("How reliable is this prediction?").click();
+  await expect(page.locator(".version-evidence")).toContainText(
+    "not a measured accuracy of the model serving these predictions",
   );
   await expect(page.locator(".identity-chip")).toContainText(
-    "Not in the benchmark references",
+    "Not in the reference data",
   );
   await expect(page.locator(".identity-chip")).toContainText(
     "not a novelty claim",
@@ -180,7 +183,7 @@ test("empty discovery eligibility blocks ranking without replacing successful kn
     "In the training data",
   );
   await expect(page.locator(".technical-grid")).toContainText(
-    "Known fitting composition",
+    "Reference membership: training",
   );
 });
 test("late identity review cannot restore an edited original population", async ({

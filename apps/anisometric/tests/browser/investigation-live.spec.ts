@@ -20,8 +20,8 @@ test("reviewed presentation uses genuine compatible intervals and natural eviden
   );
   const interval = row.uncertainty.intervals.find(
     (i: { method: string; compatible_point: string; model_version: string }) =>
-      i.method === "standard_base" &&
-      i.compatible_point === "base" &&
+      i.method === "u4_mondrian_split_conformal" &&
+      i.compatible_point === "e1a" &&
       i.model_version === value.model_version,
   );
   await expect(page.locator(".investigation-interval svg")).toHaveAttribute(
@@ -68,9 +68,7 @@ test("reviewed presentation uses genuine compatible intervals and natural eviden
   await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".hero-number")).toContainText("K");
   await expect(page.locator(".investigation-interval rect")).toHaveCount(0);
-  await expect(page.locator(".analysis")).toContainText(
-    "No calibrated Tc intervals exist",
-  );
+  await expect(page.locator(".analysis")).toContainText("None for Tc");
 });
 test("unmatched live structures remain compact below usable evidence", async ({
   page,

@@ -12,6 +12,8 @@ from bandgap_engine.schemas import TC, RequestError
 from jsonschema import Draft202012Validator
 
 SCHEMA = json.loads((Path(__file__).resolve().parents[1] / 'schemas/v1.0.0.json').read_text())
+SCHEMA_V2 = json.loads((Path(__file__).resolve().parents[1] / 'schemas/v2.0.0.json').read_text())
+SCHEMAS = {'1.0.0': SCHEMA, '2.0.0': SCHEMA_V2}  # historical Version 1 packets keep their unchanged contract
 ORIGINS = frozenset({'http://127.0.0.1:5173', 'http://127.0.0.1:4173'})
 MAX_BYTES = 2_100_000
 REVIEW_ROUTES = {'/v1/discovery/eligibility', '/v1/discovery/comparisons', '/v1/discovery/exports/rankings'}
@@ -26,16 +28,23 @@ METHODS = {
 }
 
 
-def validate(value, definition):
-    schema = {'$defs': SCHEMA['$defs'], '$ref': '#/$defs/' + definition}
+def validate(value, definition, contract=SCHEMA):
+    schema = {'$defs': contract['$defs'], '$ref': '#/$defs/' + definition}
     if not Draft202012Validator(schema).is_valid(value):
-        raise RequestError('request_schema', 'Request does not match the v1.0.0 contract.')
+        raise RequestError('request_schema', f"Request does not match the {contract['$id'].rsplit(':', 1)[-1]} contract.")
+
+
+def contract_for(value):
+    """Schema of a saved or returned scientific packet, by its own declared version."""
+    return SCHEMAS.get(value.get('schema_version')) if isinstance(value, dict) else None
 
 
 class Application:
     def __init__(self, service=None):
         self.service = service
         self.worker = threading.Lock()
+        self.schema_version = getattr(service, 'schema_version', '1.0.0')
+        self.schema = SCHEMAS[self.schema_version]
 
     def dispatch(self, method, path, body=None):
         if self.service is None:
@@ -50,7 +59,7 @@ class Application:
             candidates = read_candidates_csv(body['csv'])
             if len(candidates) > MAX_ROWS:
                 raise RequestError('workload_limit', 'Local HTTP accepts at most 128 rows in a complete pool.')
-            return {'schema_version': '1.0.0', 'candidates': candidates}, 'application/json'
+            return {'schema_version': self.schema_version, 'candidates': candidates}, 'application/json'
         exporting = path.startswith('/v1/exports/')
         route = '/v1/' + path.rsplit('/', 1)[-1] if exporting else path
         if route not in METHODS or (exporting and route not in {'/v1/predictions', '/v1/rankings'}):
@@ -61,7 +70,7 @@ class Application:
         # than concealing that scientific boundary behind a generic enum error.
         if operation in {'rank', 'compare'} and isinstance(body, dict) and body.get('property_id') == TC:
             getattr(self.service, operation)(body)
-        validate(body, definition)
+        validate(body, definition, self.schema)
         if len(body['candidates']) > MAX_ROWS:
             raise RequestError('workload_limit', 'Local HTTP accepts at most 128 rows in a complete pool.')
         if operation in {'project', 'network', 'periodic'}:
@@ -85,8 +94,8 @@ class Application:
                     row['analogue']['experimental_anchor_values_exposed'] = False
                     row['analogue']['anchor_value_policy'] = 'Private measurement-derived pure-copy values withheld from exploration transport; composition relationships and applied correction only.'
         # Response drift/failure is a service failure, never data to fabricate.
-        schema = {'$defs': SCHEMA['$defs'], '$ref': '#/$defs/' + response_definition}
-        if not Draft202012Validator(schema).is_valid(response) or response['mode'] != 'live':
+        schema = {'$defs': self.schema['$defs'], '$ref': '#/$defs/' + response_definition}
+        if not Draft202012Validator(schema).is_valid(response) or response['mode'] != 'live' or response['schema_version'] != self.schema_version:
             raise RequestError('service_failure', 'Scientific service returned an incompatible response.')
         if exporting:
             return export_csv(response) if operation == 'predict' else export_rankings_csv(response), 'text/csv'

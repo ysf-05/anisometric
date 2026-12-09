@@ -213,7 +213,7 @@ export function AnalogueNetwork({ row }: { row: PredictionRow }) {
             </p>
           </div>
           <span className="mono accent">
-            +{row.analogue!.residual_contribution.toFixed(2)} eV{" "}
+            +{row.analogue!.residual_contribution!.toFixed(2)} eV{" "}
             <small>illustrative correction</small>
           </span>
         </div>

@@ -118,10 +118,10 @@ test("live PCA selection, hover, zoom, pan, colour, filters, shortlist and origi
     .getByRole("button", { name: "Reset projection", exact: true })
     .click();
   await expect(camera).toHaveAttribute("transform", initial!);
-  await page.getByLabel("Projection colour").selectOption("sd");
-  await expect(page.locator(".live-projection")).toContainText(
-    "Model spread (ensemble SD) colour range",
-  );
+  // Version 2 has no ensemble spread: colouring by predicted value only.
+  await expect(
+    page.getByLabel("Projection colour").locator("option"),
+  ).toHaveText(["Predicted value"]);
   const zinc = projection.points.find(
     (point: { user_id: string }) => point.user_id === "zinc-alias",
   );
@@ -191,7 +191,7 @@ test("periodic data show genuine fractions, complete-pool counts, training avail
   await expect(page.locator(".exploration-point")).toHaveCount(2);
 });
 
-test("genuine eligible analogue graph preserves the fixed selected anchor, distances and correction without measurements", async ({
+test("genuine eligible analogue graph shows descriptive relationships and distances without correction or measurements", async ({
   page,
 }) => {
   await predictPool(page);
@@ -209,11 +209,14 @@ test("genuine eligible analogue graph preserves the fixed selected anchor, dista
   expect(row.point.pure_strict).toBeNull();
   expect(row.analogue.experimental_anchor_values_exposed).toBe(false);
   expect(row.network.edges.length).toBeGreaterThan(0);
+  expect(row.analogue.numerical_correction).toBe(false);
+  expect(row.analogue.applied_point_change).toBeNull();
+  expect(row.point.analogue_corrected).toBeNull();
   await expect(page.locator(".exploration-anchor-inspector")).toContainText(
     row.analogue.selected_anchor.canonical_id,
   );
-  await expect(page.locator(".live-network")).toContainText(
-    `${row.analogue.applied_point_change.toFixed(3)} eV`,
+  await expect(page.locator(".live-network")).not.toContainText(
+    "analogue-corrected",
   );
   const other = row.network.edges.find(
     (edge: { selected: boolean }) => !edge.selected,
@@ -229,17 +232,14 @@ test("genuine eligible analogue graph preserves the fixed selected anchor, dista
       })
       .click();
     await expect(page.locator(".exploration-anchor-inspector")).toContainText(
-      "No; inspecting does not change the correction",
-    );
-    await expect(page.locator(".live-network")).toContainText(
-      `${row.analogue.applied_point_change.toFixed(3)} eV`,
+      "Closest by descriptor distance?",
     );
   }
   await expect(page.locator(".live-network")).toContainText(
-    "No shared crystal structure, phase, mechanism or oxidation state follows",
+    "does not imply a shared structure, phase, mechanism or oxidation state",
   );
   await expect(page.locator(".live-network")).toContainText(
-    "Private anchor measurements",
+    "Measured values of related compounds are not shown or used",
   );
 });
 

@@ -1,0 +1,87 @@
+{
+  "all_passed": true,
+  "application_reference_sha256": "f7e4799eaf5f85849272495a467712dc630b35084f8e6396ac178a663070494c",
+  "bundle_manifest_sha256": "38c760c30ec4b5453ad7608758abc9c232c475734ccdb5e404df6c8880513481",
+  "checks": {
+    "band_gap_clip_then_mean": true,
+    "band_gap_engine_http_exact": true,
+    "band_gap_feature_order": true,
+    "band_gap_identity_and_errors": true,
+    "band_gap_missing_value_reporting": true,
+    "band_gap_native_engine_exact": true,
+    "band_gap_provenance": true,
+    "band_gap_schema_2_0_0": true,
+    "band_gap_training_membership": true,
+    "band_gap_u4_interval_exact": true,
+    "engine_vs_evaluated_pipeline_within_1e-9": true,
+    "historical_artifacts_unchanged_since_m10c1": true,
+    "tc_clip_then_mean": true,
+    "tc_engine_http_exact": true,
+    "tc_feature_order": true,
+    "tc_identity_and_errors": true,
+    "tc_missing_value_reporting": true,
+    "tc_native_engine_exact": true,
+    "tc_provenance": true,
+    "tc_schema_2_0_0": true,
+    "tc_training_membership": true,
+    "version1_bundle_unchanged": true
+  },
+  "contract": "anisometric-m10c2-parity-1",
+  "created_utc": "2026-12-09T11:17:06.905239+00:00",
+  "detail": {
+    "evaluated_pipeline_rows": 55,
+    "feature_cache": {
+      "capacity": 4096,
+      "entries": 67,
+      "hits": 110,
+      "misses": 67
+    },
+    "formula_groups": {
+      "cuprates": 3,
+      "invalid_or_unsupported": 9,
+      "noble_gas_and_heavily_imputed": 7,
+      "requested_representative": 7,
+      "unusual_syntax_and_composition": 7,
+      "zero_gap_and_metallic": 5
+    },
+    "max_abs_engine_vs_evaluated_pipeline": 1.4210854715202004e-14,
+    "properties": {
+      "band_gap": {
+        "max_abs_engine_vs_http": 0.0,
+        "max_abs_interval_difference": 0.0,
+        "max_abs_native_vs_engine": 0.0,
+        "model_version": "bandgap-m10c-e1a-v2",
+        "predicted_compositions": 29,
+        "refused_or_unfeaturisable": 9,
+        "rows": 38
+      },
+      "tc": {
+        "max_abs_engine_vs_http": 0.0,
+        "max_abs_interval_difference": null,
+        "max_abs_native_vs_engine": 0.0,
+        "model_version": "tc-m10c-lgbm-d3-v2",
+        "predicted_compositions": 30,
+        "refused_or_unfeaturisable": 8,
+        "rows": 38
+      }
+    },
+    "protected_paths": [
+      "inference/schemas/v1.0.0.json",
+      "inference/schemas/v1.0.0.d.ts",
+      "inference/fixtures",
+      "inference/bandgap_engine/engine.py",
+      "inference/bandgap_engine/ranking.py",
+      "src/bandgap_atlas/v2_runtime.py",
+      "src/bandgap_atlas/m10c_serving.py",
+      "results/milestone5",
+      "results/milestone7",
+      "results/milestone10b",
+      "results/milestone10c/receipt_build.json",
+      "results/milestone10c/receipt_check.json",
+      "results/milestone10c/freeze_receipt.json",
+      "research/MILESTONE_10C1_SERVING_CONSTRUCTION.md"
+    ]
+  },
+  "git_head": "572eaca0a0a06da9a0aab5624cc07063f0b1e367",
+  "http_port": 8791
+}

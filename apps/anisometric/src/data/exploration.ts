@@ -3,8 +3,9 @@ import type {
   Candidate,
   PeriodicTableResponse,
   ProjectionResponse,
-} from "../../../../inference/schemas/v1.0.0";
-import type { PredictionResponse, PredictionRow } from "./live.ts";
+  PredictionResponse,
+  PredictionRow,
+} from "./live.ts";
 import { ApiError } from "./live.ts";
 import type { RequestGate } from "./live.ts";
 export type { PeriodicTableResponse, ProjectionResponse };
@@ -40,15 +41,18 @@ export function explorationKey(source: PredictionResponse) {
 }
 function sameModel(
   value: {
+    schema_version: string;
     mode: string;
     property_id: string | null;
     model_version: string | null;
   },
   source: PredictionResponse,
 ) {
+  // Version 1 and Version 2 coordinates and context are never paired.
   if (
     source.mode !== "live" ||
     value.mode !== "live" ||
+    value.schema_version !== source.schema_version ||
     value.property_id !== source.property_id ||
     value.model_version !== source.model_version
   )

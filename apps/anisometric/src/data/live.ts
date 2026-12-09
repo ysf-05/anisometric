@@ -1,23 +1,34 @@
-import type {
-  Candidate,
-  ComparisonRequest,
-  ComparisonResponse,
-  PredictionRequest,
-  RankingRequest,
-  RegistryEntry,
-  RegistryResponse,
-  ProjectionResponse,
-  PeriodicTableResponse,
-} from "../../../../inference/schemas/v1.0.0";
+import type * as V1 from "../../../../inference/schemas/v1.0.0";
+import type * as V2 from "../../../../inference/schemas/v2.0.0";
 import type { PredictionResponse, PredictionRow } from "./adapter.ts";
-export type {
-  Candidate,
-  RegistryEntry,
-  RegistryResponse,
-  ComparisonResponse,
-  PredictionResponse,
-  PredictionRow,
+/** Contract versions: 1.0.0 = Version 1 historical records; 2.0.0 = current Version 2 service. */
+export type Candidate = V1.Candidate;
+export type RegistryEntry = V1.RegistryEntry | V2.RegistryEntry;
+export type RegistryResponse = V1.RegistryResponse | V2.RegistryResponse;
+export type ComparisonResponse = V1.ComparisonResponse | V2.ComparisonResponse;
+export type ProjectionResponse = V1.ProjectionResponse | V2.ProjectionResponse;
+export type PeriodicTableResponse =
+  V1.PeriodicTableResponse | V2.PeriodicTableResponse;
+export type PredictionRequest = {
+  property_id: V1.PredictionRequest["property_id"];
+  candidates: Candidate[];
+  model_version?: string;
+  requested_outputs?: string[];
+  interval_level?: 0.8 | 0.9 | 0.95;
 };
+export type ComparisonRequest = {
+  property_id: "experimental_bandgap_eV";
+  candidates: Candidate[];
+  target_range: number[];
+  budget: number;
+  model_version?: string;
+  strategies?: string[];
+};
+export type RankingRequest = Omit<ComparisonRequest, "strategies"> & {
+  strategy?: string;
+};
+export type { PredictionResponse, PredictionRow };
+export const SCHEMA_VERSIONS = ["1.0.0", "2.0.0"] as const;
 
 export class ApiError extends Error {
   code: string;
@@ -79,12 +90,12 @@ async function transport<T>(
   if (csv) return (await response.text()) as T;
   const result = await response.json();
   if (
-    result.schema_version !== "1.0.0" ||
+    !SCHEMA_VERSIONS.includes(result.schema_version) ||
     ("mode" in result && result.mode !== "live")
   )
     throw new ApiError(
       "incompatible_response",
-      "Expected a v1.0.0 live scientific response.",
+      "Expected a versioned live scientific response.",
     );
   return result as T;
 }
@@ -232,18 +243,17 @@ export function failureText(error: unknown) {
 export function outputs(
   entry: RegistryEntry,
 ): PredictionRequest["requested_outputs"] {
-  return (
-    [
-      "base",
-      "ensemble",
-      "error_scale",
-      "analogue",
-      "intervals",
-      "support",
-      "projection",
-      "network",
-    ] as const
-  ).filter((output) => entry.capabilities.includes(output));
+  // Only outputs the registry declares; Version 2 has no ensemble or error scale.
+  return [
+    "base",
+    "ensemble",
+    "error_scale",
+    "analogue",
+    "intervals",
+    "support",
+    "projection",
+    "network",
+  ].filter((output) => entry.capabilities.includes(output));
 }
 export function downloadCsv(content: string, name: string) {
   const url = URL.createObjectURL(
@@ -275,8 +285,10 @@ export const materialKey = (response: PredictionResponse, row: PredictionRow) =>
 export function supportedStrategies(
   entry: RegistryEntry,
   range: [number, number],
-) {
+): string[] {
   if (!entry.capabilities.includes("ranking")) return [];
+  // Version 2: point-based and the seeded random reference only (M10C.1 capability table).
+  if ("strategies" in entry) return [...entry.strategies];
   const exact = Object.values(entry.windows).some(
     (window) =>
       Array.isArray(window) && window[0] === range[0] && window[1] === range[1],
@@ -291,5 +303,5 @@ export function supportedStrategies(
     ...(exact && entry.capabilities.includes("classifiers")
       ? ["classifier"]
       : []),
-  ] as NonNullable<ComparisonRequest["strategies"]>;
+  ];
 }

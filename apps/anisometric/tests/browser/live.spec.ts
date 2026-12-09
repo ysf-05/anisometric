@@ -42,11 +42,9 @@ test("default mode uses genuine single predictions and conditional Tc; editing c
   await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".hero-number")).toContainText("K");
   await expect(page.locator(".analysis")).toContainText(
-    "cannot determine whether this composition is superconducting",
+    "It cannot tell whether this composition superconducts",
   );
-  await expect(page.locator(".analysis")).toContainText(
-    "No calibrated Tc intervals exist",
-  );
+  await expect(page.locator(".analysis")).toContainText("None for Tc");
   expect(errors).toEqual([]);
 });
 
@@ -136,7 +134,11 @@ test("live rankings compare the same complete validated pool and keep unsupporte
     .getByRole("button", { name: "Compare supported strategies" })
     .click();
   const result = await (await event).json();
-  expect(result.rankings).toHaveLength(6);
+  // Version 2 supports point-based ranking and the seeded random reference only.
+  expect(result.rankings).toHaveLength(2);
+  expect(
+    result.rankings.map((r: { strategy: string }) => r.strategy).sort(),
+  ).toEqual(["point", "random"]);
   expect(
     new Set(
       result.rankings.map(
@@ -154,7 +156,7 @@ test("live rankings compare the same complete validated pool and keep unsupporte
   );
   await page
     .getByLabel("Ranking strategy", { exact: true })
-    .selectOption("classifier");
+    .selectOption("random");
   await expect(page.getByLabel("Live candidate ranking")).toContainText(
     "dimensionless",
   );
@@ -164,7 +166,8 @@ test("live rankings compare the same complete validated pool and keep unsupporte
   const fs = await import("node:fs/promises");
   const csv = await fs.readFile((await file.path())!, "utf8");
   expect(csv).toContain(result.comparison.candidate_pool_sha256);
-  expect(csv).toContain("classifier");
+  expect(csv).toContain("random");
+  expect(csv).toContain("2.0.0");
   await page.getByLabel("Target lower bound in eV").fill("1.1");
   await expect(page.locator(".strategy-comparison")).toHaveCount(0);
   await expect(
@@ -173,13 +176,13 @@ test("live rankings compare the same complete validated pool and keep unsupporte
       .getByRole("option", { name: "Direct window classifier" }),
   ).toHaveCount(0);
   await expect(page.locator(".discovery")).toContainText(
-    "unavailable for this target window",
+    "a seeded random order is shown alongside",
   );
   await page.getByLabel("Ranking population mode").selectOption("research");
   await page
     .getByRole("button", { name: "Compare supported strategies" })
     .click();
-  await expect(page.locator(".strategy-rows > div")).toHaveCount(3);
+  await expect(page.locator(".strategy-rows > div")).toHaveCount(2);
   await page.getByLabel("Experimental budget", { exact: true }).fill("0");
   await page.getByLabel("Ranking population mode").selectOption("research");
   await expect(

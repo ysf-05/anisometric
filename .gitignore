@@ -68,6 +68,7 @@ results/milestone9c/local/
 results/milestone10a/local/
 results/milestone10b/local/
 .venv-m10b/
+.venv-v2/
 data/external/
 
 # M10C.1 Version 2 serving bundle and record-level construction state (local only)
