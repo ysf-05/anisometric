@@ -1,6 +1,11 @@
 # BandGapAtlas research instructions
 
-## Current authorisation — M10C.1 Version 2 serving bundle, 9 December 2026
+## Current authorisation — M10C.2 Version 2 application integration, 9 December 2026
+- The researcher approved the M10C.1 serving construction (`572eaca`) and authorised full local application integration of the trusted bundle (manifest `38c760c3…0513481`) on `claude/m10c-v2-integration`. Record: `research/MILESTONE_10C2_VERSION2_INTEGRATION.md`.
+- Version 2 (schema 2.0.0; `bandgap-m10c-e1a-v2`, `tc-m10c-lgbm-d3-v2`) is the default. Version 1 packets keep the unchanged 1.0.0 contract and reopen as labelled historical records; never recompute or merge them. No Version 1 corrections, radii, classifiers, ensemble spread or error scale with Version 2 values; no Tc interval; screening is point and seeded random only, labelled descriptive.
+- Bundle, application reference, `.venv-v2`, structural dependencies, QA storage, screenshots and logs stay local and ignored; only code, documentation and aggregate receipts are committed. Do not refit, recalibrate or modify the bundle. No further model development, data acquisition, manuscript rewrite, visual redesign, deployment or main merge. The Research section is labelled Version 1 pending M10D. **Stop for researcher approval.**
+
+## Previous authorisation — M10C.1 Version 2 serving bundle, 9 December 2026
 - The researcher concluded comparative model development (`6c7eddc`) and authorised construction of the Version 2 serving models on `claude/m10c-v2-integration`: band-gap E1a with U4 intervals and Tc LightGBM-D3 without intervals, under decisions R1(a), R2(b), R3 and R4. Frozen protocol: `research/M10C1_SERVING_CONSTRUCTION_PROTOCOL.md`; report: `research/MILESTONE_10C1_SERVING_CONSTRUCTION.md`.
 - The bundle, role manifests, build state and per-row parity stay in the ignored `results/milestone10c/local/`. Only aggregate receipts are committed.
 - **Stop before full application integration.** Do not modify the website, Research section, engine, application or Version 1 artefacts. No deployment, main merge, new comparative research, model optimisation or data acquisition. No Tc interval or numerical analogue correction in Version 2.

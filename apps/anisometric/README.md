@@ -4,25 +4,23 @@ The authoritative final worktree is `/Users/yusufsami/Pythonprojects/Anisometric
 
 ## Exact local launch
 
-Installed prerequisites: Node `>=24.12 <25`, npm, the preserved Python 3.11 scientific environment, original trusted M7 native serving bundle and pinned Gemmi 0.7.5 display parser. The final worktree already has local dependencies and ignored links to those trusted prerequisites. A clone alone cannot infer. The launcher checks hashes/runtime without fitting, rebuilding or acquiring artifacts.
+**Version 2 (default, M10C.2).** The application serves the trusted M10C.1 Version 2 bundle (band-gap E1a with U4 intervals; conditional Tc LightGBM-D3) from this worktree's ignored prerequisites: `.venv-v2` (exact locks plus `lightgbm==4.7.0`), `.cache/structural-deps` (Gemmi 0.7.5), `apps/anisometric/node_modules`, and the bundle and identity-only application reference under `results/milestone10c/local/`. The launcher verifies them against the committed digests without fitting, rebuilding or acquiring artifacts.
 
 ```bash
-cd /Users/yusufsami/Pythonprojects/Anisometric-m9c-user-experience
-python3 scripts/run_anisometric.py \
-  --science-root /Users/yusufsami/Pythonprojects/BandGapAtlas \
-  --frontend-port 4173 --api-port 8791 --structural-port 8792 --production --check
-python3 scripts/run_anisometric.py \
-  --science-root /Users/yusufsami/Pythonprojects/BandGapAtlas \
-  --frontend-port 4173 --api-port 8791 --structural-port 8792 --production
+cd /Users/yusufsami/Pythonprojects/Anisometric-m10b-predictive-science
+python3 scripts/run_anisometric.py --frontend-port 4173 --api-port 8791 --structural-port 8792 --production --check
+python3 scripts/run_anisometric.py --frontend-port 4173 --api-port 8791 --structural-port 8792 --production
 ```
 
-Open **http://127.0.0.1:4173/**. The M9C review uses 4173/8791/8792 because the M9B review instance still occupies 5173/8781/8782; the frontend port must be one of the two allowlisted loopback origins (4173 or 5173). Ports must be free; no existing process is reclaimed. Ctrl-C stops only owned children. Neither API enables a public host.
+Open **http://127.0.0.1:4173/**. Saved Version 1 projects open as labelled historical records and are never recalculated. `--generation v1 --science-root <checkout with .venv and artifacts/local/m7-reference-v1>` serves the preserved Version 1 bundle for historical regression only. Full record: `research/MILESTONE_10C2_VERSION2_INTEGRATION.md`.
 
-Project storage defaults to `~/.local/share/anisometric/projects-v1/projects.sqlite`; the bounded independent structural cache defaults to `~/.cache/anisometric/structures-v1`. `--project-store` selects a private SQLite file outside the checkout and passes it to both APIs. `--structure-cache` selects a separate private cache directory. **Never run regression tests against researcher storage.** Final QA used `~/.local/share/anisometric/m9b-final-qa/projects.sqlite` and `~/.cache/anisometric/m9b-final-qa`.
+The frontend port must be one of the two allowlisted loopback origins (4173 or 5173). Ports must be free; no existing process is reclaimed. Ctrl-C stops only owned children. Neither API enables a public host.
 
-For a new checkout, install frontend dependencies with `npm --prefix apps/anisometric ci`. Install the separately pinned parser into the ignored `.cache/structural-deps` using `inference/local_crystallography/requirements.lock` and the trusted scientific Python, without modifying that environment. Supply existing scientific test prerequisites explicitly; never regenerate research to satisfy a missing-file error. `--no-structures` is an explicit scientific-only mode, with unavailable dynamic tools and the retained offline catalogue.
+Project storage defaults to `~/.local/share/anisometric/projects-v1/projects.sqlite`; the bounded independent structural cache defaults to `~/.cache/anisometric/structures-v1`. `--project-store` selects a private SQLite file outside the checkout and passes it to both APIs. `--structure-cache` selects a separate private cache directory. **Never run regression tests against researcher storage.** M10C.2 QA used `~/.local/share/anisometric/m10c2-qa/projects.sqlite` and `~/.cache/anisometric/m10c2-qa`.
 
-`--production` builds only local frontend assets with the selected API ports, then serves Vite preview at the same allowlisted loopback origin. It avoids development hot reload resetting an unsaved session if the dev connection restarts. No scientific artifact is rebuilt. Without this flag the historical development launcher is unchanged. Check-only mode never builds or starts servers. Local production-build review is distinct from public hosting, which remains outside this delivery.
+For a new checkout, install frontend dependencies with `npm --prefix apps/anisometric ci`; create `.venv-v2` with `uv venv --python 3.11 .venv-v2 && uv pip sync --python .venv-v2/bin/python requirements.lock inference/local_scientific_api/requirements.lock`; install the pinned parser into the ignored `.cache/structural-deps` from `inference/local_crystallography/requirements.lock`. Supply the restricted bundle and reference explicitly; never regenerate research to satisfy a missing-file error. `--no-structures` is an explicit scientific-only mode, with unavailable dynamic tools and the retained offline catalogue.
+
+`--production` builds only local frontend assets with the selected API ports, then serves Vite preview at the same allowlisted loopback origin. No scientific artifact is rebuilt. Check-only mode never builds or starts servers. Local production-build review is distinct from public hosting, which remains outside this delivery.
 
 ## Functionality inventory
 

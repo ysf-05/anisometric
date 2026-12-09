@@ -27,7 +27,7 @@
     "version1_bundle_unchanged": true
   },
   "contract": "anisometric-m10c2-parity-1",
-  "created_utc": "2026-12-09T11:17:06.905239+00:00",
+  "created_utc": "2026-12-09T11:35:29.408992+00:00",
   "detail": {
     "evaluated_pipeline_rows": 55,
     "feature_cache": {
@@ -82,6 +82,6 @@
       "research/MILESTONE_10C1_SERVING_CONSTRUCTION.md"
     ]
   },
-  "git_head": "572eaca0a0a06da9a0aab5624cc07063f0b1e367",
+  "git_head": "a4a3a3c845f835ff69eed6cb4343fdc3700b56da",
   "http_port": 8791
 }
