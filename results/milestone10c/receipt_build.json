@@ -1,0 +1,145 @@
+{
+  "phase": "build",
+  "git_head": "e48e3ec46994f1d60afec644a9b1f4afe5952d1c",
+  "environment": {
+    "python": "3.11.17",
+    "platform": "macOS-26.5-arm64-arm-64bit",
+    "lightgbm": "4.7.0",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matminer": "0.9.3",
+    "pymatgen-core": "2026.10.31",
+    "scipy": "1.17.1",
+    "pandas": "2.3.3"
+  },
+  "finished_utc": "2026-12-09T08:53:00.053877+00:00",
+  "freeze_receipt_sha256": "fd00bb787c4ea359a7956496376dec873cc8c70b89667b1210cfdbc9c21380f5",
+  "bundle_manifest_sha256": "38c760c30ec4b5453ad7608758abc9c232c475734ccdb5e404df6c8880513481",
+  "statement": "Searches and refits received copies with calibration labels set to NaN; calibration labels were read only after the models were fixed.",
+  "band_gap": {
+    "d3_columns": 134,
+    "D2_columns": 156,
+    "members": {
+      "F1_lgbm_D3": {
+        "selected_params": {
+          "num_leaves": 31,
+          "learning_rate": 0.014117528674387128,
+          "n_estimators": 1600,
+          "min_child_samples": 5,
+          "colsample_bytree": 0.6222540694292589,
+          "subsample": 0.7593984284052419,
+          "reg_lambda": 0.3801528370150567,
+          "objective": "huber"
+        },
+        "selected_config_index": 9,
+        "search_seed": 20261228,
+        "fit_rows": 3683,
+        "zero_rows_in_fit": 1945,
+        "indicator_columns": 12
+      },
+      "F1_lgbm_D2": {
+        "selected_params": {
+          "num_leaves": 63,
+          "learning_rate": 0.010258081589160847,
+          "n_estimators": 1600,
+          "min_child_samples": 5,
+          "colsample_bytree": 0.8904243834225792,
+          "subsample": 0.8349272984811507,
+          "reg_lambda": 7.968882817048085,
+          "objective": "regression_l1"
+        },
+        "selected_config_index": 11,
+        "search_seed": 20261227,
+        "fit_rows": 3683,
+        "zero_rows_in_fit": 1945,
+        "indicator_columns": 12
+      }
+    },
+    "calibration": {
+      "records": 921,
+      "unique_compositions": 920,
+      "composition_balanced_MAE_eV": 0.34038816138050226,
+      "u4": {
+        "levels": {
+          "0.8": {
+            "predicted_zero": 0.04237839796130012,
+            "predicted_positive": 0.8062169854994417
+          },
+          "0.9": {
+            "predicted_zero": 0.0677111543678008,
+            "predicted_positive": 1.2993835240839324
+          },
+          "0.95": {
+            "predicted_zero": 0.08923244463839962,
+            "predicted_positive": 1.9775877548765521
+          }
+        },
+        "groups": {
+          "predicted_zero": {
+            "records": 366,
+            "unique_compositions": 366,
+            "compositions_with_conflicting_records": 0
+          },
+          "predicted_positive": {
+            "records": 555,
+            "unique_compositions": 554,
+            "compositions_with_conflicting_records": 1
+          }
+        }
+      }
+    }
+  },
+  "tc": {
+    "d3_columns": 211,
+    "D2_columns": 274,
+    "selected_params": {
+      "num_leaves": 63,
+      "learning_rate": 0.039777440596035385,
+      "n_estimators": 1600,
+      "min_child_samples": 20,
+      "colsample_bytree": 0.9288029064046253,
+      "subsample": 0.6382201704778945,
+      "reg_lambda": 0.7024412484723538,
+      "objective": "regression_l1",
+      "target": "raw"
+    },
+    "selected_config_index": 12,
+    "fit_rows": 12132,
+    "indicator_columns": 9,
+    "calibration": {
+      "compositions": 3032,
+      "MAE_K": 8.007762563351726
+    }
+  },
+  "support": {
+    "band_gap": {
+      "training_compositions": 3681,
+      "pca_variance_ratio": [
+        0.16591634608661956,
+        0.1227763780674219
+      ]
+    },
+    "tc": {
+      "training_compositions": 12132,
+      "pca_variance_ratio": [
+        0.29613570356021907,
+        0.18839781975317135
+      ]
+    }
+  },
+  "timing_seconds": {
+    "band_gap_search_and_refit_s": 347.276091333013,
+    "tc_search_and_refit_s": 190.23935291700764,
+    "total_s": 539.7558896670234
+  },
+  "bundle_bytes": {
+    "band_gap_F1_lgbm_D2.txt": 9629177,
+    "band_gap_F1_lgbm_D3.txt": 5044957,
+    "band_gap_support.npz": 7195926,
+    "band_gap_training.json": 356049,
+    "tc_T_lgbm_D3.txt": 9104170,
+    "tc_support.npz": 23692278,
+    "tc_training.json": 1509391,
+    "manifest.json": 57404
+  }
+}

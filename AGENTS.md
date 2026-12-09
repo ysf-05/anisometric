@@ -1,6 +1,11 @@
 # BandGapAtlas research instructions
 
-## Current authorisation — M10B-Tc Stage B, 8 December 2026
+## Current authorisation — M10C.1 Version 2 serving bundle, 9 December 2026
+- The researcher concluded comparative model development (`6c7eddc`) and authorised construction of the Version 2 serving models on `claude/m10c-v2-integration`: band-gap E1a with U4 intervals and Tc LightGBM-D3 without intervals, under decisions R1(a), R2(b), R3 and R4. Frozen protocol: `research/M10C1_SERVING_CONSTRUCTION_PROTOCOL.md`; report: `research/MILESTONE_10C1_SERVING_CONSTRUCTION.md`.
+- The bundle, role manifests, build state and per-row parity stay in the ignored `results/milestone10c/local/`. Only aggregate receipts are committed.
+- **Stop before full application integration.** Do not modify the website, Research section, engine, application or Version 1 artefacts. No deployment, main merge, new comparative research, model optimisation or data acquisition. No Tc interval or numerical analogue correction in Version 2.
+
+## Previous authorisation — M10B-Tc Stage B, 8 December 2026
 - The researcher approved Tc Stage A (`78204f4`) and authorised the frozen Tc Stage B confirmation of E1-Tc, LightGBM-D2, XGBoost-D2 and LightGBM-D3 (points) and E1-Tc-U2 and LightGBM-D2-U2 (intervals), against O0-Tc and O0-Tc-U0. Budget: 3 h, 1 GiB. This is intended as the final comparative model-development experiment in the current scope.
 - Delivered: `research/MILESTONE_10B_TC_STAGE_B_RESULTS.md`, `research/M10B_TC_STAGE_B_EXECUTION_SPEC.md`, protocol erratum E1, `research/M10B_VERSION2_INTEGRATION_FEASIBILITY.md`, the runner, scorer, supplement and tests, and aggregate tables, figures and receipts under `results/milestone10b/tc/stage_b/`. Record-level predictions and models stay in the ignored `results/milestone10b/local/tc/stage_b/`.
 - **Stop for researcher review.** Do not replace serving models or modify the website, application or Research section. Do not begin further experiments, neural models, family holdouts, external validation or descriptor work. The Tc model predicts conditional Tc of reported superconductors; its intervals target the composition median.

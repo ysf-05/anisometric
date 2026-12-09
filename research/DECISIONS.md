@@ -230,3 +230,8 @@ Frozen reference inference/outcomes/eight statistics tables replay exactly; Pyth
    * Element holdouts omit E1b, which saves about 20 h of laptop compute; E1b is promoted, not material, and not a serving candidate.
    * The historical anchor includes all five promoted candidates.
    * A partial E1b-inclusive holdout unit was set aside unscored, not deleted.
+
+## 9 December 2026 — M10C.1 Version 2 serving construction
+- The researcher concluded comparative model development and authorised construction of the Version 2 serving models from `6c7eddc`: R1(a) select on serving selection and refit on fit + selection; R2(b) no Tc interval; R3 remove Version 1 ensemble dispersion and predicted error scale and rebuild chemical support; R4 keep 20% calibration. Approved models: band-gap E1a with U4; Tc LightGBM-D3.
+- Before fitting, the draft protocol was reconciled with the evaluated Stage B code (frozen protocol `research/M10C1_SERVING_CONSTRUCTION_PROTOCOL.md` §2): ordinary zero-retaining band-gap search (not `positive=True`), the evaluated median-imputer-with-indicators pipeline exported exactly, E1a as the mean of individually clipped members, and composition-maximum U4 calibration counted in unique compositions. Stage B performance is attributed to the evaluated procedures, not to the served bundle.
+- Freeze `e48e3ec` preceded the build. All 22 construction checks passed; native parity exact. Bundle manifest SHA-256 `38c760c30ec4b5453ad7608758abc9c232c475734ccdb5e404df6c8880513481` (local only). Stopped before application integration.

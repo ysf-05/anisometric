@@ -288,3 +288,6 @@ The researcher reported missing element colours, a non-working comparison journe
 
 ## 8 December 2026 — Version 2 serving-construction protocol (draft)
 - At the researcher's request, drafted `research/M10B_VERSION2_SERVING_CONSTRUCTION_PROTOCOL.md`: refit rule for band-gap E1a-U4 and Tc LightGBM-D3 on all labelled data, held-out 20% calibration, frozen 40-configuration search, stop-only checks and freeze procedure. Four researcher decisions (R1–R4) are open. Document only: nothing fitted; serving models, engine and website unchanged.
+
+## 9 December 2026 — M10C.1 Version 2 serving bundle
+- Branch `claude/m10c-v2-integration` from `6c7eddc`. Corrected and froze the serving-construction protocol (`7583200`), committed the identity-only freeze (`e48e3ec`), built the bundle in 9.0 min and passed all 22 checks (integrity, byte-identical refit, plausibility against Stage B units, exact native parity, Version 1 and historical preservation). Report: `research/MILESTONE_10C1_SERVING_CONSTRUCTION.md`. The per-row parity table was moved to the ignored local directory after the check (genuine predictions stay local); `parity_summary.csv` is its aggregate. No application, website or Research-section change.
