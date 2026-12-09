@@ -174,6 +174,8 @@ for (const theme of ["light", "dark"]) {
           await expect(page.locator(".live-periodic")).toBeVisible();
         }
         if (name === "Research") {
+          // Version 1 evidence is preserved in the labelled archive.
+          await page.getByText("Version 1 study archive").click();
           await expect(
             page.getByRole("region", {
               name: "Historical operational band-gap performance",
@@ -182,6 +184,7 @@ for (const theme of ["light", "dark"]) {
           for (const label of [/Read the paper/, /Supplementary information/]) {
             const href = await page
               .getByRole("link", { name: label })
+              .first()
               .getAttribute("href");
             const response = await page.request.get(href!);
             expect(response.status()).toBe(200);

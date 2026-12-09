@@ -23,6 +23,8 @@ def main():
     parser.add_argument('--trusted-manifest-sha256', required=True, help='Independently trusted digest, never computed from untrusted bundle')
     parser.add_argument('--application-reference', help='Version 2 identity-only training/calibration reference (local, ignored)')
     parser.add_argument('--trusted-reference-sha256', help='Committed digest of the Version 2 application reference')
+    parser.add_argument('--research-version1-bundle', help='Optional preserved Version 1 bundle for the labelled research comparison only')
+    parser.add_argument('--research-version1-sha256', help='Committed Version 1 manifest digest (results/milestone7/bundle_receipt.json)')
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--project-store', help='Private local SQLite project file, outside repository')
     args = parser.parse_args()
@@ -46,8 +48,20 @@ def main():
         # No paths, record contents, automatic reconstruction or hash weakening.
         print(json.dumps({'startup': 'unavailable', 'generation': args.generation, 'code': code, 'exception_type': type(exc).__name__}), file=sys.stderr)
         service = None
+    version1 = None
+    if service is not None and args.generation == 'v2' and args.research_version1_bundle:
+        try:
+            from bandgap_engine import Engine
+            from bandgap_engine.service import ScientificService
+
+            version1 = ScientificService(Engine(args.research_version1_bundle, expected_manifest_sha256=args.research_version1_sha256))
+        except Exception as exc:
+            # The research comparison then reports Version 1 as unavailable; nothing else changes.
+            print(json.dumps({'research_version1': 'unavailable', 'code': getattr(exc, 'code', type(exc).__name__)}), file=sys.stderr)
     try:
-        server = LocalServer(args.port, ProjectApplication(service, args.project_store))
+        application = ProjectApplication(service, args.project_store)
+        application.version1 = version1
+        server = LocalServer(args.port, application)
     except (OSError, OverflowError) as exc:
         print(json.dumps({'startup': 'not_started', 'code': 'listen_unavailable', 'exception_type': type(exc).__name__}), file=sys.stderr)
         raise SystemExit(2) from None

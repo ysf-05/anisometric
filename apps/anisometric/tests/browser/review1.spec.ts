@@ -54,6 +54,7 @@ test("historical Version 1 evidence stays labelled and current predictions carry
   page,
 }) => {
   await page.goto("/#research");
+  await page.getByText("Version 1 study archive").click();
   const evidence = page.getByRole("region", {
     name: "Historical operational band-gap performance",
   });

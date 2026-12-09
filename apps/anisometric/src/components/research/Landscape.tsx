@@ -1,0 +1,326 @@
+/**
+ * The chemical landscape: Version 2 training compositions in the Version 2
+ * display PCA, aggregated into cells of at least five compositions (smaller
+ * cells are withheld and drawn flat). Height = log density; optional colour =
+ * cell median of the reported property. Live user compositions are placed at
+ * their genuine service coordinates. A display projection, not a reliability
+ * map and not individual materials.
+ */
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Landscape as LandscapeData } from "../../data/research";
+
+export type Overlay = {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  value?: number | null;
+  tone?: "query" | "related";
+};
+
+const W = 960,
+  H = 560;
+
+function ramp(t: number) {
+  // Single-hue sequential ramp from the paper ground to the chart ink.
+  const p = Math.round(18 + Math.max(0, Math.min(1, t)) * 82);
+  return `color-mix(in srgb, var(--chart) ${p}%, var(--bg))`;
+}
+
+export default function Landscape({
+  data,
+  mode,
+  units,
+  overlay = [],
+  motion = true,
+  label,
+  valueMax,
+  onFocusCell,
+  decorative = false,
+}: {
+  /** Ornamental use (hero): hidden from assistive technology, not focusable. */
+  decorative?: boolean;
+  data: LandscapeData;
+  mode: "density" | "median";
+  units: string;
+  overlay?: Overlay[];
+  motion?: boolean;
+  label: string;
+  valueMax: number;
+  onFocusCell?: (cell: { n: number; median: number } | null) => void;
+}) {
+  const G = data.grid;
+  const [yaw, setYaw] = useState(-0.62);
+  const [pitch, setPitch] = useState(0.98);
+  const [hover, setHover] = useState<{
+    sx: number;
+    sy: number;
+    n: number;
+    median: number;
+  } | null>(null);
+  const [reduced, setReduced] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const drag = useRef<{
+    x: number;
+    y: number;
+    yaw: number;
+    pitch: number;
+  } | null>(null);
+  const svg = useRef<SVGSVGElement>(null);
+
+  const cells = useMemo(() => {
+    const map = new Map<string, LandscapeData["cells"][number]>();
+    for (const c of data.cells) map.set(`${c.x},${c.y}`, c);
+    return map;
+  }, [data]);
+  const maxN = useMemo(() => Math.max(...data.cells.map((c) => c.n)), [data]);
+  // Display smoothing: a 3 × 3 weighted average of log density over published
+  // cells (withheld cells count as zero). Values remain aggregate-only.
+  const heights = useMemo(() => {
+    const raw = (i: number, j: number) => {
+      const c = cells.get(`${i},${j}`);
+      return c ? Math.log1p(c.n) / Math.log1p(maxN) : 0;
+    };
+    const out: number[][] = [];
+    for (let i = 0; i < G; i++) {
+      out.push([]);
+      for (let j = 0; j < G; j++) {
+        let sum = 0,
+          weight = 0;
+        for (let di = -1; di <= 1; di++)
+          for (let dj = -1; dj <= 1; dj++) {
+            const a = i + di,
+              b = j + dj;
+            if (a < 0 || b < 0 || a >= G || b >= G) continue;
+            const w = di === 0 && dj === 0 ? 4 : di === 0 || dj === 0 ? 2 : 1;
+            sum += w * raw(a, b);
+            weight += w;
+          }
+        out[i].push(sum / weight);
+      }
+    }
+    const peak = Math.max(...out.flat()) || 1;
+    return out.map((row) => row.map((v) => v / peak));
+  }, [cells, maxN, G]);
+  const height = (i: number, j: number) => heights[i]?.[j] ?? 0;
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(media.matches);
+    update();
+    media.addEventListener("change", update);
+    const observer = new IntersectionObserver(([entry]) =>
+      setVisible(entry.isIntersecting),
+    );
+    if (svg.current) observer.observe(svg.current);
+    return () => {
+      media.removeEventListener("change", update);
+      observer.disconnect();
+    };
+  }, []);
+  useEffect(() => {
+    if (!motion || reduced || !visible) return;
+    let frame = 0,
+      last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      if (!drag.current) setYaw((y) => y + dt * 0.00007);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [motion, reduced, visible]);
+
+  const scale = 520 / G;
+  const project = (i: number, j: number, z: number) => {
+    const u = (i - (G - 1) / 2) * scale,
+      v = (j - (G - 1) / 2) * scale;
+    const x = u * Math.cos(yaw) - v * Math.sin(yaw),
+      y = u * Math.sin(yaw) + v * Math.cos(yaw);
+    return [
+      W / 2 + x,
+      H / 2 + 40 + y * Math.cos(pitch) - z * 210 * Math.sin(pitch),
+    ] as const;
+  };
+  const vertex = (i: number, j: number) => project(i, j, height(i, j));
+  const segments: {
+    d: string;
+    stroke: string;
+    width: number;
+    depth: number;
+  }[] = [];
+  for (let i = 0; i < G; i++)
+    for (let j = 0; j < G; j++)
+      for (const [di, dj] of [
+        [1, 0],
+        [0, 1],
+      ]) {
+        const a = i + di,
+          b = j + dj;
+        if (a >= G || b >= G) continue;
+        const c1 = cells.get(`${i},${j}`),
+          c2 = cells.get(`${a},${b}`);
+        const [x1, y1] = vertex(i, j),
+          [x2, y2] = vertex(a, b);
+        const present = c1 || c2 || height(i, j) > 0.04 || height(a, b) > 0.04;
+        let stroke = "color-mix(in srgb, var(--line-strong) 45%, transparent)";
+        if (present) {
+          if (mode === "density") {
+            const t = (height(i, j) + height(a, b)) / 2;
+            stroke = ramp(0.25 + t * 0.75);
+          } else {
+            const m = [c1?.median, c2?.median].filter(
+              (v): v is number => v !== undefined,
+            );
+            stroke = m.length
+              ? ramp(
+                  Math.min(
+                    1,
+                    m.reduce((s, v) => s + v, 0) / m.length / valueMax,
+                  ),
+                )
+              : "color-mix(in srgb, var(--line-strong) 60%, transparent)";
+          }
+        }
+        segments.push({
+          d: `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`,
+          stroke,
+          width: present ? 1.25 : 0.6,
+          depth: y1 + y2,
+        });
+      }
+  segments.sort((p, q) => p.depth - q.depth);
+
+  const toGrid = (o: Overlay) => [
+    ((o.x - data.x_range[0]) / (data.x_range[1] - data.x_range[0])) * G - 0.5,
+    ((o.y - data.y_range[0]) / (data.y_range[1] - data.y_range[0])) * G - 0.5,
+  ];
+  const marks = overlay.map((o) => {
+    const [gi, gj] = toGrid(o);
+    const inside = gi >= 0 && gj >= 0 && gi <= G - 1 && gj <= G - 1;
+    const ci = Math.max(0, Math.min(G - 1, Math.round(gi))),
+      cj = Math.max(0, Math.min(G - 1, Math.round(gj)));
+    const z = height(ci, cj);
+    const top = project(
+      Math.max(-1, Math.min(G, gi)),
+      Math.max(-1, Math.min(G, gj)),
+      z + 0.32,
+    );
+    const base = project(
+      Math.max(-1, Math.min(G, gi)),
+      Math.max(-1, Math.min(G, gj)),
+      z,
+    );
+    return { o, top, base, inside };
+  });
+
+  function pointer(event: React.PointerEvent<SVGSVGElement>) {
+    const rect = svg.current!.getBoundingClientRect();
+    const px = ((event.clientX - rect.left) / rect.width) * W,
+      py = ((event.clientY - rect.top) / rect.height) * H;
+    if (drag.current) {
+      setYaw(drag.current.yaw + (px - drag.current.x) * 0.008);
+      setPitch(
+        Math.max(
+          0.45,
+          Math.min(1.35, drag.current.pitch + (py - drag.current.y) * 0.004),
+        ),
+      );
+      return;
+    }
+    let best: typeof hover = null,
+      distance = 26 * 26;
+    for (const c of data.cells) {
+      const [sx, sy] = vertex(c.x, c.y);
+      const d = (sx - px) ** 2 + (sy - py) ** 2;
+      if (d < distance) {
+        distance = d;
+        best = { sx, sy, n: c.n, median: c.median };
+      }
+    }
+    setHover(best);
+    onFocusCell?.(best ? { n: best.n, median: best.median } : null);
+  }
+
+  return (
+    <figure className="landscape">
+      <svg
+        ref={svg}
+        viewBox={`0 0 ${W} ${H}`}
+        role={decorative ? undefined : "img"}
+        aria-hidden={decorative || undefined}
+        aria-label={
+          decorative
+            ? undefined
+            : `${label}. ${data.cells.length} published cells covering ${data.in_range.toLocaleString()} training compositions. Drag or use arrow keys to rotate.`
+        }
+        tabIndex={decorative ? -1 : 0}
+        onPointerDown={(event) => {
+          const rect = svg.current!.getBoundingClientRect();
+          drag.current = {
+            x: ((event.clientX - rect.left) / rect.width) * W,
+            y: ((event.clientY - rect.top) / rect.height) * H,
+            yaw,
+            pitch,
+          };
+          (event.target as Element).setPointerCapture?.(event.pointerId);
+        }}
+        onPointerMove={pointer}
+        onPointerUp={() => (drag.current = null)}
+        onPointerCancel={() => (drag.current = null)}
+        onPointerLeave={() => {
+          setHover(null);
+          onFocusCell?.(null);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft") setYaw((y) => y - 0.12);
+          else if (event.key === "ArrowRight") setYaw((y) => y + 0.12);
+          else if (event.key === "ArrowUp")
+            setPitch((p) => Math.max(0.45, p - 0.08));
+          else if (event.key === "ArrowDown")
+            setPitch((p) => Math.min(1.35, p + 0.08));
+          else return;
+          event.preventDefault();
+        }}
+      >
+        <g className="landscape-surface">
+          {segments.map((s, k) => (
+            <path
+              key={k}
+              d={s.d}
+              style={{ stroke: s.stroke }}
+              strokeWidth={s.width}
+            />
+          ))}
+        </g>
+        {marks.map(({ o, top, base, inside }) => (
+          <g
+            key={o.id}
+            className={`landscape-mark ${o.tone ?? "query"} ${inside ? "" : "outside"}`}
+          >
+            <path d={`M${base[0]} ${base[1]}L${top[0]} ${top[1]}`} />
+            <circle cx={top[0]} cy={top[1]} r={o.tone === "related" ? 4 : 6} />
+            <text x={top[0] + 10} y={top[1] + 4}>
+              {o.label}
+              {o.value != null
+                ? ` · ${o.value.toFixed(units === "K" ? 1 : 2)} ${units}`
+                : ""}
+            </text>
+          </g>
+        ))}
+        {hover && (
+          <g className="landscape-probe" pointerEvents="none">
+            <circle cx={hover.sx} cy={hover.sy} r="5" />
+          </g>
+        )}
+      </svg>
+      {hover && (
+        <p className="landscape-tip" role="status">
+          {hover.n.toLocaleString()} training compositions · median{" "}
+          {hover.median.toFixed(units === "K" ? 1 : 2)} {units}
+        </p>
+      )}
+    </figure>
+  );
+}

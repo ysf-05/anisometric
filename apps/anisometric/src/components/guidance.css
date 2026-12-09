@@ -17,7 +17,8 @@
   background: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-wash);
 }
-@media (max-width: 720px) {
+@media (max-width: 900px) {
+  /* Tablet widths: keep the live-status dot, drop its label so the header fits. */
   .mode-indicator {
     font-size: 0;
     gap: 0;
@@ -912,5 +913,20 @@
   }
   .live-explore .explore-toolbar > .button.ghost {
     justify-content: flex-start;
+  }
+}
+@media (min-width: 761px) and (max-width: 860px) {
+  /* Narrow tablets: tighten header rhythm so navigation never overflows. */
+  .app-header {
+    gap: 18px;
+  }
+  .app-header nav {
+    gap: 18px;
+  }
+  .header-actions {
+    gap: 8px;
+  }
+  .app-header .wordmark {
+    font-size: 1.55rem;
   }
 }

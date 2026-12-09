@@ -114,3 +114,14 @@
     align-items: flex-start;
   }
 }
+.research-link {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--accent-text);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.research-link:hover {
+  border-bottom-color: var(--accent);
+}

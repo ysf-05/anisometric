@@ -294,3 +294,6 @@ The researcher reported missing element colours, a non-working comparison journe
 
 ## 9 December 2026 — M10C.2 Version 2 application integration
 - Integrated the trusted M10C.1 bundle into the local application (`a4a3a3c`): Version 2 engine and 2.0.0 contract, identity-only training/calibration reference, version-aware transport, eligibility, exports and projects, and a prediction-first Version 2 interface with proportionate cautions. Native = engine = HTTP parity exact (22/22 checks); Python 354 passed (2 need absent legacy prerequisites); frontend 59 and browser 111 passed against the running build. Single new prediction 0.12 s; 128-row pool 0.37 s. COD retrieval verified live after a period of provider latency beyond the frozen 8 s bound. Report: `research/MILESTONE_10C2_VERSION2_INTEGRATION.md`. Stop for researcher approval.
+
+## 9 December 2026 — M10D research communication
+- Built the interactive Research experience (landscape explorer, representation lab, Stage B/Tc explorers, uncertainty, screening and analogue labs, prediction laboratory), a 10-page Version 2 paper, a 9-page supplement and a two-page brief, with a claim-to-evidence inventory. Python 366 passed (2 legacy-prerequisite failures), M10D 12/12, frontend 59, browser 111. Report: `research/MILESTONE_10D_RESEARCH_COMMUNICATION.md`. Stop for researcher review.

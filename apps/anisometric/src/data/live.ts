@@ -121,6 +121,12 @@ async function call<T>(
   );
   return task;
 }
+/** Research routes share this tab's serialised scientific queue (one worker). */
+export const scientificPost = <T>(
+  path: string,
+  body: unknown,
+  signal?: AbortSignal,
+) => call<T>(path, body, signal);
 export const live = {
   registry: (signal?: AbortSignal) =>
     call<RegistryResponse>("/v1/properties", undefined, signal),

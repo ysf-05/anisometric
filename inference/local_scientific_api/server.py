@@ -17,6 +17,8 @@ SCHEMAS = {'1.0.0': SCHEMA, '2.0.0': SCHEMA_V2}  # historical Version 1 packets 
 ORIGINS = frozenset({'http://127.0.0.1:5173', 'http://127.0.0.1:4173'})
 MAX_BYTES = 2_100_000
 REVIEW_ROUTES = {'/v1/discovery/eligibility', '/v1/discovery/comparisons', '/v1/discovery/exports/rankings'}
+RESEARCH_ROUTES = {'/v1/research/representation', '/v1/research/version-comparison'}
+RESEARCH_COMPARISON_ROWS = 8
 MAX_ROWS = 128  # One complete bounded pool; never chunk rankings/comparisons.
 METHODS = {
     '/v1/predictions': ('predict', 'PredictionRequest', 'PredictionResponse'),
@@ -40,8 +42,9 @@ def contract_for(value):
 
 
 class Application:
-    def __init__(self, service=None):
+    def __init__(self, service=None, version1=None):
         self.service = service
+        self.version1 = version1  # optional preserved Version 1 service, research demonstration only
         self.worker = threading.Lock()
         self.schema_version = getattr(service, 'schema_version', '1.0.0')
         self.schema = SCHEMAS[self.schema_version]
@@ -53,6 +56,8 @@ class Application:
             return self.service.registry(), 'application/json'
         if method != 'POST':
             raise RequestError('not_found', 'Unknown local API route.')
+        if path in RESEARCH_ROUTES:
+            return self.research(path, body), 'application/json'
         if path == '/v1/candidates':
             if not isinstance(body, dict) or set(body) != {'csv'}:
                 raise RequestError('request_schema', 'CSV parsing requires exactly the csv text field.')
@@ -100,6 +105,38 @@ class Application:
         if exporting:
             return export_csv(response) if operation == 'predict' else export_rankings_csv(response), 'text/csv'
         return response, 'application/json'
+
+
+def _research(self, path, body):
+    """Bounded research-page demonstrations; never a listing, catalogue or record route."""
+    if self.schema_version != '2.0.0':
+        raise RequestError('not_found', 'Research demonstrations require the Version 2 service.')
+    if path == '/v1/research/representation':
+        if not isinstance(body, dict) or set(body) != {'formula'} or not isinstance(body['formula'], str):
+            raise RequestError('request_schema', 'Representation requires exactly one formula string.')
+        from bandgap_engine.engine_v2 import representation
+        return representation(self.service.engine, body['formula'])
+    if not isinstance(body, dict) or not {'property_id', 'candidates'} <= set(body) or set(body) - {'property_id', 'candidates'}:
+        raise RequestError('request_schema', 'Version comparison requires property_id and candidates only.')
+    request = {'property_id': body['property_id'], 'candidates': body['candidates']}
+    validate(request, 'PredictionRequest', self.schema)
+    if not 1 <= len(request['candidates']) <= RESEARCH_COMPARISON_ROWS:
+        raise RequestError('workload_limit', f'Compare at most {RESEARCH_COMPARISON_ROWS} formulas in the research demonstration.')
+    current = self.service.predict({**request, 'requested_outputs': ['base', 'intervals', 'support']})
+    validate(current, 'PredictionResponse', self.schema)
+    historical, status = None, 'unavailable'
+    if self.version1 is not None:
+        outputs = ['base', 'intervals'] if request['property_id'] == 'experimental_bandgap_eV' else ['base']
+        historical = self.version1.predict({**request, 'requested_outputs': outputs})
+        validate(historical, 'PredictionResponse', SCHEMA)
+        status = 'available'
+    return {'contract': 'anisometric-research-version-comparison-1', 'schema_version': '2.0.0', 'mode': 'live', 'property_id': request['property_id'],
+            'version2': current, 'version1': historical, 'version1_status': status,
+            'qualification': ('Research demonstration only. Version 1 and Version 2 were trained on different populations with different '
+                              'methods; differences for one formula are not evidence of accuracy. Application comparisons keep the two versions separate.')}
+
+
+Application.research = _research
 
 
 STATUS = {'not_found': 404, 'origin_rejected': 403, 'host_rejected': 403, 'request_schema': 422,
@@ -189,7 +226,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             from local_projects.application import ROUTES as PROJECT_ROUTES
             project_request = self.path in PROJECT_ROUTES
-            if self.path not in {*PROJECT_ROUTES, *METHODS, *REVIEW_ROUTES, '/v1/properties', '/v1/candidates', '/v1/exports/predictions', '/v1/exports/rankings'}:
+            if self.path not in {*PROJECT_ROUTES, *METHODS, *REVIEW_ROUTES, *RESEARCH_ROUTES, '/v1/properties', '/v1/candidates', '/v1/exports/predictions', '/v1/exports/rankings'}:
                 raise RequestError('not_found', 'Unknown local API route.')
             body = None
             if self.command == 'POST':

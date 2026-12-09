@@ -4,7 +4,7 @@ import { brand, properties } from "./brand";
 import type { Accent, PropertyId, Theme, View } from "./brand";
 import { Button, Empty, Formula, Icon, Mark } from "./components/ui";
 import Backdrop from "./components/Backdrop";
-import Research from "./components/Research";
+import ResearchExperience from "./components/research/ResearchExperience";
 import Projects from "./components/Projects";
 import MaterialComparison from "./components/MaterialComparison";
 import {
@@ -1474,7 +1474,13 @@ export default function LiveApp() {
                 }
               />
             )}
-            {view === "research" && <Research />}
+            {view === "research" && (
+              <ResearchExperience
+                theme={theme}
+                accent={accent}
+                motion={motion}
+              />
+            )}
             {view === "planner" && (
               <div className="planner page-enter">
                 <div className="workspace-intro">

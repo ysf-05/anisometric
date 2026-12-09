@@ -1,6 +1,10 @@
 # BandGapAtlas research instructions
 
-## Current authorisation — M10C.2 Version 2 application integration, 9 December 2026
+## Current authorisation — M10D research communication, 9 December 2026
+- The researcher approved M10C.2 (`74bdf00`) and authorised the interactive Research experience, a 10–15-page Version 2 paper, a two-page brief, supplementary files and proportionate application refinements on `claude/m10d-research-communication`. Record: `research/MILESTONE_10D_RESEARCH_COMMUNICATION.md`; claims: `research/M10D_CLAIM_EVIDENCE_INVENTORY.md`.
+- Public page data are aggregates with cells of at least 5 compositions and no identities; live demonstrations use the trusted Version 2 service; the Version 1 comparison is a labelled research route only. No refit, recalibration, new model, data, criteria, deployment, submission or main merge. **Stop for researcher review.**
+
+## Previous authorisation — M10C.2 Version 2 application integration, 9 December 2026
 - The researcher approved the M10C.1 serving construction (`572eaca`) and authorised full local application integration of the trusted bundle (manifest `38c760c3…0513481`) on `claude/m10c-v2-integration`. Record: `research/MILESTONE_10C2_VERSION2_INTEGRATION.md`.
 - Version 2 (schema 2.0.0; `bandgap-m10c-e1a-v2`, `tc-m10c-lgbm-d3-v2`) is the default. Version 1 packets keep the unchanged 1.0.0 contract and reopen as labelled historical records; never recompute or merge them. No Version 1 corrections, radii, classifiers, ensemble spread or error scale with Version 2 values; no Tc interval; screening is point and seeded random only, labelled descriptive.
 - Bundle, application reference, `.venv-v2`, structural dependencies, QA storage, screenshots and logs stay local and ignored; only code, documentation and aggregate receipts are committed. Do not refit, recalibrate or modify the bundle. No further model development, data acquisition, manuscript rewrite, visual redesign, deployment or main merge. The Research section is labelled Version 1 pending M10D. **Stop for researcher approval.**

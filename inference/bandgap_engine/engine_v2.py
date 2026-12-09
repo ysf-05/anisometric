@@ -423,3 +423,25 @@ class EngineV2:
 
     def runtime_status(self):
         return {'feature_cache': self.cache.stats(), 'lightgbm': version('lightgbm')}
+
+
+def representation(engine, formula):
+    """The band-gap D2 descriptor row the Version 2 model receives for one formula (research view).
+
+    Values are deterministic functions of the composition (no labels, no training records).
+    They are model inputs, not an explanation of any prediction.
+    """
+    spec = engine.property(BANDGAP)
+    meta = validate_formula(formula, BANDGAP, engine.limits)
+    vector = engine._features(spec, [(formula.strip(), meta['parts'], meta['canonical_id'])])[0]
+    if vector is None:
+        raise RequestError('unfeaturisable_formula', 'The frozen descriptor method cannot produce a supported feature vector.')
+    names = spec['bundle']['feature_names']
+    return {'contract': 'anisometric-research-representation-1', 'schema_version': SCHEMA_VERSION, 'mode': 'live',
+            'formula': formula.strip(), 'canonical_id': meta['canonical_id'], 'chemical_system': meta['chemical_system'],
+            'atomic_fractions': {e: float(v) for e, v in meta['parts'].items()},
+            'descriptor_set': 'D2: 126 leakage-safe Magpie statistics + 30 Matminer composition descriptors (band-gap model input)',
+            'model_version': spec['bundle']['model_version'],
+            'features': [{'name': name, 'value': None if not np.isfinite(value) else float(value)} for name, value in zip(names, vector, strict=True)],
+            'imputed_count': int(np.isnan(vector).sum()),
+            'qualification': 'Descriptor values are what the model receives. They are not causal explanations or per-prediction attributions.'}

@@ -44,6 +44,31 @@ export function qualification(
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
+/** Open the Research page at a given section (read once by the Research page). */
+export function ResearchLink({
+  section,
+  children,
+}: {
+  section: string;
+  children: string;
+}) {
+  return (
+    <a
+      className="research-link"
+      href="#research"
+      onClick={() => {
+        try {
+          sessionStorage.setItem("anisometric.researchSection", section);
+        } catch {
+          /* Optional navigation hint only. */
+        }
+      }}
+    >
+      {children} →
+    </a>
+  );
+}
+
 /** "How reliable is this prediction?" for Version 2: procedure-level, not bundle accuracy. */
 export function PredictionEvidence({
   entry,
@@ -90,6 +115,9 @@ export function PredictionEvidence({
         performed when evaluated, not a measured accuracy of the model serving
         these predictions. Source: {e.source}.
       </p>
+      <ResearchLink section={tc ? "rx-properties" : "rx-reliability"}>
+        Explore this evidence in Research
+      </ResearchLink>
     </section>
   );
 }
@@ -110,6 +138,9 @@ export function ScreeningEvidence({ entry }: { entry?: RegistryEntry | null }) {
         {pct(s.random_expectation_at_50)}).
       </p>
       <p className="micro-copy">{s.qualification}</p>
+      <ResearchLink section="rx-reliability">
+        Try the screening experiment in Research
+      </ResearchLink>
     </section>
   );
 }

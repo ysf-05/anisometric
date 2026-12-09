@@ -161,6 +161,11 @@ def launch(args):
     children = []
     try:
         generation = ['--generation', args.generation] + (['--application-reference', str(V2_REFERENCE), '--trusted-reference-sha256', reference_digest] if args.generation == 'v2' else [])
+        version1 = args.science_root.resolve() / 'artifacts/local/m7-reference-v1'
+        if args.generation == 'v2' and (version1 / 'manifest.json').is_file():
+            # Optional: the preserved Version 1 bundle powers only the labelled research comparison.
+            generation += ['--research-version1-bundle', str(version1), '--research-version1-sha256',
+                           json.loads((ROOT / 'results/milestone7/bundle_receipt.json').read_text())['manifest_sha256']]
         api = subprocess.Popen([str(python), '-m', 'local_scientific_api', *generation, '--bundle', str(bundle), '--trusted-manifest-sha256', digest, '--port', str(args.api_port), '--project-store', str(args.project_store)], cwd=ROOT, env=env, start_new_session=os.name == 'posix')
         children.append(api)
         deadline = time.monotonic() + 20
