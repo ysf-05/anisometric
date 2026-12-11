@@ -150,6 +150,10 @@
   paint-order: stroke;
   font: 11px var(--font-mono);
   pointer-events: none;
+  user-select: none;
+}
+.live-projection svg {
+  user-select: none;
 }
 .live-explore .exploration-point {
   cursor: pointer;

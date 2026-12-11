@@ -12,6 +12,14 @@ function rounded(value: number, step: number) {
   return Math.round(value * scale) / scale;
 }
 
+export function scaleTickDecimals(ticks: number[]) {
+  return ticks.reduce((digits, tick, index) => {
+    if (index === 0) return digits;
+    const step = Math.abs(tick - ticks[index - 1]);
+    return Math.max(digits, step.toString().split(".")[1]?.length ?? 0);
+  }, 0);
+}
+
 export function niceScale(
   lower: number,
   upper: number,

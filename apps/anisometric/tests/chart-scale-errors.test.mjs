@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { niceScale } from "../src/components/chartScale.ts";
+import { niceScale, scaleTickDecimals } from "../src/components/chartScale.ts";
 import { ApiError, failureText, friendlyError } from "../src/data/live.ts";
 
 test("nice chart scales use round ticks and cover positive and negative domains", () => {
@@ -23,6 +23,9 @@ test("nice chart scales use round ticks and cover positive and negative domains"
   const negative = niceScale(-3.4, 0.2);
   assert.ok(negative.min <= -3.4);
   assert.ok(negative.max >= 0.2);
+
+  assert.equal(scaleTickDecimals(niceScale(0, 1).ticks), 2);
+  assert.equal(scaleTickDecimals(bandGap.ticks), 0);
 });
 
 test("friendly errors explain known failures and preserve unknown server messages", () => {

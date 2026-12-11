@@ -1,6 +1,6 @@
 import { useId } from "react";
 import "./PredictionInterval.css";
-import { niceScale } from "./chartScale";
+import { niceScale, scaleTickDecimals } from "./chartScale";
 
 const SPECTRUM_STOPS = [
   { energy: 1.65, color: "#ff0000" },
@@ -48,11 +48,7 @@ export default function PredictionInterval({
   const spectrumEnd = Math.min(scale.max, 3.26);
   const hasVisibleBand = units === "eV" && spectrumStart < spectrumEnd;
   const spectrumId = useId();
-  const tickDecimals = scale.ticks.reduce((digits, tick, index) => {
-    if (index === 0) return digits;
-    const step = Math.abs(tick - scale.ticks[index - 1]);
-    return Math.max(digits, step.toString().split(".")[1]?.length ?? 0);
-  }, 0);
+  const tickDecimals = scaleTickDecimals(scale.ticks);
   const tickText = (tick: number) => tick.toFixed(tickDecimals);
   return (
     <figure className="investigation-interval">
