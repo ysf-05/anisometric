@@ -1,0 +1,60 @@
+{
+  "contract": "anisometric-m10c2-regression-1",
+  "code_commit": "a4a3a3c845f835ff69eed6cb4343fdc3700b56da",
+  "python_runtime": ".venv-v2 (requirements.lock + inference/local_scientific_api/requirements.lock + lightgbm==4.7.0)",
+  "results": {
+    "python_full_suite": {
+      "passed": 354,
+      "failed": 2,
+      "failures": [
+        "tests/test_audit.py::test_official_outputs_if_available (missing ignored record-level prerequisite results/audits/rows.csv)",
+        "tests/test_superconductivity.py::test_secondary_namespace_preserves_original_bandgap_freeze (missing ignored Milestone 5 local model pickles)"
+      ],
+      "note": "Both failures need private legacy prerequisites absent from this worktree; neither file nor its subject changed in M10C.2."
+    },
+    "python_application_and_integration_after_final_edits": {
+      "passed": 218,
+      "failed": 0,
+      "files": [
+        "test_m10c2_integration",
+        "test_engine",
+        "test_local_http",
+        "test_exploration_http",
+        "test_projects",
+        "test_review1",
+        "test_discovery",
+        "test_unified_display",
+        "test_crystallography",
+        "test_m10c_serving"
+      ]
+    },
+    "python_m10c2_integration": {
+      "passed": 26,
+      "failed": 0
+    },
+    "frontend_unit": {
+      "passed": 59,
+      "failed": 0
+    },
+    "typescript_noEmit": "pass",
+    "prettier_check": "pass",
+    "ruff_changed_python": "pass",
+    "browser_full_suite": {
+      "passed": 111,
+      "failed": 0,
+      "flaky": 0,
+      "base_url": "http://127.0.0.1:4173 (production build, Version 2 services, isolated QA storage)"
+    },
+    "browser_specs_updated_for_version2": [
+      "explore.spec.ts",
+      "final-live.spec.ts",
+      "investigation-live.spec.ts",
+      "live.spec.ts",
+      "m10a.spec.ts",
+      "materials-discovery.spec.ts",
+      "review1.spec.ts",
+      "unified.spec.ts"
+    ]
+  },
+  "statement": "Counts only. Browser expectations that asserted Version 1 behaviour removed by the M10C.1 capability table (six strategies, analogue correction, ensemble-spread colouring, Version 1 interval methods and wording) were updated to the Version 2 behaviour; no test was deleted or skipped."
+}

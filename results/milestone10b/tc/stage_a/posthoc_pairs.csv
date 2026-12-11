@@ -1,0 +1,10 @@
+candidate,reference,question,delta_K,ci95_low,ci95_high,status
+T_xgb_D0,O0_Tc,tuning alone (same D0 descriptors),-0.28879166243040316,-0.472333135635827,-0.11268088811233722,"post hoc, descriptive, no multiplicity control"
+T_xgb_D1,T_xgb_D0,adding fractions (XGBoost),-0.6756924833882699,-0.9208962416708388,-0.44985967566936674,"post hoc, descriptive, no multiplicity control"
+T_lgbm_D1,T_lgbm_D0,adding fractions (LightGBM),-0.7560481034645478,-1.0029977107542745,-0.5349507827440974,"post hoc, descriptive, no multiplicity control"
+T_xgb_D2,T_xgb_D1,adding the Matminer block (XGBoost),-0.00025427932203563654,-0.1530522360051188,0.1338530037040425,"post hoc, descriptive, no multiplicity control"
+T_lgbm_D2,T_lgbm_D1,adding the Matminer block (LightGBM),-0.07422714159240913,-0.20689979734419045,0.05588758677011175,"post hoc, descriptive, no multiplicity control"
+T_lgbm_D3,T_lgbm_D2,correlation filter (LightGBM),0.07421981706181784,-0.04224471844968261,0.19961011475444093,"post hoc, descriptive, no multiplicity control"
+E1_Tc,T_lgbm_D2,ensemble over best single,-0.08271113032073504,-0.16296807963258136,-0.005638490116279517,"post hoc, descriptive, no multiplicity control"
+ABL|raw|absolute,ABL|raw|squared,"absolute vs squared objective, raw target",-0.08444957566726762,-0.2409212217047591,0.08601032960714751,"post hoc, descriptive, no multiplicity control"
+ABL|log1p|absolute,ABL|raw|absolute,"log1p vs raw target, absolute objective",0.1853701803327541,0.03804759383288443,0.345295351984288,"post hoc, descriptive, no multiplicity control"

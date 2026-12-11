@@ -1,0 +1,12 @@
+property,group,status,rows,reported_zero_gap,max_feature_abs_diff,max_native_vs_pipeline_abs_diff,max_imputed_features,clip_after_mean_would_differ
+band_gap,ordinary,predicted,8,0,,0.0,0.0,0
+band_gap,previously_problematic,predicted,4,0,,0.0,23.0,0
+band_gap,previously_problematic,refused: canonical_precision_limit,1,0,,,,0
+band_gap,training compositions (sampled),predicted (training feature row),50,37,0.0,0.0,,11
+band_gap,unusual,predicted,10,0,,0.0,1.0,0
+band_gap,zero_gap,predicted,5,0,,0.0,0.0,0
+tc,ordinary,predicted,8,0,,0.0,0.0,0
+tc,previously_problematic,predicted,5,0,,0.0,23.0,0
+tc,training compositions (sampled),predicted (training feature row),40,0,0.0,0.0,,0
+tc,unusual,predicted,10,0,,0.0,1.0,0
+tc,zero_gap,predicted,5,0,,0.0,0.0,0

@@ -1,0 +1,51 @@
+{
+  "checks": [
+    {
+      "case": "bandgap_all_outputs",
+      "full_response_equal": true,
+      "max_absolute_difference": 0.0,
+      "numeric_values_compared": 198
+    },
+    {
+      "case": "conditional_tc_all_outputs",
+      "full_response_equal": true,
+      "max_absolute_difference": 0.0,
+      "numeric_values_compared": 56
+    },
+    {
+      "case": "bandgap_rank",
+      "full_response_equal": true,
+      "max_absolute_difference": 0.0,
+      "numeric_values_compared": 67
+    },
+    {
+      "case": "evaluated_comparison",
+      "full_response_equal": true,
+      "max_absolute_difference": 0.0,
+      "numeric_values_compared": 291
+    },
+    {
+      "case": "exploratory_comparison",
+      "full_response_equal": true,
+      "max_absolute_difference": 0.0,
+      "numeric_values_compared": 216
+    },
+    {
+      "case": "prediction_csv",
+      "csv_byte_equal": true
+    },
+    {
+      "case": "ranking_csv",
+      "csv_byte_equal": true
+    }
+  ],
+  "code_revision": "33069a64144390f0ab8d965b8aa81e9c37274d1b",
+  "genuine_outputs_saved_only_in_ignored_local_directory": true,
+  "genuine_outputs_sha256": "c2277af0d155088550615adcdb008fc3aea099818d637d1e3b6e7b362faaa822",
+  "passed": true,
+  "reference": "separately instantiated frozen Engine",
+  "scope": "Bounded API agreement cases; no refit, experiment regeneration or new scientific validation claim.",
+  "target": "running application API",
+  "transport": "real loopback HTTP -> ScientificService -> separate serving Engine",
+  "trusted_manifest_sha256": "4555d86e8366a14b826956133f400b90da9452f5057ecc9bb9e01b356cc40f25"
+}

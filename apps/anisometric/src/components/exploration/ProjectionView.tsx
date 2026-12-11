@@ -1,0 +1,468 @@
+import { useRef, useState } from "react";
+import type { CSSProperties } from "react";
+import type { ProjectionResponse } from "../../data/exploration";
+import type { Landscape } from "../../data/research";
+import { Button } from "../ui";
+
+import type { Dispatch, SetStateAction } from "react";
+import type { ExplorationMemory } from "../../data/projects";
+
+type Point = ProjectionResponse["points"][number];
+export default function ProjectionView({
+  memory,
+  setMemory,
+  projection,
+  landscape,
+  visibleIds,
+  selected,
+  shortlisted,
+  label,
+  onSelect,
+}: {
+  memory: ExplorationMemory;
+  setMemory: Dispatch<SetStateAction<ExplorationMemory>>;
+  projection: ProjectionResponse;
+  landscape?: Landscape;
+  visibleIds: Set<string>;
+  selected: string | null;
+  shortlisted: Set<string>;
+  label: (point: Point) => string;
+  onSelect: (point: Point) => void;
+}) {
+  const { camera } = memory;
+  // Version 2 has no ensemble spread, so it can only be coloured by the prediction.
+  const spread = projection.points.some((p) => p.ensemble_sd !== null);
+  const colour = spread ? memory.colour : "property";
+  const setCamera = (
+    update:
+      | ExplorationMemory["camera"]
+      | ((c: ExplorationMemory["camera"]) => ExplorationMemory["camera"]),
+  ) =>
+    setMemory((c) => ({
+      ...c,
+      camera: typeof update === "function" ? update(c.camera) : update,
+    }));
+  const setColour = (colour: ExplorationMemory["colour"]) =>
+    setMemory((c) => ({ ...c, colour }));
+  const [hover, setHover] = useState<Point | null>(null);
+  const drag = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    startX: number;
+    startY: number;
+  } | null>(null);
+  const all = projection.points,
+    visible = all.filter((point) => visibleIds.has(point.canonical_id));
+  const xs = all.map((p) => p.coordinates[0]),
+    ys = all.map((p) => p.coordinates[1]);
+  let xmin = landscape
+    ? Math.min(...xs, landscape.x_range[0])
+    : Math.min(...xs);
+  let xmax = landscape
+    ? Math.max(...xs, landscape.x_range[1])
+    : Math.max(...xs);
+  let ymin = landscape
+    ? Math.min(...ys, landscape.y_range[0])
+    : Math.min(...ys);
+  let ymax = landscape
+    ? Math.max(...ys, landscape.y_range[1])
+    : Math.max(...ys);
+  const xSpan = xmax - xmin;
+  const ySpan = ymax - ymin;
+  if (landscape && xSpan > 0) {
+    xmin -= xSpan * 0.05;
+    xmax += xSpan * 0.05;
+  } else if (xSpan === 0) {
+    const pad = Math.max(Math.abs(xmin) * 0.05, 0.5);
+    xmin -= pad;
+    xmax += pad;
+  }
+  if (landscape && ySpan > 0) {
+    ymin -= ySpan * 0.05;
+    ymax += ySpan * 0.05;
+  } else if (ySpan === 0) {
+    const pad = Math.max(Math.abs(ymin) * 0.05, 0.5);
+    ymin -= pad;
+    ymax += pad;
+  }
+  const x = (value: number) => 70 + ((value - xmin) / (xmax - xmin)) * 760;
+  const y = (value: number) => 440 - ((value - ymin) / (ymax - ymin)) * 370;
+  const value = (point: Point) =>
+    colour === "property" ? point.base_prediction : point.ensemble_sd;
+  const values = all
+    .map(value)
+    .filter((n): n is number => n !== null && Number.isFinite(n));
+  const low = Math.min(...values),
+    high = Math.max(...values);
+  const maxLandscapeCount = landscape
+    ? Math.max(...landscape.cells.map((cell) => cell.n), 1)
+    : 1;
+  const zoom = (factor: number) =>
+    setCamera((c) => ({
+      ...c,
+      zoom: Math.max(0.5, Math.min(8, c.zoom * factor)),
+    }));
+  const pan = (dx: number, dy: number) =>
+    setCamera((c) => ({ ...c, x: c.x + dx, y: c.y + dy }));
+  if (!all.length)
+    return <p role="status">No valid projection points were returned.</p>;
+  return (
+    <section
+      className="live-projection"
+      aria-label="Live chemical-space projection"
+    >
+      <div className="explore-toolbar">
+        <label>
+          Colour by
+          <select
+            aria-label="Projection colour"
+            value={colour}
+            onChange={(event) => setColour(event.target.value as typeof colour)}
+          >
+            <option value="property">Predicted value</option>
+            {spread && <option value="sd">Model spread (ensemble SD)</option>}
+          </select>
+        </label>
+        <Button onClick={() => zoom(1.3)} label="Zoom projection in">
+          Zoom in
+        </Button>
+        <Button onClick={() => zoom(1 / 1.3)} label="Zoom projection out">
+          Zoom out
+        </Button>
+        <Button onClick={() => setCamera({ x: 0, y: 0, zoom: 1 })}>
+          Reset projection
+        </Button>
+        <Button onClick={() => pan(35, 0)} label="Pan projection right">
+          →
+        </Button>
+        <Button onClick={() => pan(-35, 0)} label="Pan projection left">
+          ←
+        </Button>
+        <Button onClick={() => pan(0, -35)} label="Pan projection up">
+          ↑
+        </Button>
+        <Button onClick={() => pan(0, 35)} label="Pan projection down">
+          ↓
+        </Button>
+      </div>
+      <div
+        className="projection-legends"
+        role="group"
+        aria-label="Projection legends"
+      >
+        {landscape && (
+          <div className="projection-training-key">
+            <span className="projection-training-swatch" aria-hidden="true" />
+            <span>
+              Training compositions (stronger shading = more; cells under 5
+              compositions are not shown)
+            </span>
+          </div>
+        )}
+        {values.length > 0 && (
+          <div className="projection-point-key">
+            <span>
+              Point colour ·{" "}
+              {colour === "property" ? "predicted value" : "model spread"}
+            </span>
+            <div className="projection-point-scale">
+              <span
+                className="projection-point-gradient"
+                aria-hidden="true"
+                style={{
+                  background:
+                    high === low
+                      ? "color-mix(in srgb, var(--accent) 65%, var(--surface))"
+                      : "linear-gradient(to right, color-mix(in srgb, var(--accent) 30%, var(--surface)), color-mix(in srgb, var(--accent) 95%, var(--surface)))",
+                }}
+              />
+              <span className="projection-point-range">
+                <span>
+                  Low {low.toPrecision(3)} {projection.units}
+                </span>
+                <span>
+                  High {high.toPrecision(3)} {projection.units}
+                </span>
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+      <p className="micro-copy">
+        {values.length
+          ? `${colour === "property" ? "Predicted value" : "Model spread (ensemble SD)"} colour range ${low.toPrecision(3)}–${high.toPrecision(3)} ${projection.units}.`
+          : "No values are available for this colour encoding."}{" "}
+        SD describes model variability, not calibrated uncertainty. Ring:
+        shortlisted. Solid outline: selected.
+      </p>
+      <div className="projection-scroll">
+        <svg
+          viewBox="0 0 900 510"
+          tabIndex={0}
+          role="group"
+          aria-label="Display-only PCA candidate plot. Arrow keys pan; plus/minus zoom; Home resets. Projection proximity is not confidence."
+          onKeyDown={(event) => {
+            const shifts: Record<string, [number, number]> = {
+              ArrowRight: [35, 0],
+              ArrowLeft: [-35, 0],
+              ArrowUp: [0, -35],
+              ArrowDown: [0, 35],
+            };
+            if (event.target !== event.currentTarget) return;
+            if (shifts[event.key]) {
+              event.preventDefault();
+              pan(...shifts[event.key]);
+            }
+            if (["+", "="].includes(event.key)) zoom(1.3);
+            if (event.key === "-") zoom(1 / 1.3);
+            if (event.key === "Home") setCamera({ x: 0, y: 0, zoom: 1 });
+          }}
+          onPointerDown={(event) => {
+            if ((event.target as Element).closest("[data-candidate]")) return;
+            drag.current = {
+              id: event.pointerId,
+              x: event.clientX,
+              y: event.clientY,
+              startX: camera.x,
+              startY: camera.y,
+            };
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={(event) => {
+            const start = drag.current;
+            if (!start || start.id !== event.pointerId) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            setCamera((c) => ({
+              ...c,
+              x: start.startX + ((event.clientX - start.x) * 900) / rect.width,
+              y: start.startY + ((event.clientY - start.y) * 510) / rect.height,
+            }));
+          }}
+          onPointerUp={(event) => {
+            drag.current = null;
+            if (event.currentTarget.hasPointerCapture(event.pointerId))
+              event.currentTarget.releasePointerCapture(event.pointerId);
+          }}
+          onPointerCancel={() => {
+            drag.current = null;
+          }}
+        >
+          <defs>
+            <clipPath id="live-projection-clip">
+              <rect x="40" y="35" width="820" height="430" />
+            </clipPath>
+          </defs>
+          <rect
+            className="exploration-plot-background"
+            x="40"
+            y="35"
+            width="820"
+            height="430"
+          />
+          {[0, 1, 2, 3, 4].map((n) => (
+            <g key={n} className="exploration-grid">
+              <path d={`M${70 + n * 190} 50V450M55 ${70 + n * 92.5}H845`} />
+            </g>
+          ))}
+          <g clipPath="url(#live-projection-clip)">
+            <g
+              data-testid="projection-camera"
+              transform={`translate(${camera.x} ${camera.y}) translate(450 255) scale(${camera.zoom}) translate(-450 -255)`}
+            >
+              {landscape &&
+                (() => {
+                  const cellWidth =
+                    (landscape.x_range[1] - landscape.x_range[0]) /
+                    landscape.grid;
+                  const cellHeight =
+                    (landscape.y_range[1] - landscape.y_range[0]) /
+                    landscape.grid;
+                  return landscape.cells.map((cell) => {
+                    const left = x(landscape.x_range[0] + cell.x * cellWidth);
+                    const right = x(
+                      landscape.x_range[0] + (cell.x + 1) * cellWidth,
+                    );
+                    const top = y(
+                      landscape.y_range[0] + (cell.y + 1) * cellHeight,
+                    );
+                    const bottom = y(
+                      landscape.y_range[0] + cell.y * cellHeight,
+                    );
+                    const intensity =
+                      8 +
+                      (Math.log1p(cell.n) / Math.log1p(maxLandscapeCount)) * 37;
+                    return (
+                      <rect
+                        className="exploration-training-cell"
+                        key={`${cell.x}-${cell.y}`}
+                        x={left}
+                        y={top}
+                        width={right - left}
+                        height={bottom - top}
+                        style={
+                          {
+                            "--training-intensity": `${intensity}%`,
+                          } as CSSProperties
+                        }
+                        aria-hidden="true"
+                        pointerEvents="none"
+                      />
+                    );
+                  });
+                })()}
+              {visible.map((point) => {
+                const n = value(point),
+                  percent =
+                    n === null
+                      ? null
+                      : high === low
+                        ? 65
+                        : 30 + ((n - low) / (high - low)) * 65;
+                return (
+                  <g
+                    key={point.canonical_id}
+                    data-candidate={point.canonical_id}
+                    className={`exploration-point ${selected === point.canonical_id ? "selected" : ""} ${shortlisted.has(point.canonical_id) ? "shortlisted" : ""}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Select projected candidate ${label(point)}, user ${point.user_id}${shortlisted.has(point.canonical_id) ? ", shortlisted" : ""}`}
+                    aria-pressed={selected === point.canonical_id}
+                    onClick={() => onSelect(point)}
+                    onKeyDown={(event) => {
+                      if (["Enter", " "].includes(event.key)) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        onSelect(point);
+                      }
+                    }}
+                    onMouseEnter={() => setHover(point)}
+                    onMouseLeave={() => setHover(null)}
+                    onFocus={() => setHover(point)}
+                    onBlur={() => setHover(null)}
+                  >
+                    <title>
+                      {label(point)}; {point.chemical_system}; predicted{" "}
+                      {point.base_prediction} {projection.units}
+                      {spread
+                        ? `; SD ${point.ensemble_sd ?? "unavailable"}`
+                        : ""}
+                      ; user {point.user_id}
+                    </title>
+                    <circle
+                      className="exploration-hit"
+                      cx={x(point.coordinates[0])}
+                      cy={y(point.coordinates[1])}
+                      r="19"
+                    />
+                    <circle
+                      className="exploration-shortlist-ring"
+                      cx={x(point.coordinates[0])}
+                      cy={y(point.coordinates[1])}
+                      r="12"
+                    />
+                    <circle
+                      className="exploration-data-point"
+                      cx={x(point.coordinates[0])}
+                      cy={y(point.coordinates[1])}
+                      r="7"
+                      style={{
+                        fill:
+                          percent === null
+                            ? "var(--surface-2)"
+                            : `color-mix(in srgb, var(--accent) ${percent}%, var(--surface))`,
+                      }}
+                    />
+                  </g>
+                );
+              })}
+            </g>
+            {visible.length <= 12 && (
+              <g aria-hidden="true">
+                {visible.map((point) => {
+                  const px =
+                    camera.x +
+                    450 +
+                    (x(point.coordinates[0]) - 450) * camera.zoom;
+                  const py =
+                    camera.y +
+                    255 +
+                    (y(point.coordinates[1]) - 255) * camera.zoom;
+                  return (
+                    <text
+                      key={point.canonical_id}
+                      className="exploration-point-label"
+                      x={px + 10}
+                      y={py + 4}
+                    >
+                      {label(point)}
+                    </text>
+                  );
+                })}
+              </g>
+            )}
+          </g>
+          <text
+            className="exploration-axis"
+            x="450"
+            y="495"
+            textAnchor="middle"
+          >
+            PC1 — display coordinate
+          </text>
+          <text
+            className="exploration-axis"
+            transform="translate(20 250) rotate(-90)"
+            textAnchor="middle"
+          >
+            PC2 — display coordinate
+          </text>
+        </svg>
+      </div>
+      {hover && (
+        <p className="exploration-hover" role="tooltip">
+          {label(hover)} · {hover.chemical_system} · user {hover.user_id} ·
+          predicted {hover.base_prediction.toFixed(3)} {projection.units}
+          {spread
+            ? ` · sample SD ${hover.ensemble_sd?.toFixed(3) ?? "unavailable"} ${projection.units}`
+            : ""}
+        </p>
+      )}
+      <p className="micro-copy">
+        {projection.warning} These are training-fitted display coordinates, not
+        physical spatial positions. Filters change visibility only. Showing{" "}
+        {visible.length} of {all.length} canonical compositions; no points or
+        confidence surfaces are invented.
+        {landscape && (
+          <>
+            {" "}
+            Shaded cells summarise where the model's training compositions sit
+            in this same projection; a point far from them is in less familiar
+            chemistry. This is a display aid, not a confidence score.
+          </>
+        )}
+      </p>
+      {!visible.length && (
+        <p role="status">No candidates match the display filters.</p>
+      )}
+      <div
+        className="exploration-candidates"
+        role="group"
+        aria-label="Projected candidates, textual alternative"
+      >
+        {visible.map((point) => (
+          <button
+            type="button"
+            className="button secondary"
+            key={point.canonical_id}
+            aria-pressed={selected === point.canonical_id}
+            onClick={() => onSelect(point)}
+          >
+            {label(point)} · {point.user_id}
+            {shortlisted.has(point.canonical_id) ? " · shortlisted" : ""}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}

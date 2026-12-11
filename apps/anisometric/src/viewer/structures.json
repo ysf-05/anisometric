@@ -1,0 +1,322 @@
+[
+  {
+    "id": "2300450",
+    "phase": "Wurtzite",
+    "spaceGroup": "P 63 m c",
+    "crystalSystem": "hexagonal",
+    "cellParameters": [3.249308, 3.249308, 5.205709, 90.0, 90.0, 120.0],
+    "qualification": "Powder-mixture refinement; 298 K. Not linked to a training measurement.",
+    "occupancyNote": "Full occupancy supplied explicitly in the CIF.",
+    "sourceSha256": "667e22716b45c86604a4cf2c0a44dcaf68bbaf76d92d7a57609115dae349d40b",
+    "retrievedFrom": "https://qiserver.ugr.es/cod/2300450.cif",
+    "reference": "Schreyer, Martin; Guo, Liangfeng; Thirunahari, Satyanarayana; Gao, Feng; Garland, Marc (2014). Simultaneous determination of several crystal structures from powder\n mixtures: the combination of powder X-ray diffraction, band-target\n entropy minimization and Rietveld methods Journal of Applied Crystallography, 47, 659–667.",
+    "state": {
+      "status": "available",
+      "displayOnly": true,
+      "relationshipToPrediction": "not_model_input_or_predicted_structure",
+      "source": {
+        "title": "COD 2300450",
+        "reference": "https://www.crystallography.net/cod/2300450.html",
+        "attribution": "Schreyer, Martin; Guo, Liangfeng; Thirunahari, Satyanarayana; Gao, Feng; Garland, Marc (2014). Simultaneous determination of several crystal structures from powder\n mixtures: the combination of powder X-ray diffraction, band-target\n entropy minimization and Rietveld methods Journal of Applied Crystallography, 47, 659–667.",
+        "localUsePermission": "COD public-domain / CC0 dedication; original CIF notice retained. Scientific-community reuse with attribution where stated in the record."
+      },
+      "formulaLabel": "ZnO",
+      "cellVectorsAngstrom": [
+        [3.249308, 0.0, 0.0],
+        [-1.624654, 2.81398327272, 0.0],
+        [0.0, 0.0, 5.205709]
+      ],
+      "sites": [
+        {
+          "elementLabel": "Zn",
+          "fractionalPosition": [0.3333333, 0.6666667, 0.5],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "Zn",
+          "fractionalPosition": [0.6666666, 0.3333333, 0.0],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "O",
+          "fractionalPosition": [0.6666667, 0.3333333, 0.37901],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "O",
+          "fractionalPosition": [0.3333334, 0.6666667, 0.87901],
+          "occupancy": 1.0
+        }
+      ]
+    }
+  },
+  {
+    "id": "9008845",
+    "phase": "Zinc blende",
+    "spaceGroup": "F -4 3 m",
+    "crystalSystem": null,
+    "cellParameters": [5.6537, 5.6537, 5.6537, 90.0, 90.0, 90.0],
+    "qualification": "Wyckoff compilation; temperature not supplied. Not linked to a training measurement.",
+    "occupancyNote": "Occupancy omitted in the CIF; 1 is the CIF dictionary default, not a refined value.",
+    "sourceSha256": "9ee3f02e7760a86b68a46740a595a722cd6f1dacd2975bcc6c5dbf270850a7de",
+    "retrievedFrom": "https://qiserver.ugr.es/cod/9008845.cif",
+    "reference": "Wyckoff, R. W. G. (1963). Second edition. Interscience Publishers, New York, New York\n Note: ZnS structure, sphalerite structure Crystal Structures, 1, 85–237.",
+    "state": {
+      "status": "available",
+      "displayOnly": true,
+      "relationshipToPrediction": "not_model_input_or_predicted_structure",
+      "source": {
+        "title": "COD 9008845",
+        "reference": "https://www.crystallography.net/cod/9008845.html",
+        "attribution": "Wyckoff, R. W. G. (1963). Second edition. Interscience Publishers, New York, New York\n Note: ZnS structure, sphalerite structure Crystal Structures, 1, 85–237.",
+        "localUsePermission": "COD public-domain / CC0 dedication; original CIF notice retained. Scientific-community reuse with attribution where stated in the record."
+      },
+      "formulaLabel": "GaAs",
+      "cellVectorsAngstrom": [
+        [5.6537, 0.0, 0.0],
+        [0.0, 5.6537, 0.0],
+        [0.0, 0.0, 5.6537]
+      ],
+      "sites": [
+        {
+          "elementLabel": "Ga",
+          "fractionalPosition": [0.0, 0.0, 0.0],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "Ga",
+          "fractionalPosition": [0.0, 0.5, 0.5],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "Ga",
+          "fractionalPosition": [0.5, 0.0, 0.5],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "Ga",
+          "fractionalPosition": [0.5, 0.5, 0.0],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "As",
+          "fractionalPosition": [0.25, 0.25, 0.25],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "As",
+          "fractionalPosition": [0.25, 0.75, 0.75],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "As",
+          "fractionalPosition": [0.75, 0.75, 0.25],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "As",
+          "fractionalPosition": [0.75, 0.25, 0.75],
+          "occupancy": 1.0
+        }
+      ]
+    }
+  },
+  {
+    "id": "1526507",
+    "phase": "AlB₂-type",
+    "spaceGroup": "P 6/m m m",
+    "crystalSystem": null,
+    "cellParameters": [3.0823, 3.0823, 3.51461, 90.0, 90.0, 120.0],
+    "qualification": "Temperature/pressure study; this COD record does not supply measurement conditions.",
+    "occupancyNote": "Full occupancy supplied explicitly in the CIF.",
+    "sourceSha256": "2a484fb238ba594e9e387fad13c188221c1e3dc2ddc39c76f23fbdf8088cd4d2",
+    "retrievedFrom": "https://qiserver.ugr.es/cod/1526507.cif",
+    "reference": "Jorgensen, J.D.; Hinks, D.G.; Short, S. (2001). Lattice properties of Mg B2 versus temperature and pressure Physical Review, Serie 3. B - Condensed Matter (18,1978-), 63, 2245221–2245225.",
+    "state": {
+      "status": "available",
+      "displayOnly": true,
+      "relationshipToPrediction": "not_model_input_or_predicted_structure",
+      "source": {
+        "title": "COD 1526507",
+        "reference": "https://www.crystallography.net/cod/1526507.html",
+        "attribution": "Jorgensen, J.D.; Hinks, D.G.; Short, S. (2001). Lattice properties of Mg B2 versus temperature and pressure Physical Review, Serie 3. B - Condensed Matter (18,1978-), 63, 2245221–2245225.",
+        "localUsePermission": "COD public-domain / CC0 dedication; original CIF notice retained. Scientific-community reuse with attribution where stated in the record."
+      },
+      "formulaLabel": "MgB2",
+      "cellVectorsAngstrom": [
+        [3.0823, 0.0, 0.0],
+        [-1.54115, 2.669350102085, 0.0],
+        [0.0, 0.0, 3.51461]
+      ],
+      "sites": [
+        {
+          "elementLabel": "Mg",
+          "fractionalPosition": [0.0, 0.0, 0.0],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "B",
+          "fractionalPosition": [0.3333, 0.6667, 0.5],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "B",
+          "fractionalPosition": [0.6666, 0.3333, 0.5],
+          "occupancy": 1.0
+        }
+      ]
+    }
+  },
+  {
+    "id": "9009083",
+    "phase": "Rutile",
+    "spaceGroup": "P 42/m n m",
+    "crystalSystem": null,
+    "cellParameters": [4.59373, 4.59373, 2.95812, 90.0, 90.0, 90.0],
+    "qualification": "Wyckoff compilation; temperature not supplied. Independent of the anatase sample.",
+    "occupancyNote": "Occupancy omitted in the CIF; 1 is the CIF dictionary default, not a refined value.",
+    "sourceSha256": "d2d7c1613b8923cff3307a04df104cbc8e6e0e4e10072967e56cb11eb1bf810c",
+    "retrievedFrom": "https://qiserver.ugr.es/cod/9009083.cif",
+    "reference": "Wyckoff, R. W. G. (1963). Second edition. Interscience Publishers, New York, New York Crystal Structures, 1, 239–444.",
+    "state": {
+      "status": "available",
+      "displayOnly": true,
+      "relationshipToPrediction": "not_model_input_or_predicted_structure",
+      "source": {
+        "title": "COD 9009083",
+        "reference": "https://www.crystallography.net/cod/9009083.html",
+        "attribution": "Wyckoff, R. W. G. (1963). Second edition. Interscience Publishers, New York, New York Crystal Structures, 1, 239–444.",
+        "localUsePermission": "COD public-domain / CC0 dedication; original CIF notice retained. Scientific-community reuse with attribution where stated in the record."
+      },
+      "formulaLabel": "TiO2",
+      "cellVectorsAngstrom": [
+        [4.59373, 0.0, 0.0],
+        [0.0, 4.59373, 0.0],
+        [0.0, 0.0, 2.95812]
+      ],
+      "sites": [
+        {
+          "elementLabel": "Ti",
+          "fractionalPosition": [0.0, 0.0, 0.0],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "Ti",
+          "fractionalPosition": [0.5, 0.5, 0.5],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "O",
+          "fractionalPosition": [0.3053, 0.3053, 0.0],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "O",
+          "fractionalPosition": [0.1947, 0.8053, 0.5],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "O",
+          "fractionalPosition": [0.6947, 0.6947, 0.0],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "O",
+          "fractionalPosition": [0.8053, 0.1947, 0.5],
+          "occupancy": 1.0
+        }
+      ]
+    }
+  },
+  {
+    "id": "5000223",
+    "phase": "Anatase",
+    "spaceGroup": "I 41/a m d :1",
+    "crystalSystem": "tetragonal",
+    "cellParameters": [3.7892, 3.7892, 9.537, 90.0, 90.0, 90.0],
+    "qualification": "Measured at 573.15 K (300 °C); not a room-temperature counterpart to the rutile record.",
+    "occupancyNote": "Full occupancy supplied explicitly in the CIF.",
+    "sourceSha256": "db83bd6b45766d032ab2eef425188756f2ae088019d45af0f67d10ebbd7c2656",
+    "retrievedFrom": "https://qiserver.ugr.es/cod/5000223.cif",
+    "reference": "Horn, M; Schwerdtfeger, C F; Meagher, E P (1972). Refinement of the structure of anatase at several temperatures\n Sample: T = 300 C Zeitschrift fuer Kristallographie, Kristallgeometrie, Kristallphysik,\nKristallchemie (-144,1977), 136, 273–281.",
+    "state": {
+      "status": "available",
+      "displayOnly": true,
+      "relationshipToPrediction": "not_model_input_or_predicted_structure",
+      "source": {
+        "title": "COD 5000223",
+        "reference": "https://www.crystallography.net/cod/5000223.html",
+        "attribution": "Horn, M; Schwerdtfeger, C F; Meagher, E P (1972). Refinement of the structure of anatase at several temperatures\n Sample: T = 300 C Zeitschrift fuer Kristallographie, Kristallgeometrie, Kristallphysik,\nKristallchemie (-144,1977), 136, 273–281.",
+        "localUsePermission": "COD public-domain / CC0 dedication; original CIF notice retained. Scientific-community reuse with attribution where stated in the record."
+      },
+      "formulaLabel": "TiO2",
+      "cellVectorsAngstrom": [
+        [3.7892, 0.0, 0.0],
+        [0.0, 3.7892, 0.0],
+        [0.0, 0.0, 9.537]
+      ],
+      "sites": [
+        {
+          "elementLabel": "Ti",
+          "fractionalPosition": [0.0, 0.0, 0.0],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "Ti",
+          "fractionalPosition": [0.0, 0.5, 0.25],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "Ti",
+          "fractionalPosition": [0.5, 0.5, 0.5],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "Ti",
+          "fractionalPosition": [0.5, 0.0, 0.75],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "O",
+          "fractionalPosition": [0.0, 0.0, 0.2079],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "O",
+          "fractionalPosition": [0.0, 0.5, 0.4579],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "O",
+          "fractionalPosition": [0.5, 0.5, 0.7079],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "O",
+          "fractionalPosition": [0.5, 0.0, 0.9579],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "O",
+          "fractionalPosition": [0.0, 0.5, 0.0421],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "O",
+          "fractionalPosition": [0.0, 0.0, 0.7921],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "O",
+          "fractionalPosition": [0.5, 0.0, 0.5421],
+          "occupancy": 1.0
+        },
+        {
+          "elementLabel": "O",
+          "fractionalPosition": [0.5, 0.5, 0.2921],
+          "occupancy": 1.0
+        }
+      ]
+    }
+  }
+]

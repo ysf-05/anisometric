@@ -1,0 +1,30 @@
+{
+  "branch": "codex/m8b-local-integration",
+  "excluded": "Private scientific artifacts/records/query outputs, screenshots/traces, raw reports and credentials.",
+  "main_unchanged": "81a6babe11f698139226f26ffdc4fb7b08f31c62",
+  "note": "This records the verified push of the complete tested implementation/checkpoint; a receipt-only follow-up commit adds this delivery record. Its final SHA is reported in the final response.",
+  "outgoing_object_audit": {
+    "branch": "codex/m8b-local-integration",
+    "credential_pattern_matches": 0,
+    "head": "dabe94aa4c5de18f658c6c382135ab95b9f2e8bc",
+    "largest_new_blob_bytes": 48227,
+    "new_blob_bytes": 736515,
+    "new_blobs_checked": 66,
+    "passed": true,
+    "restricted_paths_found": 0,
+    "reviewed_remote_head": "495549d1d4b186a341f07a5bb6babcbd90778264",
+    "scientific_source_schema_fixture_changes": 0,
+    "scope": "All outgoing Git objects from reviewed remote design head, including intermediate local commits; generic key/token patterns plus restricted path and binary checks.",
+    "unexpected_binary_blobs": 0,
+    "working_tree_clean": true
+  },
+  "pr1_head_unchanged": "495549d1d4b186a341f07a5bb6babcbd90778264",
+  "pr1_state_verified": "open/unmerged",
+  "private_repository": "ysf-05/BandGapAtlas",
+  "remote_readback_matches": true,
+  "tested_sources_still_match": true,
+  "verification_tool_revision": "2b826064a21aa1d35232de4802c342f784cc79c6",
+  "verified_at_utc": "2026-12-02T09:41:29.261320+00:00",
+  "verified_pushed_implementation_and_checkpoint_revision": "dabe94aa4c5de18f658c6c382135ab95b9f2e8bc",
+  "visibility_verified": "private"
+}

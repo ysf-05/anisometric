@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "scope": "Explicit real-provider composition metadata smoke; no CIF downloaded, inference, stability or experimental-material validation claim.",
+  "provider": "granada",
+  "provider_reported_count": 21,
+  "metadata_rows_received": 21,
+  "usable_metadata_records": 21,
+  "invalid_or_rejected_metadata": 0,
+  "unique_compositions": 3,
+  "merged_equivalent_records": 18,
+  "truncated_compositions": 0,
+  "offline_candidates_exact": true,
+  "export_manifest_exact": true,
+  "raw_metadata_sha256": "473dca3920998bb65337ac1f29661f4dc0509abf156f2d4a5af17d34a1c08730",
+  "private_output_sha256": "ee09b12da3a78046659689b72fbd3eb3d232c47158d7cdef75f737f323273973"
+}

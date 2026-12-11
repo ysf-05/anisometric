@@ -1,0 +1,16 @@
+{
+  "authorisation": "Researcher explicitly requested completed M8B checkpoint, updated README/milestone instructions, and private isolated-branch push; scientific source/artifacts and historical evidence remain frozen.",
+  "baseline": "81a6babe11f698139226f26ffdc4fb7b08f31c62",
+  "documents": {
+    "AGENTS.md": {
+      "authorised_current_sha256": "acbcee69015fc6db1bef23592ad9c8fb5981c60ea243aa788f549d116469d334",
+      "baseline_sha256": "3ea580faebc2e7389d2c749cd953bc5dc2d1a1ec8b9cb6b05f87bbae6f119ea0",
+      "preserved_scientific_section_sha256": "4b4eb58d354ac4af90f1174a327fcb925ebbaf72ffc3dd3b7c914f5f531515c2"
+    },
+    "README.md": {
+      "authorised_current_sha256": "c0f62683dd2f021cda7816f4c8de01c4cb793fbafd353773a2870863c0588ac2",
+      "baseline_sha256": "5a329876c2ec3e4a530defdabfaa68d56488e7f8dff2c0a1b2f140efb872e898",
+      "preserved_scientific_section_sha256": "d0e4e28402d9de9ed8d99fbbe71d0015589a7898a41d51b46f121427611ae018"
+    }
+  }
+}

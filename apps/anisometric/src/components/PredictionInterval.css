@@ -1,0 +1,40 @@
+.investigation-interval {
+  margin: 24px 0;
+}
+.investigation-interval svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.investigation-interval .visible-spectrum-band {
+  opacity: 0.32;
+}
+.investigation-interval .interval-reference-line {
+  stroke: #bd625b;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  opacity: 0.72;
+}
+.investigation-interval .interval-context-label {
+  fill: var(--muted);
+  font: 8px var(--font-mono);
+}
+.investigation-interval-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 6% 20px;
+  font: 12px var(--font-mono);
+  color: var(--muted);
+}
+.investigation-interval-ticks span {
+  width: 0;
+  display: flex;
+  justify-content: center;
+}
+.investigation-interval figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: var(--muted);
+}

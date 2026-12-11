@@ -1,0 +1,9 @@
+{
+  "baseline": "81a6babe11f698139226f26ffdc4fb7b08f31c62",
+  "reviewed_head": "495549d1d4b186a341f07a5bb6babcbd90778264",
+  "newer_local_or_remote_changes": false,
+  "unchanged_nonapplication_paths": 516,
+  "unchanged_serving_files": 33,
+  "fixture_adapter_data_evidence_unchanged": true,
+  "trusted_manifest_sha256": "4555d86e8366a14b826956133f400b90da9452f5057ecc9bb9e01b356cc40f25"
+}

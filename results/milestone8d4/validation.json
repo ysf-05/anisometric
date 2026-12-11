@@ -1,0 +1,78 @@
+{
+  "passed": true,
+  "baseline": "a0b369ec5cb17c7b451c65d446cb0c42d67ede63",
+  "branch": "codex/m8d4-functional-completion",
+  "environment": {
+    "platform": "macOS-26.5-arm64-arm-64bit-Mach-O",
+    "scientific_python": "Python 3.11.17",
+    "node": "v24.20.0",
+    "chrome": "158.0.8127.108"
+  },
+  "python": {
+    "passed": 270,
+    "warnings": 34,
+    "seconds": 58.75
+  },
+  "frontend": {
+    "passed": 53,
+    "failed": 0
+  },
+  "browser": {
+    "startTime": "2026-12-04T22:59:40.185Z",
+    "duration": 207565.734,
+    "expected": 97,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "typecheck_and_build_passed": true,
+  "renderer_chunk_warning_retained": true,
+  "ruff_prettier_whitespace_passed": true,
+  "actual_restart": {
+    "passed": true,
+    "actual_launcher_stop_and_restart": true,
+    "saved_project_exact": true,
+    "retained_source_population_exact": true,
+    "reopening_called_no_prediction_or_provider_route": true
+  },
+  "logs_sha256": {
+    "results/milestone8d4/local/python-validated.log": "7efff4a7cf9f92771f795af9c24cf7f5a5ff6832edbf1749a12474c59d537742",
+    "results/milestone8d4/local/frontend-validated.log": "3aad8f89a20e37a7076a0bf638e61a3716ce2c8e1c1d2efd7485fe182b33f3e8",
+    "results/milestone8d4/local/build-validated.log": "913370a994161e4c4340196e595bebbc50a4977573cafeec1f3179c7b732fffb",
+    "results/milestone8d4/local/browser-validated/playwright.json": "aad8a81a55db326b01a1f1ac9fa6754e0c58d7f1ee7b06204f851845917308e6"
+  },
+  "scope": "Actual local functional/regression checks; ordinary provider regressions use labelled test doubles and genuine science. Bounded real-provider smoke is recorded separately. No external predictive evaluation or new scientific claim.",
+  "parity": {
+    "numeric_values_compared": 3195,
+    "max_absolute_difference": 0,
+    "legacy_cases": 7,
+    "eligibility_modes": 2,
+    "prepared_populations": 3,
+    "exploration_cases": 6,
+    "legacy_scientific_csv_bytes_equal": true
+  },
+  "live_provider": {
+    "source_first_attempt": "HTTP 503 provider_unavailable; honest failure without fallback",
+    "structure": {
+      "passed": true,
+      "scope": "Explicit bounded real-provider smoke, not deterministic regression or scientific model validation.",
+      "provider": "granada",
+      "metadata_matches": 18,
+      "outside_retained_catalogue": true,
+      "actual_cif_validated": true,
+      "equivalent_input_matched": true,
+      "offline_record_equal": true,
+      "export_checksum_equal": true,
+      "independent_export_reconversion_equal": true,
+      "export_bytes_equal_retained_reference": null,
+      "conversion_version": "gemmi-0.7.5-ordered-display-v1",
+      "private_output_sha256": "cf5006c500f73d97b627344c59c47a2748f75c6a9d8667d88cdb3cff9919e846",
+      "record_identity_retained_private": true
+    },
+    "source_final_status": "unavailable: HTTP 503 provider_unavailable on bounded operator smoke and diagnostic/recheck; no automatic source substitution",
+    "source_network_diagnostic": "Fixed provider count endpoint independently reproduced an SSL handshake timeout. No TLS weakening, fallback or automatic retry."
+  },
+  "validated_implementation_revision": "7fa489423264dd051290f9206aeb34ffde8ae3be",
+  "source_binding_receipt": "results/milestone8d4/integrity.json",
+  "replit_handoff": "apps/anisometric/REPLIT_FINAL_FUNCTIONAL_HANDOFF.md"
+}

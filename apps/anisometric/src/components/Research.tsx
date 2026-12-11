@@ -1,27 +1,31 @@
-import { evidence } from "../data/adapter";
+import { OperationalEvidence } from "./ReviewEvidence";
+import evidence from "../data/evidence.json" with { type: "json" };
 import { Notice, SectionHeading, Icon } from "./ui";
 import paperUrl from "../../../../output/pdf/BandGapAtlas_Research_Paper.pdf?url";
 import supplementUrl from "../../../../output/pdf/BandGapAtlas_Supplementary_Information.pdf?url";
+import "./guidance.css";
+import "./version.css";
 const c = evidence.claims;
 export default function Research() {
   return (
     <div className="research page-enter">
       <div className="research-title">
-        <p className="eyebrow">RESEARCH / THE BANDGAPATLAS FRAMEWORK</p>
+        <p className="eyebrow">RESEARCH / THE STUDY BEHIND ANISOMETRIC</p>
         <h1>
           Evidence, with its
           <br />
           <span className="subtle">boundaries intact.</span>
         </h1>
         <p>
-          Five related questions. Two material properties.
-          <br />
-          One investigation into what useful prediction actually means.
+          How accurate are the predictions, when do related materials help, and
+          how far can the uncertainty be trusted? Five questions, two material
+          properties, reported with their negative results.
         </p>
         <div className="research-links">
           <a
             className="button primary"
             href={paperUrl}
+            download="Anisometric_Research_Paper.pdf"
             target="_blank"
             rel="noreferrer"
           >
@@ -31,11 +35,23 @@ export default function Research() {
           <a
             className="button secondary"
             href={supplementUrl}
+            download="Anisometric_Supplementary_Information.pdf"
             target="_blank"
             rel="noreferrer"
           >
             Supplementary information <span>{evidence.M7.pages[1]} pages</span>
           </a>
+        </div>
+      </div>
+      <div className="historical-banner research-version-banner" role="note">
+        <div>
+          <b>Version 1 results</b> · bandgap-m5-system-v1 and tc-m6-system-v1
+          <p>
+            Everything in this section, including the paper, describes the
+            original Version 1 models. Current predictions come from the Version
+            2 models; their evidence appears with each prediction. These
+            historical figures are not the accuracy of current predictions.
+          </p>
         </div>
       </div>
       <div className="research-source-strip">
@@ -55,9 +71,10 @@ export default function Research() {
         </span>
       </div>
       <Notice>
-        These are verified aggregate research results, distinct from invented
-        interface previews elsewhere in Anisometric. The study is AI-assisted
-        and not presented as peer-reviewed or prospectively validated discovery.
+        Verified aggregate results from the original study (conducted under the
+        working title BandGapAtlas, which the manuscript retains). The study is
+        AI-assisted and has not been peer reviewed or prospectively validated,
+        and no independent external predictive validation has been performed.
       </Notice>
       <section className="research-accuracy">
         <SectionHeading
@@ -94,6 +111,7 @@ export default function Research() {
           or evidence of universal descriptor superiority.
         </p>
       </section>
+      <OperationalEvidence />
       <div className="research-findings">
         <article>
           <span className="eyebrow">

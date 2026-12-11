@@ -1,0 +1,118 @@
+{
+  "baseline": "3772c3c30e5bf5c7f16f0c6cc2e152e0e1bfdb5f",
+  "branch": "codex/m8d2-materials-discovery",
+  "browser": {
+    "command": "ANISOMETRIC_BASE_URL=http://127.0.0.1:4173 VITE_SCIENTIFIC_API_PORT=8771 VITE_STRUCTURE_API_PORT=8772 ANISOMETRIC_RESULTS_DIR=\"$PWD/results/milestone8d2-review1/local/validated-browser\" npm --prefix apps/anisometric run test:browser",
+    "duration_ms": 158962.349,
+    "failed": 0,
+    "flaky": 0,
+    "new_review_workflows": 8,
+    "passed": 86,
+    "provider_regressions": "Explicit deterministic test doubles; actual frozen-service scientific predictions and rankings.",
+    "retries": 0,
+    "skipped": 0
+  },
+  "build": {
+    "command": "VITE_SCIENTIFIC_API_PORT=8771 VITE_STRUCTURE_API_PORT=8772 npm --prefix apps/anisometric run build",
+    "existing_size_warning_retained": true,
+    "passed": true,
+    "renderer_gzip_kB": 141.03,
+    "renderer_kB": 568.3
+  },
+  "contrast": {
+    "both_accents_themes_landing_workspace": true,
+    "checks": 112,
+    "min_ratio": 4.636076307445966,
+    "scope": "Semantic tokens and representative rendered text; not exhaustive accessibility certification."
+  },
+  "date": "2026-12-03",
+  "environment": {
+    "chrome": "158.0.8127.89",
+    "isolated_gemmi": "0.7.5",
+    "node": "24.20.0",
+    "npm": "11.19.0",
+    "python": "3.11.17",
+    "scientific_python_excludes_gemmi_target": true
+  },
+  "failure_accounting": [
+    "Initial targeted browser run exposed redundant same-mode identity review; guard fixed and original stale assertions preserved.",
+    "CSV assertion corrected to inspect user-ID field instead of an unrelated scientific-status substring.",
+    "First full-browser startup interrupted after launcher/Playwright port collision; final complete-launcher run passed all86 cases."
+  ],
+  "frontend": {
+    "command": "npm --prefix apps/anisometric test",
+    "failed": 0,
+    "new_review_tests": 6,
+    "passed": 49,
+    "skipped": 0
+  },
+  "frozen_serving_files_unchanged": 33,
+  "implementation_revision": "33069a64144390f0ab8d965b8aa81e9c37274d1b",
+  "limits": [
+    "Historical descriptive subgroup context is not conditional/individual coverage or shifted-pool accuracy.",
+    "Not identified in available benchmark references is not novelty or temporal independence.",
+    "Compatibility filters are unvalidated exploratory heuristics, not oxidation assignment, neutral charge, stability or synthesis proof.",
+    "No new online provider smoke or dataset acquisition; prior permitted provider smoke stays historical.",
+    "Mac single-user loopback only; clean Linux and other browsers/devices unverified.",
+    "Private scientific prerequisites required; no silent synthetic fallback.",
+    "No main merge, PR closure, deployment, M8D.3 or M8E implementation."
+  ],
+  "lint_format_whitespace_and_launcher_check": true,
+  "new_outcome_statistics_calibration_refits_experiments_or_data_acquisition": false,
+  "original_evidence_verified": true,
+  "outgoing_audit": {
+    "credential_pattern_scan_passed": true,
+    "current_github_canonical_name": "ysf-05/anisometric",
+    "existing_repository_private_verified": true,
+    "historical_receipts_and_frozen_science_unchanged": true,
+    "no_new_source_records_private_reference_identities_predictions_screenshots_artifacts_or_credentials": true,
+    "old_browser_assertions_unchanged_explicit_research_mode_added": true,
+    "origin_alias_unchanged": true
+  },
+  "parity": {
+    "all_max_absolute_differences": 0,
+    "complete_population_comparisons_equal": true,
+    "eligibility_modes": 2,
+    "eligibility_numeric_values": 343,
+    "exploration_cases": 6,
+    "exploration_numeric_values": 1527,
+    "legacy_cases": 7,
+    "legacy_numeric_values": 828,
+    "prepared_numeric_values": 497,
+    "prepared_pools": 3,
+    "scientific_csv_bytes_equal": true
+  },
+  "passed": true,
+  "private_log_sha256": {
+    "browser-first.log": "cae16d93a8dbc4f4c4e984ef2eacf1d76d1e391231f92c51f50caf9ef08cf827",
+    "build-configured-final.log": "8ce8876297ab2eee75546eb91d64e22ddfab85bc8f2058d78771c6797f65cbed",
+    "eligibility-parity-final.log": "504cd25b679cece05fe781a71f12ab1cdcf2034f3bb9bde83ea2cebf19c2a116",
+    "format-final.log": "291492c31f9d770deb962ca5109ca8a31e0d9942e8cb3841735a160c8e0096fd",
+    "frontend-final.log": "013d70a2cf91ff60f8b271461ef6354d8c611e795ddd38736b46feba2d8fb08f",
+    "full-browser.log": "3c9e0339dc4f6dc86d9125b5730cd2e3152e8086050b0b3772e2850697a25c9d",
+    "integrity-final.log": "a63aab03b29a1a572e57a1d480644b567c512efe0d52ab895a6bfce89fa9247a",
+    "launcher-final.log": "787953d9034fa914ee5b98c06acf8e25a7252661f438776aaa6d185a25c6a5f4",
+    "legacy-api-final.log": "f9259fa6620479b4b1df52a749dee558eee3b7d1eac6fb4619f5d8cc31d8364c",
+    "lint-final.log": "6b9e80c0f13eb6875e28e601849fb560dbeb8729aea934d733927e55698e3e0b",
+    "prepared-parity-final.log": "5c216558ff68abf34a2841111a5f39c98a3c417d939e7cfde3787bdc997eff73",
+    "python-review-third.log": "8702b1605aed53cbdebe2b1f9c7565b536da9875adec4f0469deed8a17381165",
+    "scientific-first.log": "4e62328c5d03eca573a6d1d2a238a2d718648ebb86a236a06eb714b3b3644579",
+    "stale-regression.log": "cf4421399d7147e49940baf006c50f4b7d194b56bb99a501fff0fef4acf5e73b",
+    "validated-browser.log": "ddc98805c60f2507c8b6ce881fce714d0019bf5e201f4d6cccedfbf6d2964af3",
+    "validated-browser/playwright.json": "f634ccb7b40ed6d9b7d5c7fe0997bec6a41aab4d88c70822dd3580220be040d4"
+  },
+  "protected_baseline_paths_unchanged": 680,
+  "protocol_freeze_revision": "2e45ea5f8eecf93f18825d1383c8e9aeea6461ac",
+  "reviewed_viewer_catalogue_fixture_contract_paths_unchanged": 36,
+  "same_operational_sample_and_canonical_pairs": 318,
+  "scientific_api_structural_tests": {
+    "command": "make test",
+    "failed": 0,
+    "new_review_tests": 13,
+    "passed": 260,
+    "seconds": 50.25,
+    "skipped": 0,
+    "warnings": 33
+  },
+  "source_hashes_match_clean_implementation": true
+}

@@ -118,3 +118,133 @@ Frozen reference inference/outcomes/eight statistics tables replay exactly; Pyth
 4. Share selected candidate, discovery scenario and transient shortlist between views; persist only appearance preferences. Simple formula CSV import deliberately discloses missing user-ID retention. Export identifies synthetic values and escapes spreadsheet-active text.
 5. Use isolated non-persistent Playwright Chrome only after explicit researcher authorisation; avoid the user's active tabs/profile. Record actual screenshots, keyboard/responsive/reduced-motion tests and remaining review limits. Restart the local Vite process after dependency reinstall before final verification.
 6. Private delivery only. Preserve 484 historical files and allow only exact ignore append beyond intentional project-status/log updates. Verify all 33 original serving-bundle file hashes. Stop for visual researcher review before any M8B integration, permanent default aesthetic, naming/public release or hosting.
+
+## 5–6 December 2026 — M9C user experience
+
+1. Prioritise user objectives in presentation, not by removing evidence: limits that affect decisions (composition-only basis, operational-regime accuracy/coverage, analogue disagreement, Tc conditionality, benchmark status) stay beside the result; full historical tables, identifiers and hashes move into disclosures and exports. Ensemble SD is "model spread", never confidence.
+2. Autocomplete uses an independent hand-curated catalogue of familiar compounds with no benchmark labels or membership; ordering is textual plus a fixed familiarity tier and is never presented as likelihood. Matching is local only.
+3. Automatic structure selection is frontend orchestration over the unchanged structural API with a deterministic, documented policy (`anisometric-structure-selection-v1`): bundled first, cache before provider, bounded search and verification, ambient/documented preference, identity match with the prediction, no substitution on failure, explicit offline option, exact reopening of saved selections. It expresses a documentation preference, not stability or measurement linkage.
+4. The general browser suite runs with the offline-only preference so tests never contact the real COD; online lookup is tested only through the deterministic local fixture provider. Genuine provider checks are recorded separately as aggregate evidence.
+5. Keep the approved five stylesheets byte-exact; add new styles in separate files with existing tokens. Keep existing control names where accurate; rename where the old label was internal language and update tests without weakening scientific assertions.
+6. Editing the formula continues to clear the previous result and crystallography (existing safeguard), even though keeping it would be slightly more convenient.
+
+## 6 December 2026 — M10A product corrections
+
+1. Element colours follow the recognised Jmol convention, taken verbatim from installed MIT-licensed pymatgen data with its checksum recorded, softened for the approved style; the seven approved tones are retained. A deterministic per-structure guard (ΔE76 ≥ 28) takes precedence over convention when elements shown together would be hard to tell apart.
+2. Related-material context uses only data already authorised for display: the service's strict anchors and aggregate system flag, plus the independent suggestion catalogue. Training identities beyond strict anchors are not exposed, and no broader similarity is used for correction.
+3. Adding a material in Compare is a new live prediction using the selected materials' property and model; mixed models are refused and saved results are never recalculated.
+4. Where a layout fix would harm legibility (shrinking the projection's axis labels on mobile), the original scrollable behaviour is kept.
+
+## 6 December 2026 — M10B.1 audit and protocol freeze (before comparative experiments)
+
+1. **Separate investigation.** M10B.1 is a new branch and worktree. Version 1 protocols, models, quantiles, receipts, serving bundle and results are preserved byte-for-byte and not refitted. Promotion is a scientific recommendation only; serving, application, website and Research changes need separate authorisation.
+2. **Design and confirmation pools.** Use the original fold-0 train+development roles as the design pool and calibration+test as the confirmation pool. They are already system-disjoint, they separate design from confirmation outcomes computationally, and Stage B scores all 1,674 compositions three times. Repeated nested CV over all data was rejected because design and confirmation would overlap. Prior exposure (M1 labels, M4 calibration, M5 test) means this is not blind, independent or external validation.
+3. **Matched original baseline.** O0 is the Version 1 method refit unchanged inside every fold, because the frozen fitted model was trained on part of every Stage B test fold and larger training sets would confound method gains with data volume. The frozen model appears only in the secondary historical anchor.
+4. **Responsibilities.** Nested system-grouped inner fit / selection / calibration (≈65/15/20%), with no refit after selection.
+5. **Criterion revised before experiments.** Stage B has no element unseen in inner fit, so unseen-element non-inferiority became the farthest nearest-distance tertile. Element extrapolation stays a secondary holdout diagnostic.
+6. **Interval strategy follows the evidence.** In-sample OOF analysis shows that prediction-adaptive conformal redistributes width rather than narrowing it. Interval methods are therefore judged at matched coverage, with conditional window coverage reported. Zero-inflated {0} ∪ [a, b] sets are added (U5), with three-part width reporting so their length is not gamed.
+7. **Staged budget.**
+   - Tier 1: tuned GBMs with MAE/Huber losses, hurdle, broad audited descriptors, conformal variants, analogue add-on.
+   - Tier 1b: MEGNet16 / CGCNN92 embedding statistics and a cross-fitted multi-family stack.
+   - Tier 2: Roost first, then MODNet, then CrabNet-type, gated by a 30-minute pilot within 0.02 eV of Tier 1 and a 12-hour cap. No environment may leave less than 4 GiB of free disk.
+   - Up to 6 point and 3 interval finalists, frozen before Stage B.
+8. **Leakage and exclusions.** Text-mined element embeddings (matscholar200, mat2vec) are sensitivity-only. LLM and text-trained predictors are excluded. New descriptor blocks are audited; heuristic gap-like elemental quantities are labelled and ablated. Structure-aware and multi-fidelity arms are deferred, because there are no phase-linked structures or authorised computed-label corpus and computed gaps must not be conflated with experimental ones. TabPFN needs approval of its terms.
+9. **Materiality.** Promotion thresholds (0.010 eV; non-inferiority 0.020 eV; interval rule) are complemented by descriptive materiality thresholds (≥ 5% overall and ≥ 10% window MAE; ≥ 10% width or +5 points window coverage) so that small but significant gains are not overstated.
+10. **Tc.** Assessed separately. The noise floor (3.4 K mean deviation among training repeats) and the absence of any Version 1 Tc tuning or intervals are recorded. The same geometry applies under a later dated amendment.
+
+## 7 December 2026 — M10B Stage A execution and finalist freeze
+
+1. **Budgets and environment.**
+   * Tier 1 and Tier 1b ran within their pre-agreed budgets in a separate `.venv-m10b`; the shared `.venv` was not modified.
+   * The stack's expert set was not cut, because the pilot projected Tier 1b well under 3 h.
+2. **Adaptive selections, recorded as exploratory.**
+   * Best Tier 1 learner: LightGBM on D0. It sets the F1 learner and the Z1, P1 and A1 bases.
+   * Best point pipeline: E1a. It sets the uncertainty base and A1.
+   * Stage B is the only confirmation.
+3. **Reporting additions, made after outcomes and labelled as such.** None changes a criterion.
+   * The Z1 soft combination is reported but is gate-ineligible.
+   * A Stage A preview of the §5 non-inferiority checks is reported.
+   * Per-fold deltas are reported.
+   * F1 descriptor ablations were added to honour decision 8 of the M10B.1 freeze ("heuristic gap-like elemental quantities are labelled and ablated"), plus a `compound possible` mechanism ablation. They are sensitivity analyses and gate-ineligible.
+4. **Finalist cap applied literally.** Six point finalists are frozen by largest Stage A improvement, even though four are D2 near-duplicates and Z1 previews as non-inferiority-failing. Interval finalists are E1a-U4, U2 and U0. No threshold was weakened.
+5. **Not evaluated.** Combining D2 with the hurdle or the stack is the most promising untested candidate. It needs a new dated Stage A amendment, so it is not added to Stage B.
+6. **Neural experiments.** The recommendation is not to start Tier 2 now. The rationale is in the results document, §9.
+
+
+## 8 December 2026 — M10B-Tc Stage B confirmation
+
+1. **Protocol erratum E1 (before any Stage B fit).** The Tc protocol wrongly said Stage B trains within the confirmation pool "as in band-gap Stage B". Band-gap Stage B trained on design plus the other evaluation folds. The frozen Tc geometry (confirmation pool only, inner fit about 1,550) is kept. The erratum is appended to the protocol; the frozen prefix is byte-identical and hash-verified by the runner.
+2. **Integrity.**
+   * The verify gate passed without reading any Tc value.
+   * The Stage A fold-0 dry run reproduced every prediction and interval bound exactly (0.0 K).
+   * The execution freeze (`7520885`) was committed before any fit.
+   * All 135 checkpoints were sealed and pushed (`2adb875`) before the scorer read outcomes.
+   * Finalist membership and the Stage A tie-rule interpretation are unchanged.
+3. **Budget.** The per-worker meter recorded 1.73 h and 1.64 h, within the 3 h cap. Wall clock was 3 h 08 min, on battery with Low Power Mode. The researcher authorised a documented technical overrun in case the cap was reached; it was not needed.
+4. **Promotion (frozen rules).**
+   * Only **LightGBM-D3** is promoted: −1.34 K [−1.82, −0.82], −11.1%, material.
+   * E1-Tc, LightGBM-D2 and XGBoost-D2 pass Holm and are material. Each fails only the Fe∧(pnictogen|chalcogen) non-inferiority bound (upper bounds +0.64 / +0.70 / +1.01 K against the +0.45 K margin), with negative point estimates. The rule is applied unchanged.
+5. **Intervals.** E1-Tc-U2 and LightGBM-D2-U2 pass acceptance but do not beat O0-Tc-U0 on width (CIs include zero), and are not material. O0-Tc-U0 itself fails acceptance (Tc ≥ 100 K coverage 0.689). U2 is therefore a candidate *first* Tc interval procedure, not an improvement.
+6. **Serving (frozen rule): LightGBM-D3 points, with no confirmed compatible interval.** Interval options (a) none, (b) a separately authorised D3-U2 study, or (c) a documented departure to LightGBM-D2 + U2 are left to the researcher. (a) is recommended under the frozen rules.
+7. **Post hoc supplement (descriptive).** FR-Tc (the Version 1 fractions baseline, not a finalist) improved −1.37 K. No finalist is distinguishable from it (LightGBM-D3 − FR-Tc +0.03 K [−0.58, +0.64]). At about 1,550 training compositions, the confirmed gain over Version 1 is largely fraction information. FR-Tc cannot be promoted.
+
+## 8 December 2026 — M10B-Tc Stage A gate and confirmation freeze
+
+1. **Tie rule.** Following the band-gap Stage B freeze precedent, the 0.10 K simplicity tie rule decides only the boundary (4th) slot. Pipelines ranked inside the cap are never displaced. A first implementation that treated everything within 0.10 K of the 4th-ranked as one tied group was corrected before the results document and freeze were written; both outcomes are disclosed. Result: E1-Tc, LightGBM-D2, XGBoost-D2, LightGBM-D3.
+2. **Interval finalists.** Only U2 passes the frozen Tc-range coverage floor (0.80). U0 and CQR undercover Tc ≥ 100 K and are not finalists. They remain reported.
+3. **D2 versus D1.** Stage A shows no demonstrable gain from the band-gap Matminer block over D1 (post hoc). The frozen gate still selects by improvement, so D2 pipelines are the finalists. The D1 simplification is recorded for any later serving decision only.
+4. **Stop.** No confirmation-pool outcome was accessed. Stage B needs separate authorisation (proposed budget 3 h, 1 GiB).
+
+## 8 December 2026 — M10B-Tc protocol (before any Tc fit)
+
+1. **Band gap closed.** The researcher approved E1a with E1a-U4 intervals as the recommended Version 2 band-gap serving candidate (`a91222e`). Stage A/B evidence, Version 1 artifacts and historical results are preserved. Serving construction and application integration are separate decisions.
+2. **Tc geometry.** As protocol §10: the design pool is Version 1 train+development (12,131 compositions, 2,693 systems); the confirmation pool is the consumed Version 1 test (3,033 / 672), re-folded 5 × 3 in Stage B. Stage B trains within the confirmation pool only, so its inner-fit sets are about 1,600 compositions; this is recorded as a known consequence of the frozen geometry.
+3. **Descriptors.** D2 = D0 + fractions + the 30-column band-gap Matminer block. Including fractions uses Version 1's consumed-test result (fractions 9.32 K vs `magpie_safe` 9.53 K); this is disclosed. D0, D1, D2 and D3 are all searched, so no winner is preselected.
+4. **Thresholds.**
+   * Minimum point improvement: 0.25 K, about 2.6% of the 9.5 K Version 1 MAE and comparable to the band-gap 0.010 eV.
+   * Non-inferiority margin: relative, +5% of O0-Tc's MAE in each subgroup, because subgroup errors range over an order of magnitude.
+   * Interval acceptance: 90% coverage at least 0.89, with every Tc bin covered at least 0.80 (empirical, not a guarantee).
+5. **Interval estimand.** Intervals target the composition-median Tc. Measurement-level coverage is descriptive, and repeated-measurement spread is reported as a separate noise floor.
+6. **Budget.** Stage A is capped at 6 h wall and 1 GiB. The search size n comes from a fold-0 timing pilot by a fixed rule.
+
+## 7 December 2026 — M10B Stage B confirmation
+
+1. **Weighting reconciled before execution, not changed.** Fitting is record-weighted, as in Stage A. Selection, evaluation, the E1b simplex and conformal scores are composition-balanced or use the composition maximum. Recorded in the execution spec §3 before the run.
+2. **Budget metering.** The protocol's 10 h wall cap is metered per worker as process time, excluding suspended time. Both workers stayed within it (6.58 h and 6.04 h). Every finalist completed in all 15 units.
+3. **Seal before scoring.** All 180 prediction checkpoints were hashed and pushed (`eaf92e1`) before the frozen scorer (hash unchanged) read any label.
+4. **Promotion (frozen rules).**
+   * Promoted: A1-E1a, E1a, F1-D3, F1-D2 and E1b.
+   * Z1 is not promoted: it fails positive-gap non-inferiority (upper bound +0.042 eV against the +0.020 eV margin).
+   * Material: A1-E1a, E1a, F1-D3 and F1-D2.
+   * All three E1a interval finalists pass the interval rule and are material.
+5. **Post-seal supplement labelled descriptive.**
+   * Zero inclusion and positive-range length were omitted by the frozen scorer, and are added as the standing instruction requires.
+   * Post hoc comparisons between finalists are added without multiplicity control.
+   * Neither affects promotion. The frozen scorer was left unchanged to keep its recorded hash.
+6. **Serving recommendation: E1a with E1a-U4 nominal-90% intervals.**
+   * A1-E1a was not preferred. Its increment over E1a (−0.005 eV, post hoc) is below the frozen 0.010 eV minimum meaningful improvement, it applies to 23% of compositions, and E1a intervals are invalid for A1-corrected points.
+   * F1-D3 is statistically indistinguishable from E1a but has no confirmed interval procedure.
+   * U4 is preferred for near-nominal positive and window coverage.
+   * This is a recommendation only. Version 1 remains the serving model.
+7. **Secondary scope deviation (researcher-approved before any secondary outcome).**
+   * Element holdouts omit E1b, which saves about 20 h of laptop compute; E1b is promoted, not material, and not a serving candidate.
+   * The historical anchor includes all five promoted candidates.
+   * A partial E1b-inclusive holdout unit was set aside unscored, not deleted.
+
+## 9 December 2026 — M10C.1 Version 2 serving construction
+- The researcher concluded comparative model development and authorised construction of the Version 2 serving models from `6c7eddc`: R1(a) select on serving selection and refit on fit + selection; R2(b) no Tc interval; R3 remove Version 1 ensemble dispersion and predicted error scale and rebuild chemical support; R4 keep 20% calibration. Approved models: band-gap E1a with U4; Tc LightGBM-D3.
+- Before fitting, the draft protocol was reconciled with the evaluated Stage B code (frozen protocol `research/M10C1_SERVING_CONSTRUCTION_PROTOCOL.md` §2): ordinary zero-retaining band-gap search (not `positive=True`), the evaluated median-imputer-with-indicators pipeline exported exactly, E1a as the mean of individually clipped members, and composition-maximum U4 calibration counted in unique compositions. Stage B performance is attributed to the evaluated procedures, not to the served bundle.
+- Freeze `e48e3ec` preceded the build. All 22 construction checks passed; native parity exact. Bundle manifest SHA-256 `38c760c30ec4b5453ad7608758abc9c232c475734ccdb5e404df6c8880513481` (local only). Stopped before application integration.
+
+## 9 December 2026 — M10C.2 Version 2 application integration
+- The researcher approved M10C.1 (`572eaca`) and authorised local integration. The trusted bundle is served unchanged through the frozen M10C.1 runtime by a separate Version 2 engine and schema 2.0.0; Version 1 code, bundle and the 1.0.0 contract are kept for historical packets. Version 2 is the default generation.
+- Training membership = fit + selection and calibration membership = the U4 cohort, from an identity-only reference verified against the frozen role manifests and the bundle (hash committed, identities local). Discovery eligibility policy `exclude-all-reference-known-v2` excludes both by default.
+- Capability decisions follow the M10C.1 table: Version 1 dispersion, error scale, radii, classifiers and analogue correction removed (null in packets, refused as outputs); descriptive strict substitution relationships kept for band gaps; screening restricted to point and seeded random; mixed-version comparisons and exploration pairs refused; historical records reopen unchanged with an explicit "Predict again with Version 2".
+- Application presentation rules (not scientific methods): support cautions for unseen elements and missing elemental descriptors (heavy at ≥ 10% of 156); wide-gap note when the point is ≥ 3 eV or the interval exceeds 3 eV; high-Tc note at ≥ 40 K. Stage B figures are shown as procedure-level evidence, never as bundle accuracy.
+- Performance: batched featurisation of unique uncached formulas plus a bounded 4,096-entry exact-formula memo; values are identical to single-row featurisation (tested). The five-record structure catalogue is accepted for Version 2 only while the canonicalisation sources are byte-identical. Stopped for researcher approval.
+
+## 9 December 2026 — M10D research communication
+- Research page rebuilt as a narrative with integrated live demonstrations; the Version 1 study is preserved as a labelled archive on the page. Public aggregates follow the existing rule (cells of at least 5 compositions; no identities or formulas). Record-level frozen replay is not offered (restricted); aggregates stand in.
+- Two bounded research routes added: representation (one formula, the exact D2 model input) and a labelled Version 1/Version 2 comparison (≤ 8 formulas, Version 1 only if the preserved bundle is present). Ordinary application routes and mixed-version safeguards unchanged.
+- "Least familiar third" relabelled "farthest descriptor-distance third" because that tertile has lower error in this data.
+- Documents generated from committed aggregates; references formatted from the verified bibliography plus two verified additions (LightGBM, XGBoost). Stopped for researcher review.

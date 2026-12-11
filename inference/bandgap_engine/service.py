@@ -41,3 +41,34 @@ class ScientificService:
 
     def evidence(self, table: str | None = None) -> dict:
         return self.engine.evidence(table)
+
+
+class ScientificServiceV2(ScientificService):
+    """Version 2 boundary (schema 2.0.0) for the trusted M10C.1 bundle; same transport routes."""
+
+    schema_version = '2.0.0'
+
+    def predict(self, request):
+        self._fields(request, {'property_id', 'candidates'}, {'model_version', 'requested_outputs', 'interval_level'})
+        return self.engine.predict(**request)
+
+    def rank(self, request):
+        self._fields(request, {'property_id', 'candidates', 'target_range', 'budget'}, {'strategy', 'model_version', 'interval_level'})
+        return self.engine.rank(**request)
+
+    def compare(self, request):
+        self._fields(request, {'property_id', 'candidates', 'target_range', 'budget'}, {'strategies', 'model_version', 'interval_level'})
+        values = dict(request)
+        self.engine.property(values['property_id'], values.pop('model_version', None))
+        return self.engine.compare(**values)
+
+    def project(self, request):
+        self._fields(request, {'property_id', 'candidates'}, {'model_version'})
+        return self.engine.projection(self.engine.predict(**request, requested_outputs=['base', 'projection']))
+
+    def network(self, request):
+        self._fields(request, {'property_id', 'candidates'}, {'model_version'})
+        return self.engine.predict(**request, requested_outputs=['base', 'network'])
+
+    def evidence(self, table=None):
+        raise RequestError('not_found', 'Version 2 research evidence is described in the registry; Version 1 evidence stays with Version 1.')

@@ -1,5 +1,8 @@
 export const brand = {
   name: "Anisometric",
+  wordmark: "anisometric",
+  description:
+    "Explore material properties and discover promising compositions.",
   subtitle: "Predictive Materials Informatics",
   tagline: "Beyond familiar chemistry.",
   proposition:
@@ -24,6 +27,13 @@ export const properties = [
 ] as const;
 export type PropertyId = (typeof properties)[number]["id"];
 export type View =
-  "home" | "analysis" | "discover" | "explore" | "research" | "planner";
+  | "home"
+  | "analysis"
+  | "discover"
+  | "explore"
+  | "research"
+  | "planner"
+  | "projects"
+  | "compare";
 export type Theme = "light" | "dark";
-export type Accent = "forest" | "blue" | "violet";
+export type Accent = "blue" | "violet";

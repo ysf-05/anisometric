@@ -1,0 +1,36 @@
+{
+  "finished_utc": "2026-12-08T13:07:56.295894+00:00",
+  "point_finalists": [
+    "E1_Tc",
+    "T_lgbm_D2",
+    "T_xgb_D2",
+    "T_lgbm_D3"
+  ],
+  "interval_finalists": [
+    [
+      "E1_Tc",
+      "U2_learned_scale"
+    ],
+    [
+      "T_lgbm_D2",
+      "U2_learned_scale"
+    ]
+  ],
+  "best_single": "T_lgbm_D2",
+  "E1_members": [
+    "T_xgb_D2",
+    "T_lgbm_D2"
+  ],
+  "gate": {
+    "point": {
+      "min_improvement_K": 0.25,
+      "upper_bound": "90% paired system bootstrap upper bound < 0, candidate minus O0_Tc, pooled Stage A outer tests"
+    },
+    "point_cap": 4,
+    "point_tie_K": 0.1,
+    "tie_preference": "fewer fitted models, then fewer descriptor columns",
+    "interval": "attached to a point finalist; Stage A pooled 90% coverage >= 0.89; every Tc bin with >= 30 compositions >= 0.80; lowest mean width ranked first",
+    "interval_cap": 2
+  },
+  "credible_improvement": true
+}

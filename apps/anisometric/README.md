@@ -1,81 +1,98 @@
-# Anisometric — local M8A design prototype
+# Anisometric — final local integration (M9B)
 
-One editable React application, built on the completed BandGapAtlas scientific framework. This milestone is a design preview. **All per-material values, PCA coordinates, residual examples and candidate rankings are explicitly invented fixtures.** Research pages use separately source-bound, saved aggregate evidence. No Python inference transport, production API, hosted service, external candidate database or new scientific calculation is implemented.
+The authoritative final worktree is `/Users/yusufsami/Pythonprojects/Anisometric-m9b-final-integration`, branch `codex/m9b-final-integration` in the private `ysf-05/anisometric` repository. It integrates functional baseline `f1d80b575df65e44dcfdb32f14b54967e72c749e` and researcher-approved design `50323adb74d4b0b42904e9e905ffec8d359d3b27`. See the [final checkpoint](../../research/MILESTONE_9B_FINAL_INTEGRATION.md) for actual checks, review captures and remaining limits. Prior branches and the deferred M8E research worktree are preserved.
 
-## Run locally
+## Exact local launch
 
-From the existing repository root:
-
-```bash
-cd apps/anisometric
-npm ci
-npm run dev
-```
-
-Open **http://127.0.0.1:5173/**. The server binds loopback only and refuses a busy port. Vite supplies React hot reload. Stop with Ctrl-C. Node 24.12 or later within the Node 24 line is the tested configuration (actual development runtime: 24.20.0). No global installation is required.
-
-Useful local routes share one session and one application:
-
-- `http://127.0.0.1:5173/#home` — formula-first entry.
-- `http://127.0.0.1:5173/#analysis` — saved material analysis, default ZnO.
-- `http://127.0.0.1:5173/#discover` — authored candidate-screening scenario.
-- `http://127.0.0.1:5173/#explore` — linked projection, elements and substitutions.
-- `http://127.0.0.1:5173/#planner` — transient manual shortlist.
-- `http://127.0.0.1:5173/#research` — verified aggregates, qualifications and PDFs.
+**Version 2 (default, M10C.2).** The application serves the trusted M10C.1 Version 2 bundle (band-gap E1a with U4 intervals; conditional Tc LightGBM-D3) from this worktree's ignored prerequisites: `.venv-v2` (exact locks plus `lightgbm==4.7.0`), `.cache/structural-deps` (Gemmi 0.7.5), `apps/anisometric/node_modules`, and the bundle and identity-only application reference under `results/milestone10c/local/`. The launcher verifies them against the committed digests without fitting, rebuilding or acquiring artifacts.
 
 ```bash
-npm test             # adapter/scientific honesty tests; no inference
-npm run build        # TypeScript + production-bundle validation; not deployment
-npm run format:check
-npm run test:browser  # isolated headless installed Chrome; never your active profile
-npm run preview      # optional built preview: http://127.0.0.1:4173/
+cd /Users/yusufsami/Pythonprojects/Anisometric-m10b-predictive-science
+python3 scripts/run_anisometric.py --frontend-port 4173 --api-port 8791 --structural-port 8792 --production --check
+python3 scripts/run_anisometric.py --frontend-port 4173 --api-port 8791 --structural-port 8792 --production
 ```
 
-The build includes public aggregate manuscript PDFs imported from existing approved output paths. It includes no models, raw records, private reference arrays or genuine per-query outputs. `dist/` and `node_modules/` are ignored.
+Open **http://127.0.0.1:4173/**. Saved Version 1 projects open as labelled historical records and are never recalculated. `--generation v1 --science-root <checkout with .venv and artifacts/local/m7-reference-v1>` serves the preserved Version 1 bundle for historical regression only. Full record: `research/MILESTONE_10C2_VERSION2_INTEGRATION.md`.
 
-## Review the core journey
+The frontend port must be one of the two allowlisted loopback origins (4173 or 5173). Ports must be free; no existing process is reclaimed. Ctrl-C stops only owned children. Neither API enables a public host.
 
-1. Compare light and dark with the header appearance button. Initial appearance follows your system unless a previous local choice exists. The small design-control panel previews forest, blue and violet accents. None is final.
-2. Open a saved band-gap formula: ZnO, GaAs, CdSe or TiO2. Other band-gap fixtures also exist for ZnS, In2O3, ZnSe and CdS. Zn2O2 is an explicitly saved alias for the ZnO preview; there is no JavaScript canonicalisation algorithm.
-3. Inspect the illustrative point, base-compatible interval, composition and strict-substitution example. Expand technical evidence when useful. Select an element in the periodic table.
-4. Switch property to critical temperature and open MgB2. The known-superconductor sampling qualification is visible; no Tc interval is manufactured.
-5. Enter Fe2O3 or any unsupported input. The interface must state that no saved preview exists and must show no invented result for it.
-6. Open Discover. The fixed example pool contains eight compositions. Budget 1/3/5 and three strategy controls switch **authored saved scenarios**, not live calculations.
-7. Select a candidate from the table or projection; the selected identity is shared with the detail panel and Explore. Sorting/filtering are display operations only.
-8. Edit the pool or import a small local simple CSV. Unsupported pools/ranges produce explicit limitations. Restoring the exact example enables the saved screen. User IDs are not retained by this formula-only prototype; full identifier/CSV semantics remain in the Python service.
-9. Add candidates to the manual shortlist and export a clearly labelled synthetic-preview CSV. The shortlist and candidate input live in memory only; only appearance preference is stored locally.
-10. Read the actual scientific evidence. Primary nulls, adverse analogue outcomes, conditional coverage and retrospective limits are retained.
+Project storage defaults to `~/.local/share/anisometric/projects-v1/projects.sqlite`; the bounded independent structural cache defaults to `~/.cache/anisometric/structures-v1`. `--project-store` selects a private SQLite file outside the checkout and passes it to both APIs. `--structure-cache` selects a separate private cache directory. **Never run regression tests against researcher storage.** M10C.2 QA used `~/.local/share/anisometric/m10c2-qa/projects.sqlite` and `~/.cache/anisometric/m10c2-qa`.
 
-## Source boundaries
+For a new checkout, install frontend dependencies with `npm --prefix apps/anisometric ci`; create `.venv-v2` with `uv venv --python 3.11 .venv-v2 && uv pip sync --python .venv-v2/bin/python requirements.lock inference/local_scientific_api/requirements.lock`; install the pinned parser into the ignored `.cache/structural-deps` from `inference/local_crystallography/requirements.lock`. Supply the restricted bundle and reference explicitly; never regenerate research to satisfy a missing-file error. `--no-structures` is an explicit scientific-only mode, with unavailable dynamic tools and the retained offline catalogue.
 
-| Layer | Location | Responsibility |
-| --- | --- | --- |
-| Frozen scientific engine | `inference/bandgap_engine`, outside this workspace | Authoritative future scientific calculations; unchanged |
-| Existing application contract | `inference/schemas/v1.0.0.json` and `.d.ts` | Scientific DTO semantics; unchanged |
-| Fixture adapter | `src/data/adapter.ts` | Explicit saved lookup, scenario compatibility, transient input/export formatting |
-| Invented fixtures | `src/data/fixtures.json` | Clearly labelled design-only values; never a live fallback |
-| Aggregate evidence | `src/data/evidence.json` | Exact selected M7 claims, populations, qualifications and source hashes |
-| Application state | `src/App.tsx` | Navigation, selections, appearance and shortlist |
-| Scientific views | `src/components/` | Layout and interactions, not scientific algorithms |
-| Visual system | `src/styles.css`, `src/brand.ts` | Replaceable tokens, typography, geometry, motion and naming |
+`--production` builds only local frontend assets with the selected API ports, then serves Vite preview at the same allowlisted loopback origin. No scientific artifact is rebuilt. Check-only mode never builds or starts servers. Local production-build review is distinct from public hosting, which remains outside this delivery.
 
-No synthetic response may be relabelled `live`. M8B should replace the adapter boundary with calls to `ScientificService` through a thin local API after design approval. Production code must not silently fall back to fixtures.
+## Functionality inventory
 
-Offline fixture/evidence regeneration and schema validation, from the repository root:
+| Workspace | Finished behaviour |
+| --- | --- |
+| Home | Formula autocomplete from a local hand-curated catalogue of familiar compounds (keyboard/ARIA combobox; no benchmark labels or membership; no keystroke leaves the browser), arbitrary formula entry, and three live starting journeys: investigate ZnO, compare GaAs/GaN, screen candidates for a 1.1–1.8 eV target. |
+| Investigate | Material header (formula, verified catalogue name, plain benchmark-status chip with exact definition on demand); predicted value, nominal-90% interval chart, model spread (ensemble SD), typical error near this value (OOF error scale) with on-demand definitions; contextual historical reliability line (operational 0.8–2.5 eV regime when applicable); explicit disagreement notice when the related-material adjustment differs by ≥0.1 eV; composition bar, chemical analogues, next steps; full technical/provenance detail in disclosures (or expanded by the Personalise detail setting). |
+| Independent crystallography | Automatic lookup starts in parallel with the prediction: bundled attributed references first, then local cache, then bounded COD search and verification through the unchanged trusted pipeline, using the deterministic `anisometric-structure-selection-v1` policy (see below). Compact progress/unavailable states, "Why this structure?", ranked alternatives, polymorph switching, local CIF import/export and provenance. Offline-only preference; saved selections reopen exactly with no automatic fetch. A structural selection never changes the composition estimate. | Element colours: Jmol convention for 109 elements (pymatgen data), approved tones kept, deterministic distinctness guard; renderer, legend and site inspector share one palette.
+| Discover | Four stages: objective (property, target range with examples, budget), materials (typed/CSV input plus COD metadata, heuristic hypothetical suggestions and verified cached CIF compositions), screen (complete-pool frozen inference, benchmark-identity eligibility, explicit research mode, strategy comparison), compare and shortlist (ranked order, budget, exports, saved runs). Tc remains manual conditional regression only. |
+| Explore | Supplied live chemical-space projection, periodic summary and compositional analogue network; original row selection, display filters, pan/zoom/colour, fixed-anchor context and explicit transfer to Discover. Display filters never change the screening pool. |
+| Shortlists | Named lists, selection notes, source sightings, saved investigations/runs, reopen without recalculation and historical Python-safe CSV/provenance exports. |
+| Compare | "Compare materials" opens Compare with the current investigation selected; "Add a material" predicts another formula live (autocomplete; invalid, duplicate, equivalent-composition and mixed-model inputs refused; saved results never recalculated). Two to four compatible saved investigations/shortlist items on a shared-axis interval chart, essential evidence rows and a technical comparison disclosure (identities, fractions, structural conditions/checksums, model/serving artifacts, limitations). No winner score; mixed properties/versions are blocked. Guided GaAs/GaN start when empty. |
+| Projects | Explicit create/save/rename/open; research notes; retained source populations, selected CIF attachments and fetched exploration packets; saved JSON/summary, browser-only recovery draft, bounded unverified import, recoverable delete/restore and conflict handling. |
+| Research | Source-bound aggregate findings including primary nulls, operational subgroup accuracy/coverage, limitations and local manuscript/SI PDF access. |
+| Appearance / accessibility | Approved serif/Geist visual system, light/dark and blue/purple choices, keyboard controls, visible focus, reduced motion and bounded mobile scientific tables/plots. |
+
+## Automatic structure selection (M9C)
+
+When a formula is submitted, structure lookup runs alongside — never ahead of — the prediction. Policy `anisometric-structure-selection-v1`, implemented only in the frontend orchestration over the existing structural API:
+
+1. Exact composition only. The structural service already admits only exact-composition, non-theoretical, non-duplicate COD entries; the trusted parser rejects disordered/partial-occupancy and unsupported CIFs, and the record's canonical identity must equal the prediction's.
+2. An attributed bundled reference for this composition is used first, with no network request.
+3. Otherwise cached COD metadata/records are read locally; only if none exist (and offline-only is off) is one bounded COD search made (existing 24-hour metadata cache, 10-second provider pacing, TLS and destinations unchanged).
+4. Up to 24 returned records are ranked: measured near room temperature (273–313 K) first, then no reported temperature, then non-ambient; named phase and dated reference preferred; already-verified local records next; lowest COD ID last. At most three new CIFs are downloaded per lookup (five verifications in total). A verified CIF reporting non-ambient temperature or pressure (>1000 kPa) is used only if no ambient candidate verifies, and is labelled.
+5. Provider failure ends the lookup with a compact message; no other provider and no substitute structure is used. A local "worker busy" response (for example after rapid formula switching) is waited for, bounded to about 50 seconds, before any provider request.
+
+The policy is a documentation/conditions preference. It does not establish phase stability, accuracy or a link to the measurement behind the predicted value. The chosen record, its reasons and the policy identifier are saved with the session/project; reopening never searches again unless the user asks.
+
+## Saving, backups and recovery
+
+Investigate or prepare/screen first. Capture investigations or candidate runs that must remain distinct; use **Projects → Create project from session**, then **Save project** after changes. Saves are manual. Opening a project restores historical outputs without new prediction or provider refresh. A selected CIF becomes cache-independent only after its status confirms original bytes attached and the project is saved.
+
+Export saved project JSON for the complete versioned snapshot: ordered inputs, source/eligibility packets, configurations, numerical responses, selected structures/CIF bytes, model/artifact identities, notes, runs and lists. Import creates a separate **unverified historical** project; it does not overwrite another, load models, fetch sources or authenticate measurements. Checksums detect drift, not authenticity. **Export current recovery draft** works in the browser even when project storage is unavailable. Export before changing organisation or reaching a bound. Saved CSV uses unchanged Python serialization with `snapshot_status=historical_snapshot_not_reverified`; legacy scientific CSV remains byte-exact.
+
+A conflicting save preserves the losing draft and existing committed project. Reopen the latest saved state deliberately, retaining a recovery export first if needed. Deletion is recoverable through the project library. Provider failures do not invalidate saved numerical output or attached CIF bytes. New inference/source refresh is always explicit.
+
+## Workload and service bounds
+
+- One scientific POST worker; 128 original rows per complete pool. Browser abort does not terminate Python work. Busy/429 and timeout states remain explicit.
+- COD sourcing: fixed operator-selected HTTPS host, count first, maximum 512 records/2 MB, then canonical deduplication before the 1–128 composition limit. No bulk CIF acquisition, arbitrary URLs, hidden retries, provider switching or synthetic fallback.
+- Suggestions: one whole-species replacement at unchanged stoichiometric ratios, supported main groups 1, 2, 13–17 and frozen tabulated compatibility checks. No charge/stability/synthesis/novelty certification.
+- Projects: 16 MB server envelope / 15.5 MB client snapshot; 256 projects including trash; 256 investigations, 64 candidate runs, 32 named lists and 1,024 items/list. Eight fetched exploration populations and 24 network selections are retained as bounded display caches.
+- Production source storage retains the latest 256 server-issued populations; saved projects retain their own evidence after eviction. Preparing/removing a source population requires an available retained reference. Standalone structural services without project storage use 16 transient populations with a one-hour TTL.
+- Structural cache: 64 records / 64 MiB; only ordered full-occupancy small CIFs in supported formats. Disorder, partial/unknown occupancy, ambiguous/missing cell or symmetry, CIF2/mmCIF, multi-block and excessive-resource inputs fail explicitly. Gemmi expands/wraps supplied geometry; no relaxation or refinement occurs.
+
+## Scientific and release limits
+
+Composition-only estimates cannot establish phase, oxidation state, structure-specific properties, stability or synthesis feasibility. Overall historical band-gap MAE **0.4757 eV** differs from operational base-predicted inclusive **0.8–2.5 eV MAE 0.7155 eV** (same-population fractions baseline **0.7075 eV**). Nominal-90% historical interval coverage is **90.66% overall**, **83.96% operationally**. Source-bound sample sizes/widths and chemistry-shift caveats remain in the application. These descriptive results imply no individual coverage/probability or new-pool accuracy guarantee. Corrected/ensemble points do not inherit a base interval.
+
+Ensemble SD is variability; predicted-error scale is a model estimate. Classifier/ranking scores are not individual success probabilities. Default discovery excludes available benchmark-known identities; absence from references is not novelty, temporal independence or experimental validity. Metadata, independently parsed CIFs, user inputs and hypothetical compositions remain distinct source kinds. Structural conditions and provenance are independent display evidence, with no asserted linkage to a training measurement.
+
+Tc is conditional regression within known-superconductor sampling: it cannot detect superconductivity and has no calibrated intervals, analogue correction or discovery ranking. Independent external predictive validation remains absent. The AI-assisted study is not presented as peer-reviewed or prospectively validated discovery.
+
+The earlier COD candidate-source SSL failure was not reproduced in the final bounded recheck: 21 metadata records yielded three canonical compositions. A separate search retrieved 18 structural matches and one independently parsed CIF. This demonstrates availability at verification time, not a provider uptime guarantee. Failures stay visible, with no TLS weakening or substitute source. The original lazy Three.js chunk warning remains; no renderer replacement is justified by the verified interactions. Native Safari/mobile GPU, other platforms/browsers, exhaustive accessibility/security, cloud/multiuser operation and absolute latency are unverified. Restricted datasets/models/derived records and exports have no general redistribution clearance. No public deployment, main merge or historical PR closure is authorised.
+
+## Regression and review
+
+Use isolated QA storage and wait for the launcher/Vite ready message. Private raw logs, genuine outputs and actual captures are excluded under `results/milestone9b/local/` (some legacy scripts require their existing ignored output directories).
 
 ```bash
-.venv/bin/python apps/anisometric/scripts/prepare_preview.py
-.cache/paper-venv/bin/python apps/anisometric/scripts/validate_preview.py
+make test
+make lint
+npm --prefix apps/anisometric test
+VITE_SCIENTIFIC_API_PORT=8781 VITE_STRUCTURE_API_PORT=8782 npm --prefix apps/anisometric run build
+npm --prefix apps/anisometric run format:check
+ANISOMETRIC_REQUIRE_RUNNING=1 ANISOMETRIC_BASE_URL=http://127.0.0.1:5173 \
+ VITE_SCIENTIFIC_API_PORT=8781 VITE_STRUCTURE_API_PORT=8782 \
+ ANISOMETRIC_RESULTS_DIR="$PWD/results/milestone9b/local/browser-acceptance" \
+ npm --prefix apps/anisometric run test:browser
+.venv/bin/python scripts/verify_milestone9b_integrity.py --output results/milestone9b/integrity.json
 ```
 
-Regeneration reads only existing public synthetic envelopes and approved aggregate receipts, never model/reference/raw paths. Additional M8A numbers and ranking orders are explicitly authored inventions; `source_manifest.json` records their inputs. The nineteen M8A DTOs (nine prediction examples, nine ranking scenarios, one periodic response) are separate from the original nineteen unchanged M7 fixture envelopes.
+Scientific prerequisites are already installed in this worktree. Legacy Python regressions include temporary synthetic/smoke fits and reconstruction assertions; writable historical prerequisites are private copies, never shared links. They do not refit the serving bundle or run new research evaluation. Run scientific parity after browser tests, sequentially against the single worker. The checkpoint records exact parity commands/results and real-provider checks separately from deterministic provider regressions.
 
-## Editing and review
-
-Read [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) and the repository's `research/DESIGN_CONCEPTS.md`. Change brand metadata in `src/brand.ts`, colour/spacing/geometry/motion in CSS tokens, and composition in the view components. Keep scientific warnings, units and source distinctions intact. A cosmetic revision must not touch the inference engine or frozen results. Save a Git checkpoint before a major redesign.
-
-Geist and Geist Mono are locally bundled under SIL OFL 1.1; exact notices ship in `public/FONT_LICENSES.txt`. The application's MIT code licence does not clear dataset/model/service or Anisometric naming rights. No public deployment is authorised.
-
-Browser checks use Playwright with a fresh non-persistent headless Chrome context for each test. They use the installed Google Chrome channel; there is no connection to the researcher's active Chrome profile or tabs. On another machine, install Google Chrome from its official source or deliberately configure a separately installed Playwright Chromium runtime. Screenshots are actual browser renders, not generated mockups. Tests cover 1440×1000 and 390×844 viewports; cross-browser and production accessibility/security certification remain future work.
-
-The semantic text-token contrast check can be repeated from the repository root with `.venv/bin/python apps/anisometric/scripts/validate_contrast.py`. It checks all six provisional appearances against WCAG text ratios, not complete accessibility certification. Restart the dev server after `npm ci`; a process retaining pre-install dependency state can fail to render even when installation and build succeed.
+Explicit previews remain at `/?mode=synthetic`, `/crystal-preview.html` and `/research-preview.html`. They are developer surfaces with invented property/project fixtures, never a live recovery path. The [approved visual handoff](FINAL_VISUAL_HANDOFF.md), [functional inventory/handoff](REPLIT_FINAL_FUNCTIONAL_HANDOFF.md) and [design system](DESIGN_SYSTEM.md) retain ownership and presentation context. Stop for final researcher approval after M9B; no next feature milestone is initiated.

@@ -71,10 +71,16 @@ test("scientific components render explicit compatibility, qualifications and ac
       "/src/components/Research.tsx",
     );
     const research = renderToStaticMarkup(React.createElement(Research));
-    assert.match(research, /verified aggregate research results/);
+    assert.match(
+      research,
+      /Verified aggregate results from the original study/,
+    );
+    assert.match(research, /no independent external predictive validation/);
     assert.match(research, /primary full-population endpoint/);
     assert.match(research, /not a new-pool precision guarantee/);
-    const { default: App } = await server.ssrLoadModule("/src/App.tsx");
+    const { default: App } = await server.ssrLoadModule(
+      "/src/SyntheticApp.tsx",
+    );
     const originals = {
       location: globalThis.location,
       localStorage: globalThis.localStorage,
@@ -94,6 +100,36 @@ test("scientific components render explicit compatibility, qualifications and ac
         globalThis.location = { hash: "#" + route };
         const shell = renderToStaticMarkup(React.createElement(App));
         assert.ok(shell.includes("Anisometric"), route);
+        if (route === "home") {
+          assert.match(shell, /<h1>anisometric\.<\/h1>/);
+          assert.match(
+            shell,
+            /Explore material properties and discover promising compositions/,
+          );
+          assert.ok(!shell.includes("Predictive Materials Informatics"));
+          assert.ok(!shell.includes("Begin with a composition"));
+          assert.ok(!shell.includes("Wordmark type"));
+          assert.match(shell, /Material property/);
+          assert.ok(shell.includes("Electronic band gap (eV)"));
+          assert.ok(shell.includes("Critical temperature (K)"));
+          assert.ok(shell.includes('aria-label="Personalise"'));
+          assert.ok(!shell.includes("Provisional design controls"));
+          assert.ok(!shell.includes('class="form-hint"'));
+          assert.ok(!shell.includes('class="preview-label"'));
+          assert.match(shell, /Rotate left abstract form/);
+          assert.match(shell, /Rotate right abstract form/);
+          assert.match(
+            shell,
+            /not material structure, scientific data or a prediction landscape/,
+          );
+          assert.ok(!shell.includes('class="backdrop-caption"'));
+          assert.ok(!shell.includes('class="app-footer"'));
+          assert.ok(
+            shell.indexOf("SYNTHETIC DESIGN PREVIEW") <
+              shell.indexOf("Start with a candidate list"),
+          );
+          assert.ok(!shell.includes("representation / 03"));
+        }
         assert.ok(
           shell.includes(
             route === "research"
@@ -104,6 +140,16 @@ test("scientific components render explicit compatibility, qualifications and ac
           ),
           route,
         );
+        assert.ok(
+          !shell.includes("Built on the BandGapAtlas research framework"),
+        );
+        assert.ok(!shell.includes("Local development ·"));
+        assert.ok(
+          !shell.includes(
+            "One candidate selection, three complementary views.",
+          ),
+        );
+        assert.ok(!shell.includes("Click a composition or projected point"));
       }
     } finally {
       for (const [key, value] of Object.entries(originals)) {

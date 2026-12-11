@@ -1,0 +1,70 @@
+{
+  "contract": "anisometric-v2-application-config-1",
+  "description": "Application-facing metadata for the trusted M10C.1 Version 2 serving bundle. No scientific artifact, quantile or model value is defined here; numbers under evidence are copied from committed research reports and are procedure-level descriptive context, not measured accuracy of the serving bundle.",
+  "trusted_bundle_manifest_sha256": "38c760c30ec4b5453ad7608758abc9c232c475734ccdb5e404df6c8880513481",
+  "trusted_application_reference_sha256": "f7e4799eaf5f85849272495a467712dc630b35084f8e6396ac178a663070494c",
+  "limits": {"feature_cache_entries": 4096, "max_candidates": 1000},
+  "support_caution": {"heavy_imputation_fraction": 0.10},
+  "properties": {
+    "experimental_bandgap_eV": {
+      "bundle_property": "band_gap",
+      "display_name": "Experimental electronic band gap",
+      "units": "eV",
+      "target_estimand": "reported experimental band gap of a composition; composition-only; reported zeros retained as labels",
+      "canonicalisation": "legacy-rational-1e8",
+      "dataset_doi": "10.1021/acs.jpclett.8b00124",
+      "dataset_provenance": {"dataset_id": "matbench_expt_gap", "attribution": "Zhuo, Mansouri Tehrani and Brgoch (2018); Matbench/Matminer curation", "source_url": "https://hackingmaterials.lbl.gov/matminer/dataset_summary.html#matbench-expt-gap", "source_licence": "Upstream record/model/service rights unresolved", "licence_url": null},
+      "licensing": "Local authorised inference only; restricted bundles and reference data excluded from Git; no public model or service clearance.",
+      "required_warning": "Composition alone does not determine phase, structure or conductivity. A predicted value near zero reflects reported-zero labels and does not confirm a metal.",
+      "point_estimator": "E1a: mean of individually clipped LightGBM-D3 and LightGBM-D2 predictions (each clipped at 0 eV before averaging)",
+      "capabilities": ["base", "intervals", "support", "analogue", "projection", "network", "ranking"],
+      "strategies": ["point", "random"],
+      "qualifications": [
+        {"code": "estimand", "title": "What is predicted", "message": "The reported experimental band gap expected for this composition. Structure, phase and processing are not model inputs."},
+        {"code": "interval", "title": "Prediction interval", "message": "A split-conformal interval calibrated on 920 held-out compositions, in two groups split at a predicted 0.1 eV. Over many similar compositions about the stated share contain the reported value; it is not a probability for this material and can fail for unfamiliar chemistry."},
+        {"code": "wide_gap", "title": "Wide gaps", "message": "In internal confirmation of the same procedure, reported gaps above 3 eV were underpredicted by about 0.86 eV on average and nominal 90% intervals contained them only about 76% of the time."},
+        {"code": "imputation", "title": "Missing descriptors", "message": "Some elemental descriptors are unavailable for these elements and were filled with training medians. The prediction then relies on less composition information."},
+        {"code": "unseen_elements", "title": "Unseen elements", "message": "An element in this formula never occurs in the training compositions, so the model has no direct evidence about its effect."},
+        {"code": "chemical_support", "title": "Chemical support", "message": "Distances to the nearest training compositions describe how familiar the chemistry is. They are descriptive, not a calibrated confidence."}
+      ],
+      "evidence": {
+        "label": "Procedure-level internal confirmation (M10B Stage B); not measured accuracy of this serving bundle",
+        "source": "research/MILESTONE_10B_STAGE_B_RESULTS.md",
+        "population": "1,674 compositions re-partitioned into 5 chemical-system folds x 3 repeats; previously examined data, not independent or external validation",
+        "point": {"procedure": "E1a", "composition_balanced_mae_eV": 0.368, "version1_method_mae_eV": 0.460, "reported_positive_mae_eV": 0.505, "reported_zero_mae_eV": 0.243, "wide_gap_mae_eV": 0.946, "wide_gap_bias_eV": -0.862, "wide_gap_compositions": 148},
+        "interval": {"procedure": "E1a-U4", "nominal": 0.9, "coverage_all": 0.907, "coverage_positives": 0.912, "coverage_zeros": 0.902, "coverage_window": 0.893, "coverage_wide_gap": 0.755, "mean_width_eV": 1.512, "coverage_95_nominal": 0.940},
+        "screening": {"procedure": "E1a", "window_eV": [0.8, 2.5], "precision_at_50": 0.767, "precision_at_50_range": [0.70, 0.82], "version1_method_precision_at_50": 0.680, "random_expectation_at_50": 0.254, "qualification": "Descriptive retrospective ranking of the same procedure; repeat ranges overlap and no screening superiority, prospective discovery or new-pool performance is claimed."},
+        "construction_check": {"composition_balanced_mae_eV": 0.340, "compositions": 920, "qualification": "One held-out calibration split used as a construction sanity check (M10C.1), not a performance claim."}
+      }
+    },
+    "critical_temperature_K": {
+      "bundle_property": "tc",
+      "display_name": "Superconducting critical temperature",
+      "units": "K",
+      "target_estimand": "median reported critical temperature of a composition already reported as a superconductor (conditional)",
+      "canonicalisation": "exact-decimal-rational",
+      "dataset_doi": "10.24432/C53P47",
+      "dataset_provenance": {"dataset_id": "uci_superconductivity_464", "attribution": "Hamidieh, K. (2018), Superconductivty Data, UCI Machine Learning Repository, DOI 10.24432/C53P47", "licence_url": "https://creativecommons.org/licenses/by/4.0/"},
+      "licensing": "Local authorised inference only; restricted bundles and reference data excluded from Git; no public model or service clearance.",
+      "required_warning": "Conditional on superconductivity: a predicted critical temperature does not show that the material superconducts. No calibrated prediction interval exists for this model.",
+      "point_estimator": "LightGBM-D3 single model, clipped at 0 K",
+      "capabilities": ["base", "support", "projection"],
+      "strategies": [],
+      "qualifications": [
+        {"code": "estimand", "title": "What is predicted", "message": "The median reported Tc expected if this composition is a known superconductor. It cannot tell whether the material superconducts; structure and pressure are not inputs."},
+        {"code": "no_interval", "title": "No interval", "message": "No interval procedure was confirmed for this Tc model, so none is shown."},
+        {"code": "high_tc", "title": "High-Tc underprediction", "message": "In internal confirmation of the same procedure, compositions with Tc of 77 K or more were underpredicted by about 14 K on average, and about a third by more than 20 K."},
+        {"code": "imputation", "title": "Missing descriptors", "message": "Some elemental descriptors are unavailable for these elements and were filled with training medians. The prediction then relies on less composition information."},
+        {"code": "unseen_elements", "title": "Unseen elements", "message": "An element in this formula never occurs in the training compositions, so the model has no direct evidence about its effect."},
+        {"code": "chemical_support", "title": "Chemical support", "message": "Distances to the nearest training compositions describe how familiar the chemistry is. They are descriptive, not a calibrated confidence."}
+      ],
+      "evidence": {
+        "label": "Procedure-level internal confirmation (M10B-Tc Stage B); not measured accuracy of this serving bundle",
+        "source": "research/MILESTONE_10B_TC_STAGE_B_RESULTS.md",
+        "population": "Version 1 Tc test pool re-partitioned (about 1,550 training compositions per unit); previously examined data, not independent validation",
+        "point": {"procedure": "LightGBM-D3", "composition_median_mae_K": 10.76, "version1_method_mae_K": 12.09, "high_tc_bias_K": -14.0, "high_tc_threshold_K": 77},
+        "construction_check": {"mae_K": 8.01, "compositions": 3032, "qualification": "One held-out calibration split used as a construction sanity check (M10C.1), not a performance claim."}
+      }
+    }
+  }
+}

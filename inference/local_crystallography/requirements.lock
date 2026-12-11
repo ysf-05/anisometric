@@ -1,0 +1,2 @@
+# Separate local crystallographic parser dependency; frozen scientific env unchanged.
+gemmi==0.7.5

@@ -1,0 +1,17 @@
+pipeline,target,objective,units
+T_lgbm_D2,log1p,huber,1
+T_lgbm_D2,log1p,regression,1
+T_lgbm_D2,log1p,regression_l1,1
+T_lgbm_D2,raw,huber,1
+T_lgbm_D2,raw,regression,6
+T_lgbm_D2,raw,regression_l1,5
+T_lgbm_D3,log1p,regression,1
+T_lgbm_D3,log1p,regression_l1,2
+T_lgbm_D3,raw,huber,1
+T_lgbm_D3,raw,regression,7
+T_lgbm_D3,raw,regression_l1,4
+T_xgb_D2,log1p,reg:absoluteerror,3
+T_xgb_D2,log1p,reg:squarederror,2
+T_xgb_D2,raw,reg:absoluteerror,1
+T_xgb_D2,raw,reg:pseudohubererror,3
+T_xgb_D2,raw,reg:squarederror,6

@@ -1,5 +1,126 @@
 # Research log
 
+## 8 December 2026 — M10B-Tc Stage B confirmation (confirmation pool)
+
+* **Steps.** Verify gate passed (no Tc value read); protocol erratum E1 appended; Stage A dry run exact; execution freeze `7520885`. Ran 15 units (5 folds × 3 repeats; 1.73 h / 1.64 h per worker); sealed 135 checkpoints (`2adb875`); then ran the frozen scorer.
+* **Point.** Composition-median MAE: O0-Tc 12.09 K; LightGBM-D3 10.76, E1-Tc 10.81, LightGBM-D2 10.85, XGBoost-D2 11.10 (FR-Tc 10.72, descriptive). Only LightGBM-D3 is promoted; the others fail Fe-based non-inferiority on power. All four are material.
+* **Intervals.** E1-Tc-U2 and LightGBM-D2-U2 are accepted (coverage 0.917 / 0.910, minimum bin ≥ 0.878) but do not beat O0-Tc-U0 on width (−1.9 K, CI includes 0). The reference fails at Tc ≥ 100 K (0.689).
+* **Recommendation.** LightGBM-D3 point model with no confirmed interval; interval options left to the researcher. Combined integration assessment: `research/M10B_VERSION2_INTEGRATION_FEASIBILITY.md`.
+* **Documents.** `research/MILESTONE_10B_TC_STAGE_B_RESULTS.md` and `research/M10B_TC_STAGE_B_EXECUTION_SPEC.md`. Outputs in `results/milestone10b/tc/stage_b/`.
+
+## 8 December 2026 — M10B-Tc Stage A (critical temperature, design pool only)
+
+The Tc protocol amendment, configuration, identity-only partitions and the label-free D2 block were committed before any fit (`76d6ade`). A timing pilot fixed n = 40 configurations per search by the frozen rule. Stage A took about 1.8 h wall (budget 6 h) and 22 MB. No confirmation-pool (Version 1 Tc test) label was loaded.
+
+* **Composition-median MAE** (K, 12,131 design compositions):
+  * O0-Tc 9.06; FR-Tc 8.75; XGBoost-D0 8.78;
+  * D1/D2/D3 tuned 8.06–8.14;
+  * **E1-Tc 7.98** (−1.09 K [−1.28, −0.91], −12%).
+  * Measurement-weighted MAE: 8.79 → 7.70.
+* **Where the gain comes from** (post hoc):
+  * tuning −0.29 K;
+  * adding fractions −0.7 K;
+  * band-gap Matminer block ≈ 0 (not demonstrated);
+  * log1p target +0.19 K worse.
+* **Subgroups and noise:**
+  * Every Tc range, family and distance tertile improves.
+  * High Tc is still underpredicted (bias −10 to −14 K at ≥ 77 / ≥ 100 K).
+  * Repeated reports deviate 3.2 K from their median (5.6 K for Cu∧O).
+* **Intervals (90%):**
+  * Only U2 (learned scale) keeps every Tc range ≥ 0.80. U0 undercovers ≥ 100 K (0.78–0.80) and CQR fails there (0.55–0.58).
+  * E1-Tc-U2: 0.909 coverage, 36.1 K mean width (−6.6 K vs O0-Tc-U0).
+* **Gate:**
+  * Point finalists: E1-Tc, LightGBM-D2, XGBoost-D2, LightGBM-D3.
+  * Interval finalists: E1-Tc-U2, LightGBM-D2-U2.
+  * The tie-rule implementation was corrected to the band-gap boundary-slot precedent before the freeze; this is disclosed.
+* **Confirmation freeze prepared:** `research/M10B_TC_STAGE_B_FREEZE.md`.
+* **Stopped** before any confirmation outcome. See `research/MILESTONE_10B_TC_STAGE_A_RESULTS.md`.
+
+## 7 December 2026 — M10B Stage B confirmatory evaluation (evaluation pool)
+
+Frozen 5-fold × 3-repeat chemical-system confirmation on E (1,674 compositions, 1,333 systems), with O0 refit on identical populations. The integrity gate and an exact Stage A reproduction dry run were recorded before execution (`31b09c9`). Budget: 6.58 h and 6.04 h per worker of the 10 h cap. All 180 checkpoints were sealed before scoring (`eaf92e1`).
+
+* **Repeat-averaged composition-balanced MAE** (eV): O0 0.460; O0-S 0.445; F1-D3 0.370; F1-D2 0.371; E1a 0.368; A1-E1a 0.363; Z1 0.388; E1b 0.436.
+* **Promoted** (Holm, non-inferiority and the minimum gain): A1-E1a, E1a, F1-D3, F1-D2 and E1b. **Not promoted:** Z1, which fails positive-gap non-inferiority. **Material:** the four D2-based pipelines (about −20% overall and in the fixed window).
+* **Stability:** E1a improves all 15 units (−0.060 to −0.125 eV). No subgroup is worse than O0.
+* **Weaknesses:**
+  * Gaps above 3 eV are underpredicted (E1a bias −0.86 eV).
+  * The gain on compositions with reported gaps in 0.8–2.5 eV is not demonstrated (−0.021 eV, CI includes 0).
+  * No change is demonstrated for compositions without a common anion.
+* **Intervals:** E1a-U4, U2 and U0 all pass and are material, 22–29% narrower than O0-U0. U4 holds positives at 0.912 and the fixed window at 0.893. Every procedure undercovers gaps above 3 eV.
+* **Screening (descriptive):** E1a precision@50 is 0.767 against 0.680 for O0. No screening superiority is claimed.
+* **Recommendation:** E1a with E1a-U4. A1-E1a is not recommended: its increment is −0.005 eV, below the 0.010 eV minimum, and it has no compatible interval. This is a recommendation only, and Version 1 remains in service.
+* **Secondary (descriptive, sealed at `58797bb` before scoring):**
+  * The refit O0 reproduces the historical anchor exactly (MAE 0.4757 eV).
+  * On the anchor, E1a reaches 0.3875 eV (−18.5%).
+  * E1a-U4 window coverage is 0.909, against 0.840 for O0-U0.
+  * Element holdouts: gains with O, Se, Cu and Ga held out. With S held out, the D2 pipelines are worse than O0 (E1a +0.024 eV). Held-out O gives errors above 1.2 eV for all pipelines.
+  * E1b is omitted from the holdouts with researcher approval.
+  * See `research/MILESTONE_10B_STAGE_B_RESULTS.md` §9.
+
+## 7 December 2026 — M10B Stage A comparative model development (design pool only)
+
+Run under the dated pre-experiment amendment (`cacca83`), on the five Stage A outer folds of the design pool. No evaluation-pool labels were loaded. Budgets: Tier 1 ≈ 4.5 h of 6 h, including the ablation; Tier 1b 0.6 h of 3 h.
+
+* **Pooled composition-balanced MAE** (eV):
+
+  | Pipeline | MAE |
+  |---|---:|
+  | O0 | 0.527 |
+  | Best tuned learner on the original descriptors (LightGBM D0) | 0.501 |
+  | Z1 hurdle | 0.464 |
+  | F1 LightGBM with matminer composition featurisers, D2 | 0.429 |
+  | F1, D3 | 0.428 |
+  | E1a = mean of F1-D3 and F1-D2 | 0.424 |
+  | A1-E1a | 0.421 |
+  | E1b stack | 0.496 |
+  | P1 embeddings | 0.508 |
+
+  The D2-based pipelines improve every fold, and reduce zero, positive, fixed-window, > 3 eV and farthest-tertile errors.
+* **Main driver.** The largest single contributor is the charge-balance flag `compound possible`. Removing it costs +0.026 eV [0.011, 0.040], mostly on zeros. Removing the gap-like elemental heuristics costs +0.009 eV [−0.002, 0.021], which is not demonstrated. Most of the gain is spread across the added featurisers.
+* **Hurdle.** It halves false-window zeros but worsens positives (+0.099 eV) and large gaps.
+* **Intervals.** E1a conformal intervals are 15–20% narrower at matched 90% coverage. Undercoverage of positives (0.86–0.89) and > 3 eV gaps (0.59–0.81) persists.
+* **Gate.** 13 of 18 gate-eligible pipelines pass the frozen gate. The six point and three interval finalists are frozen in `research/M10B_STAGE_B_FREEZE.md`; Stage B was not run.
+* **Adaptive selection.** Family and best-pipeline selection used Stage A results and is labelled exploratory.
+
+## 6 December 2026 — M10B.1 predictive science audit and frozen improvement protocol (no experiments)
+
+The researcher authorised a new investigation to improve accuracy, chemical generalisation and uncertainty, preserving Version 1. Work is on `claude/m10b-predictive-science` from M10A `d5e9931`.
+
+**Setup.** A new isolated worktree. Ignored local inputs were copied or linked read-only; the raw checksum matches.
+
+**Diagnostics** (`scripts/m10b_audit_diagnostics.py`, aggregates only). They use only design-pool outcomes: M4 system-grouped training OOF (2,360) and M4 development predictions (569). Tc variability uses Version 1 train-role measurements only. No calibration or test record-level labels or predictions were read and nothing was fitted.
+
+**Demonstrated findings:**
+- Zeros cause 40% of OOF error; 41% of zeros are predicted above 0.1 eV.
+- 20.5% of the predicted window is reported zeros, with MAE 1.36 eV, causing 38% of window error. Window MAE is 0.742 eV, close to the historical 0.7155 eV.
+- The positive slope is 0.60, with a −1.36 eV bias above 3 eV. Halides and oxides are worst (MAE 1.21 / 0.93 eV).
+- Magpie-safe is complete with no duplicate vectors; Np- and Nd-valence statistics carry 31% of gain.
+- In-sample OOF bin-wise conformal quantiles restore window coverage (82.9% → 90.0%) but **widen** intervals (mean 1.91 → 1.97 eV; window 2.47 → 3.02 eV). Narrower intervals must come from lower point error and zero-aware sets.
+- Frozen Stage B partitions contain no element unseen in inner fit.
+- Tc training repeats deviate by 3.4 K on average from the composition median, against the historical 9.5 K MAE.
+
+**Literature and documentation checks.**
+- The official Matbench `expt_gap` leaderboard uses random folds. XStack, a cross-fitted, tuned, multi-family composition stack, scores 0.2773 eV against RF/Magpie 0.4461 and a hurdle CatBoost 0.4419 eV.
+- Matbench removed compositions whose reports spanned more than 0.1 eV, so measurement variability is hidden.
+- Roost (aviary) defaults to text-mined matscholar200 embeddings; CrabNet's publication repository includes mat2vec featurisation.
+- 38 bibliography entries were added from Crossref, arXiv, NeurIPS or official records.
+
+**Protocol and partitions.** Protocol v1.1 is a pre-experiment revision of the uncommitted v1.0 draft, frozen with identity-only partitions and hashes. Design pool = original train+development. Confirmation pool = calibration+test, 5 folds × 3 seeds, not independent. O0 is refit on identical folds; the historical anchor is secondary on the consumed test. The protocol fixes a staged Tier-1 / 1b / 2 matrix, stopping rules, promotion and materiality criteria, and a separate Tc plan.
+
+**Resources.** M2 (4P + 4E cores, 8-core GPU), 8 GiB memory and only 11 GiB of free disk. LightGBM, CatBoost, torch, TensorFlow, MODNet, CrabNet and aviary are not installed.
+
+**Not done.** No comparative training, fitting, tuning, calibration, dependency installation, serving, application, website or Research change, or historical-result change. Stopped for researcher review. See [MILESTONE_10B1_SCIENTIFIC_AUDIT.md](MILESTONE_10B1_SCIENTIFIC_AUDIT.md).
+
+## 4 December 2026 — final Anisometric M8D.3–M8D.4 functional completion
+
+The researcher authorised the combined final functional milestone, private isolated-branch delivery and a stop for functional review. Implemented on `codex/m8d4-functional-completion` from exact M8D.2 gate `a0b369e`, leaving the M8E branch, curation database, pilot/source archive and earlier audit documentation in place. Added local projects and saved investigations/runs, named shortlists/notes/source sightings, independent structural attachments, compatible comparison, reproducible snapshot/recovery exports, request/state continuity and the Replit design handoff. Frozen scientific engine/schemas/configuration/artifacts and historical research evidence remain unchanged.
+
+Fresh final checks: 270 Python, 53 frontend and 97 Chrome browser tests passed, zero failures/skips; typecheck/build, Ruff/Prettier/whitespace passed. Numerical parity covered 3,195 values across legacy, eligibility, prepared-population and exploration routes with maximum difference zero and exact legacy CSVs. Integrity checked 701 baseline paths and all 33 serving files. An actual process restart preserved a project/source population without inference. Real CIF retrieval passed with exact offline/export/reconversion; the real candidate-source endpoint returned honest HTTP503 provider-unavailable failures in final checks. This availability limit remains disclosed; no source fallback or automatic switch was added. Existing renderer size/upstream warnings remain visible. Full failure history, private captures and query outputs stay local/excluded.
+
+The [final functional checkpoint](MILESTONE_8D4_FUNCTIONAL_COMPLETION.md) records audit dispositions, architecture, exact validation and limitations. The [Replit handoff](../apps/anisometric/REPLIT_FINAL_FUNCTIONAL_HANDOFF.md) inventories every functional workspace/state and supplies explicit synthetic previews that need no restricted artifacts. Private delivery identifiers are recorded in the final checkpoint and response. No main merge, PR closure, public deployment, new model/property, external evaluation or resumed curation. Stop after delivery for final functional review.
+
+
 ## 28 November 2026 — Milestone 1 foundation and audit
 
 **Scope:** the working directory was empty. Implemented only the immediate Milestone 1 instructions. No models, hyperparameter searches, external candidate queries or application were developed. No public repository or remote was created.
@@ -142,3 +263,37 @@ Final M7 acceptance passed after exact original-inventory/model/cache/commitment
 The researcher approved M1–7 progression and explicitly selected one cohesive Anisometric prototype with formula-first search, an interactive abstract backdrop, light/dark comparison and reversible accent studies. Built `apps/anisometric` with local React/TypeScript/Vite, native SVG scientific interactions, transient candidate/shortlist state and separate fixture/evidence adapters. No live transport, model calculation, fitting, new dataset or API was introduced. Nineteen M8A synthetic DTOs validate against unchanged scientific schemas; twenty-four exact aggregate claims retain source provenance. Original M7 synthetic envelopes remain separate.
 
 Actual final verification: 137 scientific tests pass (18 upstream warnings), 13 frontend tests pass, six isolated Chrome browser workflows pass, TypeScript/build/format/lint pass, thirty semantic text-token contrast pairs pass, npm audit reports zero vulnerabilities. The researcher explicitly authorised isolated Playwright after native browser conflicts. Twelve actual desktop/mobile screenshots were visually inspected. Label ambiguity, mobile overflow, SVG title/point interaction and Tc unsupported-capability wording were corrected. A clean npm reinstall required restarting the old Vite process before the final browser pass; failed/interrupted checks are disclosed in the checkpoint. Preserve 484 historical tracked paths byte-for-byte plus exact append-only ignore configuration; all 33 local serving-bundle file hashes remain unchanged. Prepare validated private delivery and stop for researcher review; no final appearance or M8B progression follows.
+
+## 5 December 2026 — M9B final local integration
+
+The researcher approved Replit's M9A visual direction and authorised one final local integration/verification delivery to the private `ysf-05/anisometric` repository. Created isolated `codex/m9b-final-integration` worktree from exact functional baseline f1d80b575df65e44dcfdb32f14b54967e72c749e, then fast-forwarded the approved visual commit 50323adb74d4b0b42904e9e905ffec8d359d3b27. The five approved production stylesheets remain exact. Genuine live review justified only comparison-number formatting, offline-source checkbox alignment and a local production-build launcher option to avoid development-HMR reconnects resetting unsaved state. No scientific DTO, model, calculation, calibration, generator rule, protected experiment or historical result changed.
+
+Verified actual researcher journeys, both appearances/accents, desktop/narrow layouts, keyboard/reduced motion, long identifiers, source distinctions, scientific-warning visibility, persistence/backup/import/conflict/recovery and manuscript access. New browser checks exercise genuine live workspaces and four-material comparisons. Verification-port/build-asset assumptions and an animation pause-task sampling race were corrected without weakening scientific or exact stillness assertions. Earlier failed/interrupted runs remain local and are disclosed in the checkpoint.
+
+The previously observed COD source SSL failure was not reproduced: the fixed destination returned 21 metadata rows, deduplicated to three compositions. Separate real-provider structure verification returned 18 matches and one actual independently parsed CIF; original-byte export/offline/reconversion passed. An explicit intervening CIF acquisition correctly enriched a newly prepared offline population, without mutating the original source snapshot. Actual service shutdown showed explicit unavailability; actual launcher restart preserved the complete project and original source population without prediction/provider calls.
+
+Final checks and exact source/output hashes are in `research/MILESTONE_9B_FINAL_INTEGRATION.md` and `results/milestone9b/`. Numerical parity covers 3,195 values with maximum absolute difference zero and exact scientific CSV. The integrity gate binds 737 protected functional-baseline paths, 33 serving files, 302 historical artifacts and unchanged scientific safeguards. Private inputs, genuine outputs, source acquisitions, projects, caches, captures/traces and raw logs remain excluded. M8E and previous worktrees/branches are preserved. No main merge, PR closure, deployment, fitting or independent external predictive evaluation. Stop after private branch delivery for final researcher approval.
+
+## 5–6 December 2026 — M9C user experience and product refinement
+
+The researcher approved the visual identity but asked for a simpler, guided, first-time-friendly experience. Work on `claude/m9c-user-experience` from M9B `9c430f690b17f24b84a777c9a5c7d2307368f512`, presentation only. A live walkthrough of the M9B build (captured before changes) showed the prediction below the fold behind historical tables, internal headings ("Conventional point · live local", "OOF predicted-error scale", "Prepare a considered population"), manual-only structure retrieval and an unguided Discover.
+
+Implemented local formula autocomplete, a redesigned Investigate hierarchy with on-demand definitions and contextual limits, automatic deterministic structure selection over the unchanged structural API, a lightweight guided start, four-stage Discover, simplified Compare/Explore/Shortlist/Projects/Research copy and residual-branding fixes. Live review found and fixed duplicate automatic adoption, a busy-worker failure after rapid switching, a suggestion list covering results, broken table-cell layouts, a collapsing sources disclosure and 320 px overflow. A "keep results while typing" change was reverted to honour the existing stale-evidence safeguard.
+
+Scientific parity is exact (3,195 values, maximum difference zero); Python 270 passed; the integrity gate confirms only presentation/test/documentation paths changed. Details, verification and limits: `research/MILESTONE_9C_USER_EXPERIENCE.md`. Stop for researcher approval; no deployment, main merge or PR closure.
+
+## 6 December 2026 — M10A product corrections
+
+The researcher reported missing element colours, a non-working comparison journey, frequently empty analogue sections and layout defects. All were reproduced on the live M9C build. Colours now cover 109 elements from the Jmol convention (pymatgen data, checksum recorded) with a deterministic distinctness guard; "Compare materials" opens a populated comparison with live add-a-material; analogue presentation separates strict analogues (all eligible anchors), system coverage and catalogue-only related compounds, and distinguishes genuine ineligibility from missing output. Rendered desktop/mobile review drove Discover, Explore, Investigation and Research formatting fixes. Parity exact (3,195 values); Python 270, frontend 59 and browser 111 passed. Details: `research/MILESTONE_10A_PRODUCT_CORRECTIONS.md`. Stop for researcher approval.
+
+## 8 December 2026 — Version 2 serving-construction protocol (draft)
+- At the researcher's request, drafted `research/M10B_VERSION2_SERVING_CONSTRUCTION_PROTOCOL.md`: refit rule for band-gap E1a-U4 and Tc LightGBM-D3 on all labelled data, held-out 20% calibration, frozen 40-configuration search, stop-only checks and freeze procedure. Four researcher decisions (R1–R4) are open. Document only: nothing fitted; serving models, engine and website unchanged.
+
+## 9 December 2026 — M10C.1 Version 2 serving bundle
+- Branch `claude/m10c-v2-integration` from `6c7eddc`. Corrected and froze the serving-construction protocol (`7583200`), committed the identity-only freeze (`e48e3ec`), built the bundle in 9.0 min and passed all 22 checks (integrity, byte-identical refit, plausibility against Stage B units, exact native parity, Version 1 and historical preservation). Report: `research/MILESTONE_10C1_SERVING_CONSTRUCTION.md`. The per-row parity table was moved to the ignored local directory after the check (genuine predictions stay local); `parity_summary.csv` is its aggregate. No application, website or Research-section change.
+
+## 9 December 2026 — M10C.2 Version 2 application integration
+- Integrated the trusted M10C.1 bundle into the local application (`a4a3a3c`): Version 2 engine and 2.0.0 contract, identity-only training/calibration reference, version-aware transport, eligibility, exports and projects, and a prediction-first Version 2 interface with proportionate cautions. Native = engine = HTTP parity exact (22/22 checks); Python 354 passed (2 need absent legacy prerequisites); frontend 59 and browser 111 passed against the running build. Single new prediction 0.12 s; 128-row pool 0.37 s. COD retrieval verified live after a period of provider latency beyond the frozen 8 s bound. Report: `research/MILESTONE_10C2_VERSION2_INTEGRATION.md`. Stop for researcher approval.
+
+## 9 December 2026 — M10D research communication
+- Built the interactive Research experience (landscape explorer, representation lab, Stage B/Tc explorers, uncertainty, screening and analogue labs, prediction laboratory), a 10-page Version 2 paper, a 9-page supplement and a two-page brief, with a claim-to-evidence inventory. Python 366 passed (2 legacy-prerequisite failures), M10D 12/12, frontend 59, browser 111. Report: `research/MILESTONE_10D_RESEARCH_COMMUNICATION.md`. Stop for researcher review.

@@ -1,0 +1,212 @@
+{
+  "phase": "verify",
+  "finished_utc": "2026-12-08T17:04:33.917962+00:00",
+  "git_head": "78204f4c978335c2ae404f3e9c0a9060c7067025",
+  "code_sha256": {
+    "src/bandgap_atlas/m10b_tc.py": "76b61adad1bb584d25ce77d33219f6b38fe6a1e167da1cad3ff5e4a0cf83a9d5",
+    "src/bandgap_atlas/m10b_stage_a.py": "c29331c11cb13180415272de2bf9b24b011b06b032d41fe7d9f87aa0a820e7db",
+    "src/bandgap_atlas/m10b_protocol.py": "0fd242b2483b9ca5a1d3310bb555d21fc6570f338405a485de13deec8554fef0",
+    "src/bandgap_atlas/baselines.py": "0cd43ad4f7b8fcdcf69e005331af28fb90f802ddd68de5b38512f09aab21faf6",
+    "scripts/m10b_tc_stage_b.py": "594ad65565f270abc76254e2abd24af3d23eb3a34300f93e5b1b19cb08ada6f0"
+  },
+  "config_sha256": {
+    "configs/m10b_tc.json": "352f3f2527a8535599b456b68cbbcceb0f5fdd07aa1f6de23a3e2b82afa69fea",
+    "configs/m10b_tc_stage_b.json": "2aefdd6a442643464fb451ba4e4e51967387e76aafe1e5683aa9cc7edefcd082",
+    "configs/superconductivity.json": "7aefa3e7c8c04adf0c7d8a1b96ec7e4e8f837b14587a1c063e8a3f2b20c75897"
+  },
+  "environment": {
+    "python": "3.11.17",
+    "platform": "macOS-26.5-arm64-arm-64bit",
+    "cpu_count": 8,
+    "xgboost": "3.2.0",
+    "lightgbm": "4.7.0",
+    "sklearn": "1.9.1",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3"
+  },
+  "checks": {
+    "config_protocol_d2_manifest_match_freeze": true,
+    "protocol_frozen_prefix_sha256": true,
+    "frozen_sha256::src/bandgap_atlas/m10b_tc.py": true,
+    "frozen_sha256::src/bandgap_atlas/m10b_stage_a.py": true,
+    "frozen_sha256::src/bandgap_atlas/m10b_protocol.py": true,
+    "frozen_sha256::configs/m10b_tc.json": true,
+    "frozen_sha256::results/milestone10b/tc/freeze_receipt.json": true,
+    "frozen_sha256::results/milestone10b/tc/stage_a/gate_decision.json": true,
+    "frozen_sha256::results/milestone10b/tc/stage_a/selection.json": true,
+    "frozen_sha256::results/milestone10b/tc/stage_a/pilot.json": true,
+    "finalists_unchanged": true,
+    "interval_finalists_unchanged": true,
+    "E1_members_unchanged": true,
+    "search_n_matches_stage_a_pilot": true,
+    "identities_roles_lineage_caches_verified": true,
+    "canonical_ids_unique": true,
+    "manifest_regenerates_from_identities": true,
+    "stage_b_ids_are_confirmation_pool_exactly": true,
+    "stage_b_contains_no_design_composition": true,
+    "stage_b_units": 15,
+    "stage_b_role_sizes": [
+      {
+        "repeat": "0",
+        "fold": "0",
+        "fit": 1576,
+        "selection": 365,
+        "calibration": 485,
+        "outer_test": 607,
+        "outer_test_systems": 133
+      },
+      {
+        "repeat": "0",
+        "fold": "1",
+        "fit": 1569,
+        "selection": 363,
+        "calibration": 494,
+        "outer_test": 607,
+        "outer_test_systems": 134
+      },
+      {
+        "repeat": "0",
+        "fold": "2",
+        "fit": 1576,
+        "selection": 363,
+        "calibration": 487,
+        "outer_test": 607,
+        "outer_test_systems": 135
+      },
+      {
+        "repeat": "0",
+        "fold": "3",
+        "fit": 1481,
+        "selection": 347,
+        "calibration": 599,
+        "outer_test": 606,
+        "outer_test_systems": 135
+      },
+      {
+        "repeat": "0",
+        "fold": "4",
+        "fit": 1574,
+        "selection": 361,
+        "calibration": 492,
+        "outer_test": 606,
+        "outer_test_systems": 135
+      },
+      {
+        "repeat": "1",
+        "fold": "0",
+        "fit": 1596,
+        "selection": 360,
+        "calibration": 470,
+        "outer_test": 607,
+        "outer_test_systems": 133
+      },
+      {
+        "repeat": "1",
+        "fold": "1",
+        "fit": 1572,
+        "selection": 369,
+        "calibration": 485,
+        "outer_test": 607,
+        "outer_test_systems": 134
+      },
+      {
+        "repeat": "1",
+        "fold": "2",
+        "fit": 1569,
+        "selection": 371,
+        "calibration": 486,
+        "outer_test": 607,
+        "outer_test_systems": 135
+      },
+      {
+        "repeat": "1",
+        "fold": "3",
+        "fit": 1578,
+        "selection": 365,
+        "calibration": 484,
+        "outer_test": 606,
+        "outer_test_systems": 135
+      },
+      {
+        "repeat": "1",
+        "fold": "4",
+        "fit": 1571,
+        "selection": 371,
+        "calibration": 485,
+        "outer_test": 606,
+        "outer_test_systems": 135
+      },
+      {
+        "repeat": "2",
+        "fold": "0",
+        "fit": 1587,
+        "selection": 359,
+        "calibration": 480,
+        "outer_test": 607,
+        "outer_test_systems": 133
+      },
+      {
+        "repeat": "2",
+        "fold": "1",
+        "fit": 1543,
+        "selection": 357,
+        "calibration": 526,
+        "outer_test": 607,
+        "outer_test_systems": 134
+      },
+      {
+        "repeat": "2",
+        "fold": "2",
+        "fit": 1506,
+        "selection": 440,
+        "calibration": 480,
+        "outer_test": 607,
+        "outer_test_systems": 135
+      },
+      {
+        "repeat": "2",
+        "fold": "3",
+        "fit": 1576,
+        "selection": 364,
+        "calibration": 487,
+        "outer_test": 606,
+        "outer_test_systems": 135
+      },
+      {
+        "repeat": "2",
+        "fold": "4",
+        "fit": 1576,
+        "selection": 366,
+        "calibration": 485,
+        "outer_test": 606,
+        "outer_test_systems": 135
+      }
+    ],
+    "repeat0_outer_folds_partition_pool": true,
+    "repeat1_outer_folds_partition_pool": true,
+    "repeat2_outer_folds_partition_pool": true,
+    "seeds": [
+      20261221,
+      20261222,
+      20261223
+    ],
+    "inner_seeds_follow_rule": true,
+    "confirmation_compositions": 3033,
+    "confirmation_systems": 672,
+    "confirmation_measurements": 4395,
+    "every_confirmation_composition_has_measurements": true,
+    "lineage_counts_match_identity_measurement_count": true,
+    "source_positions_unique": true,
+    "d2_rows_match_identities": true,
+    "d2_columns": 30,
+    "d2_nan_values": 385,
+    "d2_names": 30,
+    "families_label_free_counts_confirmation": {
+      "Cu_and_O": 1539,
+      "other": 1242,
+      "Fe_and_pnictogen_or_chalcogen": 252
+    }
+  },
+  "failed": [],
+  "tc_values_read": false
+}

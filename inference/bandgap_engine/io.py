@@ -46,7 +46,55 @@ def safe_cell(value):
     return text
 
 
+V2_INTERVAL_NOTE = 'U4 split-conformal interval for the E1a point; marginal coverage under exchangeability, not a probability for this material'
+
+
+def export_csv_v2(response):
+    """Version 2 rows: E1a/LightGBM-D3 point, compatible U4 interval, cautions and full provenance."""
+    output = io.StringIO(newline='')
+    fields = ['row_index', 'user_id', 'formula', 'canonical_id', 'property_id', 'units', 'prediction', 'interval_level', 'interval_lower', 'interval_upper',
+              'interval_group', 'interval_note', 'identity_cohorts', 'support_cautions', 'imputed_descriptor_count', 'error_code', 'warnings_json',
+              'schema_version', 'model_version', 'dataset_doi', 'serving_manifest_sha256', 'application_reference_sha256']
+    writer = csv.DictWriter(output, fieldnames=fields, lineterminator='\n')
+    writer.writeheader()
+    for row in response['results']:
+        interval = next(iter(row['uncertainty']['intervals']), None) if row['uncertainty'] else None
+        support = row['chemical_support'] or {}
+        values = {'row_index': row['row_index'], 'user_id': row['user_id'], 'formula': row['original_formula'], 'canonical_id': row['canonical_id'],
+                  'property_id': response['property_id'], 'units': response['units'], 'prediction': row['point']['base'] if row['point'] else None,
+                  'interval_level': interval['level'] if interval else None, 'interval_lower': interval['lower'] if interval else None,
+                  'interval_upper': interval['upper'] if interval else None, 'interval_group': interval['group'] if interval else '',
+                  'interval_note': V2_INTERVAL_NOTE if interval else ('No calibrated interval for this model' if response['units'] == 'K' and row['point'] else ''),
+                  'identity_cohorts': ';'.join(row['identity_status']['cohorts']) if row['identity_status'] else '',
+                  'support_cautions': ';'.join(support.get('cautions', [])), 'imputed_descriptor_count': support.get('imputed_descriptor_count'),
+                  'error_code': row['error']['code'] if row['error'] else '', 'warnings_json': json.dumps(row['warnings']),
+                  'schema_version': response['schema_version'], 'model_version': response['model_version'], 'dataset_doi': response['provenance']['dataset_doi'],
+                  'serving_manifest_sha256': response['provenance']['serving_manifest_sha256'],
+                  'application_reference_sha256': response['provenance']['application_reference_sha256']}
+        writer.writerow({key: safe_cell(value) for key, value in values.items()})
+    return output.getvalue()
+
+
+def export_rankings_csv_v2(response):
+    output = io.StringIO(newline='')
+    fields = ['user_id', 'formula', 'canonical_id', 'rank', 'selected', 'prediction', 'interval_level', 'interval_lower', 'interval_upper', 'score', 'strategy',
+              'scientific_status', 'support_cautions', 'schema_version', 'model_version', 'serving_manifest_sha256', 'pool_hash']
+    writer = csv.DictWriter(output, fieldnames=fields, lineterminator='\n')
+    writer.writeheader()
+    for row in response['rankings']:
+        interval = row['interval']
+        values = {key: row[key] for key in ['user_id', 'formula', 'canonical_id', 'rank', 'selected', 'prediction', 'score']}
+        values.update(interval_level=interval['level'] if interval else None, interval_lower=interval['lower'] if interval else None,
+                      interval_upper=interval['upper'] if interval else None, strategy=response['strategy'], scientific_status=response['scientific_status'],
+                      support_cautions=';'.join(row['cautions']), schema_version=response['schema_version'], model_version=response['model_version'],
+                      serving_manifest_sha256=response['provenance']['serving_manifest_sha256'], pool_hash=response['candidate_pool_sha256'])
+        writer.writerow({key: safe_cell(values.get(key)) for key in fields})
+    return output.getvalue()
+
+
 def export_csv(response):
+    if response.get('schema_version') == '2.0.0':
+        return export_csv_v2(response)
     output = io.StringIO(newline='')
     fields = ['row_index', 'user_id', 'formula', 'canonical_id', 'property_id', 'units', 'base_prediction', 'analogue_corrected', 'ensemble_sd', 'predicted_error_scale',
               'intervals_json', 'error_code', 'warnings_json', 'model_version', 'dataset_doi', 'serving_manifest_sha256']
@@ -67,6 +115,8 @@ def export_csv(response):
 
 
 def export_rankings_csv(response):
+    if response.get('schema_version') == '2.0.0':
+        return export_rankings_csv_v2(response)
     output = io.StringIO(newline='')
     fields = ['user_id', 'formula', 'canonical_id', 'rank', 'selected', 'prediction', 'ensemble_sd', 'score', 'strategy', 'scientific_status', 'model_version', 'pool_hash']
     writer = csv.DictWriter(output, fieldnames=fields, lineterminator='\n')

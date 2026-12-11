@@ -1,0 +1,91 @@
+/* Functional structural tools only; no application-wide redesign. */
+.structural-tools {
+  margin: 20px 28px 20px 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.structural-tools p,
+.structural-tools span {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.structural-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.structural-actions label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+}
+.structural-import {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+  font-size: 0.875rem;
+}
+.structural-import input {
+  max-width: 100%;
+}
+.structural-matches {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.structural-matches summary {
+  cursor: pointer;
+  min-height: 36px;
+  font-size: 0.875rem;
+}
+.structural-result-list {
+  max-height: 400px;
+  overflow: auto;
+}
+.structural-result-list > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.structural-result-list > div > div {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+.structural-result-list p {
+  margin: 6px 0;
+}
+.structural-result-list b {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.structural-result-list .button {
+  white-space: normal;
+}
+.structural-selected {
+  margin-top: 12px;
+}
+.structure-service-error {
+  color: var(--warning);
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+}
+@media (max-width: 850px) {
+  .structural-tools {
+    margin-right: 0;
+  }
+}
+
+.live-investigation .viewer-section-top > div {
+  min-width: 0;
+}
+.live-investigation .viewer-section-top h2 {
+  overflow-wrap: anywhere;
+}

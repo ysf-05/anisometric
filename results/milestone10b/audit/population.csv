@@ -1,0 +1,8 @@
+population,records,compositions,systems,n_elements_1,n_elements_2,n_elements_3,n_elements_4,n_elements_5,n_elements_ge6
+all,4604,4601,3705,0,1039,2286,1276,0,0
+design,2929,2927,2372,0,652,1508,767,0,0
+evaluation,1675,1674,1333,0,387,778,509,0,0
+calibration,754,753,593,0,185,364,204,0,0
+development,569,568,475,0,115,312,141,0,0
+test,921,921,740,0,202,414,305,0,0
+train,2360,2359,1897,0,537,1196,626,0,0

@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "code_revision": "50323adb74d4b0b42904e9e905ffec8d359d3b27",
+  "trusted_manifest_sha256": "4555d86e8366a14b826956133f400b90da9452f5057ecc9bb9e01b356cc40f25",
+  "checks": [
+    {
+      "case": "generated",
+      "complete_population_rows": 2,
+      "strategies": 3,
+      "full_prediction_and_comparison_equal": true,
+      "scientific_csv_bytes_equal": true,
+      "provenance_manifest_equal": true,
+      "original_ids_and_canonical_population_equal": true,
+      "numeric_values_compared": 184,
+      "max_absolute_difference": 0
+    },
+    {
+      "case": "reviewed_subset",
+      "complete_population_rows": 1,
+      "strategies": 3,
+      "full_prediction_and_comparison_equal": true,
+      "scientific_csv_bytes_equal": true,
+      "provenance_manifest_equal": true,
+      "original_ids_and_canonical_population_equal": true,
+      "numeric_values_compared": 129,
+      "max_absolute_difference": 0
+    },
+    {
+      "case": "manual_deduplicated",
+      "complete_population_rows": 2,
+      "strategies": 3,
+      "full_prediction_and_comparison_equal": true,
+      "scientific_csv_bytes_equal": true,
+      "provenance_manifest_equal": true,
+      "original_ids_and_canonical_population_equal": true,
+      "numeric_values_compared": 184,
+      "max_absolute_difference": 0
+    }
+  ],
+  "private_output_sha256": "0e7e7102e5d93e131480419b0154bf30459ad41b1843e9978e0382b78ce38666",
+  "private_outputs_ignored_only": true,
+  "scope": "Deterministic application inputs, actual loopback candidate preparation/scientific APIs, independent frozen ScientificService. No external provider, fit, protected labels, experiment regeneration or prospective performance claim."
+}

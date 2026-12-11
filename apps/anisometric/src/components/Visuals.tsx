@@ -213,7 +213,7 @@ export function AnalogueNetwork({ row }: { row: PredictionRow }) {
             </p>
           </div>
           <span className="mono accent">
-            +{row.analogue!.residual_contribution.toFixed(2)} eV{" "}
+            +{row.analogue!.residual_contribution!.toFixed(2)} eV{" "}
             <small>illustrative correction</small>
           </span>
         </div>
@@ -380,6 +380,7 @@ export function ChemicalSpace({
         viewBox="0 0 700 340"
         role="img"
         aria-label="Synthetic two-dimensional descriptor projection. Use named candidate buttons below as an accessible alternative."
+        aria-describedby="projection-controls-help"
         onPointerDown={(e) => {
           if ((e.target as Element).closest(".space-item")) return;
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -466,7 +467,9 @@ export function ChemicalSpace({
             Reset view
           </Button>
         </div>
-        <span className="micro-copy">Drag to pan · select a composition</span>
+        <span className="sr-only" id="projection-controls-help">
+          Drag to pan · select a composition
+        </span>
       </div>
       <div
         className="candidate-chips"

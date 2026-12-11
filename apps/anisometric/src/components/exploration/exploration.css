@@ -1,0 +1,303 @@
+/* Scoped live exploration only. Shared branding and Replit's viewer are untouched. */
+.live-explore {
+  min-width: 0;
+}
+.live-explore-source {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.live-explore-source select {
+  max-width: 100%;
+}
+.live-explore .explore-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 20px 0;
+}
+.live-explore .explore-toolbar label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  max-width: 100%;
+}
+.live-explore select {
+  max-width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  padding: 8px 12px;
+}
+.live-explore .exploration-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  border-top: 2px solid var(--accent);
+  border-bottom: 1px solid var(--line);
+}
+.live-explore .exploration-main {
+  min-width: 0;
+  padding: 32px 32px 32px 0;
+}
+.live-explore .exploration-detail {
+  min-width: 0;
+  padding: 32px 24px;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+}
+.live-explore .exploration-detail h2 {
+  font-size: 2.25rem;
+  margin: 16px 0;
+  font-family: "Geist Variable", system-ui, sans-serif;
+}
+.live-explore .exploration-detail p {
+  margin: 10px 0;
+}
+.live-explore .exploration-detail ul {
+  padding-left: 20px;
+  font-size: 0.875rem;
+}
+.live-explore .exploration-detail li {
+  margin: 8px 0;
+}
+.live-explore p,
+.live-explore dd,
+.live-explore li {
+  overflow-wrap: anywhere;
+}
+.live-explore .projection-scroll {
+  max-width: 100%;
+  overflow: auto;
+}
+.live-explore .projection-scroll svg {
+  width: 100%;
+  min-width: 600px;
+  max-height: 510px;
+  touch-action: none;
+}
+.live-explore .exploration-plot-background {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+.live-explore .projection-legends {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin: -4px 0 14px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.live-explore .projection-training-key,
+.live-explore .projection-point-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.live-explore .projection-training-swatch {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--chart) 38%, var(--bg));
+}
+.live-explore .exploration-training-cell {
+  fill: color-mix(in srgb, var(--chart) var(--training-intensity), var(--bg));
+}
+.live-explore .projection-point-scale {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.live-explore .projection-point-gradient {
+  width: 144px;
+  height: 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.live-explore .projection-point-range {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 0.75rem var(--font-mono);
+}
+.live-explore .exploration-grid {
+  stroke: var(--line);
+  fill: none;
+  opacity: 0.65;
+}
+.live-explore .exploration-axis {
+  fill: var(--muted);
+  font: 14px var(--font-mono);
+}
+.live-explore .exploration-hit {
+  fill: transparent;
+  stroke: none;
+}
+.live-explore .exploration-data-point {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.live-explore .exploration-point-label {
+  fill: var(--fg);
+  stroke: var(--bg);
+  stroke-width: 3px;
+  paint-order: stroke;
+  font: 11px var(--font-mono);
+  pointer-events: none;
+  user-select: none;
+}
+.live-projection svg {
+  user-select: none;
+}
+.live-explore .exploration-point {
+  cursor: pointer;
+}
+.live-explore .exploration-point.selected .exploration-data-point {
+  stroke: var(--fg);
+  stroke-width: 3;
+}
+.live-explore .exploration-shortlist-ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2;
+  stroke-dasharray: 4 2;
+}
+.live-explore .exploration-point.shortlisted .exploration-shortlist-ring {
+  stroke: var(--accent);
+}
+.live-explore .exploration-hover {
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+.live-explore .exploration-candidates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+.live-explore .exploration-candidates .button {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.live-explore .periodic-grid {
+  min-width: 780px;
+  grid-template-columns: repeat(18, minmax(36px, 1fr));
+}
+.live-explore .periodic-scroll {
+  margin: 24px 0;
+  overflow: auto;
+}
+.live-explore .element {
+  min-height: 44px;
+}
+.live-explore .element.training-coverage,
+.live-explore .element.training-absent {
+  color: var(--fg);
+}
+.live-explore .element.training-coverage:not(.in-composition):not(.selected) {
+  background: color-mix(
+    in srgb,
+    var(--chart) var(--training-intensity),
+    var(--bg)
+  );
+}
+.live-explore .element.training-coverage > span,
+.live-explore .element.training-absent > span {
+  color: inherit;
+}
+.live-explore .element.training-absent {
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-2);
+}
+.live-explore .element.in-composition {
+  border: 2px solid var(--accent);
+}
+.live-explore .element.selected {
+  border: 2px solid var(--accent);
+}
+.live-explore .element.training-coverage.selected {
+  color: var(--on-accent);
+}
+.live-explore .training-coverage-legend {
+  max-width: 70rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.live-explore .exploration-element-inspector,
+.live-explore .exploration-anchor-inspector {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.live-explore .compact-facts {
+  max-width: 100%;
+}
+.live-explore .compact-facts > div {
+  flex-wrap: wrap;
+}
+.live-explore .compact-facts dd {
+  margin-left: 0;
+}
+.live-explore .exploration-network-edge {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 6;
+}
+.live-explore .exploration-network-edge.model-anchor {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+.live-explore .exploration-anchor {
+  cursor: pointer;
+}
+.live-explore .exploration-anchor circle {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+.live-explore .exploration-anchor.model-anchor circle {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.live-explore .exploration-anchor.inspected circle {
+  fill: var(--accent-wash);
+  stroke: var(--fg);
+}
+.live-explore .exploration-anchor text {
+  fill: var(--fg);
+  font-size: 13px;
+}
+.live-explore .exploration-query {
+  fill: var(--accent-wash);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.live-explore .technical-details p {
+  padding: 8px 0;
+  font-size: 0.875rem;
+}
+@media (max-width: 1050px) {
+  .live-explore .exploration-layout {
+    grid-template-columns: 1fr;
+  }
+  .live-explore .exploration-main {
+    padding-right: 0;
+  }
+  .live-explore .exploration-detail {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding-left: 0;
+  }
+}

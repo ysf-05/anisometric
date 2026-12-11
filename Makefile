@@ -2,8 +2,13 @@ PYTHON = .venv/bin/python
 export PYTHONPATH := src:secondary:inference
 export MPLCONFIGDIR := $(CURDIR)/.cache/matplotlib
 export XDG_CACHE_HOME := $(CURDIR)/.cache
-export UV_CACHE_DIR := /private/tmp/bandgapatlas-uv
+ifeq ($(shell uname -s),Darwin)
+UV_CACHE_DIR ?= /private/tmp/bandgapatlas-uv
 export DYLD_FALLBACK_LIBRARY_PATH := $(CURDIR)/.cache/openmp/libomp/23.1.6/lib:$(DYLD_FALLBACK_LIBRARY_PATH)
+else
+UV_CACHE_DIR ?= $(HOME)/.cache/uv
+endif
+export UV_CACHE_DIR
 
 .PHONY: setup download audit smoke figures reproduce test lint features baselines baseline-smoke baseline-figures verify-baselines
 setup:

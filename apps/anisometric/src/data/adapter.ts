@@ -3,22 +3,44 @@ import evidenceData from "./evidence.json" with { type: "json" };
 import type {
   PredictionResponse as SchemaPredictionResponse,
   PredictionRow as SchemaPredictionRow,
-  RankingResponse,
+  RankingResponse as RankingResponseV1,
   PeriodicTableResponse,
 } from "../../../../inference/schemas/v1.0.0";
+import type {
+  PredictionResponse as SchemaPredictionResponseV2,
+  PredictionRow as SchemaPredictionRowV2,
+  RankingResponse as RankingResponseV2,
+} from "../../../../inference/schemas/v2.0.0";
 import type { PropertyId } from "../brand.ts";
-export type PredictionRow = Omit<SchemaPredictionRow, "atomic_fractions"> & {
+/** Version 1 (schema 1.0.0): historical records only; never recomputed. */
+export type PredictionRowV1 = Omit<SchemaPredictionRow, "atomic_fractions"> & {
   atomic_fractions: Record<string, number> | null;
 };
-export type PredictionResponse = Omit<SchemaPredictionResponse, "results"> & {
-  results: PredictionRow[];
+/** Version 2 (schema 2.0.0): current predictions from the trusted M10C.1 bundle. */
+export type PredictionRowV2 = Omit<
+  SchemaPredictionRowV2,
+  "atomic_fractions"
+> & {
+  atomic_fractions: Record<string, number> | null;
 };
-export type { RankingResponse };
+export type PredictionResponseV1 = Omit<SchemaPredictionResponse, "results"> & {
+  results: PredictionRowV1[];
+};
+export type PredictionResponseV2 = Omit<
+  SchemaPredictionResponseV2,
+  "results"
+> & {
+  results: PredictionRowV2[];
+};
+export type PredictionRow = PredictionRowV1 | PredictionRowV2;
+export type PredictionResponse = PredictionResponseV1 | PredictionResponseV2;
+export type RankingResponse = RankingResponseV1 | RankingResponseV2;
+export type { RankingResponseV1, RankingResponseV2 };
 export const fixtures = raw as unknown as {
   fixture_mode: "synthetic_fixture";
   available_formulas: string[];
-  predictions: Record<string, PredictionResponse>;
-  rankings: Record<string, RankingResponse>;
+  predictions: Record<string, PredictionResponseV1>;
+  rankings: Record<string, RankingResponseV1>;
   periodic: PeriodicTableResponse;
 };
 export const evidence = evidenceData;
@@ -55,7 +77,7 @@ export function savedRanking(
   budget: number,
   formulas: string[],
   range: [number, number],
-): RankingResponse | null {
+): RankingResponseV1 | null {
   const keys = [
     ...new Set(formulas.map((f) => (f === "Zn2O2" ? "ZnO" : f))),
   ].sort();

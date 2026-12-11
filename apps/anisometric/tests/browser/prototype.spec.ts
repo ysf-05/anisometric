@@ -2,7 +2,10 @@ import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import fs from "node:fs/promises";
 import path from "node:path";
-const screenshots = path.resolve("../../research/milestone8a/screenshots");
+const screenshots = path.resolve(
+  process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/milestone8b/local",
+  "screenshots",
+);
 async function ready(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("main h1")).toBeVisible();
@@ -29,29 +32,55 @@ test("light/dark landing and accent studies remain one application", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
+  await page.goto("/?mode=synthetic");
   await capture(page, "landing-dark");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Beyond familiarchemistry.",
+    "anisometric.",
   );
-  await page
-    .getByRole("button", { name: "Switch to light appearance" })
-    .click();
+  await expect(page.locator(".header-actions button")).toHaveCount(2);
+  await expect(page.locator(".preview-label")).toHaveCount(0);
+  await page.getByRole("button", { name: "Personalise", exact: true }).click();
+  const panel = page.getByRole("complementary", { name: "Personalise" });
+  await expect(panel.getByRole("heading")).toHaveText("Personalise");
+  await expect(panel).toContainText("Choose an appearance and accent colour.");
+  await expect(panel).not.toContainText(
+    /RESEARCHER|Make it your space|remembered locally|serif wordmark|Light|Dark/,
+  );
+  for (const mode of ["Light", "Dark"]) {
+    await expect(
+      panel.getByRole("button", { name: `${mode} appearance` }).locator("svg"),
+    ).toHaveCount(1);
+  }
+  await expect(
+    panel.getByRole("button", { name: "Dark appearance" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await panel.getByRole("button", { name: "Light appearance" }).click();
+  await expect(
+    panel.getByRole("button", { name: "Light appearance" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await capture(page, "personalise-light");
+  await page.getByRole("button", { name: "Close personalisation" }).click();
   await capture(page, "landing-light");
-  await page
-    .getByRole("button", { name: "Provisional design controls" })
-    .click();
+  await page.getByRole("button", { name: "Personalise", exact: true }).click();
   await page.getByRole("button", { name: "blue accent palette" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-accent", "blue");
-  await page.getByRole("button", { name: "violet accent palette" }).click();
+  await page.getByRole("button", { name: "purple accent palette" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-accent", "violet");
-  await page.getByRole("button", { name: "Close design controls" }).click();
+  await page.getByRole("button", { name: "Close personalisation" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 test("formula lookup, unsupported inputs, keyboard submission and interval distinctions", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
+  await page.goto("/?mode=synthetic");
+  await expect(
+    page.getByRole("option", { name: "Electronic band gap (eV)", exact: true }),
+  ).toHaveCount(1);
+  await expect(
+    page.getByRole("option", { name: "Critical temperature (K)", exact: true }),
+  ).toHaveCount(1);
   await page.getByRole("textbox", { name: "Chemical formula" }).fill("Fe2O3");
   await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
   await expect(page.getByRole("alert")).toContainText(
@@ -84,7 +113,7 @@ test("formula lookup, unsupported inputs, keyboard submission and interval disti
 test("Tc stays conditional and never inherits band-gap intervals", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?mode=synthetic");
   await page
     .locator("#landing-property")
     .selectOption("critical_temperature_K");
@@ -108,7 +137,7 @@ test("discovery coordinates points, candidates, filters, saved budgets and unsup
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/#discover");
+  await page.goto("/?mode=synthetic#discover");
   await page
     .getByRole("button", { name: "Inspect candidate GaAs", exact: true })
     .click();
@@ -177,7 +206,7 @@ test("discovery coordinates points, candidates, filters, saved budgets and unsup
 test("periodic selection, substitution detail, chemical-space zoom and research evidence", async ({
   page,
 }) => {
-  await page.goto("/#explore");
+  await page.goto("/?mode=synthetic#explore");
   await page
     .getByRole("button", { name: "Periodic table", exact: true })
     .click();
@@ -248,7 +277,7 @@ test("small viewports, keyboard focus, no document overflow and reduced motion",
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?mode=synthetic");
   await capture(page, "landing-mobile");
   await page.mouse.move(300, 300);
   expect(
@@ -295,4 +324,364 @@ test("small viewports, keyboard focus, no document overflow and reduced motion",
       .locator(".page-enter")
       .evaluate((e) => getComputedStyle(e).animationName),
   ).toBe("none");
+});
+test("search-first landing has clear spacing, fixed serif and motion preferences without implying data", async ({
+  page,
+}) => {
+  await page.goto("/?mode=synthetic");
+  await expect(page.locator(".backdrop-caption")).toHaveCount(0);
+  await expect(page.locator(".app-footer")).toHaveCount(0);
+  await expect(
+    page.getByRole("group", { name: /Abstract unequal-coordinate branding/ }),
+  ).toBeVisible();
+  await expect(page.locator(".landing-disclosure")).toContainText(
+    "No live predictions",
+  );
+  await page
+    .getByRole("button", { name: "Pause background animation" })
+    .click();
+  await expect(page.locator(".backdrop")).toHaveAttribute("data-motion", "off");
+  const geometry = () =>
+    page.locator(".coordinate-form polygon").first().getAttribute("points");
+  const paused = await geometry();
+  await page.waitForTimeout(140);
+  expect(await geometry()).toBe(paused);
+  await page
+    .getByRole("button", { name: "Resume background animation" })
+    .click();
+  await page.getByRole("button", { name: "Pause background animation" }).blur();
+  await expect.poll(geometry).not.toBe(paused);
+  await expect(page.locator(".landing-content > .eyebrow")).toHaveCount(0);
+  await expect(page.locator(".landing-description")).toHaveText(
+    "Explore material properties and discover promising compositions.",
+  );
+  const spacing = await page.locator(".landing-content").evaluate((element) => {
+    const style = (selector: string) =>
+      getComputedStyle(element.querySelector(selector)!);
+    return {
+      descriptor: style(".landing-description").marginTop,
+      search: style(".search-block").marginTop,
+      disclosure: style(".landing-disclosure").marginTop,
+      actions: style(".landing-secondary").marginTop,
+    };
+  });
+  expect(spacing).toEqual({
+    descriptor: "16px",
+    search: "40px",
+    disclosure: "24px",
+    actions: "24px",
+  });
+  await page.getByRole("textbox", { name: "Chemical formula" }).focus();
+  await expect(page.locator(".backdrop")).toHaveAttribute("data-motion", "off");
+  await expect
+    .poll(() =>
+      page
+        .locator(".coordinate-mesh")
+        .evaluate((e) => getComputedStyle(e).opacity),
+    )
+    .toBe("0.32");
+  const focused = await geometry();
+  await page.waitForTimeout(140);
+  expect(await geometry()).toBe(focused);
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.getByRole("textbox", { name: "Chemical formula" }).blur();
+    await expect(page.locator("h1")).toHaveText("anisometric.");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const search = await page.locator(".landing-search").boundingBox();
+    const disclosure = await page.locator(".landing-disclosure").boundingBox();
+    expect(search!.y + search!.height).toBeLessThan(600);
+    expect(disclosure!.y + disclosure!.height).toBeLessThan(700);
+    await capture(page, `landing-${width}`);
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".backdrop")).toHaveAttribute("data-motion", "off");
+  const reduced = await geometry();
+  await page.waitForTimeout(140);
+  expect(await geometry()).toBe(reduced);
+});
+test("hover keeps forms moving and direct rotation gently moves the connected form", async ({
+  page,
+}) => {
+  await page.goto("/?mode=synthetic");
+  const left = page.getByRole("button", { name: "Rotate left abstract form" });
+  const right = page.getByRole("button", {
+    name: "Rotate right abstract form",
+  });
+  await left.hover();
+  await expect(left).toHaveAttribute("data-active", "true");
+  await expect(left).toHaveCSS("opacity", "1");
+  await expect(page.locator(".form-hint, .coordinate-mesh text")).toHaveCount(
+    0,
+  );
+  const leftGeometry = () =>
+    left.locator("polygon").first().getAttribute("points");
+  const rightGeometry = () =>
+    right.locator("polygon").first().getAttribute("points");
+  const hoveredLeft = await leftGeometry();
+  const movingRight = await rightGeometry();
+  await expect.poll(leftGeometry).not.toBe(hoveredLeft);
+  await expect.poll(rightGeometry).not.toBe(movingRight);
+  await left.focus();
+  const focusedLeft = await leftGeometry();
+  await expect.poll(leftGeometry).not.toBe(focusedLeft);
+  await page
+    .getByRole("button", { name: "Pause background animation" })
+    .click();
+  const connections = () =>
+    page.locator(".form-connections path").first().getAttribute("d");
+  const before = await connections();
+  const neighbourBefore = await rightGeometry();
+  const target = await left.locator(".form-hit-target").boundingBox();
+  await page.mouse.move(
+    target!.x + target!.width / 2,
+    target!.y + target!.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    target!.x + target!.width / 2 + 90,
+    target!.y + target!.height / 2 + 40,
+    { steps: 8 },
+  );
+  await page.mouse.up();
+  await expect(left).toHaveAttribute("data-yaw", "0.720");
+  await expect(left).toHaveAttribute("data-pitch", "0.320");
+  await expect(right).toHaveAttribute("data-yaw", "0.000");
+  expect(await rightGeometry()).not.toBe(neighbourBefore);
+  expect(await connections()).not.toBe(before);
+  await right.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowUp");
+  await expect(right).toHaveAttribute("data-yaw", "0.150");
+  await expect(right).toHaveAttribute("data-pitch", "-0.150");
+  await expect(left).toHaveAttribute("data-yaw", "0.720");
+  await page.keyboard.press("Home");
+  await expect(right).toHaveAttribute("data-yaw", "0.000");
+  await expect(right).toHaveAttribute("data-pitch", "0.000");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await left.focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowLeft");
+  await expect(left).toHaveAttribute("data-yaw", "-0.150");
+  await expect(page.locator(".form-trace")).toHaveCount(0);
+  await capture(page, "independent-forms");
+});
+test("touch rotates linked mobile forms without intercepting search", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?mode=synthetic");
+  await page
+    .getByRole("button", { name: "Pause background animation" })
+    .click();
+  const left = page.getByRole("button", { name: "Rotate left abstract form" });
+  const right = page.getByRole("button", {
+    name: "Rotate right abstract form",
+  });
+  await left.scrollIntoViewIfNeeded();
+  const box = await left.locator(".form-hit-target").boundingBox();
+  const x = box!.x + box!.width / 2;
+  const y = box!.y + box!.height / 2;
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y }],
+  });
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x: x + 50, y: y - 20 }],
+  });
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect(left).toHaveAttribute("data-yaw", "0.400");
+  await expect(left).toHaveAttribute("data-pitch", "-0.160");
+  await expect(right).toHaveAttribute("data-yaw", "0.000");
+  await page.getByRole("textbox", { name: "Chemical formula" }).fill("ZnO");
+  await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
+  await expect(page.locator(".hero-number")).toHaveText("1.25eV");
+});
+test("serif identity stays fixed with blue and purple accents and unchanged scientific views", async ({
+  page,
+}) => {
+  await page.goto("/?mode=synthetic");
+  await page.getByRole("button", { name: "Personalise", exact: true }).click();
+  await expect(
+    page.getByRole("button", {
+      name: /Editorial serif|Modern sans|Technical mono|forest accent/,
+    }),
+  ).toHaveCount(0);
+  await expect(page.locator(".type-options")).toHaveCount(0);
+  await expect(page.locator(".accent-options button")).toHaveCount(2);
+  for (const [label, value] of [
+    ["blue accent palette", "blue"],
+    ["purple accent palette", "violet"],
+  ]) {
+    await page.getByRole("button", { name: label }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-accent", value);
+    await page.getByRole("button", { name: "Close personalisation" }).click();
+    expect(
+      await page.locator("h1").evaluate((e) => getComputedStyle(e).fontFamily),
+    ).toContain("Newsreader");
+    await capture(page, `serif-${value}-light`);
+    await page
+      .getByRole("button", { name: "Personalise", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Dark appearance" }).click();
+    await page.getByRole("button", { name: "Close personalisation" }).click();
+    await capture(page, `serif-${value}-dark`);
+    await page
+      .getByRole("button", { name: "Personalise", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Light appearance" }).click();
+    await page.getByRole("button", { name: "Close personalisation" }).click();
+    await page.setViewportSize({ width: 320, height: 844 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page
+      .getByRole("button", { name: "Personalise", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Personalise" }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await capture(page, `personalise-${value}-320`);
+    await page.setViewportSize({ width: 1440, height: 1000 });
+  }
+  await expect(page.locator("h1")).toHaveText("anisometric.");
+  await page.getByRole("button", { name: "Close personalisation" }).click();
+  await page.getByRole("button", { name: "ZnO", exact: true }).click();
+  await expect(page.locator(".hero-number")).toHaveText("1.25eV");
+  await expect(page.locator(".fixture-banner")).toContainText(
+    "invented fixtures",
+  );
+  await expect(page.locator(".app-footer")).toBeVisible();
+});
+test("themed currents flow through the title and connected forms and respect motion preferences", async ({
+  page,
+}) => {
+  await page.goto("/?mode=synthetic");
+  const title = page.locator("main h1");
+  const current = page.locator(".form-current").first();
+  const connection = page.locator(".connection-current").first();
+  await expect(page.locator(".form-current")).toHaveCount(4);
+  await expect(page.locator(".connection-current")).toHaveCount(3);
+  await expect(title).toHaveCSS("animation-name", "wordmark-current");
+  const titlePosition = () =>
+    title.evaluate((node) => getComputedStyle(node).backgroundPosition);
+  const strokeOffset = () =>
+    current.evaluate((node) => getComputedStyle(node).strokeDashoffset);
+  const titleBefore = await titlePosition();
+  const strokeBefore = await strokeOffset();
+  await expect.poll(titlePosition).not.toBe(titleBefore);
+  await expect.poll(strokeOffset).not.toBe(strokeBefore);
+  const blue = await current.evaluate((node) => getComputedStyle(node).stroke);
+  await page.getByRole("button", { name: "Personalise", exact: true }).click();
+  await page.getByRole("button", { name: "purple accent palette" }).click();
+  await page.getByRole("button", { name: "Close personalisation" }).click();
+  const purple = await current.evaluate(
+    (node) => getComputedStyle(node).stroke,
+  );
+  expect(purple).not.toBe(blue);
+  expect(
+    await connection.evaluate((node) => getComputedStyle(node).stroke),
+  ).toBe(purple);
+  expect(
+    await title.evaluate((node) => getComputedStyle(node).backgroundImage),
+  ).toContain(purple);
+  await page
+    .getByRole("button", { name: "Pause background animation" })
+    .click();
+  await expect(title).toHaveCSS("animation-play-state", "paused");
+  await expect(current).toHaveCSS("animation-play-state", "paused");
+  await expect(connection).toHaveCSS("animation-play-state", "paused");
+  // CSS reports the requested pause before the compositor's pending pause
+  // task necessarily settles. Keep the exact stillness assertion below.
+  await page
+    .locator("main h1, .form-current, .connection-current")
+    .evaluateAll((nodes) =>
+      Promise.all(
+        nodes.flatMap((node) =>
+          node.getAnimations().map((animation) => animation.ready),
+        ),
+      ),
+    );
+  const stillTitle = await titlePosition();
+  const stillStroke = await strokeOffset();
+  await page.waitForTimeout(140);
+  expect(await titlePosition()).toBe(stillTitle);
+  expect(await strokeOffset()).toBe(stillStroke);
+  await ready(page);
+  await title.evaluate((node) => {
+    for (const animation of node.getAnimations()) animation.currentTime = 3500;
+  });
+  await page.screenshot({
+    path: path.join(screenshots, "purple-current-paused.png"),
+    fullPage: true,
+    animations: "allow",
+  });
+  await page
+    .getByRole("button", { name: "Resume background animation" })
+    .click();
+  await page.getByRole("textbox", { name: "Chemical formula" }).focus();
+  await expect(title).toHaveCSS("animation-play-state", "paused");
+  await expect(current).toHaveCSS("animation-play-state", "paused");
+  await page.getByRole("textbox", { name: "Chemical formula" }).blur();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(title).toHaveCSS("animation-name", "none");
+  await expect(current).toHaveCSS("display", "none");
+  await expect(connection).toHaveCSS("display", "none");
+  expect(await title.evaluate((node) => getComputedStyle(node).color)).not.toBe(
+    "rgba(0, 0, 0, 0)",
+  );
+});
+
+test("keyboard navigation resets transient search focus and retains deliberate motion choices", async ({
+  page,
+}) => {
+  await page.goto("/?mode=synthetic");
+  const input = page.getByRole("textbox", { name: "Chemical formula" });
+  for (const paused of [false, true]) {
+    if (paused)
+      await page
+        .getByRole("button", { name: "Pause background animation" })
+        .click();
+    await input.fill("ZnO");
+    await input.press("Enter");
+    await expect(page.locator(".analysis")).toBeVisible();
+    await page.getByRole("button", { name: "Anisometric home" }).click();
+    await expect(page.locator(".backdrop")).toHaveAttribute(
+      "data-motion",
+      paused ? "off" : "on",
+    );
+    await expect(page.locator(".landing-motion")).toHaveText(
+      paused ? /Resume motion/ : /Pause motion/,
+    );
+  }
+  await page
+    .getByRole("button", { name: "Resume background animation" })
+    .click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await input.fill("ZnO");
+  await input.press("Enter");
+  await expect(page.locator(".analysis")).toBeVisible();
+  await page.evaluate(() => {
+    location.hash = "home";
+  });
+  await expect(page.locator(".backdrop")).toHaveAttribute("data-motion", "off");
+  await expect(page.locator(".landing-motion")).toBeHidden();
 });

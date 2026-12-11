@@ -189,7 +189,7 @@ export default function Analysis({
           <div>
             <h3>Data and model</h3>
             <p>
-              BandGapAtlas scientific framework. This screen uses the{" "}
+              Anisometric research framework. This screen uses the{" "}
               <code>{response.model_version}</code> development fixture, not a
               live model output.
             </p>

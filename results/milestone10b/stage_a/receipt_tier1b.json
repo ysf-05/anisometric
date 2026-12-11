@@ -1,0 +1,39 @@
+{
+  "phase": "tier1b",
+  "finished_utc": "2026-12-07T01:32:06.917024+00:00",
+  "git_head": "cacca83adc25a7d11b47b5d8afec6b10eb17f4f0",
+  "code_sha256": {
+    "src/bandgap_atlas/m10b_stage_a.py": "c29331c11cb13180415272de2bf9b24b011b06b032d41fe7d9f87aa0a820e7db",
+    "scripts/m10b_stage_a.py": "ab41568a7fe9705bc3a4ef019cfeb6aaac1b6fb0b548265d48ae3d57b7294e64",
+    "src/bandgap_atlas/m10b_protocol.py": "0fd242b2483b9ca5a1d3310bb555d21fc6570f338405a485de13deec8554fef0"
+  },
+  "config_sha256": {
+    "configs/m10b_stage_a.json": "156236c7c03c7d9ad4287b37e014c8dffcbe452ee15673e56af1d5ac9d868d0f",
+    "configs/m10b_protocol.json": "23cdf6c442cf99309b5a8d1f38f968e6c5b9473c15fe554e3a470ee05d281278"
+  },
+  "partition_manifest_sha256": "763ef9e39b110b87ca59403a621d995c3e25e4d8a62a543d9176de4470528acf",
+  "environment": {
+    "python": "3.11.17",
+    "platform": "macOS-26.5-arm64-arm-64bit",
+    "xgboost": "3.2.0",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "sklearn": "1.9.1",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3"
+  },
+  "information_boundary": "design pool only; evaluation-pool labels never loaded",
+  "best_tier1_family": "lgbm",
+  "best_tier1_X": "D0",
+  "E1a_members": [
+    "F1_lgbm_D3",
+    "F1_lgbm_D2"
+  ],
+  "tier1b_wall_seconds_this_run": 2242.7666037080053,
+  "budget_hours": 3,
+  "pooled_stage_a_cb_mae": {
+    "P1_lgbm_D1E": 0.5076221679996773,
+    "E1b_stack": 0.49551288302681534,
+    "E1a_mean": 0.4237872658331216
+  }
+}

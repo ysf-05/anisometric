@@ -1,0 +1,43 @@
+{
+  "implementation_revision": "a3e03dd381c938e4424e3b7d5cf7c70fc253df86",
+  "images": [
+    {
+      "file": "results/milestone8b/local/screenshots/live-landing.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "7c376e5dd541d97c13a1fcbafdd5bb7713a31a26ebf087fbabae97213dcd8f5d"
+    },
+    {
+      "file": "results/milestone8b/local/screenshots/live-analysis.png",
+      "width": 1440,
+      "height": 1521,
+      "sha256": "13c43c0862c21b976db30ab8c035a720f3eb38dfcf14e170bd816e85d53cbc35"
+    },
+    {
+      "file": "results/milestone8b/local/screenshots/live-analysis-mobile.png",
+      "width": 390,
+      "height": 3030,
+      "sha256": "c6cf058e8c4738fd91acc537faaf300675b1c6a0efb5085c2d89480814fd0e13"
+    },
+    {
+      "file": "results/milestone8b/local/screenshots/live-discovery.png",
+      "width": 1440,
+      "height": 3148,
+      "sha256": "107597324da033aa2c6ccd6ac5b4f7ff6ecd02971edffb10db0dbda28ae51ca3"
+    },
+    {
+      "file": "results/milestone8b/local/screenshots/live-discovery-mobile.png",
+      "width": 390,
+      "height": 5354,
+      "sha256": "09e1f6b85a5d4e6c9edc9f35ef2a027af3e7b8b53cdf8363db11b2ed04da1f61"
+    }
+  ],
+  "inspected": true,
+  "observations": [
+    "Approved landing identity, wireframes, accents and navigation retained.",
+    "Live points, compatible base intervals, conditional qualifications and source-bound provenance are readable.",
+    "Long hashes wrap on mobile and wide tables scroll inside their regions.",
+    "No crystal structure or scientific landscape is inferred from the branding."
+  ],
+  "scope": "Actual isolated Chrome renders; restricted images remain ignored locally; not complete accessibility or cross-browser certification."
+}

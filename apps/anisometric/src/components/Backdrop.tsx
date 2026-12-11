@@ -1,108 +1,367 @@
-import { useState } from "react";
-import type { Vars } from "./ui";
-/** Abstract identity graphic: the geometry is authored, never a material representation. */
-export default function Backdrop() {
-  const [cursor, setCursor] = useState({ x: 0, y: 0 });
-  const nodes = Array.from({ length: 70 }, (_, i) => {
-    const col = i % 10,
-      row = Math.floor(i / 10);
-    return {
-      x: 85 + col * 66 + row * 20,
-      y: 370 - row * 43 + Math.sin(col * 0.48 + row * 0.55) * 48 - col * 10,
+import { useEffect, useRef, useState } from "react";
+
+const forms = [
+  {
+    side: "left",
+    height: 360,
+    radius: 160,
+    twist: 0.9,
+    slices: 13,
+    vertices: 8,
+  },
+  {
+    side: "right",
+    height: 410,
+    radius: 150,
+    twist: -1.1,
+    slices: 15,
+    vertices: 6,
+  },
+].map((form) => ({
+  ...form,
+  rings: Array.from({ length: form.slices }, (_, i) => {
+    const t = i / (form.slices - 1);
+    const radius = 20 + Math.sin(t * Math.PI) * form.radius;
+    return Array.from({ length: form.vertices }, (_, j) => {
+      const angle = (j * Math.PI * 2) / form.vertices + t * form.twist;
+      return [
+        Math.cos(angle) * radius + Math.sin(t * Math.PI) * 24,
+        (t - 0.5) * form.height,
+        Math.sin(angle) * radius * 0.8,
+      ];
+    });
+  }),
+}));
+const points = (ring: number[][]) =>
+  ring.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
+const origin = () => ({ pitch: 0, yaw: 0 });
+
+export default function Backdrop({ motion = true }: { motion?: boolean }) {
+  const container = useRef<HTMLDivElement>(null);
+  const drag = useRef<{
+    index: number;
+    x: number;
+    y: number;
+    pitch: number;
+    yaw: number;
+  } | null>(null);
+  const [size, setSize] = useState({ width: 1440, height: 900 });
+  const [rotations, setRotations] = useState([origin(), origin()]);
+  const [phase, setPhase] = useState([0, 0]);
+  const [active, setActive] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      setSize({
+        width: entry.contentRect.width,
+        height: entry.contentRect.height,
+      });
+    });
+    observer.observe(container.current!);
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotion = () => setReduced(media.matches);
+    const updateVisibility = () => setVisible(!document.hidden);
+    updateMotion();
+    updateVisibility();
+    media.addEventListener("change", updateMotion);
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => {
+      observer.disconnect();
+      media.removeEventListener("change", updateMotion);
+      document.removeEventListener("visibilitychange", updateVisibility);
     };
+  }, []);
+
+  useEffect(() => {
+    if (!motion || reduced || !visible) return;
+    let frame = 0,
+      previous = 0;
+    const tick = (time: number) => {
+      if (!previous) previous = time;
+      const elapsed = time - previous;
+      if (elapsed >= 32) {
+        const step = Math.min(elapsed, 100) * 0.00006;
+        setPhase((current) =>
+          current.map((value, i) =>
+            i === drag.current?.index
+              ? value
+              : value + step * (i === 0 ? 1 : -0.8),
+          ),
+        );
+        previous = time;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [motion, reduced, visible]);
+
+  const compact = size.width <= 760;
+  const scale = compact
+    ? Math.min(0.48, size.width / 800)
+    : Math.min(1.1, size.width / 1440);
+  const projected = forms.map((form, index) => {
+    const x = size.width * (index === 0 ? 0.14 : 0.86);
+    const y = compact
+      ? size.height - 170 + index * 8
+      : size.height * (index === 0 ? 0.43 : 0.38);
+    const pitch =
+      -0.2 +
+      rotations[index].pitch -
+      rotations[1 - index].pitch * 0.22 +
+      Math.sin(phase[index] * 0.6) * 0.08;
+    const yaw =
+      (index === 0 ? 0.45 : -0.6) +
+      rotations[index].yaw -
+      rotations[1 - index].yaw * 0.28 +
+      phase[index];
+    const tilt = index === 0 ? 0.14 : -0.16;
+    const rings = form.rings.map((ring) =>
+      ring.map(([px, py, pz]) => {
+        const ry = py * Math.cos(pitch) - pz * Math.sin(pitch);
+        const rz = py * Math.sin(pitch) + pz * Math.cos(pitch);
+        const rx = px * Math.cos(yaw) + rz * Math.sin(yaw);
+        const depth = -px * Math.sin(yaw) + rz * Math.cos(yaw);
+        const perspective = (850 / (850 + depth)) * scale;
+        return [
+          x + (rx * Math.cos(tilt) - ry * Math.sin(tilt)) * perspective,
+          y + (rx * Math.sin(tilt) + ry * Math.cos(tilt)) * perspective,
+          depth,
+        ];
+      }),
+    );
+    return { ...form, x, y, rings };
   });
+
   return (
     <div
+      ref={container}
       className="backdrop"
-      onPointerMove={(event) => {
-        const r = event.currentTarget.getBoundingClientRect();
-        setCursor({
-          x: (event.clientX - r.left) / r.width - 0.5,
-          y: (event.clientY - r.top) / r.height - 0.5,
-        });
-      }}
-      onPointerLeave={() => setCursor({ x: 0, y: 0 })}
-      style={
-        {
-          "--pointer-x": `${cursor.x * 12}px`,
-          "--pointer-y": `${cursor.y * 12}px`,
-        } as Vars
-      }
+      data-motion={motion && !reduced && visible ? "on" : "off"}
+      data-dragging={dragging}
     >
+      <p id="shape-controls-help" className="sr-only">
+        Drag either form to rotate it; the connected form responds gently. Arrow
+        keys turn the focused form; Home resets its orientation. These are
+        decorative forms, not material structures or scientific data.
+      </p>
       <svg
         className="coordinate-mesh"
-        viewBox="0 0 900 610"
-        aria-label="Abstract asymmetric coordinate lattice; brand graphic, not scientific data"
-        role="img"
+        viewBox={`0 0 ${size.width} ${size.height}`}
+        aria-label="Abstract unequal-coordinate branding; not material structure, scientific data or a prediction landscape"
+        role="group"
       >
         <defs>
-          <radialGradient id="latticeFade">
-            <stop stopColor="white" offset=".35" />
-            <stop stopColor="black" offset="1" />
+          <radialGradient id="coordinateOpening">
+            <stop offset=".25" stopColor="black" />
+            <stop offset="1" stopColor="white" />
           </radialGradient>
-          <mask id="meshMask">
-            <rect width="900" height="610" fill="url(#latticeFade)" />
+          <mask id="coordinateFrame">
+            <rect
+              width={size.width}
+              height={size.height}
+              fill="url(#coordinateOpening)"
+            />
           </mask>
         </defs>
-        <g className="mesh-axes">
-          <path d="M55 485 815 352M136 535 757 69M488 558 441 26" />
-          <path d="m805 349 10 3-8 7M749 71l8-2-1 9M437 33l4-7 5 8" />
-          <text x="820" y="359">
-            δ₁
-          </text>
-          <text x="766" y="65">
-            δ₂
-          </text>
-          <text x="430" y="20">
-            δ₃
-          </text>
-        </g>
-        <g mask="url(#meshMask)">
-          {nodes.map((point, i) => (
-            <g key={i}>
-              {i % 10 < 9 && (
-                <path
-                  className="mesh-line"
-                  d={`M${point.x} ${point.y} L${nodes[i + 1].x} ${nodes[i + 1].y}`}
-                />
-              )}
-              {i < 60 && (
-                <>
-                  <path
-                    className="mesh-line"
-                    d={`M${point.x} ${point.y} L${nodes[i + 10].x} ${nodes[i + 10].y}`}
-                  />
-                  {i % 10 < 9 && (
-                    <path
-                      className="mesh-diagonal"
-                      d={`M${point.x} ${point.y} L${nodes[i + 11].x} ${nodes[i + 11].y}`}
-                    />
-                  )}
-                </>
-              )}
-              <circle
-                className={`mesh-point ${[14, 27, 44, 52].includes(i) ? "featured" : ""}`}
-                cx={point.x}
-                cy={point.y}
-                r={[14, 27, 44, 52].includes(i) ? 4 : 1.7}
-              />
-            </g>
+        <g
+          className="coordinate-grid"
+          mask="url(#coordinateFrame)"
+          aria-hidden="true"
+        >
+          {Array.from({ length: 20 }, (_, i) => (
+            <path
+              key={`r${i}`}
+              d={`M-160 ${i * 80} ${size.width + 160} ${i * 80 - 480}`}
+            />
+          ))}
+          {Array.from({ length: 16 }, (_, i) => (
+            <path
+              key={`c${i}`}
+              d={`M${-500 + i * 150} ${size.height + 40} ${i * 170} -40`}
+            />
           ))}
         </g>
-        <g className="mesh-focus">
-          <path
-            d={`M${nodes[27].x} ${nodes[27].y} V486M${nodes[27].x} 486l-7-5m7 5 7-5`}
-          />
-          <circle cx={nodes[27].x} cy={nodes[27].y} r="17" />
-          <circle cx={nodes[27].x} cy={nodes[27].y} r="38" />
-          <text x={nodes[27].x + 24} y={nodes[27].y - 15}>
-            representation / 03
-          </text>
+        <g
+          className="form-connections"
+          mask="url(#coordinateFrame)"
+          aria-hidden="true"
+        >
+          {[0.28, 0.5, 0.72].map((t) => {
+            const [left, right] = projected.map((form, index) =>
+              form.rings[Math.round(t * (form.slices - 1))].reduce(
+                (edge, point) =>
+                  (index === 0 ? point[0] > edge[0] : point[0] < edge[0])
+                    ? point
+                    : edge,
+              ),
+            );
+            const span = (right[0] - left[0]) * 0.34;
+            const connection = `M${left[0]},${left[1]} C${left[0] + span},${left[1] - 70} ${right[0] - span},${right[1] + 70} ${right[0]},${right[1]}`;
+            return (
+              <g key={t}>
+                <path d={connection} />
+                <path
+                  className="connection-current"
+                  d={connection}
+                  pathLength="1"
+                  style={{ animationDelay: `-${t * 7}s` }}
+                />
+              </g>
+            );
+          })}
         </g>
+        {projected.map((form, index) => (
+          <g
+            key={form.side}
+            className={`coordinate-plane coordinate-plane-${form.side}`}
+            role="button"
+            tabIndex={0}
+            aria-label={`Rotate ${form.side} abstract form`}
+            aria-describedby="shape-controls-help"
+            aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home"
+            data-yaw={rotations[index].yaw.toFixed(3)}
+            data-pitch={rotations[index].pitch.toFixed(3)}
+            data-active={active === index}
+            onPointerEnter={() => setActive(index)}
+            onPointerLeave={() => {
+              if (
+                !drag.current &&
+                document.activeElement?.getAttribute("aria-label") !==
+                  `Rotate ${form.side} abstract form`
+              )
+                setActive(null);
+            }}
+            onFocus={() => setActive(index)}
+            onBlur={() => {
+              if (!drag.current) setActive(null);
+            }}
+            onPointerDown={(event) => {
+              if (event.button !== 0 || !event.isPrimary) return;
+              event.currentTarget.focus({ preventScroll: true });
+              event.currentTarget.setPointerCapture(event.pointerId);
+              drag.current = {
+                index,
+                x: event.clientX,
+                y: event.clientY,
+                ...rotations[index],
+              };
+              setDragging(true);
+              setActive(index);
+            }}
+            onPointerMove={(event) => {
+              const start = drag.current;
+              if (!start || start.index !== index) return;
+              setRotations((current) =>
+                current.map((rotation, i) =>
+                  i === index
+                    ? {
+                        pitch: start.pitch + (event.clientY - start.y) * 0.008,
+                        yaw: start.yaw + (event.clientX - start.x) * 0.008,
+                      }
+                    : rotation,
+                ),
+              );
+            }}
+            onPointerUp={() => {
+              drag.current = null;
+              setDragging(false);
+            }}
+            onPointerCancel={() => {
+              drag.current = null;
+              setDragging(false);
+              setActive(null);
+            }}
+            onKeyDown={(event) => {
+              if (
+                ![
+                  "ArrowLeft",
+                  "ArrowRight",
+                  "ArrowUp",
+                  "ArrowDown",
+                  "Home",
+                  "Enter",
+                  " ",
+                ].includes(event.key)
+              )
+                return;
+              event.preventDefault();
+              const reset = ["Home", "Enter", " "].includes(event.key);
+              setRotations((current) =>
+                current.map((rotation, i) =>
+                  i !== index
+                    ? rotation
+                    : reset
+                      ? origin()
+                      : {
+                          yaw:
+                            rotation.yaw +
+                            (event.key === "ArrowRight"
+                              ? 0.15
+                              : event.key === "ArrowLeft"
+                                ? -0.15
+                                : 0),
+                          pitch:
+                            rotation.pitch +
+                            (event.key === "ArrowDown"
+                              ? 0.15
+                              : event.key === "ArrowUp"
+                                ? -0.15
+                                : 0),
+                        },
+                ),
+              );
+              if (reset)
+                setPhase((current) =>
+                  current.map((value, i) => (i === index ? 0 : value)),
+                );
+            }}
+          >
+            <rect
+              className="form-hit-target"
+              x={form.x - 200 * scale}
+              y={form.y - 250 * scale}
+              width={400 * scale}
+              height={500 * scale}
+              rx={24 * scale}
+            />
+            <g className="coordinate-form" aria-hidden="true">
+              {form.rings.map((ring, i) => (
+                <polygon key={i} points={points(ring)} />
+              ))}
+              {Array.from({ length: form.vertices }, (_, j) => (
+                <g key={j}>
+                  <polyline
+                    className="form-spine"
+                    points={points(form.rings.map((ring) => ring[j]))}
+                  />
+                  <polyline
+                    className="form-diagonal"
+                    points={points(
+                      form.rings.map(
+                        (ring, i) =>
+                          ring[(j + Math.floor(i / 3)) % form.vertices],
+                      ),
+                    )}
+                  />
+                </g>
+              ))}
+              {[0, Math.floor(form.vertices / 2)].map((j) => (
+                <polyline
+                  key={`current-${j}`}
+                  className="form-current"
+                  pathLength="1"
+                  points={points(form.rings.map((ring) => ring[j]))}
+                  style={{ animationDelay: `-${index * 1.5 + j}s` }}
+                />
+              ))}
+            </g>
+          </g>
+        ))}
       </svg>
-      <span className="backdrop-caption">
-        ABSTRACT COORDINATE STUDY <span>NOT MATERIAL DATA</span>
-      </span>
     </div>
   );
 }

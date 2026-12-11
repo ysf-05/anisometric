@@ -1,24 +1,38 @@
+> **Current application status:** final local integration is on private branch `codex/m9b-final-integration` in `ysf-05/anisometric`. Use the [authoritative launch and functionality guide](apps/anisometric/README.md) and [M9B completion checkpoint](research/MILESTONE_9B_FINAL_INTEGRATION.md). Approved visual refinement is integrated with the genuine functional application. Frozen scientific evidence/models and the deferred M8E branch remain preserved. Final researcher approval is pending; no main merge or public deployment. Historical scientific milestones follow.
+
 # BandGapAtlas
 
 **Learning Beyond Familiar Chemistry: Generalisation, Chemical Analogy and Predictive Reliability in Materials Informatics**
 
 Can chemical knowledge improve the accuracy, generalisability and reliability of ML-guided materials discovery using reported experimental band-gap data? The project connects composition–property understanding, generalisation, chemical analogy and uncertainty-aware discovery. Applications follow the evidence.
 
-**Status: Milestone 8A local Anisometric design prototype prepared for researcher review.** Milestones 1–7 science and the inference engine remain unchanged. The new frontend uses explicitly synthetic per-material previews and separately verified aggregate research evidence. No live inference transport, production API, public hosting or final default appearance is implemented. This is AI-assisted research/software, not a peer-reviewed or prospective discovery claim.
+## Anisometric — finished local research application
 
-## Anisometric — local design preview
+Worktree: `/Users/yusufsami/Pythonprojects/Anisometric-m9b-final-integration`.
+The [application guide](apps/anisometric/README.md) gives exact launch commands,
+all workspaces, persistence/recovery, workload bounds and scientific limitations.
+The [final checkpoint](research/MILESTONE_9B_FINAL_INTEGRATION.md) records actual
+regression, parity, integrity and rendered review evidence. Source records and
+hypotheses remain distinct; no structure-specific property, stability, synthesis,
+novelty or prospective discovery claim follows. Public rights and independent
+external predictive validation remain unresolved.
 
-The application-facing identity is **Anisometric**, built on the BandGapAtlas framework. The repository, Python packages, frozen model identifiers and manuscript title retain their original names. One cohesive prototype supports formula-first investigation, material analysis, candidate-screening scenarios, linked chemical-space/periodic/substitution views, a session shortlist and the research evidence.
+## Independent review amendment to M8D.2
 
-```bash
-cd apps/anisometric
-npm ci
-npm run dev
-```
-
-Open **http://127.0.0.1:5173/**. Compare light/dark with the appearance button and provisional forest/blue/violet accents in the small design-control panel. Try ZnO or GaAs for a saved band-gap preview, or select critical temperature and enter MgB2. Unsupported formulas receive no invented prediction. All displayed per-material numbers/ranks are design fixtures; live ScientificService integration belongs to M8B after review.
-
-See [local setup and review walkthrough](apps/anisometric/README.md), [provisional design system](apps/anisometric/DESIGN_SYSTEM.md), [creative direction](research/DESIGN_CONCEPTS.md) and [M8A checkpoint](research/MILESTONE_8A_CHECKPOINT.md). No final appearance or public-release permission follows automatically.
+The [review ledger](research/INDEPENDENT_REVIEW_1.md) independently confirms the
+operational318-composition predicted-window MAE0.7155eV/R²0.1886 and same-mask
+fractions MAE0.7075eV; primary full-population MAE0.4757eV remains unchanged.
+Operational standard-interval coverage83.96% and mean width2.6483eV are distinguished
+from overall90.66%/2.0782eV and displayed as historical subgroup evidence, never
+individual/conditional coverage guarantees. Default application discovery ranking
+now excludes fitting/evaluated/other benchmark-known inputs using authoritative
+service flags, with explicit population review and separate unrestricted research
+mode. Generated suggestions receive frozen tabulated compatibility heuristics,
+not oxidation-state/charge/stability certification. No scientific method/artifact,
+quantile, historical result or v1.0.0 schema changed. See the
+[review checkpoint](research/MILESTONE_8D2_REVIEW1_CHECKPOINT.md),
+[frozen application protocol](research/M8D2_CANDIDATE_PROTOCOL_REVIEW1.md) and
+[M8E feasibility assessment only](research/M8E_FEASIBILITY_REVIEW1.md).
 
 ## Milestone 7 paper and local inference
 
