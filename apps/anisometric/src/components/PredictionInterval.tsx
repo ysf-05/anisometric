@@ -2,6 +2,19 @@ import { useId } from "react";
 import "./PredictionInterval.css";
 import { niceScale } from "./chartScale";
 
+const SPECTRUM_STOPS = [
+  { energy: 1.65, color: "#ff0000" },
+  { energy: 2, color: "#ff8000" },
+  { energy: 2.1, color: "#ffff00" },
+  { energy: 2.3, color: "#00ff00" },
+  { energy: 2.6, color: "#0000ff" },
+  { energy: 3.1, color: "#8b00ff" },
+  { energy: 3.26, color: "#6f00ff" },
+].map(({ energy, color }) => ({
+  offset: `${((energy - 1.65) / (3.26 - 1.65)) * 100}%`,
+  color,
+}));
+
 export default function PredictionInterval({
   point,
   corrected,
@@ -51,9 +64,9 @@ export default function PredictionInterval({
         {hasVisibleBand && (
           <defs>
             <linearGradient id={spectrumId}>
-              <stop offset="0%" stopColor="#dc5548" />
-              <stop offset="52%" stopColor="#c89d43" />
-              <stop offset="100%" stopColor="#6946bd" />
+              {SPECTRUM_STOPS.map(({ offset, color }) => (
+                <stop key={offset} offset={offset} stopColor={color} />
+              ))}
             </linearGradient>
           </defs>
         )}

@@ -155,8 +155,8 @@ export default function ProjectionView({
           <div className="projection-training-key">
             <span className="projection-training-swatch" aria-hidden="true" />
             <span>
-              Training compositions (darker = more; cells under 5 compositions
-              are not shown)
+              Training compositions (stronger shading = more; cells under 5
+              compositions are not shown)
             </span>
           </div>
         )}
@@ -303,7 +303,6 @@ export default function ProjectionView({
                         style={
                           {
                             "--training-intensity": `${intensity}%`,
-                            "--training-intensity-dark": `${53 - intensity}%`,
                           } as CSSProperties
                         }
                         aria-hidden="true"
@@ -433,10 +432,15 @@ export default function ProjectionView({
         {projection.warning} These are training-fitted display coordinates, not
         physical spatial positions. Filters change visibility only. Showing{" "}
         {visible.length} of {all.length} canonical compositions; no points or
-        confidence surfaces are invented. Shaded cells summarise where the
-        model's training compositions sit in this same projection; a point far
-        from them is in less familiar chemistry. This is a display aid, not a
-        confidence score.
+        confidence surfaces are invented.
+        {landscape && (
+          <>
+            {" "}
+            Shaded cells summarise where the model's training compositions sit
+            in this same projection; a point far from them is in less familiar
+            chemistry. This is a display aid, not a confidence score.
+          </>
+        )}
       </p>
       {!visible.length && (
         <p role="status">No candidates match the display filters.</p>

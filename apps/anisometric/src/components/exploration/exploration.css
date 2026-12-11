@@ -106,18 +106,8 @@
   border: 1px solid var(--line-strong);
   background: color-mix(in srgb, var(--chart) 38%, var(--bg));
 }
-:root[data-theme="dark"] .live-explore .projection-training-swatch {
-  background: color-mix(in srgb, var(--chart) 25%, var(--bg));
-}
 .live-explore .exploration-training-cell {
   fill: color-mix(in srgb, var(--chart) var(--training-intensity), var(--bg));
-}
-:root[data-theme="dark"] .live-explore .exploration-training-cell {
-  fill: color-mix(
-    in srgb,
-    var(--chart) var(--training-intensity-dark),
-    var(--bg)
-  );
 }
 .live-explore .projection-point-scale {
   display: flex;
@@ -217,15 +207,6 @@
     var(--bg)
   );
 }
-:root[data-theme="dark"]
-  .live-explore
-  .element.training-coverage:not(.in-composition):not(.selected) {
-  background: color-mix(
-    in srgb,
-    var(--chart) var(--training-intensity-dark),
-    var(--bg)
-  );
-}
 .live-explore .element.training-coverage > span,
 .live-explore .element.training-absent > span {
   color: inherit;
@@ -239,6 +220,9 @@
 }
 .live-explore .element.selected {
   border: 2px solid var(--accent);
+}
+.live-explore .element.training-coverage.selected {
+  color: var(--on-accent);
 }
 .live-explore .training-coverage-legend {
   max-width: 70rem;

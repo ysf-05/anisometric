@@ -68,7 +68,6 @@ export default function PeriodicView({
                     ...(coverage !== null
                       ? {
                           "--training-intensity": `${coverage}%`,
-                          "--training-intensity-dark": `${53 - coverage}%`,
                         }
                       : {}),
                   } as CSSProperties
@@ -87,9 +86,9 @@ export default function PeriodicView({
         </div>
       </div>
       <p className="training-coverage-legend">
-        Shading: training compositions containing the element (log scale).
-        Dashed: absent from training — formulas with it are outside the model's
-        experience.
+        Shading: training compositions containing the element (log scale;
+        stronger shading = more). Dashed: absent from training — formulas with
+        it are outside the model's experience.
       </p>
       {active ? (
         <div className="exploration-element-inspector" aria-live="polite">
