@@ -1,6 +1,9 @@
 # BandGapAtlas research instructions
 
-## Current authorisation — M10D research communication, 9 December 2026
+## Current authorisation — main merge, 11 December 2026
+- The researcher approved M10D research communication, including the site polish in PR #5, and authorised merging `claude/m10d-research-communication` into `main` (PR #6). Superseded PRs #1–#4 were closed with that approval. No public deployment, refit, recalibration, new model, data or criteria. Restricted artifacts, the Version 2 bundle and record-level outputs stay local and ignored.
+
+## Previous authorisation — M10D research communication, 9 December 2026
 - The researcher approved M10C.2 (`74bdf00`) and authorised the interactive Research experience, a 10–15-page Version 2 paper, a two-page brief, supplementary files and proportionate application refinements on `claude/m10d-research-communication`. Record: `research/MILESTONE_10D_RESEARCH_COMMUNICATION.md`; claims: `research/M10D_CLAIM_EVIDENCE_INVENTORY.md`.
 - Public page data are aggregates with cells of at least 5 compositions and no identities; live demonstrations use the trusted Version 2 service; the Version 1 comparison is a labelled research route only. No refit, recalibration, new model, data, criteria, deployment, submission or main merge. **Stop for researcher review.**
 
