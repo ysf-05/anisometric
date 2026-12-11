@@ -968,3 +968,11 @@
     font-size: 1.55rem;
   }
 }
+@media (max-width: 620px) {
+  .comparison-chart-axis-tick:not(.comparison-chart-axis-tick-start):not(
+      .comparison-chart-axis-tick-end
+    )
+    > span {
+    visibility: hidden;
+  }
+}
