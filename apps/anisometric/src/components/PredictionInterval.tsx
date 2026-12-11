@@ -63,7 +63,14 @@ export default function PredictionInterval({
       >
         {hasVisibleBand && (
           <defs>
-            <linearGradient id={spectrumId}>
+            <linearGradient
+              id={spectrumId}
+              gradientUnits="userSpaceOnUse"
+              x1={x(1.65)}
+              x2={x(3.26)}
+              y1="0"
+              y2="0"
+            >
               {SPECTRUM_STOPS.map(({ offset, color }) => (
                 <stop key={offset} offset={offset} stopColor={color} />
               ))}
