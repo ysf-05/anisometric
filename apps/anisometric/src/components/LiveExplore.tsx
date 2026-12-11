@@ -5,7 +5,13 @@ import type {
   PredictionRow,
   SavedMaterial,
 } from "../data/live";
-import { live, RequestGate, failureText, materialKey } from "../data/live";
+import {
+  live,
+  RequestGate,
+  failureText,
+  friendlyError,
+  materialKey,
+} from "../data/live";
 import {
   sourceCandidates,
   explorationKey,
@@ -19,6 +25,7 @@ import type {
   PeriodicTableResponse,
 } from "../data/exploration";
 import type { PropertyId } from "../brand";
+import { research } from "../data/research";
 import { Button, Empty, Formula, Notice } from "./ui";
 import ProjectionView from "./exploration/ProjectionView";
 import PeriodicView from "./exploration/PeriodicView";
@@ -83,6 +90,14 @@ export default function LiveExplore({
     ) ?? [];
   const selected =
     valid.find((row) => row.row_index === selectedIndex) ?? valid[0];
+  const landscape =
+    source && isV2(source)
+      ? source.property_id === "experimental_bandgap_eV"
+        ? research.aggregates.band_gap.landscape
+        : source.property_id === "critical_temperature_K"
+          ? research.aggregates.tc.landscape
+          : undefined
+      : undefined;
   const entry = registry?.properties.find(
     (entry) => entry.property_id === source?.property_id,
   );
@@ -398,6 +413,7 @@ export default function LiveExplore({
                 memory={memory}
                 setMemory={setMemory}
                 projection={packet.data.projection}
+                landscape={landscape}
                 visibleIds={visibleIds}
                 selected={selected?.canonical_id ?? null}
                 shortlisted={shortlistIds}
@@ -531,7 +547,11 @@ export default function LiveExplore({
                     ),
                 )
                 .map((warning, i) => (
-                  <Notice compact key={`${warning.code}:${i}`}>
+                  <Notice
+                    compact
+                    dataCode={warning.code}
+                    key={`${warning.code}:${i}`}
+                  >
                     {warning.message}
                   </Notice>
                 ))}
@@ -549,8 +569,9 @@ export default function LiveExplore({
             .map((row) => (
               <p key={row.row_index}>
                 Row {row.row_index} · user {row.user_id} ·{" "}
-                {row.original_formula ?? "missing formula"}: {row.error!.code} —{" "}
-                {row.error!.message}
+                {row.original_formula ?? "missing formula"}:{" "}
+                {friendlyError(row.error!.code, row.error!.message)} (
+                {row.error!.code})
               </p>
             ))}
         </details>

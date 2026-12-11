@@ -9,6 +9,7 @@ import type {
   PredictionRow,
   SavedMaterial,
 } from "../data/live";
+import { niceScale, scaleTickDecimals } from "./chartScale";
 import type { Investigation, StructureSelection } from "../data/projects";
 import { curatedRecords } from "../integration/curatedCatalogue";
 import "./guidance.css";
@@ -324,10 +325,15 @@ export default function MaterialComparison({
   const highs = shown.map(
     (c) => interval(c.material)?.upper ?? c.material.row.point!.base,
   );
-  const axisLow = Math.min(0, ...lows),
-    axisHigh = Math.max(1, ...highs),
-    span = axisHigh - axisLow || 1;
-  const pct = (v: number) => `${((v - axisLow) / span) * 100}%`;
+  const axisLow = Math.min(0, ...lows);
+  const axisHigh = Math.max(1, ...highs);
+  const scale = niceScale(axisLow, axisHigh);
+  const pct = (v: number) =>
+    `${((v - scale.min) / (scale.max - scale.min)) * 100}%`;
+  const tickDecimals = scaleTickDecimals(scale.ticks);
+  const tickText = (tick: number) => tick.toFixed(tickDecimals);
+  const domainText = (value: number) =>
+    value.toFixed(Math.max(1, tickDecimals));
   return (
     <div className="material-comparison page-enter">
       <div className="workspace-intro">
@@ -425,9 +431,29 @@ export default function MaterialComparison({
                 </div>
               );
             })}
+            <div
+              className="comparison-chart-axis"
+              role="group"
+              aria-label={`Axis ticks in ${shown[0].material.response.units}`}
+            >
+              <span aria-hidden="true" />
+              <div className="comparison-chart-axis-track">
+                {scale.ticks.map((tick, index) => (
+                  <span
+                    key={tick}
+                    className={`comparison-chart-axis-tick${index === 0 ? " comparison-chart-axis-tick-start" : index === scale.ticks.length - 1 ? " comparison-chart-axis-tick-end" : ""}`}
+                    style={{ left: pct(tick) }}
+                  >
+                    <i aria-hidden="true" />
+                    <span>{tickText(tick)}</span>
+                  </span>
+                ))}
+              </div>
+              <span aria-hidden="true" />
+            </div>
             <figcaption>
               <span>
-                {axisLow.toFixed(1)}–{axisHigh.toFixed(1)}{" "}
+                {domainText(scale.min)}–{domainText(scale.max)}{" "}
                 {shown[0].material.response.units}
               </span>
               <span>

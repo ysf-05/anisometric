@@ -5,7 +5,7 @@
  * over many compositions, never a probability for one material.
  */
 import { useRef, useState } from "react";
-import { RequestGate, failureText } from "../../data/live";
+import { RequestGate, failureText, friendlyError } from "../../data/live";
 import type { PredictionRowV2 } from "../../data/adapter";
 import { BG, fmt, pct, research, researchApi } from "../../data/research";
 import { Segmented, linear, ticks } from "./charts";
@@ -278,7 +278,7 @@ export default function UncertaintyLab() {
           setLive(null);
           setError(
             row?.error
-              ? `${row.error.code}: ${row.error.message}`
+              ? `${friendlyError(row.error.code, row.error.message)} (${row.error.code})`
               : "No compatible interval returned.",
           );
           return;

@@ -561,6 +561,43 @@
   align-items: center;
   gap: 16px;
 }
+.comparison-chart-axis {
+  display: grid;
+  grid-template-columns: 110px 1fr 90px;
+  gap: 16px;
+}
+.comparison-chart-axis-track {
+  position: relative;
+  height: 30px;
+  border-top: 1px solid var(--line-strong);
+}
+.comparison-chart-axis-tick {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font: 0.75rem var(--font-mono);
+  white-space: nowrap;
+}
+.comparison-chart-axis-tick > i {
+  display: block;
+  height: 5px;
+  border-left: 1px solid var(--line-strong);
+}
+.comparison-chart-axis-tick > span {
+  margin-top: 2px;
+}
+.comparison-chart-axis-tick-start {
+  align-items: flex-start;
+  transform: none;
+}
+.comparison-chart-axis-tick-end {
+  align-items: flex-end;
+  transform: translateX(-100%);
+}
 .comparison-chart-label {
   font-size: 1.125rem;
 }
@@ -614,7 +651,8 @@
   margin-top: 18px;
 }
 @media (max-width: 560px) {
-  .comparison-chart-row {
+  .comparison-chart-row,
+  .comparison-chart-axis {
     grid-template-columns: 64px 1fr 70px;
     gap: 10px;
   }
@@ -928,5 +966,13 @@
   }
   .app-header .wordmark {
     font-size: 1.55rem;
+  }
+}
+@media (max-width: 620px) {
+  .comparison-chart-axis-tick:not(.comparison-chart-axis-tick-start):not(
+      .comparison-chart-axis-tick-end
+    )
+    > span {
+    visibility: hidden;
   }
 }

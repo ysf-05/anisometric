@@ -50,6 +50,7 @@ class StructureBoundary extends Component<
   }
 }
 import "./investigation.css";
+import { friendlyError } from "../data/live";
 import type { PredictionResponse, PredictionRow } from "../data/live";
 import type { StructureSelection } from "../data/projects";
 import { Button, Formula, Notice } from "./ui";
@@ -200,7 +201,7 @@ export default function LiveAnalysis({
     return (
       <Notice>
         {row?.error
-          ? `${row.error.code}: ${row.error.message}`
+          ? `${friendlyError(row.error.code, row.error.message)} (${row.error.code})`
           : "No prediction was returned for this input."}
       </Notice>
     );

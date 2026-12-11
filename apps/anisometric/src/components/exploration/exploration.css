@@ -84,6 +84,48 @@
   fill: var(--surface);
   stroke: var(--line);
 }
+.live-explore .projection-legends {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin: -4px 0 14px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.live-explore .projection-training-key,
+.live-explore .projection-point-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.live-explore .projection-training-swatch {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--chart) 38%, var(--bg));
+}
+.live-explore .exploration-training-cell {
+  fill: color-mix(in srgb, var(--chart) var(--training-intensity), var(--bg));
+}
+.live-explore .projection-point-scale {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.live-explore .projection-point-gradient {
+  width: 144px;
+  height: 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.live-explore .projection-point-range {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 0.75rem var(--font-mono);
+}
 .live-explore .exploration-grid {
   stroke: var(--line);
   fill: none;
@@ -100,6 +142,18 @@
 .live-explore .exploration-data-point {
   stroke: var(--accent);
   stroke-width: 1.8;
+}
+.live-explore .exploration-point-label {
+  fill: var(--fg);
+  stroke: var(--bg);
+  stroke-width: 3px;
+  paint-order: stroke;
+  font: 11px var(--font-mono);
+  pointer-events: none;
+  user-select: none;
+}
+.live-projection svg {
+  user-select: none;
 }
 .live-explore .exploration-point {
   cursor: pointer;
@@ -145,6 +199,40 @@
 }
 .live-explore .element {
   min-height: 44px;
+}
+.live-explore .element.training-coverage,
+.live-explore .element.training-absent {
+  color: var(--fg);
+}
+.live-explore .element.training-coverage:not(.in-composition):not(.selected) {
+  background: color-mix(
+    in srgb,
+    var(--chart) var(--training-intensity),
+    var(--bg)
+  );
+}
+.live-explore .element.training-coverage > span,
+.live-explore .element.training-absent > span {
+  color: inherit;
+}
+.live-explore .element.training-absent {
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-2);
+}
+.live-explore .element.in-composition {
+  border: 2px solid var(--accent);
+}
+.live-explore .element.selected {
+  border: 2px solid var(--accent);
+}
+.live-explore .element.training-coverage.selected {
+  color: var(--on-accent);
+}
+.live-explore .training-coverage-legend {
+  max-width: 70rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
 }
 .live-explore .exploration-element-inspector,
 .live-explore .exploration-anchor-inspector {

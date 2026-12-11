@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import type { ProjectionResponse } from "../../data/exploration";
+import type { Landscape } from "../../data/research";
 import { Button } from "../ui";
 
 import type { Dispatch, SetStateAction } from "react";
@@ -10,6 +12,7 @@ export default function ProjectionView({
   memory,
   setMemory,
   projection,
+  landscape,
   visibleIds,
   selected,
   shortlisted,
@@ -19,6 +22,7 @@ export default function ProjectionView({
   memory: ExplorationMemory;
   setMemory: Dispatch<SetStateAction<ExplorationMemory>>;
   projection: ProjectionResponse;
+  landscape?: Landscape;
   visibleIds: Set<string>;
   selected: string | null;
   shortlisted: Set<string>;
@@ -52,13 +56,38 @@ export default function ProjectionView({
     visible = all.filter((point) => visibleIds.has(point.canonical_id));
   const xs = all.map((p) => p.coordinates[0]),
     ys = all.map((p) => p.coordinates[1]);
-  const xmin = Math.min(...xs),
-    xmax = Math.max(...xs),
-    ymin = Math.min(...ys),
-    ymax = Math.max(...ys);
-  const x = (value: number) => 70 + ((value - xmin) / (xmax - xmin || 1)) * 760;
-  const y = (value: number) =>
-    440 - ((value - ymin) / (ymax - ymin || 1)) * 370;
+  let xmin = landscape
+    ? Math.min(...xs, landscape.x_range[0])
+    : Math.min(...xs);
+  let xmax = landscape
+    ? Math.max(...xs, landscape.x_range[1])
+    : Math.max(...xs);
+  let ymin = landscape
+    ? Math.min(...ys, landscape.y_range[0])
+    : Math.min(...ys);
+  let ymax = landscape
+    ? Math.max(...ys, landscape.y_range[1])
+    : Math.max(...ys);
+  const xSpan = xmax - xmin;
+  const ySpan = ymax - ymin;
+  if (landscape && xSpan > 0) {
+    xmin -= xSpan * 0.05;
+    xmax += xSpan * 0.05;
+  } else if (xSpan === 0) {
+    const pad = Math.max(Math.abs(xmin) * 0.05, 0.5);
+    xmin -= pad;
+    xmax += pad;
+  }
+  if (landscape && ySpan > 0) {
+    ymin -= ySpan * 0.05;
+    ymax += ySpan * 0.05;
+  } else if (ySpan === 0) {
+    const pad = Math.max(Math.abs(ymin) * 0.05, 0.5);
+    ymin -= pad;
+    ymax += pad;
+  }
+  const x = (value: number) => 70 + ((value - xmin) / (xmax - xmin)) * 760;
+  const y = (value: number) => 440 - ((value - ymin) / (ymax - ymin)) * 370;
   const value = (point: Point) =>
     colour === "property" ? point.base_prediction : point.ensemble_sd;
   const values = all
@@ -66,6 +95,9 @@ export default function ProjectionView({
     .filter((n): n is number => n !== null && Number.isFinite(n));
   const low = Math.min(...values),
     high = Math.max(...values);
+  const maxLandscapeCount = landscape
+    ? Math.max(...landscape.cells.map((cell) => cell.n), 1)
+    : 1;
   const zoom = (factor: number) =>
     setCamera((c) => ({
       ...c,
@@ -113,6 +145,49 @@ export default function ProjectionView({
         <Button onClick={() => pan(0, 35)} label="Pan projection down">
           ↓
         </Button>
+      </div>
+      <div
+        className="projection-legends"
+        role="group"
+        aria-label="Projection legends"
+      >
+        {landscape && (
+          <div className="projection-training-key">
+            <span className="projection-training-swatch" aria-hidden="true" />
+            <span>
+              Training compositions (stronger shading = more; cells under 5
+              compositions are not shown)
+            </span>
+          </div>
+        )}
+        {values.length > 0 && (
+          <div className="projection-point-key">
+            <span>
+              Point colour ·{" "}
+              {colour === "property" ? "predicted value" : "model spread"}
+            </span>
+            <div className="projection-point-scale">
+              <span
+                className="projection-point-gradient"
+                aria-hidden="true"
+                style={{
+                  background:
+                    high === low
+                      ? "color-mix(in srgb, var(--accent) 65%, var(--surface))"
+                      : "linear-gradient(to right, color-mix(in srgb, var(--accent) 30%, var(--surface)), color-mix(in srgb, var(--accent) 95%, var(--surface)))",
+                }}
+              />
+              <span className="projection-point-range">
+                <span>
+                  Low {low.toPrecision(3)} {projection.units}
+                </span>
+                <span>
+                  High {high.toPrecision(3)} {projection.units}
+                </span>
+              </span>
+            </div>
+          </div>
+        )}
       </div>
       <p className="micro-copy">
         {values.length
@@ -195,6 +270,47 @@ export default function ProjectionView({
               data-testid="projection-camera"
               transform={`translate(${camera.x} ${camera.y}) translate(450 255) scale(${camera.zoom}) translate(-450 -255)`}
             >
+              {landscape &&
+                (() => {
+                  const cellWidth =
+                    (landscape.x_range[1] - landscape.x_range[0]) /
+                    landscape.grid;
+                  const cellHeight =
+                    (landscape.y_range[1] - landscape.y_range[0]) /
+                    landscape.grid;
+                  return landscape.cells.map((cell) => {
+                    const left = x(landscape.x_range[0] + cell.x * cellWidth);
+                    const right = x(
+                      landscape.x_range[0] + (cell.x + 1) * cellWidth,
+                    );
+                    const top = y(
+                      landscape.y_range[0] + (cell.y + 1) * cellHeight,
+                    );
+                    const bottom = y(
+                      landscape.y_range[0] + cell.y * cellHeight,
+                    );
+                    const intensity =
+                      8 +
+                      (Math.log1p(cell.n) / Math.log1p(maxLandscapeCount)) * 37;
+                    return (
+                      <rect
+                        className="exploration-training-cell"
+                        key={`${cell.x}-${cell.y}`}
+                        x={left}
+                        y={top}
+                        width={right - left}
+                        height={bottom - top}
+                        style={
+                          {
+                            "--training-intensity": `${intensity}%`,
+                          } as CSSProperties
+                        }
+                        aria-hidden="true"
+                        pointerEvents="none"
+                      />
+                    );
+                  });
+                })()}
               {visible.map((point) => {
                 const n = value(point),
                   percent =
@@ -261,6 +377,30 @@ export default function ProjectionView({
                 );
               })}
             </g>
+            {visible.length <= 12 && (
+              <g aria-hidden="true">
+                {visible.map((point) => {
+                  const px =
+                    camera.x +
+                    450 +
+                    (x(point.coordinates[0]) - 450) * camera.zoom;
+                  const py =
+                    camera.y +
+                    255 +
+                    (y(point.coordinates[1]) - 255) * camera.zoom;
+                  return (
+                    <text
+                      key={point.canonical_id}
+                      className="exploration-point-label"
+                      x={px + 10}
+                      y={py + 4}
+                    >
+                      {label(point)}
+                    </text>
+                  );
+                })}
+              </g>
+            )}
           </g>
           <text
             className="exploration-axis"
@@ -293,6 +433,14 @@ export default function ProjectionView({
         physical spatial positions. Filters change visibility only. Showing{" "}
         {visible.length} of {all.length} canonical compositions; no points or
         confidence surfaces are invented.
+        {landscape && (
+          <>
+            {" "}
+            Shaded cells summarise where the model's training compositions sit
+            in this same projection; a point far from them is in less familiar
+            chemistry. This is a display aid, not a confidence score.
+          </>
+        )}
       </p>
       {!visible.length && (
         <p role="status">No candidates match the display filters.</p>

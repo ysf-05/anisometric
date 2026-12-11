@@ -42,6 +42,7 @@ import {
   live,
   RequestGate,
   failureText,
+  friendlyError,
   outputs,
   materialKey,
   downloadCsv,
@@ -569,6 +570,10 @@ export default function LiveApp() {
       heading.current?.focus({ preventScroll: true }),
     );
   }
+  function openChemicalSpace() {
+    setExploration((current) => ({ ...current, tab: "space" }));
+    navigate("explore");
+  }
   function analyse(
     input: string,
     prop = property,
@@ -625,7 +630,14 @@ export default function LiveApp() {
         setAnalysisIndex(0);
         setResponse(value);
         setLoading(false);
-        setAnnouncement(`Received live local prediction for ${input}.`);
+        const row = value.results[0];
+        setAnnouncement(
+          row && !row.error && row.point
+            ? `Received live local prediction for ${input}.`
+            : row?.error
+              ? `Could not predict ${input}. ${friendlyError(row.error.code, row.error.message)}`
+              : `Could not predict ${input}. No prediction result was returned.`,
+        );
       },
       (error) => {
         setError(failureText(error));
@@ -1330,7 +1342,7 @@ export default function LiveApp() {
                     }
                     onExplore={
                       response.summary.valid_rows
-                        ? () => navigate("explore")
+                        ? openChemicalSpace
                         : undefined
                     }
                     onDiscover={() => navigate("discover")}
@@ -1382,7 +1394,7 @@ export default function LiveApp() {
                 shortlist={shortlist}
                 onShortlist={toggleMaterial}
                 onAnalyse={openMaterial}
-                onExplore={() => navigate("explore")}
+                onExplore={openChemicalSpace}
               />
             )}
             {view === "explore" && (
