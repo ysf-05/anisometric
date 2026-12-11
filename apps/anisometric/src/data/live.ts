@@ -241,10 +241,43 @@ export class RequestGate {
     }
   }
 }
+export function friendlyError(code: string, message: string): string {
+  const explanations: Record<string, string> = {
+    invalid_formula:
+      "Anisometric couldn't read that formula. Use element symbols with optional counts, such as ZnO, GaAs or Ca(OH)2 — symbols are case-sensitive.",
+    unsupported_formula_syntax:
+      "Anisometric couldn't read that formula. Use element symbols with optional counts, such as ZnO, GaAs or Ca(OH)2 — symbols are case-sensitive.",
+    unfeaturisable_formula:
+      "This formula contains an element the model has no descriptor data for, so it can't be predicted.",
+    formula_too_long: "That formula is longer than the supported input limit.",
+    excessive_nesting:
+      "That formula has more nested groups than Anisometric can read.",
+    unsupported_property:
+      "This property is not available in the installed scientific model.",
+    batch_limit:
+      "That input contains more candidate rows than a single request supports.",
+    workload_limit:
+      "That request exceeds the number of rows supported for this operation.",
+    input_size_limit: "The input file is larger than the allowed byte limit.",
+    csv_parse:
+      "Anisometric couldn't read this CSV; check its quoting and field sizes.",
+    csv_schema:
+      "This CSV needs a formula column, may include user_id, and cannot have duplicate or extra columns.",
+    csv_size_limit: "This CSV is larger than the allowed byte limit.",
+    busy: "The scientific worker is handling another request. Retry after it completes.",
+    request_timeout: "The local scientific request took too long. Try again.",
+    service_unavailable:
+      "The verified scientific runtime is unavailable. Ask the local operator to inspect startup diagnostics.",
+    service_failure:
+      "The scientific service couldn't complete the request. Ask the local operator to inspect diagnostics.",
+  };
+  return explanations[code] ?? message;
+}
+
 export function failureText(error: unknown) {
   return error instanceof ApiError
-    ? `${error.code}: ${error.message}`
-    : "service_failure: Local scientific request failed.";
+    ? `${friendlyError(error.code, error.message)} (${error.code})`
+    : `${friendlyError("service_failure", "Local scientific request failed.")} (service_failure)`;
 }
 export function outputs(
   entry: RegistryEntry,

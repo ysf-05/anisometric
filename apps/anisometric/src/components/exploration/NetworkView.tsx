@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { friendlyError } from "../../data/live";
 import type { PredictionRow } from "../../data/live";
 import { Formula, Notice } from "../ui";
 
@@ -17,7 +18,7 @@ export default function NetworkView({
   if (row.error)
     return (
       <Notice>
-        {row.error.code}: {row.error.message}
+        {friendlyError(row.error.code, row.error.message)} ({row.error.code})
       </Notice>
     );
   if (!network || !analogue)
@@ -230,8 +231,8 @@ export default function NetworkView({
           : `Distances are descriptive diagnostics, not calibrated reliability. ${analogue.relationship}. No shared crystal structure, phase, mechanism or oxidation state follows. Private anchor measurements, training row positions and measurement-derived pure-copy values are not supplied by this exploration route. The correction does not inherit a conventional-point interval.`}
       </p>
       {row.warnings.map((warning, i) => (
-        <Notice compact key={`${warning.code}:${i}`}>
-          {warning.code}: {warning.message}
+        <Notice compact dataCode={warning.code} key={`${warning.code}:${i}`}>
+          {warning.message}
         </Notice>
       ))}
     </section>

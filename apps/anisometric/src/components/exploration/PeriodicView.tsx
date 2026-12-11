@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { PeriodicTableResponse } from "../../data/exploration";
 import type { PredictionRow } from "../../data/live";
 import { Button } from "../ui";
@@ -14,6 +15,10 @@ export default function PeriodicView({
   onElement: (symbol: string | null) => void;
 }) {
   const active = data.elements.find((element) => element.symbol === selected);
+  const maxTraining = Math.max(
+    1,
+    ...data.elements.map((element) => element.training_compositions),
+  );
   const group =
     active?.group == null
       ? []
@@ -46,11 +51,28 @@ export default function PeriodicView({
               : (element.group ?? 3);
             const period = f ? (z >= 89 ? 10 : 9) : element.period;
             const fraction = row?.atomic_fractions?.[element.symbol];
+            const coverage = element.training_available
+              ? 8 +
+                (Math.log1p(element.training_compositions) /
+                  Math.log1p(maxTraining)) *
+                  37
+              : null;
             return (
               <button
                 key={element.symbol}
-                className={`element ${fraction ? "in-composition" : ""} ${selected === element.symbol ? "selected" : ""} ${f ? "f-block" : ""}`}
-                style={{ gridColumn: column, gridRow: period }}
+                className={`element ${fraction ? "in-composition" : ""} ${selected === element.symbol ? "selected" : ""} ${element.training_available ? "training-coverage" : "training-absent"} ${f ? "f-block" : ""}`}
+                style={
+                  {
+                    gridColumn: column,
+                    gridRow: period,
+                    ...(coverage !== null
+                      ? {
+                          "--training-intensity": `${coverage}%`,
+                          "--training-intensity-dark": `${53 - coverage}%`,
+                        }
+                      : {}),
+                  } as CSSProperties
+                }
                 aria-label={`${element.name}, ${element.symbol}, atomic number ${z}, candidate compositions ${element.candidate_compositions}, training available ${element.training_available}`}
                 aria-pressed={selected === element.symbol}
                 onClick={() =>
@@ -64,6 +86,11 @@ export default function PeriodicView({
           })}
         </div>
       </div>
+      <p className="training-coverage-legend">
+        Shading: training compositions containing the element (log scale).
+        Dashed: absent from training — formulas with it are outside the model's
+        experience.
+      </p>
       {active ? (
         <div className="exploration-element-inspector" aria-live="polite">
           <h3>

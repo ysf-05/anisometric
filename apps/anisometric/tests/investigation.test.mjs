@@ -47,9 +47,20 @@ test("interval presentation preserves supplied bounds and separates correction w
       assert.match(html, /Invented presentation test/);
       assert.match(html, /investigation-interval-ticks/);
       assert.ok(
-        !/<text/.test(html),
-        "readable labels must not shrink inside SVG",
+        [...html.matchAll(/<text\b[^>]*>/g)].every(([tag]) =>
+          tag.includes('class="interval-context-label"'),
+        ),
+        "only aria-hidden context labels may appear inside the SVG",
       );
+      if (values.interval) {
+        assert.match(html, /visible light/);
+        assert.match(
+          html,
+          /Rainbow strip: photon energies of visible light \(1\.65–3\.26 eV\), for orientation\./,
+        );
+      } else {
+        assert.ok(!html.includes("visible light"));
+      }
       if (values.interval) {
         assert.ok(
           html.includes(`${values.interval.lower} to ${values.interval.upper}`),
@@ -63,6 +74,21 @@ test("interval presentation preserves supplied bounds and separates correction w
         assert.ok(!html.includes('class="corrected-point"'));
       }
     }
+    const tc = renderToStaticMarkup(
+      React.createElement(Interval, {
+        point: 42,
+        corrected: null,
+        interval: { lower: 35, upper: 49, level: 0.9 },
+        units: "K",
+        description: "Temperature context test.",
+      }),
+    );
+    assert.match(tc, /liquid helium/);
+    assert.match(tc, /liquid nitrogen/);
+    assert.match(
+      tc,
+      /Dashed lines: liquid-helium \(4\.2 K\) and liquid-nitrogen \(77 K\) temperatures, for orientation\./,
+    );
   } finally {
     await server.close();
   }

@@ -1,4 +1,6 @@
+import { useId } from "react";
 import "./PredictionInterval.css";
+import { niceScale } from "./chartScale";
 
 export default function PredictionInterval({
   point,
@@ -24,9 +26,21 @@ export default function PredictionInterval({
     point,
     corrected ?? point,
     interval?.upper ?? point,
+    units === "K" ? 80 : 1,
   );
-  const span = upper - lower;
-  const x = (value: number) => 24 + ((value - lower) / span) * 352;
+  const scale = niceScale(lower, upper);
+  const span = scale.max - scale.min;
+  const x = (value: number) => 24 + ((value - scale.min) / span) * 352;
+  const spectrumStart = Math.max(scale.min, 1.65);
+  const spectrumEnd = Math.min(scale.max, 3.26);
+  const hasVisibleBand = units === "eV" && spectrumStart < spectrumEnd;
+  const spectrumId = useId();
+  const tickDecimals = scale.ticks.reduce((digits, tick, index) => {
+    if (index === 0) return digits;
+    const step = Math.abs(tick - scale.ticks[index - 1]);
+    return Math.max(digits, step.toString().split(".")[1]?.length ?? 0);
+  }, 0);
+  const tickText = (tick: number) => tick.toFixed(tickDecimals);
   return (
     <figure className="investigation-interval">
       <svg
@@ -34,10 +48,57 @@ export default function PredictionInterval({
         role="img"
         aria-label={`${description} Predicted value ${point} ${units}. ${interval ? `Nominal ${interval.level * 100}% prediction interval ${interval.lower} to ${interval.upper} ${units}.` : "No compatible prediction interval supplied."} ${corrected !== null ? `Separate related-material adjustment ${corrected} ${units}; it does not inherit the interval.` : ""}`}
       >
+        {hasVisibleBand && (
+          <defs>
+            <linearGradient id={spectrumId}>
+              <stop offset="0%" stopColor="#dc5548" />
+              <stop offset="52%" stopColor="#c89d43" />
+              <stop offset="100%" stopColor="#6946bd" />
+            </linearGradient>
+          </defs>
+        )}
         <path className="chart-axis" d="M24 80H376" />
-        {[0, 1, 2, 3, 4].map((n) => (
-          <path key={n} className="chart-axis" d={`M${24 + n * 88} 77v6`} />
+        {scale.ticks.map((tick) => (
+          <path key={tick} className="chart-axis" d={`M${x(tick)} 77v6`} />
         ))}
+        <g aria-hidden="true">
+          {hasVisibleBand && (
+            <>
+              <rect
+                className="visible-spectrum-band"
+                x={x(spectrumStart)}
+                y="89"
+                width={x(spectrumEnd) - x(spectrumStart)}
+                height="7"
+                fill={`url(#${spectrumId})`}
+              />
+              <text
+                className="interval-context-label"
+                x={(x(spectrumStart) + x(spectrumEnd)) / 2}
+                y="108"
+                textAnchor="middle"
+              >
+                visible light
+              </text>
+            </>
+          )}
+          {units === "K" &&
+            [4.2, 77].map((temperature) => (
+              <g key={temperature}>
+                <path
+                  className="interval-reference-line"
+                  d={`M${x(temperature)} 14v68`}
+                />
+                <text
+                  className="interval-context-label"
+                  x={x(temperature) + 4}
+                  y={temperature === 4.2 ? 20 : 32}
+                >
+                  {temperature === 4.2 ? "liquid helium" : "liquid nitrogen"}
+                </text>
+              </g>
+            ))}
+        </g>
         {interval && (
           <>
             <rect
@@ -63,14 +124,26 @@ export default function PredictionInterval({
         )}
       </svg>
       <div className="investigation-interval-ticks" aria-hidden="true">
-        {[0, 1, 2, 3, 4].map((n) => (
-          <span key={n}>{(lower + (span * n) / 4).toPrecision(3)}</span>
+        {scale.ticks.map((tick) => (
+          <span key={tick}>{tickText(tick)}</span>
         ))}
       </div>
       <figcaption>
         <span>● Predicted value ({units})</span>
         {interval && <span>━ Prediction interval</span>}
         {corrected !== null && <span>◇ Related-material adjustment</span>}
+        {hasVisibleBand && (
+          <span>
+            Rainbow strip: photon energies of visible light (1.65–3.26 eV), for
+            orientation.
+          </span>
+        )}
+        {units === "K" && (
+          <span>
+            Dashed lines: liquid-helium (4.2 K) and liquid-nitrogen (77 K)
+            temperatures, for orientation.
+          </span>
+        )}
       </figcaption>
     </figure>
   );

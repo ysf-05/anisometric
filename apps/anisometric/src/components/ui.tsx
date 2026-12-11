@@ -169,12 +169,14 @@ export function SectionHeading({
 export function Notice({
   children,
   compact = false,
+  dataCode,
 }: {
   children: ReactNode;
   compact?: boolean;
+  dataCode?: string;
 }) {
   return (
-    <div className={`notice ${compact ? "compact" : ""}`}>
+    <div className={`notice ${compact ? "compact" : ""}`} data-code={dataCode}>
       <Icon name="info" size={17} />
       <div>{children}</div>
     </div>

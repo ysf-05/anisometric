@@ -9,7 +9,7 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Formula } from "../ui";
-import { RequestGate, failureText, live } from "../../data/live";
+import { RequestGate, failureText, friendlyError, live } from "../../data/live";
 import type { PredictionResponseV2, PredictionRowV2 } from "../../data/adapter";
 import { useStructureLookup } from "../../data/structureLookup";
 import { BG, procedures, research } from "../../data/research";
@@ -77,7 +77,9 @@ export default function AnalogueLab({
         );
         const row = network.results[0];
         if (row.error)
-          throw new Error(`${row.error.code}: ${row.error.message}`);
+          throw new Error(
+            `${friendlyError(row.error.code, row.error.message)} (${row.error.code})`,
+          );
         const graph = row.network;
         const related: Node[] = (graph?.edges ?? [])
           .slice(0, 10)

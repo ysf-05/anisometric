@@ -23,6 +23,7 @@ import {
   outputs,
   RequestGate,
   failureText,
+  friendlyError,
   materialKey,
   downloadCsv,
   supportedStrategies,
@@ -830,7 +831,7 @@ export default function LiveDiscovery({
                             </td>
                             <td data-label="Status">
                               {row.error
-                                ? `${row.error.code}: ${row.error.message}`
+                                ? `${friendlyError(row.error.code, row.error.message)} (${row.error.code})`
                                 : row.identity_status?.known_training
                                   ? "In training data (in-sample)"
                                   : isV2(response) &&
