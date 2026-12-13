@@ -65,19 +65,44 @@ try {
   await expect(at(".hero-number")).toContainText("K");
   assert.equal(requests.at(-1).candidates[0].formula, "MgB2");
   assert(!requests.at(-1).interval_level);
+  await page.getByText("Add to comparison", { exact: true }).click();
+  await page.goto(origin + "/#compare");
+  await expect(at(".comparison-choices input:checked")).toHaveCount(1);
   await page.goto(origin + "/#discover");
   await at("textarea").first().fill("MgO\nGaAs");
+  await at('[aria-label="Experimental budget"]').fill("2");
+  await page.getByText("Predict candidate pool", { exact: true }).click();
+  const mode = at('[aria-label="Ranking population mode"]');
+  await mode.selectOption("research");
+  await expect(at(".next-ranking")).toContainText("2 eligible");
+  await page.getByText("Compare supported strategies").click();
+  await expect(at(".strategy-comparison")).toBeFocused();
   await home();
   await at(".landing-journeys button").last().click();
   await expect(at("textarea").first()).toHaveValue(/CdTe/);
+  await page.getByText("Predict candidate pool", { exact: true }).click();
+  await expect(mode).toHaveValue("discovery");
+  await expect(at(".next-ranking")).toBeVisible();
   await page.getByText("Exit example").click();
   await expect(at("textarea").first()).toHaveValue("MgO\nGaAs");
+  await expect(mode).toHaveValue("research");
+  await expect(at(".strategy-comparison")).toBeVisible();
+  await expect(at('[aria-label="Experimental budget"]')).toHaveValue("2");
   for (let i = 0; i < 2; i++) {
     await home();
     await at(".landing-journeys button").nth(1).click();
     await expect(at(".comparison-chart-row")).toHaveCount(2);
+    if (i === 0) {
+      const bytes = await page.pdf({ format: "A4", printBackground: true });
+      assert.equal(
+        bytes.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length,
+        1,
+      );
+    }
     await page.getByText("Exit example").click();
-    await expect(at(".comparison-choices input")).toHaveCount(0);
+    await expect(at(".comparison-choices input")).toHaveCount(1);
+    await expect(at(".comparison-choices input:checked")).toHaveCount(1);
+    await expect(at(".comparison-choices")).toContainText("MgB2");
   }
   await home();
   await at(".tour-link").focus();
@@ -104,10 +129,40 @@ try {
   );
   await page.keyboard.press("Escape");
   await expect(at(".tour-link")).toContainText("Replay");
+  await page.setViewportSize({ width: 320, height: 800 });
+  await at(".tour-link").click();
+  await expect(at(".tour-atoms")).toBeVisible();
+  await at(".guided nav").getByText("Skip").click();
+  await expect(at(".guided")).toContainText("80%");
+  await at(".guided nav").getByText("Back").click();
+  if (process.env.CAPTURES)
+    await page.screenshot({ path: process.env.CAPTURES + "/tour-320.png" });
+  assert(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    "tour overflow",
+  );
+  await at(".guided nav").getByText("Exit").click();
+  await page.evaluate(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type.includes("webgl") ? null : get.call(this, type, ...args);
+    };
+  });
+  await at(".tour-link").click();
+  await expect(at(".tour-atoms")).toBeVisible();
+  await at(".guided nav").getByText("Skip").click();
+  await at(".guided nav").getByText("Skip").click();
+  await expect(at(".guided")).toContainText("COD");
+  await at(".guided nav button.primary").click();
+  await expect(at(".comparison-chart-row")).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.goto(origin + "/#rx-reliability");
   await page.reload();
   await expect(at("#rx-reliability-title")).toBeFocused();
-  await at('.rx-nav a[href="#rx-problem"]').click();
+  await at(".rx-contents select").selectOption("rx-problem");
   await expect(at("#rx-problem-title")).toBeFocused();
   await page.goBack();
   await expect(at("#rx-reliability-title")).toBeFocused();

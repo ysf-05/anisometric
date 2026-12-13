@@ -41,6 +41,24 @@ export default defineConfig({
       name: "reviewed-aggregates",
       enforce: "pre",
       buildStart() {
+        const notices = [
+          "../../LICENSE",
+          "node_modules/react/LICENSE",
+          "node_modules/react-dom/LICENSE",
+          "node_modules/scheduler/LICENSE",
+        ];
+        this.emitFile({
+          type: "asset",
+          fileName: "SOFTWARE_NOTICES.txt",
+          source: notices
+            .map((name) =>
+              name.split("/").at(-2) === ".."
+                ? "Anisometric\n" + read(name)
+                : name.split("/").at(-2) + "\n" + read(name),
+            )
+            .join("\n\n"),
+        });
+
         if (
           createHash("sha256")
             .update(read("src/data/reviewed.json"))
@@ -105,7 +123,7 @@ export default defineConfig({
         }
         for (const name of Object.keys(bundle)) {
           if (
-            !/^(?:index\.html|FONT_LICENSES\.txt|fonts\/(?:NEWSREADER-LICENSE\.txt|newsreader-latin-wght-normal\.woff2)|assets\/(?:index-[\w-]+\.(?:css|js)|(?:geist-(?:mono-)?|newsreader-)latin-wght-normal-[\w-]+\.woff2))$/.test(
+            !/^(?:index\.html|SOFTWARE_NOTICES\.txt|FONT_LICENSES\.txt|fonts\/(?:NEWSREADER-LICENSE\.txt|newsreader-latin-wght-normal\.woff2)|assets\/(?:index-[\w-]+\.(?:css|js)|(?:geist-(?:mono-)?|newsreader-)latin-wght-normal-[\w-]+\.woff2))$/.test(
               name,
             )
           )

@@ -406,6 +406,57 @@ export default function MaterialComparison({
       )}
       {shown.length >= 2 && (
         <>
+          {shown.every((c) => c.material.response.mode === "live") && (
+            <>
+              <button
+                className="text-link print-action"
+                onClick={() => window.print()}
+              >
+                Print comparison
+              </button>
+              <section className="comparison-print">
+                <h1>Anisometric · material comparison</h1>
+                <p>
+                  Composition estimates. Structures, phases and processing
+                  conditions are outside the model. These values cannot
+                  establish experimental performance or synthesis feasibility.
+                </p>
+                {shown.map(({ id, material: m }) => {
+                  const band = interval(m);
+                  return (
+                    <div key={id}>
+                      <h2>
+                        {m.row.original_formula} ·{" "}
+                        {numberText(m.row.point?.base)} {m.response.units}
+                      </h2>
+                      <p>
+                        {band
+                          ? `Nominal ${Math.round(100 * band.level)}% prediction interval ${numberText(band.lower)}–${numberText(band.upper)} ${m.response.units} (${band.method})`
+                          : m.response.units === "K"
+                            ? "Conditional on known superconductivity. No calibrated interval."
+                            : "No compatible interval."}
+                      </p>
+                      <p>
+                        {generationLabel(m.response)} ·{" "}
+                        {m.response.model_version} · schema{" "}
+                        {m.response.schema_version}
+                        <br />
+                        Serving manifest SHA-256{" "}
+                        {m.response.provenance.serving_manifest_sha256}
+                      </p>
+                    </div>
+                  );
+                })}
+                <p>
+                  Nominal coverage describes repeated use under exchangeability.
+                  It gives no probability for a single material and may fail
+                  under chemistry shift. Overlap alone cannot settle the
+                  ordering. Historical snapshots retain their original values
+                  and have not been reverified.
+                </p>
+              </section>
+            </>
+          )}
           <figure
             className="comparison-chart"
             aria-label="Predicted values and prediction intervals on a shared axis"

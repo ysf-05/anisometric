@@ -276,6 +276,9 @@ export default function ResearchExperience({
               {research.band_gap_stage_b.units.length} fold and repeat
               comparisons
             </small>
+            <a className="research-link" href="#rx-generalisation">
+              How was this measured?
+            </a>
           </div>
           <div>
             <dt>90% interval width at similar coverage</dt>
@@ -287,6 +290,9 @@ export default function ResearchExperience({
             <small>
               coverage {pct(v1i.coverage, 1)} → {pct(v2i.coverage, 1)}
             </small>
+            <a className="research-link" href="#rx-reliability">
+              How was this measured?
+            </a>
           </div>
           <div>
             <dt>Critical-temperature error</dt>
@@ -299,13 +305,15 @@ export default function ResearchExperience({
               {tcBetter} of {research.tc.units.length} fold and repeat
               comparisons
             </small>
+            <a className="research-link" href="#rx-properties">
+              How was this measured?
+            </a>
           </div>
         </dl>
         <p className="rx-qualifier">
-          Pre-registered internal confirmation on re-partitioned data examined
-          in earlier stages: matched comparisons against the original
-          procedures, not independent external validation and not the measured
-          accuracy of the live models.
+          Stage B was internal confirmation on previously examined data.
+          Final-bundle accuracy, external validation and prospective discovery
+          remain unestablished.
         </p>
         <div className="rx-docs">
           <a
@@ -511,10 +519,10 @@ export default function ResearchExperience({
         }
         lede={
           <p>
-            When connected, demonstrations are computed, on this computer, by
-            the same models that serve Anisometric: a new composition in about{" "}
+            Local Version 2 demonstrations use the serving models. Recorded
+            timings were about{" "}
             {(research.performance.single_investigation_cold * 1000).toFixed(0)}{" "}
-            ms, a repeat in about{" "}
+            ms for a new composition, a repeat in about{" "}
             {(
               research.performance.single_investigation_repeated * 1000
             ).toFixed(0)}{" "}

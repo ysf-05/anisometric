@@ -102,3 +102,12 @@
     display: block;
   }
 }
+
+.guided nav {
+  top: 84px;
+}
+@media (max-width: 760px) {
+  .guided nav {
+    top: 110px;
+  }
+}

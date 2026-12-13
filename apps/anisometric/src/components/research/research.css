@@ -1960,3 +1960,14 @@
     padding: 6px;
   }
 }
+.rx .source-scroll table {
+  min-width: 32rem;
+}
+.rx .source-scroll {
+  max-width: 100%;
+  min-width: 0;
+}
+.rx .evidence code {
+  display: block;
+  word-break: break-all;
+}

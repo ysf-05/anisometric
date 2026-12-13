@@ -15,6 +15,7 @@ export default function LiveInterval({
   function run(next = formula, nextLevel = level) {
     if (!next.trim()) return;
     setError("");
+    setLive(null);
     void gate.current.run(
       (signal) =>
         researchApi.predict(

@@ -643,3 +643,7 @@ body:has(.mode-live.view-analysis) {
     margin-block: 16px;
   }
 }
+
+.strategy-comparison {
+  scroll-margin-top: 130px;
+}

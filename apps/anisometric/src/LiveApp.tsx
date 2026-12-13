@@ -586,7 +586,11 @@ export default function LiveApp() {
     [],
   );
   function navigate(next: Route) {
-    if (view === next) return;
+    if (view === next) {
+      if (next === "research" && location.hash !== "#research")
+        location.hash = "research";
+      return;
+    }
     if (next === "explore" && view === "discover") setExploreSource("discover");
     if (next === "explore" && view === "analysis")
       setExploreSource("investigate");
@@ -1012,11 +1016,15 @@ export default function LiveApp() {
             data-ready={!!registry}
           >
             <i aria-hidden="true" />
-            {registry
-              ? "Live local · ready"
-              : registryError
-                ? "Unavailable"
-                : "Connecting…"}
+            {registry ? (
+              <>
+                <span className="live-prefix">Live local · </span>Ready
+              </>
+            ) : registryError ? (
+              "Unavailable"
+            ) : (
+              "Connecting…"
+            )}
           </span>
           <button
             className={view === "projects" ? "active" : ""}

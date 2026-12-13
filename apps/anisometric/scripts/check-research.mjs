@@ -19,7 +19,7 @@ for (const name of readdirSync(dir, { recursive: true, withFileTypes: true })) {
   const relative = filename.slice(dir.length + 1);
   assert.match(
     relative,
-    /^(index\.html|FONT_LICENSES\.txt|fonts\/NEWSREADER-LICENSE\.txt|assets\/(index-[\w-]+\.(js|css)|(newsreader|geist|geist-mono)-latin-wght-normal-[\w-]+\.woff2))$/,
+    /^(index\.html|SOFTWARE_NOTICES\.txt|FONT_LICENSES\.txt|fonts\/NEWSREADER-LICENSE\.txt|assets\/(index-[\w-]+\.(js|css)|(newsreader|geist|geist-mono)-latin-wght-normal-[\w-]+\.woff2))$/,
   );
   if (!filename.endsWith("woff2"))
     assert.doesNotMatch(
@@ -28,7 +28,7 @@ for (const name of readdirSync(dir, { recursive: true, withFileTypes: true })) {
     );
   assets.set(base + relative, bytes);
 }
-assert.equal(assets.size, 8);
+assert.equal(assets.size, 9);
 const server = createServer((req, res) => {
   const file = req.url === base ? base + "index.html" : req.url;
   if (!assets.has(file)) {
@@ -142,6 +142,14 @@ try {
     await expect(at("#rx-reliability")).toContainText("75.5%");
     await expect(at("#rx-properties")).toContainText("10.72 K");
     await expect(at("form")).toHaveCount(0);
+    for (const selector of ["#rx-reliability", "#rx-properties"]) {
+      await at(selector + " .evidence>summary").click();
+      await at(selector + " .evidence details summary").click();
+      await expect(at(selector + " .evidence code").first()).toContainText(
+        "results/milestone10b/",
+      );
+      await fits();
+    }
     if (width === 1440) {
       await page.evaluate(() => (document.body.style.zoom = "200%"));
       await fits();

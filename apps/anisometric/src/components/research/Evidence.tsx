@@ -43,29 +43,36 @@ export function Evidence({ kind }: { kind: keyof typeof kinds }) {
             {pct(original.coverage, 1)} overall at a mean width of{" "}
             {original.mean_width.toFixed(3)} eV.
           </p>
-          <table>
-            <caption>Stage B · E1a with U4</caption>
-            <thead>
-              <tr>
-                <th>Population</th>
-                <th>Coverage</th>
-                <th>Range</th>
-                <th>Mean width</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(coverage).map(([key, c]) => (
-                <tr key={key}>
-                  <th>{key === "all" ? "All" : "Above 3 eV"}</th>
-                  <td>{pct(c.coverage_mean, 1)}</td>
-                  <td>
-                    {pct(c.coverage_min, 1)}–{pct(c.coverage_max, 1)}
-                  </td>
-                  <td>{c.mean_width.toFixed(3)} eV</td>
+          <div
+            className="source-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label="Coverage source excerpt"
+          >
+            <table>
+              <caption>Stage B · E1a with U4</caption>
+              <thead>
+                <tr>
+                  <th>Population</th>
+                  <th>Coverage</th>
+                  <th>Range</th>
+                  <th>Mean width</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {Object.entries(coverage).map(([key, c]) => (
+                  <tr key={key}>
+                    <th>{key === "all" ? "All" : "Above 3 eV"}</th>
+                    <td>{pct(c.coverage_mean, 1)}</td>
+                    <td>
+                      {pct(c.coverage_min, 1)}–{pct(c.coverage_max, 1)}
+                    </td>
+                    <td>{c.mean_width.toFixed(3)} eV</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       ) : (
         <>
