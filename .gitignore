@@ -74,3 +74,4 @@ data/external/
 # M10C.1 Version 2 serving bundle and record-level construction state (local only)
 results/milestone10c/local/
 results/milestone10d/local/
+apps/anisometric/dist-research/

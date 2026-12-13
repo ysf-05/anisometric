@@ -4,10 +4,8 @@
  * coverage/width map uses frozen Stage B aggregates. Coverage is marginal
  * over many compositions, never a probability for one material.
  */
-import { useRef, useState } from "react";
-import { RequestGate, failureText, friendlyError } from "../../data/live";
-import type { PredictionRowV2 } from "../../data/adapter";
-import { BG, fmt, pct, research, researchApi } from "../../data/research";
+import { useState, type ComponentType } from "react";
+import { fmt, pct, research } from "../../data/aggregates";
 import { Segmented, linear, ticks } from "./charts";
 
 type Level = "0.8" | "0.9" | "0.95";
@@ -246,54 +244,27 @@ function CoverageMap({ population }: { population: string }) {
   );
 }
 
-export default function UncertaintyLab({ ready = true }: { ready?: boolean }) {
+type LiveValue = {
+  lower: number;
+  upper: number;
+  point: number;
+  label: string;
+} | null;
+export type QueryProps = {
+  level: Level;
+  setPoint: (n: number) => void;
+  live: LiveValue;
+  setLive: (v: LiveValue) => void;
+};
+export default function UncertaintyLab({
+  query: Query,
+}: {
+  query?: ComponentType<QueryProps>;
+}) {
   const [point, setPoint] = useState(1.4);
   const [level, setLevel] = useState<Level>("0.9");
   const [population, setPopulation] = useState("all");
-  const [formula, setFormula] = useState("");
-  const [live, setLive] = useState<{
-    lower: number;
-    upper: number;
-    point: number;
-    label: string;
-  } | null>(null);
-  const [error, setError] = useState("");
-  const gate = useRef(new RequestGate());
-  function run(next = formula, nextLevel = level) {
-    if (!next.trim()) return;
-    setError("");
-    void gate.current.run(
-      (signal) =>
-        researchApi.predict(
-          BG,
-          [next.trim()],
-          ["base", "intervals"],
-          signal,
-          Number(nextLevel) as 0.8 | 0.9 | 0.95,
-        ),
-      (response) => {
-        const row = response.results[0] as PredictionRowV2;
-        const interval = row?.uncertainty?.intervals[0];
-        if (row?.error || !row?.point || !interval) {
-          setLive(null);
-          setError(
-            row?.error
-              ? `${friendlyError(row.error.code, row.error.message)} (${row.error.code})`
-              : "No compatible interval returned.",
-          );
-          return;
-        }
-        setLive({
-          lower: interval.lower,
-          upper: interval.upper,
-          point: row.point.base,
-          label: next.trim(),
-        });
-        setPoint(Math.min(8, row.point.base));
-      },
-      (e) => setError(failureText(e)),
-    );
-  }
+  const [live, setLive] = useState<LiveValue>(null);
   const q = research.u4.levels[level];
   const groups = research.u4.groups;
   const wide = research.band_gap_stage_b.intervals.find(
@@ -330,35 +301,18 @@ export default function UncertaintyLab({ ready = true }: { ready?: boolean }) {
           ]}
           onChange={(value) => {
             setLevel(value);
-            if (live) run(live.label, value);
           }}
         />
-        {ready && (
-          <form
-            className="ulive-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              run();
-            }}
-          >
-            <input
-              aria-label="Composition for a live interval"
-              placeholder="Live interval, e.g. CdSe"
-              value={formula}
-              onChange={(e) => setFormula(e.target.value)}
-            />
-            <button className="button secondary" type="submit">
-              Predict
-            </button>
-          </form>
+        {Query && (
+          <Query
+            level={level}
+            live={live}
+            setLive={setLive}
+            setPoint={setPoint}
+          />
         )}
       </div>
-      {error && (
-        <p className="rerror" role="alert">
-          {error}
-        </p>
-      )}
-      <Geometry point={point} level={level} live={live} />
+      <Geometry point={point} level={level} live={Query ? live : null} />
       <div className="ugroups">
         <div>
           <span>Predicted below 0.1 eV</span>

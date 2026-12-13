@@ -7,15 +7,15 @@ import { useEffect, useRef, useState } from "react";
 import { useInView } from "./useInView";
 import type { ReactNode } from "react";
 import { RequestGate, failureText, live } from "../../data/live";
-import { BG, TC, fmt, pct, research } from "../../data/research";
+import { BG, TC, pct, research } from "../../data/research";
 import type { Accent, Theme } from "../../brand";
 import Landscape from "./Landscape";
-import type { Overlay } from "./Landscape";
-import { Segmented } from "./charts";
-import { periodicCells } from "./periodic";
+import Explorer, { type PlacementProps } from "./Explorer";
+
 import RepresentationLab from "./RepresentationLab";
 import ResultsExplorer from "./ResultsExplorer";
 import UncertaintyLab from "./UncertaintyLab";
+import LiveInterval from "./LiveInterval";
 import ScreeningLab from "./ScreeningLab";
 import AnalogueLab from "./AnalogueLab";
 import PredictionLab from "./PredictionLab";
@@ -55,23 +55,11 @@ function Act({
   );
 }
 
-function Explorer({ motion, ready }: { motion: boolean; ready: boolean }) {
-  const [property, setProperty] = useState<"bg" | "tc">("bg");
-  const [mode, setMode] = useState<"density" | "median">("density");
+function Placement({ property, setOverlay }: PlacementProps) {
   const [draft, setDraft] = useState("CdTe, GaN, SrTiO3, CsPbI3");
-  const [overlay, setOverlay] = useState<Overlay[]>([]);
   const [error, setError] = useState("");
-  const [focusCell, setFocusCell] = useState<{
-    n: number;
-    median: number;
-  } | null>(null);
-  const [cursor, setCursor] = useState(0);
-  const [element, setElement] = useState<string | null>(null);
   const gate = useRef(new RequestGate());
   const [view, visible] = useInView<HTMLDivElement>();
-  const agg =
-    property === "bg" ? research.aggregates.band_gap : research.aggregates.tc;
-  const units = property === "bg" ? "eV" : "K";
   function drop(text = draft, prop = property) {
     const formulas = text
       .split(/[,\n]/)
@@ -106,254 +94,37 @@ function Explorer({ motion, ready }: { motion: boolean; ready: boolean }) {
     );
   }
   useEffect(() => {
-    if (ready && visible) drop(draft, property);
+    if (visible) drop(draft, property);
+    return () => gate.current.invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [property, visible, ready]);
-  const max = property === "bg" ? 4 : 90;
-  const counts = Object.values(agg.elements)
-    .map((e) => e.n ?? 0)
-    .filter(Boolean);
-  const maxCount = Math.max(...counts);
-  const hist =
-    property === "bg"
-      ? research.aggregates.band_gap.labels.positive
-      : research.aggregates.tc.labels.histogram;
-  // Reported zeros get their own labelled bar so the positive distribution stays readable.
-  const histMax = Math.max(...hist.map((h) => h.n ?? 0));
-  const selected = element ? agg.elements[element] : null;
+  }, [property, visible]);
   return (
-    <div className="explorer" ref={view}>
-      <div className="explorer-controls">
-        <Segmented
-          label="Dataset"
-          value={property}
-          options={[
-            ["bg", "Band gaps"],
-            ["tc", "Superconductors"],
-          ]}
-          onChange={setProperty}
+    <div ref={view}>
+      {" "}
+      <form
+        className="explorer-drop"
+        onSubmit={(e) => {
+          e.preventDefault();
+          drop();
+        }}
+      >
+        <input
+          aria-label="Compositions to place on the landscape"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
         />
-        <Segmented
-          label="Surface colour"
-          value={mode}
-          options={[
-            ["density", "Density"],
-            ["median", property === "bg" ? "Median band gap" : "Median Tc"],
-          ]}
-          onChange={setMode}
-        />
-        {ready && (
-          <form
-            className="explorer-drop"
-            onSubmit={(e) => {
-              e.preventDefault();
-              drop();
-            }}
-          >
-            <input
-              aria-label="Compositions to place on the landscape"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-            />
-            <button className="button secondary" type="submit">
-              Place
-            </button>
-          </form>
-        )}
-      </div>
+        <button className="button secondary" type="submit">
+          Place
+        </button>
+      </form>
       {error && (
         <p className="rerror" role="alert">
           {error}
         </p>
       )}
-      <div className="explorer-body">
-        <Landscape
-          data={agg.landscape}
-          mode={mode}
-          units={units}
-          overlay={overlay}
-          motion={motion}
-          valueMax={max}
-          onFocusCell={setFocusCell}
-          label={`${property === "bg" ? "Band-gap" : "Superconductor"} training compositions in the Version 2 display projection`}
-        />
-        <aside className="explorer-side">
-          <div className="explorer-scale">
-            <b>{agg.training_compositions.toLocaleString()}</b>
-            <span>training compositions</span>
-            <b>{agg.calibration_compositions.toLocaleString()}</b>
-            <span>
-              {property === "bg"
-                ? "held out for interval calibration"
-                : "held out for a Tc construction check"}
-            </span>
-          </div>
-          <div
-            className="explorer-hist"
-            aria-label={`Distribution of reported ${property === "bg" ? "band gaps" : "critical temperatures"}`}
-          >
-            <span className="eyebrow">
-              {property === "bg"
-                ? "Reported band gap"
-                : "Reported Tc (median per composition)"}
-            </span>
-            <div className="hist-bars">
-              {property === "bg" && (
-                <i
-                  className="hist-zero"
-                  style={{ height: "100%" }}
-                  title={`${research.aggregates.band_gap.labels.reported_zero} compositions reported as zero (separate scale)`}
-                >
-                  <span>
-                    {research.aggregates.band_gap.labels.reported_zero.toLocaleString()}
-                  </span>
-                </i>
-              )}
-              {hist.map((h) => (
-                <i
-                  key={h.lo}
-                  style={{ height: `${((h.n ?? 0) / histMax) * 100}%` }}
-                  title={`${h.lo}–${h.hi} ${units}: ${h.n ?? "fewer than 5"}`}
-                />
-              ))}
-            </div>
-            <span className="hist-axis">
-              {property === "bg" ? (
-                <>
-                  <em>zero</em>
-                  <em>0</em>
-                  <em>3</em>
-                  <em>6+ eV</em>
-                </>
-              ) : (
-                <>
-                  <em>0</em>
-                  <em>70</em>
-                  <em>140+ K</em>
-                </>
-              )}
-            </span>
-          </div>
-          <div className="explorer-complexity">
-            <span className="eyebrow">Elements per composition</span>
-            {Object.entries(agg.complexity).map(([k, v]) => (
-              <div key={k}>
-                <em>{k}</em>
-                <i
-                  style={{
-                    width: `${((v ?? 0) / Math.max(...Object.values(agg.complexity).map((x) => x ?? 0))) * 100}%`,
-                  }}
-                />
-                <small>{v?.toLocaleString() ?? "<5"}</small>
-              </div>
-            ))}
-          </div>
-          <p className="explorer-probe" aria-live="polite">
-            {focusCell
-              ? `This cell: ${focusCell.n.toLocaleString()} compositions, median ${fmt(focusCell.median, property === "bg" ? 2 : 1)} ${units}.`
-              : "Hover the surface to read a cell; drag or use arrow keys to rotate."}
-          </p>
-        </aside>
-      </div>
-      <div className="explorer-periodic">
-        <div
-          className="mini-table"
-          role="group"
-          aria-label="Training compositions containing each element"
-        >
-          {periodicCells.map((cell, index) => {
-            const e = agg.elements[cell.symbol];
-            const t = e?.n ? Math.log1p(e.n) / Math.log1p(maxCount) : 0;
-            return (
-              <button
-                key={cell.symbol}
-                tabIndex={index === cursor ? 0 : -1}
-                onFocus={() => setCursor(index)}
-                onKeyDown={(event) => {
-                  const key = event.key;
-                  if (
-                    ![
-                      "ArrowRight",
-                      "ArrowLeft",
-                      "ArrowUp",
-                      "ArrowDown",
-                      "Home",
-                      "End",
-                    ].includes(key)
-                  )
-                    return;
-                  event.preventDefault();
-                  let next = index;
-                  if (key === "Home") next = 0;
-                  else if (key === "End") next = periodicCells.length - 1;
-                  else if (key === "ArrowRight" || key === "ArrowLeft")
-                    next =
-                      (index +
-                        (key === "ArrowRight" ? 1 : -1) +
-                        periodicCells.length) %
-                      periodicCells.length;
-                  else {
-                    const direction = key === "ArrowUp" ? -1 : 1;
-                    for (
-                      let row = cell.row + direction;
-                      row >= 0 && row <= 10;
-                      row += direction
-                    ) {
-                      const at = periodicCells.findIndex(
-                        (c) => c.row === row && c.col === cell.col,
-                      );
-                      if (at >= 0) {
-                        next = at;
-                        break;
-                      }
-                    }
-                  }
-                  event.currentTarget.parentElement
-                    ?.querySelectorAll("button")
-                    [next]?.focus();
-                }}
-                type="button"
-                style={{
-                  gridRow: cell.row + 1,
-                  gridColumn: cell.col + 1,
-                  background: e?.n
-                    ? `color-mix(in srgb, var(--chart) ${Math.round(12 + t * 70)}%, var(--surface))`
-                    : undefined,
-                }}
-                className={`${e?.n ? "" : e ? "withheld" : "absent"} ${element === cell.symbol ? "active" : ""}`}
-                aria-pressed={element === cell.symbol}
-                aria-label={`${cell.symbol}: ${e?.n ? `${e.n} training compositions` : e ? "fewer than five compositions" : "absent from training"}`}
-                onClick={() =>
-                  setElement(element === cell.symbol ? null : cell.symbol)
-                }
-              >
-                {cell.symbol}
-              </button>
-            );
-          })}
-        </div>
-        <p className="rnote" aria-live="polite">
-          {selected
-            ? `${element}: ${selected.n ? selected.n.toLocaleString() : "fewer than five"} training compositions${selected.median !== null ? `, median reported ${property === "bg" ? "gap" : "Tc"} ${fmt(selected.median, property === "bg" ? 2 : 1)} ${units}` : ""}.`
-            : element
-              ? element + " is absent from training."
-              : "Use arrow keys to explore. Pale cells are absent. Hatched cells occur in fewer than five compositions and their values are withheld."}
-        </p>
-      </div>
-      <p className="rfoot">
-        Aggregate view: each surface cell summarises at least {research.k_min}{" "}
-        compositions ({agg.landscape.withheld_in_small_cells} in sparser cells
-        are withheld); height is log density, lightly smoothed for display. Axes
-        are the first two principal components of 126 elemental descriptors (
-        {pct(agg.landscape.variance_ratio[0])} and{" "}
-        {pct(agg.landscape.variance_ratio[1])} of variance). Placed compositions
-        use the same projection through the live service. Proximity here is a
-        display aid, not a confidence score.
-      </p>
     </div>
   );
 }
-
 export default function ResearchExperience({
   theme,
   accent,
@@ -574,7 +345,7 @@ export default function ResearchExperience({
           </p>
         }
       >
-        <Explorer motion={motion} ready={ready} />
+        <Explorer motion={motion} placement={ready ? Placement : undefined} />
       </Act>
 
       <Act
@@ -701,7 +472,7 @@ export default function ResearchExperience({
           </p>
         }
       >
-        <UncertaintyLab ready={ready} />
+        <UncertaintyLab query={ready ? LiveInterval : undefined} />
         <h3 className="rx-subhead">Choosing what to make next</h3>
         <p className="rx-subtext">
           Better point predictions place more genuine window materials at the

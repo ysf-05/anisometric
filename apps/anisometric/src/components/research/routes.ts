@@ -44,7 +44,7 @@ export function useSectionRoute(motion: boolean) {
     }
     if (hint && isResearchSection(hint) && location.hash === "#research")
       history.replaceState(null, "", "#" + hint);
-    follow();
+    if (location.hash) follow();
     window.addEventListener("hashchange", follow);
     return () => {
       cancelAnimationFrame(frame);

@@ -10,7 +10,7 @@ import {
   procedures,
   research,
   tcPopulations,
-} from "../../data/research";
+} from "../../data/aggregates";
 import { DotRangeChart, Segmented, UnitStrip } from "./charts";
 
 type Metric = "mae" | "bias" | "rmse";
