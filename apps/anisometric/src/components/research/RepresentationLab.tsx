@@ -426,8 +426,8 @@ export default function RepresentationLab() {
       </div>
       <p className="rnote">
         Stage A development results on the design pool (exploratory model
-        selection, mean absolute error). For band gaps the decisive step is
-        chemistry: removing the single charge-balance descriptor raises error by{" "}
+        selection, mean absolute error). In this exploratory band-gap ablation,
+        removing the charge-balance descriptor changed MAE by{" "}
         {compound.delta.toFixed(3)} eV (95% CI {compound.ci95_low.toFixed(3)} to{" "}
         {compound.ci95_high.toFixed(3)}). For Tc, knowing which elements are
         present carries most of the signal; chemistry descriptors add little.

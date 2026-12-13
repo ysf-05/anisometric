@@ -1,3 +1,5 @@
+import WindowComparison from "./WindowComparison";
+import { Evidence, Credits, CoverageFinding, TcFinding } from "./Evidence";
 /**
  * Research: an interactive account of the Anisometric investigation. Frozen
  * evidence appears as committed aggregates; live demonstrations call the local
@@ -162,11 +164,6 @@ export default function ResearchExperience({
   );
   const o0 = bgAll.find((p) => p.candidate === "O0")!,
     e1a = bgAll.find((p) => p.candidate === "E1a_mean")!;
-  const win = research.band_gap_stage_b.points.filter(
-    (p) => p.population === "O0_predicted_window_fixed",
-  );
-  const w0 = win.find((p) => p.candidate === "O0")!,
-    w1 = win.find((p) => p.candidate === "E1a_mean")!;
   const iv = (base: string, method: string, population = "all") =>
     research.band_gap_stage_b.intervals.find(
       (r) =>
@@ -179,8 +176,7 @@ export default function ResearchExperience({
     v2i = iv("E1a_mean", "U4_mondrian_zero");
   const tcAll = research.tc.points.filter((p) => p.population === "all");
   const t0 = tcAll.find((p) => p.pipeline === "O0_Tc")!,
-    t3 = tcAll.find((p) => p.pipeline === "T_lgbm_D3")!,
-    fr = tcAll.find((p) => p.pipeline === "FR_Tc")!;
+    t3 = tcAll.find((p) => p.pipeline === "T_lgbm_D3")!;
   const high = research.tc.high_tc.find(
     (r) => r.population === "high_Tc_ge77" && r.pipeline === "T_lgbm_D3",
   );
@@ -193,6 +189,16 @@ export default function ResearchExperience({
   return (
     <div id="research" className="rx page-enter">
       <nav className="rx-nav" aria-label="Research sections">
+        <label className="rx-contents">
+          Contents
+          <select value={current} onChange={(e) => go(e.target.value)}>
+            {ACTS.map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
         {ACTS.map(([id, label], i) => (
           <a
             key={id}
@@ -267,11 +273,12 @@ export default function ResearchExperience({
             <small>
               −{(((o0.mae - e1a.mae) / o0.mae) * 100).toFixed(0)}% vs the
               Version 1 method, improved in {unitsBetter} of{" "}
-              {research.band_gap_stage_b.units.length} tests
+              {research.band_gap_stage_b.units.length} fold and repeat
+              comparisons
             </small>
           </div>
           <div>
-            <dt>90% interval width at matched coverage</dt>
+            <dt>90% interval width at similar coverage</dt>
             <dd>
               {v1i.mean_width.toFixed(2)} <span>→</span>{" "}
               {v2i.mean_width.toFixed(2)}
@@ -289,7 +296,8 @@ export default function ResearchExperience({
             </dd>
             <small>
               R² {t0.r2?.toFixed(2)} → {t3.r2?.toFixed(2)}, improved in{" "}
-              {tcBetter} of {research.tc.units.length} tests
+              {tcBetter} of {research.tc.units.length} fold and repeat
+              comparisons
             </small>
           </div>
         </dl>
@@ -319,6 +327,7 @@ export default function ResearchExperience({
           <button
             type="button"
             className="button ghost"
+            disabled={!ready}
             onClick={() => go("rx-laboratory")}
           >
             Test the models
@@ -338,13 +347,14 @@ export default function ResearchExperience({
         lede={
           <p>
             A model is easiest to trust inside the chemistry it was trained on.
-            This landscape shows that chemistry: every composition the Version 2
-            models learned from, gathered by elemental similarity. Place any
-            formula on it to see whether it lands on familiar ground or in open
-            space.
+            The landscape groups training compositions by descriptor similarity.
+            Cells with fewer than five compositions are withheld.
           </p>
         }
       >
+        <a className="research-link" href="#rx-generalisation">
+          Follow the evidence from chemistry to errors →
+        </a>
         <Explorer motion={motion} placement={ready ? Placement : undefined} />
       </Act>
 
@@ -361,8 +371,8 @@ export default function ResearchExperience({
           <p>
             A formula becomes 156 descriptors: how atoms are shared, which
             orbitals hold the valence electrons, whether a charge-balanced
-            compound is even possible. Try a composition and follow it into the
-            model.
+            combination of charges is feasible under the descriptor rules. This
+            is one representation studied in Stage A.
           </p>
         }
       >
@@ -375,21 +385,20 @@ export default function ResearchExperience({
         kicker="ACT II · LEARNING BEYOND FAMILIAR CHEMISTRY"
         title={
           <>
-            A fifth less error, <em>in every test.</em>
+            A fifth less error <em>overall.</em>
           </>
         }
         lede={
           <>
             <p>
-              Each test holds out entire chemical systems, so the model never
-              sees any compound built from the same elements. Five folds, three
-              repeats, the original method refit on identical data, and every
-              criterion fixed before a single outcome was scored. The
-              chemistry-aware E1a ensemble lowered band-gap error from{" "}
-              {o0.mae.toFixed(3)} to {e1a.mae.toFixed(3)} eV overall and from{" "}
-              {w0.mae.toFixed(3)} to {w1.mae.toFixed(3)} eV in the screening
-              window.
+              Each fold held out entire chemical systems. The refitted Version 1
+              baseline missed by {o0.mae.toFixed(3)} eV on average. E1a missed
+              by {e1a.mae.toFixed(3)} eV. Errors fell in all 15 fold and repeat
+              comparisons, by different amounts. Stage A explored individual
+              descriptors. Stage B compared complete procedures, so it cannot
+              isolate the effect of a single change.
             </p>
+            <Evidence kind="gap" />
             <details className="rx-method">
               <summary>How the confirmation was designed</summary>
               <p>
@@ -408,7 +417,11 @@ export default function ResearchExperience({
           </>
         }
       >
+        <WindowComparison />
         <ResultsExplorer property="bg" />
+        <a className="research-link" href="#rx-reliability">
+          Next, see when the intervals miss →
+        </a>
       </Act>
 
       <Act
@@ -417,19 +430,10 @@ export default function ResearchExperience({
         kicker="ACT III · DIFFERENT PROPERTIES, DIFFERENT REPRESENTATIONS"
         title={
           <>
-            Superconductivity learns <em>something else.</em>
+            Can we beat <em>fractions alone?</em>
           </>
         }
-        lede={
-          <p>
-            The descriptors that transformed band-gap prediction barely move
-            critical temperature. Version 2 lowers Tc error from{" "}
-            {t0.mae.toFixed(2)} to {t3.mae.toFixed(2)} K, but a model given only
-            elemental fractions reaches {fr.mae.toFixed(2)} K in the same tests:
-            for superconductors, which elements are present matters more than
-            how their chemistry is summarised.
-          </p>
-        }
+        lede={<TcFinding />}
       >
         <ResultsExplorer property="tc" />
         {high && (
@@ -459,8 +463,8 @@ export default function ResearchExperience({
               ((v1i.mean_width - v2i.mean_width) / v1i.mean_width) *
               100
             ).toFixed(0)}
-            % narrower than Version 1&apos;s at the same overall coverage, and
-            in the screening window they move from{" "}
+            % narrower than Version 1&apos;s at similar overall coverage, and in
+            the screening window they move from{" "}
             {pct(iv("O0", "U0_constant", "O0_predicted_window_fixed").coverage)}{" "}
             to{" "}
             {pct(
@@ -472,6 +476,11 @@ export default function ResearchExperience({
           </p>
         }
       >
+        <CoverageFinding />
+        <p className="rnote">
+          The slider shows illustrative interval geometry. Only a submitted
+          formula produces a live estimate.
+        </p>
         <UncertaintyLab query={ready ? LiveInterval : undefined} />
         <h3 className="rx-subhead">Choosing what to make next</h3>
         <p className="rx-subtext">
@@ -535,25 +544,18 @@ export default function ResearchExperience({
         <div className="rx-conclusions">
           <ol className="rx-contributions">
             <li>
-              <b>
-                Chemistry-aware representation generalises better to unseen
-                chemical systems.
-              </b>{" "}
-              Adding charge-balance, valence-orbital and ionic descriptors
-              lowered band-gap error by about a fifth in a pre-registered,
-              chemical-system-grouped confirmation, consistently across all
-              fifteen tests and across oxides, halides and wide gaps.
+              <b>Grouped band-gap error fell by about 20% overall.</b> This
+              result applies to the full E1a procedure under the Stage B split.
             </li>
             <li>
-              <b>Representation gains are property-specific.</b> The same
-              descriptors add little for superconducting Tc, where elemental
-              identity carries most of the signal; the confirmed Tc model is not
-              distinguishable from a fractions-only baseline.
+              <b>The Tc comparison remains inconclusive.</b> In a post hoc
+              comparison, the selected model showed no clear advantage over
+              elemental fractions alone.
             </li>
             <li>
               <b>Uncertainty can be made sharper without losing coverage.</b>{" "}
               Calibrating predicted-zero and positive gaps separately gives
-              narrower intervals at matched coverage, with near-nominal coverage
+              narrower intervals at similar coverage, with near-nominal coverage
               in the screening window.
             </li>
             <li>
@@ -643,6 +645,7 @@ export default function ResearchExperience({
             measured outcomes.
           </p>
         </div>
+        <Credits />
         <p className="rx-disclosure">
           AI-assisted independent research. Not peer reviewed; no institutional
           endorsement. Data: matbench_expt_gap (Zhuo, Mansouri Tehrani and

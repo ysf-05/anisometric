@@ -22,6 +22,7 @@ const allowed = new Set([
     "charts.tsx",
     "UncertaintyLab.tsx",
     "Evidence.tsx",
+    "WindowComparison.tsx",
   ].map((name) => "components/research/" + name),
 ]);
 const read = (path) => readFileSync(resolve(here, path));

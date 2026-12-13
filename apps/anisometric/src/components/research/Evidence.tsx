@@ -1,5 +1,5 @@
 import data from "../../data/reviewed.json";
-import { pct } from "../../data/aggregates";
+import { pct, research } from "../../data/aggregates";
 
 const { gaps, tc, coverage, sources, wins } = data;
 export const gap = gaps.all;
@@ -17,6 +17,13 @@ export function Evidence({ kind }: { kind: keyof typeof kinds }) {
         ? [gaps.O0_predicted_window_fixed, gaps.reported_window]
         : [tc];
   const units = kind === "tc" ? "K" : "eV";
+  const original = research.band_gap_stage_b.intervals.find(
+    (i) =>
+      i.base === "O0" &&
+      i.method === "U0_constant" &&
+      i.level === 0.9 &&
+      i.population === "all",
+  )!;
   return (
     <details className="rx-method evidence">
       <summary>How was this measured?</summary>
@@ -32,7 +39,9 @@ export function Evidence({ kind }: { kind: keyof typeof kinds }) {
           <p>
             For nominal 90% U4 intervals, coverage measures the fraction of
             reported gaps contained, with composition weighting. Ranges show
-            variation over repeats.
+            variation over repeats. The V1 constant-width reference covered{" "}
+            {pct(original.coverage, 1)} overall at a mean width of{" "}
+            {original.mean_width.toFixed(3)} eV.
           </p>
           <table>
             <caption>Stage B · E1a with U4</caption>

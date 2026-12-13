@@ -103,6 +103,18 @@ try {
       at("#rx-generalisation .evidence table").first(),
     ).toContainText("0.4600");
     await fits();
+    const study = at(".window-study");
+    await expect(study).toContainText("0.708 eV");
+    await expect(study).toContainText("0.561 eV");
+    await study.getByText("Reported in range", { exact: true }).first().click();
+    await expect(study).toContainText("0.414 eV");
+    await expect(study).toContainText("0.393 eV");
+    await expect(study).toContainText("includes zero");
+    await fits();
+    if (process.env.CAPTURES)
+      await study.screenshot({
+        path: process.env.CAPTURES + "/window-" + width + ".png",
+      });
     await page.goBack();
     await page.getByText("Take a 90-second tour").click();
     await expect(at("#rx-problem h2")).toBeFocused();

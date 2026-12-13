@@ -1,3 +1,4 @@
+import WindowComparison from "./components/research/WindowComparison";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
@@ -154,6 +155,7 @@ function Preview() {
           so it cannot isolate the effect of descriptors.
         </p>
         <Evidence kind="gap" />
+        <WindowComparison />
         <ResultsExplorer property="bg" />
       </section>
       <section id="rx-properties">

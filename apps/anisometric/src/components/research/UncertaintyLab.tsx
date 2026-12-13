@@ -357,7 +357,7 @@ export default function UncertaintyLab({
       {wide && (
         <p className="rnote">
           Where intervals still fail: for reported gaps above 3 eV, nominal 90%
-          Version 2 intervals contained {pct(wide.coverage, 0)} of compositions.
+          Version 2 intervals contained {pct(wide.coverage, 1)} of compositions.
           Wide gaps are systematically underpredicted, and no procedure
           evaluated here restores nominal coverage for them.
         </p>
