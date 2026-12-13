@@ -1,21 +1,42 @@
-> **Current application status:** final local integration is on private branch `codex/m9b-final-integration` in `ysf-05/anisometric`. Use the [authoritative launch and functionality guide](apps/anisometric/README.md) and [M9B completion checkpoint](research/MILESTONE_9B_FINAL_INTEGRATION.md). Approved visual refinement is integrated with the genuine functional application. Frozen scientific evidence/models and the deferred M8E branch remain preserved. Final researcher approval is pending; no main merge or public deployment. Historical scientific milestones follow.
+# Anisometric
 
-# BandGapAtlas
+**How well can a chemical formula predict a material’s properties when the model has never seen that combination of elements?**
 
-**Learning Beyond Familiar Chemistry: Generalisation, Chemical Analogy and Predictive Reliability in Materials Informatics**
+Anisometric investigates this question across 25,867 source records from Matbench experimental band gaps and UCI superconductivity. The local application pairs composition-based estimates with independently sourced 3D crystal structures. You can compare materials, explore chemical space and shortlist candidates for a target band gap.
 
-Can chemical knowledge improve the accuracy, generalisability and reliability of ML-guided materials discovery using reported experimental band-gap data? The project connects composition–property understanding, generalisation, chemical analogy and uncertainty-aware discovery. Applications follow the evidence.
+[Two-page brief](output/pdf/Anisometric_Research_Brief.pdf) · [Research manuscript](output/pdf/Anisometric_V2_Research_Paper.pdf) · [Supplement](output/pdf/Anisometric_V2_Supplementary_Information.pdf) · [Evidence for each claim](research/M10D_CLAIM_EVIDENCE_INVENTORY.md)
 
-## Anisometric — finished local research application
+## What changed in Version 2
 
-Worktree: `/Users/yusufsami/Pythonprojects/Anisometric-m9b-final-integration`.
-The [application guide](apps/anisometric/README.md) gives exact launch commands,
-all workspaces, persistence/recovery, workload bounds and scientific limitations.
-The [final checkpoint](research/MILESTONE_9B_FINAL_INTEGRATION.md) records actual
-regression, parity, integrity and rendered review evidence. Source records and
-hypotheses remain distinct; no structure-specific property, stability, synthesis,
-novelty or prospective discovery claim follows. Public rights and independent
-external predictive validation remain unresolved.
+Stage B held out entire chemical systems across five folds and three repeats. Each comparison uses the same splits for both methods.
+
+| Mean absolute error | Version 1 reference | Version 2 procedure | Reduction |
+| --- | ---: | ---: | ---: |
+| [Band gap](research/MILESTONE_10B_STAGE_B_RESULTS.md) | 0.460 eV | 0.368 eV | 20.0% |
+| [Critical temperature of known superconductors](research/MILESTONE_10B_TC_STAGE_B_RESULTS.md) | 12.09 K | 10.76 K | 11.1% |
+
+- Band-gap intervals narrowed by 23% on average while maintaining around 90% coverage. Coverage fell to 75.5% for reported gaps above 3 eV.
+- For critical temperature, a model using elemental fractions alone achieved similar error. The model cannot determine whether a material superconducts.
+
+These are internal comparisons on previously examined data. Independent external validation and a separate accuracy estimate for the final fitted models remain open. This is independent, AI-assisted research and has not been peer reviewed.
+
+## Explore the project
+
+**With a fresh clone**, read the brief above or try the interface with saved synthetic examples. From the repository root, use Node.js 24.12 or later in the 24.x series.
+
+```sh
+npm --prefix apps/anisometric ci
+npm --prefix apps/anisometric run dev
+```
+
+Open [the synthetic preview](http://127.0.0.1:5173/?mode=synthetic#home). The examples illustrate the interface using invented values. The full [Version 2 application](apps/anisometric/README.md) requires separately supplied local models and reference files. The [software licence](LICENSE) does not establish redistribution rights for upstream data or models.
+
+**To inspect the implementation**, start with the [research interface](apps/anisometric/src/components/research), [inference engine](inference/bandgap_engine/engine_v2.py), [integration checks](research/MILESTONE_10C2_VERSION2_INTEGRATION.md) and [research documentation](research/MILESTONE_10D_RESEARCH_COMMUNICATION.md).
+
+<details>
+<summary>Historical BandGapAtlas results, protocols and reproduction notes</summary>
+
+The material below records earlier milestones under the original working title. Launch instructions and status statements in this archive refer to those versions.
 
 ## Independent review amendment to M8D.2
 
@@ -228,3 +249,5 @@ make verify-superconductivity         # final saved-evidence, exact-count, histo
 ```
 
 The original pre-reveal precision amendment is archived and disclosed. Five prediction/ranking/member/anchor/block artifacts, outcomes and eight statistics tables replay byte-for-byte with original frozen models. Training-only reconstructions reproduce checked numeric state/native XGBoost buffers; Python pickle bytes vary by reconstruction route and must never replace frozen originals. A complete automatic fresh-clone M1–M6 reconstruction and independent-platform run have **not** been validated. Commands requiring historical ignored artifacts fail closed when these are absent; preserve the private reference artifacts and follow the documented reconstruction limits rather than bypassing hashes. Byte-identical inference/statistics replay uses the original frozen artifacts; the reconstruction checks separately establish the documented numerical equivalence.
+
+</details>

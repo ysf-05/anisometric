@@ -1,13 +1,13 @@
-# Anisometric — final local integration (M9B)
+# Anisometric · local application
 
-The authoritative final worktree is `/Users/yusufsami/Pythonprojects/Anisometric-m9b-final-integration`, branch `codex/m9b-final-integration` in the private `ysf-05/anisometric` repository. It integrates functional baseline `f1d80b575df65e44dcfdb32f14b54967e72c749e` and researcher-approved design `50323adb74d4b0b42904e9e905ffec8d359d3b27`. See the [final checkpoint](../../research/MILESTONE_9B_FINAL_INTEGRATION.md) for actual checks, review captures and remaining limits. Prior branches and the deferred M8E research worktree are preserved.
+Version 2 is the default for new investigations. The [integration report](../../research/MILESTONE_10C2_VERSION2_INTEGRATION.md) covers the scientific service, and the [Research guide](../../research/MILESTONE_10D_RESEARCH_COMMUNICATION.md) describes the interactive study. A fresh clone can run the [synthetic preview](../../README.md#explore-the-project) without the private model bundle.
 
 ## Exact local launch
 
-**Version 2 (default, M10C.2).** The application serves the trusted M10C.1 Version 2 bundle (band-gap E1a with U4 intervals; conditional Tc LightGBM-D3) from this worktree's ignored prerequisites: `.venv-v2` (exact locks plus `lightgbm==4.7.0`), `.cache/structural-deps` (Gemmi 0.7.5), `apps/anisometric/node_modules`, and the bundle and identity-only application reference under `results/milestone10c/local/`. The launcher verifies them against the committed digests without fitting, rebuilding or acquiring artifacts.
+**Version 2 (default, M10C.2).** The application serves the trusted M10C.1 Version 2 bundle (band-gap E1a with U4 intervals; conditional Tc LightGBM-D3) from local prerequisites: `.venv-v2` (exact locks plus `lightgbm==4.7.0`), `.cache/structural-deps` (Gemmi 0.7.5), `apps/anisometric/node_modules`, and the bundle and identity-only application reference under `results/milestone10c/local/`. The launcher verifies them against the committed digests without fitting, rebuilding or acquiring artifacts.
 
 ```bash
-cd /Users/yusufsami/Pythonprojects/Anisometric-m10b-predictive-science
+# Run from the repository root with the prerequisites below.
 python3 scripts/run_anisometric.py --frontend-port 4173 --api-port 8791 --structural-port 8792 --production --check
 python3 scripts/run_anisometric.py --frontend-port 4173 --api-port 8791 --structural-port 8792 --production
 ```
@@ -27,14 +27,14 @@ For a new checkout, install frontend dependencies with `npm --prefix apps/anisom
 | Workspace | Finished behaviour |
 | --- | --- |
 | Home | Formula autocomplete from a local hand-curated catalogue of familiar compounds (keyboard/ARIA combobox; no benchmark labels or membership; no keystroke leaves the browser), arbitrary formula entry, and three live starting journeys: investigate ZnO, compare GaAs/GaN, screen candidates for a 1.1–1.8 eV target. |
-| Investigate | Material header (formula, verified catalogue name, plain benchmark-status chip with exact definition on demand); predicted value, nominal-90% interval chart, model spread (ensemble SD), typical error near this value (OOF error scale) with on-demand definitions; contextual historical reliability line (operational 0.8–2.5 eV regime when applicable); explicit disagreement notice when the related-material adjustment differs by ≥0.1 eV; composition bar, chemical analogues, next steps; full technical/provenance detail in disclosures (or expanded by the Personalise detail setting). |
-| Independent crystallography | Automatic lookup starts in parallel with the prediction: bundled attributed references first, then local cache, then bounded COD search and verification through the unchanged trusted pipeline, using the deterministic `anisometric-structure-selection-v1` policy (see below). Compact progress/unavailable states, "Why this structure?", ranked alternatives, polymorph switching, local CIF import/export and provenance. Offline-only preference; saved selections reopen exactly with no automatic fetch. A structural selection never changes the composition estimate. | Element colours: Jmol convention for 109 elements (pymatgen data), approved tones kept, deterministic distinctness guard; renderer, legend and site inspector share one palette.
+| Investigate | Review a composition-only estimate, training status, chemical support, warnings and descriptive analogues where available. Band gaps have 80%, 90% and 95% prediction intervals. Conditional critical temperature has no calibrated interval. |
+| Independent crystallography | Automatic lookup starts in parallel with the prediction: bundled attributed references first, then local cache, then bounded COD search and verification through the unchanged trusted pipeline, using the deterministic `anisometric-structure-selection-v1` policy (see below). Compact progress/unavailable states, "Why this structure?", ranked alternatives, polymorph switching, local CIF import/export and provenance. Offline-only preference; saved selections reopen exactly with no automatic fetch. A structural selection never changes the composition estimate. The renderer, legend and site inspector share a Jmol-derived palette for 109 elements. |
 | Discover | Four stages: objective (property, target range with examples, budget), materials (typed/CSV input plus COD metadata, heuristic hypothetical suggestions and verified cached CIF compositions), screen (complete-pool frozen inference, benchmark-identity eligibility, explicit research mode, strategy comparison), compare and shortlist (ranked order, budget, exports, saved runs). Tc remains manual conditional regression only. |
 | Explore | Supplied live chemical-space projection, periodic summary and compositional analogue network; original row selection, display filters, pan/zoom/colour, fixed-anchor context and explicit transfer to Discover. Display filters never change the screening pool. |
 | Shortlists | Named lists, selection notes, source sightings, saved investigations/runs, reopen without recalculation and historical Python-safe CSV/provenance exports. |
-| Compare | "Compare materials" opens Compare with the current investigation selected; "Add a material" predicts another formula live (autocomplete; invalid, duplicate, equivalent-composition and mixed-model inputs refused; saved results never recalculated). Two to four compatible saved investigations/shortlist items on a shared-axis interval chart, essential evidence rows and a technical comparison disclosure (identities, fractions, structural conditions/checksums, model/serving artifacts, limitations). No winner score; mixed properties/versions are blocked. Guided GaAs/GaN start when empty. |
+| Compare | "Compare materials" opens Compare with the current investigation selected; "Add a material" predicts another formula live (autocomplete; invalid, duplicate, equivalent-composition and mixed-model inputs refused; saved results never recalculated). Two to four compatible saved investigations/shortlist items with a shared axis and compatible intervals where available, essential evidence rows and a technical comparison disclosure (identities, fractions, structural conditions/checksums, model/serving artifacts, limitations). No winner score; mixed properties/versions are blocked. Guided GaAs/GaN start when empty. |
 | Projects | Explicit create/save/rename/open; research notes; retained source populations, selected CIF attachments and fetched exploration packets; saved JSON/summary, browser-only recovery draft, bounded unverified import, recoverable delete/restore and conflict handling. |
-| Research | Source-bound aggregate findings including primary nulls, operational subgroup accuracy/coverage, limitations and local manuscript/SI PDF access. |
+| Research | Explore chemical landscapes, descriptors, grouped evaluation results, interval coverage and retrospective screening. Try the live laboratory with the local service or read the Version 2 brief, manuscript and supplement. |
 | Appearance / accessibility | Approved serif/Geist visual system, light/dark and blue/purple choices, keyboard controls, visible focus, reduced motion and bounded mobile scientific tables/plots. |
 
 ## Automatic structure selection (M9C)
@@ -68,31 +68,17 @@ A conflicting save preserves the losing draft and existing committed project. Re
 
 ## Scientific and release limits
 
-Composition-only estimates cannot establish phase, oxidation state, structure-specific properties, stability or synthesis feasibility. Overall historical band-gap MAE **0.4757 eV** differs from operational base-predicted inclusive **0.8–2.5 eV MAE 0.7155 eV** (same-population fractions baseline **0.7075 eV**). Nominal-90% historical interval coverage is **90.66% overall**, **83.96% operationally**. Source-bound sample sizes/widths and chemistry-shift caveats remain in the application. These descriptive results imply no individual coverage/probability or new-pool accuracy guarantee. Corrected/ensemble points do not inherit a base interval.
+Composition alone cannot establish phase, stability or synthesis feasibility. [Stage B](../../research/MILESTONE_10B_STAGE_B_RESULTS.md) measured 0.368 eV overall mean absolute error and 0.561 eV on the subset the Version 1 baseline placed in the 0.8–2.5 eV window. Nominal 90% intervals covered 90.7% overall and 89.3% in this subset. These internal comparisons describe evaluated procedures. The final serving bundle has no separate accuracy estimate.
 
-Ensemble SD is variability; predicted-error scale is a model estimate. Classifier/ranking scores are not individual success probabilities. Default discovery excludes available benchmark-known identities; absence from references is not novelty, temporal independence or experimental validity. Metadata, independently parsed CIFs, user inputs and hypothetical compositions remain distinct source kinds. Structural conditions and provenance are independent display evidence, with no asserted linkage to a training measurement.
+Version 2 ranks band-gap candidates by distance to the target midpoint or a seeded random reference. Discovery mode excludes training and calibration compositions. Eligibility does not establish novelty or experimental validity. Structural references are displayed independently of the model. Version 1 corrections, model spread and predicted error scales belong to historical records.
 
-Tc is conditional regression within known-superconductor sampling: it cannot detect superconductivity and has no calibrated intervals, analogue correction or discovery ranking. Independent external predictive validation remains absent. The AI-assisted study is not presented as peer-reviewed or prospectively validated discovery.
 
-The earlier COD candidate-source SSL failure was not reproduced in the final bounded recheck: 21 metadata records yielded three canonical compositions. A separate search retrieved 18 structural matches and one independently parsed CIF. This demonstrates availability at verification time, not a provider uptime guarantee. Failures stay visible, with no TLS weakening or substitute source. The original lazy Three.js chunk warning remains; no renderer replacement is justified by the verified interactions. Native Safari/mobile GPU, other platforms/browsers, exhaustive accessibility/security, cloud/multiuser operation and absolute latency are unverified. Restricted datasets/models/derived records and exports have no general redistribution clearance. No public deployment, main merge or historical PR closure is authorised.
+The critical temperature model assumes a known superconductor. It provides no detection, calibrated interval, analogue correction or discovery ranking. External predictive validation remains open.
+
+The application runs locally. Restricted datasets, models and record-level exports remain outside the repository. See the [research checkpoint](../../research/MILESTONE_10D_RESEARCH_COMMUNICATION.md) for the scope of testing and distribution limits.
 
 ## Regression and review
 
-Use isolated QA storage and wait for the launcher/Vite ready message. Private raw logs, genuine outputs and actual captures are excluded under `results/milestone9b/local/` (some legacy scripts require their existing ignored output directories).
+Run `npm --prefix apps/anisometric test` and `npm --prefix apps/anisometric run build` from the repository root. The [Version 2 report](../../research/MILESTONE_10C2_VERSION2_INTEGRATION.md) documents the local integration and browser checks with isolated project storage and a separate structure cache. Keep private logs, captures and real predictions outside version control.
 
-```bash
-make test
-make lint
-npm --prefix apps/anisometric test
-VITE_SCIENTIFIC_API_PORT=8781 VITE_STRUCTURE_API_PORT=8782 npm --prefix apps/anisometric run build
-npm --prefix apps/anisometric run format:check
-ANISOMETRIC_REQUIRE_RUNNING=1 ANISOMETRIC_BASE_URL=http://127.0.0.1:5173 \
- VITE_SCIENTIFIC_API_PORT=8781 VITE_STRUCTURE_API_PORT=8782 \
- ANISOMETRIC_RESULTS_DIR="$PWD/results/milestone9b/local/browser-acceptance" \
- npm --prefix apps/anisometric run test:browser
-.venv/bin/python scripts/verify_milestone9b_integrity.py --output results/milestone9b/integrity.json
-```
-
-Scientific prerequisites are already installed in this worktree. Legacy Python regressions include temporary synthetic/smoke fits and reconstruction assertions; writable historical prerequisites are private copies, never shared links. They do not refit the serving bundle or run new research evaluation. Run scientific parity after browser tests, sequentially against the single worker. The checkpoint records exact parity commands/results and real-provider checks separately from deterministic provider regressions.
-
-Explicit previews remain at `/?mode=synthetic`, `/crystal-preview.html` and `/research-preview.html`. They are developer surfaces with invented property/project fixtures, never a live recovery path. The [approved visual handoff](FINAL_VISUAL_HANDOFF.md), [functional inventory/handoff](REPLIT_FINAL_FUNCTIONAL_HANDOFF.md) and [design system](DESIGN_SYSTEM.md) retain ownership and presentation context. Stop for final researcher approval after M9B; no next feature milestone is initiated.
+The [design system](DESIGN_SYSTEM.md) and [visual handoff](FINAL_VISUAL_HANDOFF.md) document the original design. The developer previews at `/crystal-preview.html` and `/research-preview.html` use separate fixtures.
