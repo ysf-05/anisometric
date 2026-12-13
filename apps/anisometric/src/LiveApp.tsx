@@ -1,3 +1,4 @@
+import GuidedInvestigation from "./components/GuidedInvestigation";
 import Example from "./components/Example";
 import { isResearchSection } from "./components/research/routes";
 import { useEffect, useRef, useState } from "react";
@@ -58,8 +59,9 @@ import type {
 import { GenerationTag } from "./components/VersionContext";
 import { isV2 } from "./data/version";
 
-type Route = View | "example-solar" | "example-compare";
+type Route = View | "tour" | "example-solar" | "example-compare";
 const views: Route[] = [
+  "tour",
   "example-solar",
   "example-compare",
   "home",
@@ -91,6 +93,7 @@ function remember(key: string, value: boolean) {
   }
 }
 const viewTitles: Record<Route, string> = {
+  tour: "Guided investigation",
   "example-solar": "Solar example",
   "example-compare": "Comparison example",
   home: "Predictive Materials Informatics",
@@ -122,6 +125,18 @@ export default function LiveApp() {
     [design, setDesign] = useState(false);
   const [motion, setMotion] = useState(true),
     [searchFocused, setSearchFocused] = useState(false);
+  const [dismissed, setDismissed] = useState(() =>
+    preference("anisometric.tourDismissed"),
+  );
+  function leaveTour(where: "home" | "research") {
+    remember("anisometric.tourDismissed", true);
+    setDismissed(true);
+    navigate(where);
+    if (where === "home")
+      requestAnimationFrame(() =>
+        search.current?.focus({ preventScroll: true }),
+      );
+  }
   const wordmark = brand.wordmark + ".";
   const [formula, setFormula] = useState(""),
     [property, setProperty] = useState<PropertyId>("experimental_bandgap_eV"),
@@ -552,7 +567,7 @@ export default function LiveApp() {
       gate.current.invalidate();
       setLoading(false);
       setView(initialView());
-      structureLookup.cancel();
+      if (initialView() !== "analysis") structureLookup.cancel();
       setSearchFocused(false);
       setError("");
     };
@@ -1166,6 +1181,17 @@ export default function LiveApp() {
             This workspace needs a local connection.{" "}
             <a href="#research">Explore research</a>
           </p>
+        ) : view === "tour" ? (
+          registry?.schema_version === "2.0.0" ? (
+            <GuidedInvestigation
+              registry={registry}
+              theme={theme}
+              accent={accent}
+              exit={leaveTour}
+            />
+          ) : (
+            <p>This tour requires Version 2.</p>
+          )
         ) : view === "example-compare" || view === "example-solar" ? (
           <Example
             kind={view}
@@ -1181,6 +1207,15 @@ export default function LiveApp() {
               <p className="landing-description">{brand.description}</p>
               <div className="search-block">
                 {searchForm(true)}
+                {registry?.schema_version === "2.0.0" && (
+                  <button
+                    className="tour-link"
+                    onClick={() => navigate("tour")}
+                  >
+                    {dismissed ? "Replay" : "Take"} a 90-second ZnO band-gap
+                    tour
+                  </button>
+                )}
                 {error && (
                   <p role="alert" id="formula-error" className="form-error">
                     {error}

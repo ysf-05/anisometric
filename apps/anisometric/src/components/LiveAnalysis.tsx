@@ -264,22 +264,6 @@ export default function LiveAnalysis({
             )}
           </p>
         </div>
-        <div className="material-actions">
-          <Button kind={added ? "secondary" : "primary"} onClick={onShortlist}>
-            {added ? "In shortlist" : "Add to shortlist"}
-          </Button>
-          {onCompare &&
-            (inComparison && onOpenCompare ? (
-              <Button onClick={onOpenCompare}>Open comparison</Button>
-            ) : (
-              <Button onClick={onCompare}>Add to comparison</Button>
-            ))}
-          {onSave && (
-            <Button kind="ghost" onClick={onSave}>
-              Save investigation
-            </Button>
-          )}
-        </div>
       </header>
       {tc && !v2 && (
         <Notice>
@@ -505,76 +489,110 @@ export default function LiveAnalysis({
               </p>
             </details>
           )}
-        </aside>
-        <StructureBoundary key={`${response.property_id}:${row.canonical_id}`}>
-          <Suspense
-            fallback={
-              <section className="structure-progress" role="status">
-                <p>Loading the structure viewer…</p>
-              </section>
-            }
-          >
-            <CuratedCrystal
-              savedSelection={structuralSelection}
-              onSelection={onStructureSelection}
-              response={response}
-              row={row}
-              theme={theme}
-              accent={accent}
-              lookup={lookup}
-              offline={offline}
-              onOffline={onOffline}
-              onLookup={onLookup}
-              historical={historical}
-            />
-          </Suspense>
-        </StructureBoundary>
-      </div>
-      <div className="analysis-secondary">
-        <section className="composition-card">
-          <h2>Composition</h2>
-          <div
-            className="composition-stack"
-            role="img"
-            aria-label={
-              "Atomic fractions: " +
-              fractions
-                .map(([s, f]) => `${s} ${(f * 100).toFixed(1)}%`)
-                .join(", ")
-            }
-          >
-            {fractions.map(([s, f], i) => (
-              <span
-                key={s}
-                style={{
-                  width: `${(f / total) * 100}%`,
-                  background: palette[i % palette.length],
-                }}
-              />
-            ))}
+          <div className="material-actions">
+            <Button
+              kind={added ? "secondary" : "primary"}
+              onClick={onShortlist}
+            >
+              {added ? "In shortlist" : "Add to shortlist"}
+            </Button>
+            {onCompare &&
+              (inComparison && onOpenCompare ? (
+                <Button onClick={onOpenCompare}>Open comparison</Button>
+              ) : (
+                <Button onClick={onCompare}>Add to comparison</Button>
+              ))}
+            {onSave && (
+              <Button kind="ghost" onClick={onSave}>
+                Save investigation
+              </Button>
+            )}
           </div>
-          <ul className="composition-legend">
-            {fractions.map(([s, f], i) => (
-              <li key={s}>
-                <i style={{ background: palette[i % palette.length] }} />
-                <b>{s}</b>
-                <span>{(f * 100).toFixed(1)}% of atoms</span>
-              </li>
-            ))}
-          </ul>
-          <p className="micro-copy">
-            Chemical system {row.chemical_system}. Composition alone does not
-            determine structure, oxidation state or stability.
-          </p>
-        </section>
-        <AnalogueCard
-          response={response}
-          row={row}
-          canonicalFormula={formulaFromCanonical}
-          onInvestigate={onInvestigate}
-          onExplore={onExplore}
-        />
+        </aside>
+        <details
+          className="structure-fold"
+          key={row.canonical_id}
+          open={!window.matchMedia("(max-width: 760px)").matches}
+        >
+          <summary>Independent crystal structure and source</summary>
+          <StructureBoundary
+            key={`${response.property_id}:${row.canonical_id}`}
+          >
+            <Suspense
+              fallback={
+                <section className="structure-progress" role="status">
+                  <p>Loading the structure viewer…</p>
+                </section>
+              }
+            >
+              <CuratedCrystal
+                savedSelection={structuralSelection}
+                onSelection={onStructureSelection}
+                response={response}
+                row={row}
+                theme={theme}
+                accent={accent}
+                lookup={lookup}
+                offline={offline}
+                onOffline={onOffline}
+                onLookup={onLookup}
+                historical={historical}
+              />
+            </Suspense>
+          </StructureBoundary>
+        </details>
       </div>
+      <details
+        className="composition-fold"
+        open={!window.matchMedia("(max-width: 760px)").matches}
+      >
+        <summary>Composition and chemical analogues</summary>
+        <div className="analysis-secondary">
+          <section className="composition-card">
+            <h2>Composition</h2>
+            <div
+              className="composition-stack"
+              role="img"
+              aria-label={
+                "Atomic fractions: " +
+                fractions
+                  .map(([s, f]) => `${s} ${(f * 100).toFixed(1)}%`)
+                  .join(", ")
+              }
+            >
+              {fractions.map(([s, f], i) => (
+                <span
+                  key={s}
+                  style={{
+                    width: `${(f / total) * 100}%`,
+                    background: palette[i % palette.length],
+                  }}
+                />
+              ))}
+            </div>
+            <ul className="composition-legend">
+              {fractions.map(([s, f], i) => (
+                <li key={s}>
+                  <i style={{ background: palette[i % palette.length] }} />
+                  <b>{s}</b>
+                  <span>{(f * 100).toFixed(1)}% of atoms</span>
+                </li>
+              ))}
+            </ul>
+            <p className="micro-copy">
+              Chemical system {row.chemical_system}. Composition alone does not
+              determine structure, oxidation state or stability.
+            </p>
+          </section>
+          <AnalogueCard
+            response={response}
+            row={row}
+            canonicalFormula={formulaFromCanonical}
+            onInvestigate={onInvestigate}
+            onExplore={onExplore}
+          />
+        </div>
+      </details>
       {(notices.length > 0 || unavailable.length > 0) && (
         <div className="investigation-notices">
           {notices.map((warning, i) => (

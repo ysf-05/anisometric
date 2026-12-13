@@ -79,6 +79,31 @@ try {
     await page.getByText("Exit example").click();
     await expect(at(".comparison-choices input")).toHaveCount(0);
   }
+  await home();
+  await at(".tour-link").focus();
+  await page.keyboard.press("Enter");
+  await expect(at(".tour-atoms")).toContainText("50%");
+  const point = await at(".tour-point").textContent();
+  assert.equal(requests.at(-1).interval_level, 0.8);
+  await page.getByText("Read interval", { exact: true }).click();
+  await page.getByText("Try 95%", { exact: true }).click();
+  await expect(at(".tour-point")).toHaveText(point);
+  assert.equal(requests.at(-1).interval_level, 0.95);
+  await page.getByText("See crystal").click();
+  await expect(at(".guided")).toContainText("COD");
+  await page.getByLabel("Supercell expansion").selectOption({ index: 1 });
+  await expect(at(".tour-point")).toHaveText(point);
+  await at(".guided nav button.primary").click();
+  await expect(at(".comparison-chart-row")).toHaveCount(2);
+  await at(".tour-answer summary").click();
+  await expect(at(".tour-answer p")).toContainText("interval");
+  assert(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await page.keyboard.press("Escape");
+  await expect(at(".tour-link")).toContainText("Replay");
   await page.goto(origin + "/#rx-reliability");
   await page.reload();
   await expect(at("#rx-reliability-title")).toBeFocused();

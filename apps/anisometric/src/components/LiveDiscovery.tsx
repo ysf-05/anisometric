@@ -111,6 +111,18 @@ export default function LiveDiscovery({
   const rankGate = useRef(new RequestGate()),
     reviewGate = useRef(new RequestGate());
   const [reviewLoading, setReviewLoading] = useState(false);
+  const showResults = useRef(false);
+  const shortlistPanel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (session.comparison && showResults.current) {
+      showResults.current = false;
+      shortlistPanel.current?.focus({ preventScroll: true });
+      shortlistPanel.current?.scrollIntoView({
+        block: "start",
+        behavior: "instant",
+      });
+    }
+  }, [session.comparison]);
   const file = useRef<HTMLInputElement>(null);
   useEffect(
     () => () => {
@@ -361,6 +373,7 @@ export default function LiveDiscovery({
           signal,
         ),
       (comparison) => {
+        showResults.current = true;
         setSession((current) => ({
           ...current,
           comparison,
@@ -766,9 +779,36 @@ export default function LiveDiscovery({
                 </div>
                 <p>
                   Model estimates from composition alone ·{" "}
-                  {response.model_version} <GenerationTag response={response} />
+                  <GenerationTag response={response} />
                 </p>
               </div>
+              <details className="stage-technical">
+                <summary>Model identifier</summary>
+                <code>{response.model_version}</code>
+              </details>
+              {rankable && !historicalRun && session.eligibility && (
+                <p className="next-ranking" role="status">
+                  Target {session.range.join("–")} eV ·{" "}
+                  {session.eligibility.summary.eligible_compositions} eligible ·
+                  budget {session.budget}.{" "}
+                  <button
+                    className="text-link"
+                    onClick={() => {
+                      const target = document.querySelector<HTMLElement>(
+                        session.eligibility?.summary.eligible_compositions
+                          ? ".discovery-controls select"
+                          : ".eligibility-review select",
+                      );
+                      target?.focus();
+                      target?.scrollIntoView({ block: "center" });
+                    }}
+                  >
+                    {session.eligibility.summary.eligible_compositions
+                      ? "Choose a strategy to build the shortlist"
+                      : "Review exclusions or edit the list"}
+                  </button>
+                </p>
+              )}
               <HistoricalBanner response={response} />
               {!response.summary.valid_rows && (
                 <Notice>
@@ -821,7 +861,7 @@ export default function LiveDiscovery({
                                 </button>
                               )}
                               <small className="row-id">
-                                row {row.row_index} · {row.user_id}
+                                Candidate {row.row_index + 1}
                               </small>
                             </td>
                             <td data-label="Predicted">
@@ -900,10 +940,11 @@ export default function LiveDiscovery({
                     <CandidateProvenance
                       origin={originForRow(session.population, detail)}
                     />
-                    <p className="micro-copy">
+                    <details className="micro-copy">
+                      <summary>Input identifiers</summary>
                       Input row {detail.row_index} · user {detail.user_id} ·{" "}
                       {detail.chemical_system} · {detail.canonical_id}
-                    </p>
+                    </details>
                     <Button
                       kind="primary"
                       onClick={() => onAnalyse(response, detail)}
@@ -1129,7 +1170,12 @@ export default function LiveDiscovery({
             </p>
           )}
           {session.comparison && response && (
-            <section className="strategy-comparison">
+            <section
+              className="strategy-comparison"
+              aria-label="Shortlist results"
+              tabIndex={-1}
+              ref={shortlistPanel}
+            >
               <p>
                 All strategies rank the same population (
                 {session.rankingMode === "research"
