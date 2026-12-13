@@ -976,3 +976,65 @@
     visibility: hidden;
   }
 }
+
+.comparison-print,
+.guided .print-action {
+  display: none;
+}
+@media print {
+  body:has(.comparison-print)
+    :is(
+      .app-header,
+      .project-status,
+      .project-message,
+      .fixture-banner,
+      .skip-link,
+      .sr-only,
+      .guided > :not(.material-comparison),
+      .workspace > :not(.material-comparison, .guided),
+      .material-comparison > :not(.comparison-print)
+    ) {
+    display: none !important;
+  }
+  body:has(.comparison-print) :is(.workspace, .material-comparison, .guided) {
+    display: block;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+  .comparison-print {
+    display: block;
+    color: #111;
+    background: white;
+    font: 10pt/1.3 sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .comparison-print h1 {
+    font-size: 18pt;
+  }
+  .comparison-print h2 {
+    font-size: 13pt;
+    margin: 12pt 0 4pt;
+  }
+  .comparison-print p {
+    margin: 4pt 0;
+  }
+  .comparison-print > div {
+    border-top: 1px solid #aaa;
+    break-inside: avoid;
+    margin: 8pt 0;
+  }
+}
+@media (max-width: 760px) {
+  .mode-live .mode-indicator {
+    font-size: 0.65rem;
+    letter-spacing: 0;
+    gap: 4px;
+  }
+  .mode-indicator .live-prefix {
+    display: none;
+  }
+  .mode-live .fixture-banner {
+    top: 110px;
+  }
+}

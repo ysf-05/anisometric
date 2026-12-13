@@ -68,7 +68,7 @@ export function lookupPreview(formula: string, property: PropertyId): Lookup {
     return {
       ok: false,
       code: "preview_unavailable",
-      message: `No saved ${property === "critical_temperature_K" ? "critical-temperature" : "band-gap"} preview for “${key}”. Try ${property === "critical_temperature_K" ? "MgB2" : "ZnO, GaAs, CdSe or TiO2"}. Live predictions arrive in Milestone 8B.`,
+      message: `No saved ${property === "critical_temperature_K" ? "critical-temperature" : "band-gap"} preview for “${key}”. Try ${property === "critical_temperature_K" ? "MgB2" : "ZnO, GaAs, CdSe or TiO2"}.`,
     };
   return { ok: true, response };
 }

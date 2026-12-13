@@ -193,8 +193,9 @@ export default function ProjectionView({
         {values.length
           ? `${colour === "property" ? "Predicted value" : "Model spread (ensemble SD)"} colour range ${low.toPrecision(3)}–${high.toPrecision(3)} ${projection.units}.`
           : "No values are available for this colour encoding."}{" "}
-        SD describes model variability, not calibrated uncertainty. Ring:
-        shortlisted. Solid outline: selected.
+        {spread &&
+          "SD describes model variability, not calibrated uncertainty. "}
+        Ring: shortlisted. Solid outline: selected.
       </p>
       <div className="projection-scroll">
         <svg
@@ -429,10 +430,10 @@ export default function ProjectionView({
         </p>
       )}
       <p className="micro-copy">
-        {projection.warning} These are training-fitted display coordinates, not
-        physical spatial positions. Filters change visibility only. Showing{" "}
-        {visible.length} of {all.length} canonical compositions; no points or
-        confidence surfaces are invented.
+        Nearby points have similar composition descriptors. Distance on this map
+        is unrelated to physical distance and cannot measure confidence. Compare
+        positions only within this map. Showing {visible.length} of {all.length}{" "}
+        compositions.
         {landscape && (
           <>
             {" "}

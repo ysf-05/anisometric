@@ -14,13 +14,19 @@ import type { Investigation, StructureSelection } from "../data/projects";
 import { curatedRecords } from "../integration/curatedCatalogue";
 import "./guidance.css";
 import { GenerationTag } from "./VersionContext";
-import { compatibleInterval, generationLabel, isV2 } from "../data/version";
+import {
+  compatibleInterval,
+  generationLabel,
+  isV2,
+  identityText,
+} from "../data/version";
 
 // Presentation only; saved packets and exports retain their original values.
 const numberText = (value: number | null | undefined) =>
   value == null ? "Unavailable" : value.toPrecision(6);
 
 export default function MaterialComparison({
+  example = false,
   investigations,
   shortlist,
   selections,
@@ -38,6 +44,7 @@ export default function MaterialComparison({
   addProperty?: PropertyId;
   /** Guided start: predict two familiar materials and compare them. */
   onExample?: () => void;
+  example?: boolean;
   investigations: Investigation[];
   shortlist: Record<string, SavedMaterial>;
   selections: string[];
@@ -306,15 +313,22 @@ export default function MaterialComparison({
       },
     ],
     ["Structural checksum", (m) => structure(m)?.hash ?? "Unavailable"],
+    ["Dataset DOI", (m) => m.response.provenance.dataset_doi],
     [
-      "Model / serving artifact",
+      "Data and limitations",
       (m) =>
-        `${generationLabel(m.response)}; ${m.response.model_version}; schema ${m.response.schema_version}; ${m.response.provenance.serving_manifest_sha256}`,
-    ],
-    [
-      "Identity / limitations",
-      (m) =>
-        `${JSON.stringify(m.row.identity_status)}; ${m.row.warnings.map((w) => w.message).join("; ")}`,
+        [
+          identityText(m.row, m.response)?.detail,
+          ...m.row.warnings
+            .filter(
+              (w) =>
+                !isV2(m.response) ||
+                !["known_training", "calibration_cohort"].includes(w.code),
+            )
+            .map((w) => w.message),
+        ]
+          .filter(Boolean)
+          .join(" ") || "No additional warnings.",
     ],
   ]);
   // Shared axis for the side-by-side interval chart (display only).
@@ -336,57 +350,63 @@ export default function MaterialComparison({
     value.toFixed(Math.max(1, tickDecimals));
   return (
     <div className="material-comparison page-enter">
-      <div className="workspace-intro">
-        <div>
-          <p className="eyebrow">COMPARE</p>
-          <h1>Compare materials side by side.</h1>
-          <p>
-            Choose two to four saved materials. Nothing is recalculated — you
-            see exactly what was predicted.
-          </p>
-        </div>
-      </div>
-      <fieldset className="comparison-choices">
-        <legend>Materials to compare</legend>
-        {choices.length ? (
-          choices.map((c) => (
-            <label key={c.id} title={c.material.response.model_version}>
-              <input
-                type="checkbox"
-                checked={selections.includes(c.id)}
-                disabled={!selections.includes(c.id) && selected.length >= 4}
-                onChange={() =>
-                  onSelections(
-                    selections.includes(c.id)
-                      ? selections.filter((id) => id !== c.id)
-                      : [...selections, c.id],
-                  )
-                }
-              />
-              {c.label} · {c.material.response.units}{" "}
-              <GenerationTag response={c.material.response} />
-            </label>
-          ))
-        ) : (
-          <div className="comparison-empty">
-            <p>
-              Nothing to compare yet. Add a material below, use{" "}
-              <b>Add to comparison</b> on any investigation, or start with an
-              example.
-            </p>
-            {onExample && (
-              <Button onClick={onExample}>Compare GaAs and GaN</Button>
-            )}
+      {!example && (
+        <>
+          <div className="workspace-intro">
+            <div>
+              <p className="eyebrow">COMPARE</p>
+              <h1>Compare materials side by side.</h1>
+              <p>
+                Choose two to four saved materials. Nothing is recalculated —
+                you see exactly what was predicted.
+              </p>
+            </div>
           </div>
-        )}
-      </fieldset>
+          <fieldset className="comparison-choices">
+            <legend>Materials to compare</legend>
+            {choices.length ? (
+              choices.map((c) => (
+                <label key={c.id}>
+                  <input
+                    type="checkbox"
+                    checked={selections.includes(c.id)}
+                    disabled={
+                      !selections.includes(c.id) && selected.length >= 4
+                    }
+                    onChange={() =>
+                      onSelections(
+                        selections.includes(c.id)
+                          ? selections.filter((id) => id !== c.id)
+                          : [...selections, c.id],
+                      )
+                    }
+                  />
+                  {c.label} · {c.material.response.units}{" "}
+                  <GenerationTag response={c.material.response} />
+                </label>
+              ))
+            ) : (
+              <div className="comparison-empty">
+                <p>
+                  Nothing to compare yet. Add a material below, use{" "}
+                  <b>Add to comparison</b> on any investigation, or start with
+                  an example.
+                </p>
+                {onExample && (
+                  <Button onClick={onExample}>Compare GaAs and GaN</Button>
+                )}
+              </div>
+            )}
+          </fieldset>
+        </>
+      )}
       {addForm}
       {selected.length > 0 && !okay && (
         <p role="alert">
           {new Set(selected.map((c) => c.material.response.schema_version))
             .size > 1
-            ? "Version 1 historical records and Version 2 predictions come from different models and cannot be compared side by side. Compare within one version, or predict the historical material again with Version 2."
-            : "These materials were predicted for different properties or by different model versions, so they cannot be compared. Choose a compatible group."}
+            ? "Historical results can only be compared with each other. Predict those formulas again to compare them with new estimates."
+            : "Choose compatible estimates for the same property to compare these materials."}
         </p>
       )}
       {choices.length > 0 && selected.length < 2 && (
@@ -398,6 +418,54 @@ export default function MaterialComparison({
       )}
       {shown.length >= 2 && (
         <>
+          {shown.every((c) => c.material.response.mode === "live") && (
+            <>
+              <button
+                className="text-link print-action"
+                onClick={() => window.print()}
+              >
+                Print comparison
+              </button>
+              <section className="comparison-print">
+                <h1>Anisometric · material comparison</h1>
+                <p>
+                  Composition estimates. Structures, phases and processing
+                  conditions are outside the model. These values cannot
+                  establish experimental performance or synthesis feasibility.
+                </p>
+                {shown.map(({ id, material: m }) => {
+                  const band = interval(m);
+                  return (
+                    <div key={id}>
+                      <h2>
+                        {m.row.original_formula} ·{" "}
+                        {numberText(m.row.point?.base)} {m.response.units}
+                      </h2>
+                      <p>
+                        {band
+                          ? `Nominal ${Math.round(100 * band.level)}% prediction interval ${numberText(band.lower)}–${numberText(band.upper)} ${m.response.units}`
+                          : m.response.units === "K"
+                            ? "Conditional on known superconductivity. No calibrated interval."
+                            : "No compatible interval."}
+                      </p>
+                      <p>
+                        {generationLabel(m.response)} · Dataset DOI{" "}
+                        {m.response.provenance.dataset_doi}
+                        {m.response.provenance.serving_manifest_sha256}
+                      </p>
+                    </div>
+                  );
+                })}
+                <p>
+                  Nominal coverage describes repeated use under exchangeability.
+                  It gives no probability for a single material and may fail
+                  under chemistry shift. Overlap alone cannot settle the
+                  ordering. Historical snapshots retain their original values
+                  and have not been reverified.
+                </p>
+              </section>
+            </>
+          )}
           <figure
             className="comparison-chart"
             aria-label="Predicted values and prediction intervals on a shared axis"
@@ -474,9 +542,10 @@ export default function MaterialComparison({
             </figcaption>
           </figure>
           <p className="micro-copy comparison-note">
-            Overlapping intervals mean the model cannot reliably tell these
-            materials apart. Crystal structures are independent references and
-            may come from different measurement conditions; no stability or
+            Interval overlap alone cannot establish the ordering of two
+            materials. These intervals describe individual estimates, not their
+            difference. Crystal structures are independent references and may
+            come from different measurement conditions; no stability or
             synthesis comparison follows.
           </p>
           <div
@@ -504,42 +573,44 @@ export default function MaterialComparison({
                     ))}
                   </tr>
                 ))}
-                <tr>
-                  <th>Actions</th>
-                  {selected.map((c) => (
-                    <td key={c.id}>
-                      <div className="comparison-actions">
-                        <Button
-                          onClick={() =>
-                            onInspect(
-                              c.material.response,
-                              c.material.row,
-                              c.material.structure,
-                            )
-                          }
-                        >
-                          Inspect {c.material.row.original_formula}
-                        </Button>
-                        <Button
-                          kind="ghost"
-                          onClick={() =>
-                            onShortlist(
-                              c.material.response,
-                              c.material.row,
-                              c.material.structure,
-                            )
-                          }
-                        >
-                          {shortlist[
-                            materialKey(c.material.response, c.material.row)
-                          ]
-                            ? "Remove from shortlist"
-                            : "Add to shortlist"}
-                        </Button>
-                      </div>
-                    </td>
-                  ))}
-                </tr>
+                {!example && (
+                  <tr>
+                    <th>Actions</th>
+                    {selected.map((c) => (
+                      <td key={c.id}>
+                        <div className="comparison-actions">
+                          <Button
+                            onClick={() =>
+                              onInspect(
+                                c.material.response,
+                                c.material.row,
+                                c.material.structure,
+                              )
+                            }
+                          >
+                            Inspect {c.material.row.original_formula}
+                          </Button>
+                          <Button
+                            kind="ghost"
+                            onClick={() =>
+                              onShortlist(
+                                c.material.response,
+                                c.material.row,
+                                c.material.structure,
+                              )
+                            }
+                          >
+                            {shortlist[
+                              materialKey(c.material.response, c.material.row)
+                            ]
+                              ? "Remove from shortlist"
+                              : "Add to shortlist"}
+                          </Button>
+                        </div>
+                      </td>
+                    ))}
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

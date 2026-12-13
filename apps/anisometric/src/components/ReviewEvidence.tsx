@@ -98,7 +98,7 @@ export function IdentityDisclosure({ row }: { row: PredictionRow }) {
   return (
     <p className="review-identity">
       <b>{identityLabel(row.identity_status)}</b>. Flags concern available
-      frozen references, not scientific novelty, source independence or chemical
+      reference data, not scientific novelty, source independence or chemical
       validity.
     </p>
   );

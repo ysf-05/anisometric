@@ -222,7 +222,7 @@ export default function CuratedCrystal({
         ? "Chosen automatically"
         : "Your selection"
     : record
-      ? "Bundled reference"
+      ? "Reference structure"
       : null;
 
   const progress =
@@ -456,10 +456,10 @@ export default function CuratedCrystal({
                   ? packet.record.kind === "user"
                     ? "You imported this file."
                     : "You chose this record."
-                  : "An attributed reference bundled with Anisometric for this composition."}
+                  : "This structure matches the formula and has a documented source."}
               </p>
             )}
-            <p className="micro-copy">Selection policy: {policySummary}</p>
+            <p className="micro-copy">{policySummary}</p>
           </div>
         </details>
       )}

@@ -212,7 +212,7 @@ export default function ScreeningLab() {
                 }}
               />
             </div>
-            <ol aria-label="Live Version 2 ranking by closeness to the target midpoint">
+            <ol aria-label="Ranking by closeness to the target midpoint">
               {ranked.map((r) => {
                 const randomRank = randomRanking?.rankings.find(
                   (v) => v.canonical_id === r.canonical_id,
@@ -266,11 +266,12 @@ export default function ScreeningLab() {
             </ol>
             <figcaption>
               Each track spans 0–{maxX.toFixed(1)} eV; the shaded band is your
-              target range. Ranked live by distance of the Version 2 point from
-              the target midpoint; the top {budget} are highlighted. Bars are
-              90% intervals, shown for context and never used in the score or
-              read as the chance of lying in the window. The right column is the
-              seeded random reference order. {point.warning}
+              target range. Ranked live by distance of the estimate from the
+              target midpoint; the top {budget} are highlighted. Bars are 90%
+              intervals, shown for context and never used in the score or read
+              as the chance of lying in the window. The right column is the
+              seeded random reference order. These rankings cannot establish
+              synthesis feasibility, discovery or a better chance of success.
             </figcaption>
           </figure>
         )}

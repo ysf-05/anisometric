@@ -160,9 +160,9 @@ export default function PeriodicView({
         </p>
       )}
       <p className="micro-copy">
-        {data.metadata_source}. Candidate frequencies and training availability
-        are counts, not property predictions, importance scores or calibrated
-        reliability. No elemental importance score is supplied.
+        Element details come from pymatgen. Counts show how often an element
+        appears in the training data and in your list. Frequency alone cannot
+        tell you how strongly an element affects a property.
       </p>
     </section>
   );

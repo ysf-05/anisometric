@@ -1,0 +1,87 @@
+{
+  "gaps": {
+    "all": {
+      "n": 1674.0,
+      "reference": 0.46000274342180875,
+      "selected": 0.36795561313407793,
+      "delta": -0.09204713028773083,
+      "lower": -0.11337053963784229,
+      "upper": -0.07120084952163264
+    },
+    "O0_predicted_window_fixed": {
+      "n": 610.0,
+      "reference": 0.7079367310262282,
+      "selected": 0.561025563786523,
+      "delta": -0.14685486794199643,
+      "lower": -0.19039750983090623,
+      "upper": -0.10559877346154066
+    },
+    "reported_window": {
+      "n": 425.0,
+      "reference": 0.4137836329189713,
+      "selected": 0.3927482583154292,
+      "delta": -0.021035374603542056,
+      "lower": -0.05342481865187541,
+      "upper": 0.006629523707561307
+    }
+  },
+  "wins": 15,
+  "coverage": {
+    "all": {
+      "coverage_mean": 0.9070091596973318,
+      "coverage_min": 0.9038231780167264,
+      "coverage_max": 0.9091995221027479,
+      "mean_width": 1.5118524218653357
+    },
+    "reported_gt3": {
+      "coverage_mean": 0.7545045045045046,
+      "coverage_min": 0.7297297297297297,
+      "coverage_max": 0.7972972972972973,
+      "mean_width": 2.5883481781170117
+    }
+  },
+  "tc": {
+    "n": 3033.0,
+    "selected": 10.75528298128809,
+    "reference": 12.092165305136929,
+    "fractions": 10.721408369654952,
+    "delta": -1.336882323848838,
+    "lower": -1.8171737091602642,
+    "upper": -0.8176431346954969,
+    "posthoc": {
+      "delta": 0.03387461163314514,
+      "lower": -0.5787961180798128,
+      "upper": 0.6374498743241555
+    }
+  },
+  "sources": {
+    "point_metrics": {
+      "path": "results/milestone10b/stage_b/point_metrics.csv",
+      "sha256": "fddb576f68bff3612c25ec3e3f9e44a4efc88f2a526312d97a3af0a1bace9567"
+    },
+    "paired_bootstrap": {
+      "path": "results/milestone10b/stage_b/paired_bootstrap.csv",
+      "sha256": "b87fe9109678b28ed4e2ab46a1d8824ec07f52cfc933be8d886f7922ba02dbd7"
+    },
+    "stability_by_unit": {
+      "path": "results/milestone10b/stage_b/stability_by_unit.csv",
+      "sha256": "9a864b416b2222d1f7b41812cd779eae791141e3b22828728c2391dd6e135039"
+    },
+    "intervals": {
+      "path": "results/milestone10b/stage_b/intervals.csv",
+      "sha256": "cda2c3f11ff0bd4b7a2c2a8db0fb2c88e0995f24366633cc5a1b7c50f14968d7"
+    },
+    "promotion_point": {
+      "path": "results/milestone10b/tc/stage_b/promotion_point.csv",
+      "sha256": "3e120f15f2a3fe2ce6f555d4d84f5b66c7b3e68b20327b9cc5d5d798ca225fc8"
+    },
+    "posthoc_vs_FR": {
+      "path": "results/milestone10b/tc/stage_b/posthoc_vs_FR.csv",
+      "sha256": "8d02f31f578841fad4e423cd1cbdc895679da22687dfa3a25c2b11206cbc5415"
+    },
+    "tc_points": {
+      "path": "results/milestone10b/tc/stage_b/point_metrics.csv",
+      "sha256": "a07ac20ce0d3858170d93c4f3af7cedfe8382421c19d7e8aea884c07fb3d3b53"
+    }
+  }
+}

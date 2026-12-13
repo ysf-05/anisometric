@@ -4,10 +4,8 @@
  * coverage/width map uses frozen Stage B aggregates. Coverage is marginal
  * over many compositions, never a probability for one material.
  */
-import { useRef, useState } from "react";
-import { RequestGate, failureText, friendlyError } from "../../data/live";
-import type { PredictionRowV2 } from "../../data/adapter";
-import { BG, fmt, pct, research, researchApi } from "../../data/research";
+import { useState, type ComponentType } from "react";
+import { fmt, pct, research } from "../../data/aggregates";
 import { Segmented, linear, ticks } from "./charts";
 
 type Level = "0.8" | "0.9" | "0.95";
@@ -17,25 +15,25 @@ const METHODS: { key: string; base: string; method: string; label: string }[] =
       key: "v1",
       base: "O0",
       method: "U0_constant",
-      label: "Version 1: constant width",
+      label: "Reference · constant width",
     },
     {
       key: "u0",
       base: "E1a_mean",
       method: "U0_constant",
-      label: "E1a: constant width",
+      label: "Ensemble · constant width",
     },
     {
       key: "u2",
       base: "E1a_mean",
       method: "U2_learned_scale",
-      label: "E1a: learned scale",
+      label: "Ensemble · learned scale",
     },
     {
       key: "u4",
       base: "E1a_mean",
       method: "U4_mondrian_zero",
-      label: "E1a-U4: two groups (Version 2)",
+      label: "Ensemble · two groups",
     },
   ];
 const POPULATIONS: [string, string][] = [
@@ -237,7 +235,7 @@ function CoverageMap({ population }: { population: string }) {
         ))}
       </ul>
       <figcaption>
-        Stage B confirmation, three nominal levels per procedure (left to right:
+        Internal evaluation, three nominal levels per procedure (left to right:
         80, 90, 95%). Up is better coverage, left is narrower. Coverage is the
         share of compositions whose reported gap fell inside; it is not a
         probability for one material.
@@ -246,54 +244,27 @@ function CoverageMap({ population }: { population: string }) {
   );
 }
 
-export default function UncertaintyLab() {
+type LiveValue = {
+  lower: number;
+  upper: number;
+  point: number;
+  label: string;
+} | null;
+export type QueryProps = {
+  level: Level;
+  setPoint: (n: number) => void;
+  live: LiveValue;
+  setLive: (v: LiveValue) => void;
+};
+export default function UncertaintyLab({
+  query: Query,
+}: {
+  query?: ComponentType<QueryProps>;
+}) {
   const [point, setPoint] = useState(1.4);
   const [level, setLevel] = useState<Level>("0.9");
   const [population, setPopulation] = useState("all");
-  const [formula, setFormula] = useState("");
-  const [live, setLive] = useState<{
-    lower: number;
-    upper: number;
-    point: number;
-    label: string;
-  } | null>(null);
-  const [error, setError] = useState("");
-  const gate = useRef(new RequestGate());
-  function run(next = formula, nextLevel = level) {
-    if (!next.trim()) return;
-    setError("");
-    void gate.current.run(
-      (signal) =>
-        researchApi.predict(
-          BG,
-          [next.trim()],
-          ["base", "intervals"],
-          signal,
-          Number(nextLevel) as 0.8 | 0.9 | 0.95,
-        ),
-      (response) => {
-        const row = response.results[0] as PredictionRowV2;
-        const interval = row?.uncertainty?.intervals[0];
-        if (row?.error || !row?.point || !interval) {
-          setLive(null);
-          setError(
-            row?.error
-              ? `${friendlyError(row.error.code, row.error.message)} (${row.error.code})`
-              : "No compatible interval returned.",
-          );
-          return;
-        }
-        setLive({
-          lower: interval.lower,
-          upper: interval.upper,
-          point: row.point.base,
-          label: next.trim(),
-        });
-        setPoint(Math.min(8, row.point.base));
-      },
-      (e) => setError(failureText(e)),
-    );
-  }
+  const [live, setLive] = useState<LiveValue>(null);
   const q = research.u4.levels[level];
   const groups = research.u4.groups;
   const wide = research.band_gap_stage_b.intervals.find(
@@ -330,33 +301,18 @@ export default function UncertaintyLab() {
           ]}
           onChange={(value) => {
             setLevel(value);
-            if (live) run(live.label, value);
           }}
         />
-        <form
-          className="ulive-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            run();
-          }}
-        >
-          <input
-            aria-label="Composition for a live interval"
-            placeholder="Live interval, e.g. CdSe"
-            value={formula}
-            onChange={(e) => setFormula(e.target.value)}
+        {Query && (
+          <Query
+            level={level}
+            live={live}
+            setLive={setLive}
+            setPoint={setPoint}
           />
-          <button className="button secondary" type="submit">
-            Predict
-          </button>
-        </form>
+        )}
       </div>
-      {error && (
-        <p className="rerror" role="alert">
-          {error}
-        </p>
-      )}
-      <Geometry point={point} level={level} live={live} />
+      <Geometry point={point} level={level} live={Query ? live : null} />
       <div className="ugroups">
         <div>
           <span>Predicted below 0.1 eV</span>
@@ -374,11 +330,12 @@ export default function UncertaintyLab() {
           </small>
         </div>
         <p>
-          Version 2 calibrates two groups separately, using each held-out
+          The method calibrates two groups separately, using each held-out
           composition&apos;s largest error. Compositions predicted near zero are
           mostly reported zeros, whose errors are small, so they receive tight
           intervals; every other prediction shares one wider half-width. The
-          interval belongs to the E1a point only. Tc has no calibrated interval.
+          interval belongs to the ensemble estimate only. Tc has no calibrated
+          interval.
         </p>
       </div>
       <div className="rcontrols">
@@ -401,7 +358,7 @@ export default function UncertaintyLab() {
       {wide && (
         <p className="rnote">
           Where intervals still fail: for reported gaps above 3 eV, nominal 90%
-          Version 2 intervals contained {pct(wide.coverage, 0)} of compositions.
+          Two-group intervals contained {pct(wide.coverage, 1)} of compositions.
           Wide gaps are systematically underpredicted, and no procedure
           evaluated here restores nominal coverage for them.
         </p>

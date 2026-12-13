@@ -53,7 +53,7 @@ export default function NetworkView({
             ? "This composition is itself in the training data, so relationships are not listed."
             : analogue.fallback
               ? "No training composition differs from this one by a single same-group element swap at the same proportions."
-              : `${analogue.eligible_count} training ${analogue.eligible_count === 1 ? "composition differs" : "compositions differ"} by a single same-group element swap. Shown for context only; Version 2 does not adjust the prediction.`
+              : `${analogue.eligible_count} training ${analogue.eligible_count === 1 ? "composition differs" : "compositions differ"} by a single same-group element swap. These relationships do not change the estimate.`
           : analogue.disabled_for_known_training
             ? "Known training composition: self correction is disabled."
             : analogue.fallback
@@ -232,7 +232,13 @@ export default function NetworkView({
       </p>
       {row.warnings.map((warning, i) => (
         <Notice compact dataCode={warning.code} key={`${warning.code}:${i}`}>
-          {warning.message}
+          {warning.code === "known_training"
+            ? "This composition was used for training."
+            : warning.code === "calibration_cohort"
+              ? units === "K"
+                ? "Held out for testing."
+                : "This composition was used for calibration."
+              : warning.message}
         </Notice>
       ))}
     </section>

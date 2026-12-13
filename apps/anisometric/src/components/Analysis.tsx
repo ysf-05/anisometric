@@ -187,15 +187,10 @@ export default function Analysis({
         </summary>
         <div className="technical-grid">
           <div>
-            <h3>Data and model</h3>
+            <h3>Illustrative data</h3>
             <p>
-              Anisometric research framework. This screen uses the{" "}
-              <code>{response.model_version}</code> development fixture, not a
-              live model output.
-            </p>
-            <p>
-              Future live service:{" "}
-              <code>{tc ? "tc-m6-system-v1" : "bandgap-m5-system-v1"}</code>.
+              This demonstration uses invented values. Use the full application
+              for live estimates.
             </p>
           </div>
           <div>
@@ -206,7 +201,7 @@ export default function Analysis({
               threshold.
             </p>
             <p>
-              Fixture distances: fraction L1{" "}
+              Example distances: fraction L1{" "}
               {row.chemical_support?.fraction_L1 ?? "unavailable"}; descriptor
               RMS {row.chemical_support?.robust_RMS ?? "unavailable"}.
             </p>

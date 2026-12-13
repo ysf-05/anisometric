@@ -1,0 +1,135 @@
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { resolve, relative } from "node:path";
+const here = import.meta.dirname;
+const src = resolve(here, "src");
+const allowed = new Set([
+  "StandaloneResearch.tsx",
+  "styles.css",
+  "preview.css",
+  "data/aggregates.ts",
+  "data/reviewed.json",
+  "data/researchV2.json",
+  ...[
+    "Explorer.tsx",
+    "routes.ts",
+    "research.css",
+    "periodic.ts",
+    "Landscape.tsx",
+    "ResultsExplorer.tsx",
+    "charts.tsx",
+    "UncertaintyLab.tsx",
+    "Evidence.tsx",
+    "WindowComparison.tsx",
+  ].map((name) => "components/research/" + name),
+]);
+const read = (path) => readFileSync(resolve(here, path));
+export default defineConfig({
+  root: resolve(here, "research"),
+  base: "./",
+  publicDir: false,
+  build: {
+    outDir: resolve(here, "dist-research"),
+    emptyOutDir: true,
+    sourcemap: false,
+  },
+  plugins: [
+    react(),
+    {
+      name: "reviewed-aggregates",
+      enforce: "pre",
+      buildStart() {
+        const notices = [
+          "../../LICENSE",
+          "node_modules/react/LICENSE",
+          "node_modules/react-dom/LICENSE",
+          "node_modules/scheduler/LICENSE",
+        ];
+        this.emitFile({
+          type: "asset",
+          fileName: "SOFTWARE_NOTICES.txt",
+          source: notices
+            .map((name) =>
+              name.split("/").at(-2) === ".."
+                ? "Anisometric\n" + read(name)
+                : name.split("/").at(-2) + "\n" + read(name),
+            )
+            .join("\n\n"),
+        });
+
+        if (
+          createHash("sha256")
+            .update(read("src/data/reviewed.json"))
+            .digest("hex") !==
+          "ba91f4775f9b01a416dff43a7200cd1ddb47f2a46fcba50b770c2e00b43a2a03"
+        )
+          this.error("Review the new source excerpts before distributing");
+        for (const fileName of [
+          "FONT_LICENSES.txt",
+          "fonts/NEWSREADER-LICENSE.txt",
+        ])
+          this.emitFile({
+            type: "asset",
+            fileName,
+            source: read("public/" + fileName),
+          });
+      },
+      transform(code, id) {
+        if (id === resolve(src, "styles.css"))
+          return code.replace(
+            "/fonts/newsreader-latin-wght-normal.woff2",
+            "../public/fonts/newsreader-latin-wght-normal.woff2",
+          );
+      },
+      load(id) {
+        if (id !== resolve(src, "data/researchV2.json")) return;
+        const raw = read(id);
+        if (
+          createHash("sha256").update(raw).digest("hex") !==
+          "07c21413c31e7515a89c9c3200ea79a9e25387355d09165c09b820c728324005"
+        )
+          this.error("Review new aggregate content before shipping");
+        const {
+          k_min,
+          aggregates,
+          band_gap_stage_b: bg,
+          tc,
+          u4,
+        } = JSON.parse(raw);
+        for (const a of Object.values(aggregates)) {
+          delete a.descriptors;
+          delete a.families;
+          for (const c of a.landscape.cells) delete c.zero_fraction;
+        }
+        const { groups, levels, threshold_eV } = u4;
+        return JSON.stringify({
+          k_min,
+          aggregates,
+          band_gap_stage_b: {
+            points: bg.points,
+            intervals: bg.intervals,
+            units: bg.units,
+          },
+          tc: { points: tc.points, units: tc.units },
+          u4: { groups, levels, threshold_eV },
+        });
+      },
+      generateBundle(_, bundle) {
+        for (const id of this.getModuleIds()) {
+          if (id.startsWith(src + "/") && !allowed.has(relative(src, id)))
+            this.error("Unreviewed preview import " + relative(src, id));
+        }
+        for (const name of Object.keys(bundle)) {
+          if (
+            !/^(?:index\.html|SOFTWARE_NOTICES\.txt|FONT_LICENSES\.txt|fonts\/(?:NEWSREADER-LICENSE\.txt|newsreader-latin-wght-normal\.woff2)|assets\/(?:index-[\w-]+\.(?:css|js)|(?:geist-(?:mono-)?|newsreader-)latin-wght-normal-[\w-]+\.woff2))$/.test(
+              name,
+            )
+          )
+            this.error("Unexpected preview asset " + name);
+        }
+      },
+    },
+  ],
+});

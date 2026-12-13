@@ -18,3 +18,22 @@ jobs:
       - run: npm --prefix apps/anisometric test
       - run: npm --prefix apps/anisometric run format:check
       - run: npm --prefix apps/anisometric run build
+
+  research-preview:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/anisometric
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/anisometric/package-lock.json
+      - run: npm ci
+      - run: python3 scripts/research_evidence.py
+      - run: node --test tests/guided.test.mjs
+      - run: npm run build:research
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:research

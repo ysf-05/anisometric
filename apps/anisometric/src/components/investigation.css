@@ -606,3 +606,44 @@ body:has(.mode-live.view-analysis) {
     min-height: 640px;
   }
 }
+
+.structure-fold {
+  min-width: 0;
+}
+.structure-fold > summary,
+.composition-fold > summary {
+  padding: 14px 16px;
+  cursor: pointer;
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.composition-fold {
+  border-bottom: 1px solid var(--line);
+}
+.next-ranking {
+  margin-block: 12px;
+  line-height: 1.6;
+}
+.live-investigation .material-actions {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  .live-investigation .prediction-card {
+    padding: 16px;
+    gap: 10px;
+  }
+  .live-investigation .material-actions .button {
+    flex: 1 1 auto;
+    min-height: 40px;
+    padding: 8px;
+    font-size: 0.82rem;
+  }
+  .live-investigation .next-steps {
+    margin-block: 16px;
+  }
+}
+
+.strategy-comparison {
+  scroll-margin-top: 130px;
+}

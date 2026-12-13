@@ -49,13 +49,16 @@ function parse(text: string, limit: number) {
     });
 }
 
-function membership(row: PredictionRowV2 | null) {
+function membership(row: PredictionRowV2 | null, tc: boolean) {
   const s = row?.identity_status;
   if (!s) return null;
   if (s.known_training)
     return { key: "training", text: "In training · in-sample" };
   if (s.previously_evaluated)
-    return { key: "calibration", text: "Calibration cohort" };
+    return {
+      key: "calibration",
+      text: tc ? "Held out for testing" : "Calibration cohort",
+    };
   return { key: "new", text: "Not in reference data" };
 }
 
@@ -76,7 +79,7 @@ function metrics(pairs: { pred: number; ref: number }[]) {
 
 export default function PredictionLab() {
   const [property, setProperty] = useState<typeof BG | typeof TC>(BG);
-  const [mode, setMode] = useState<Mode>("versions");
+  const [mode, setMode] = useState<Mode>("set");
   const [text, setText] = useState(DEFAULTS[BG]);
   const [rows, setRows] = useState<Row[]>([]);
   const [v1Status, setV1Status] = useState<"available" | "unavailable" | null>(
@@ -159,11 +162,10 @@ export default function PredictionLab() {
     <div className="prediction-lab">
       <div className="lab-kinds" aria-label="Kinds of evidence on this page">
         <span className="kind live">
-          <b>Live inference</b> Version 2 serving models, computed now
+          <b>Estimates</b> calculated on this computer
         </span>
         <span className="kind frozen">
-          <b>Frozen evaluation</b> held-out results, shown as aggregates in Acts
-          II–IV
+          <b>Study results</b> averages from held-out data
         </span>
         <span className="kind user">
           <b>Your reference</b> values you enter; unverified
@@ -191,7 +193,7 @@ export default function PredictionLab() {
             label="Mode"
             value={mode}
             options={[
-              ["versions", "Version 1 vs 2 (≤ 8)"],
+              ["versions", "Compare with baseline (≤ 8)"],
               ["set", "Evaluate a set (≤ 64)"],
             ]}
             onChange={(value) => {
@@ -237,8 +239,8 @@ export default function PredictionLab() {
         <div className="lab-results">
           {mode === "versions" && v1Status === "unavailable" && (
             <p className="rnote">
-              The preserved Version 1 bundle is not loaded on this computer, so
-              only Version 2 predictions are shown.
+              The comparison baseline is unavailable on this computer. Your
+              estimates are shown below.
             </p>
           )}
           <div
@@ -250,16 +252,16 @@ export default function PredictionLab() {
               <thead>
                 <tr>
                   <th>Composition</th>
-                  <th>Version 2 · live</th>
-                  {mode === "versions" && <th>Version 1 · preserved</th>}
+                  <th>Estimate</th>
+                  {mode === "versions" && <th>Baseline</th>}
                   <th>Your reference</th>
-                  <th>|Error| V2</th>
-                  {mode === "versions" && <th>|Error| V1</th>}
+                  <th>|Error|</th>
+                  {mode === "versions" && <th>Baseline |error|</th>}
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r, i) => {
-                  const m = membership(r.v2);
+                  const m = membership(r.v2, property === TC);
                   const interval = r.v2?.uncertainty?.intervals[0];
                   const weak = r.v2
                     ? cautions(r.v2).some((c) => c !== "imputed_descriptors")
@@ -354,34 +356,34 @@ export default function PredictionLab() {
                     <dd>{setMetrics.n}</dd>
                   </div>
                   <div>
-                    <dt>MAE · V2</dt>
+                    <dt>MAE</dt>
                     <dd>
                       {fmt(setMetrics.mae, digits + 1)} {units}
                     </dd>
                   </div>
                   {setMetricsV1 && (
                     <div className="historical">
-                      <dt>MAE · V1</dt>
+                      <dt>MAE · baseline</dt>
                       <dd>
                         {fmt(setMetricsV1.mae, digits + 1)} {units}
                       </dd>
                     </div>
                   )}
                   <div>
-                    <dt>RMSE · V2</dt>
+                    <dt>RMSE</dt>
                     <dd>
                       {fmt(setMetrics.rmse, digits + 1)} {units}
                     </dd>
                   </div>
                   <div>
-                    <dt>Bias · V2</dt>
+                    <dt>Bias</dt>
                     <dd>
                       {setMetrics.bias >= 0 ? "+" : "−"}
                       {fmt(Math.abs(setMetrics.bias), digits + 1)} {units}
                     </dd>
                   </div>
                   <div>
-                    <dt>Median |error| · V2</dt>
+                    <dt>Median |error|</dt>
                     <dd>
                       {fmt(setMetrics.median, digits + 1)} {units}
                     </dd>
@@ -395,11 +397,10 @@ export default function PredictionLab() {
                 </p>
               )}
               <p className="rnote">
-                Metrics over your references describe your set only. They are
-                not a validation of the models: the references are unverified,
-                the set is small and self-selected, and Version 1 and Version 2
-                were trained on different populations. Membership chips refer to
-                the Version 2 training and calibration populations.
+                These metrics describe your own examples. The measurements you
+                enter are unverified.
+                {mode === "versions" &&
+                  " The baseline uses different training data. Training labels refer only to the main estimate."}
               </p>
             </div>
           )}

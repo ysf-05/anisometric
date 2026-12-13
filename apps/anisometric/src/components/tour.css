@@ -1,0 +1,127 @@
+.guided {
+  max-width: 750px;
+  margin: auto;
+  padding: 0 0 64px;
+  line-height: 1.5;
+}
+.guided nav,
+.tour-finish,
+.tour-atoms {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 1.6vw, 16px);
+  flex-wrap: wrap;
+}
+.guided nav {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--bg);
+  padding: 8px 0;
+  font-size: 0.9rem;
+}
+.guided progress {
+  height: 4px;
+  width: 100%;
+  accent-color: var(--chart);
+}
+.guided nav button {
+  min-height: 40px;
+  padding: 4px;
+}
+.guided nav button.primary {
+  margin-left: auto;
+  padding: 6px 12px;
+}
+.guided h1 {
+  font: clamp(2rem, 5vw, 3.9rem)/1.08 var(--wordmark-font);
+  letter-spacing: -0.025em;
+  margin: 24px 0;
+}
+.guided p {
+  max-width: 62ch;
+  margin-block: 1em;
+}
+.tour-point {
+  font-size: 1.65rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
+}
+.tour-point small {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.tour-atoms {
+  gap: 0;
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+.tour-atoms span {
+  padding: 16px;
+  background: var(--accent-wash);
+  text-align: center;
+}
+.tour-atoms span:first-child {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.guided .material-comparison {
+  display: flex;
+  flex-direction: column;
+}
+.guided .material-comparison .table-scroll,
+.guided .comparison-technical {
+  display: none;
+}
+.guided .comparison-chart {
+  width: 100%;
+}
+.tour-answer {
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+}
+.example-formulas .tour-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  color: var(--accent-text);
+  font-weight: 550;
+  border-bottom: 0;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.example-formulas .tour-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+@media (max-width: 480px) {
+  .example-formulas .tour-link {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .guided nav,
+  .guided nav button.primary {
+    font-size: 0.8rem;
+  }
+  .guided nav button.primary {
+    padding: 6px;
+  }
+  .guided nav {
+    gap: 5px;
+  }
+  .tour-point small {
+    display: block;
+  }
+}
+
+.guided nav {
+  top: 84px;
+}
+@media (max-width: 760px) {
+  .guided nav {
+    top: 110px;
+  }
+}
