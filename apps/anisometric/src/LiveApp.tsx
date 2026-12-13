@@ -1,3 +1,5 @@
+import Example from "./components/Example";
+import { isResearchSection } from "./components/research/routes";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { brand, properties } from "./brand";
@@ -56,7 +58,10 @@ import type {
 import { GenerationTag } from "./components/VersionContext";
 import { isV2 } from "./data/version";
 
-const views: View[] = [
+type Route = View | "example-solar" | "example-compare";
+const views: Route[] = [
+  "example-solar",
+  "example-compare",
   "home",
   "analysis",
   "discover",
@@ -66,8 +71,9 @@ const views: View[] = [
   "projects",
   "compare",
 ];
-function initialView(): View {
-  const hash = location.hash.slice(1) as View;
+function initialView(): Route {
+  const hash = location.hash.slice(1) as Route;
+  if (isResearchSection(hash)) return "research";
   return views.includes(hash) ? hash : "home";
 }
 function preference(key: string) {
@@ -84,7 +90,9 @@ function remember(key: string, value: boolean) {
     /* Optional preference storage; research storage is separate. */
   }
 }
-const viewTitles: Record<View, string> = {
+const viewTitles: Record<Route, string> = {
+  "example-solar": "Solar example",
+  "example-compare": "Comparison example",
   home: "Predictive Materials Informatics",
   analysis: "Investigate",
   discover: "Discover",
@@ -108,7 +116,7 @@ function initialTheme(): Theme {
       : "light";
 }
 export default function LiveApp() {
-  const [view, setView] = useState<View>(initialView),
+  const [view, setView] = useState<Route>(initialView),
     [theme, setTheme] = useState<Theme>(initialTheme),
     [accent, setAccent] = useState<Accent>("blue"),
     [design, setDesign] = useState(false);
@@ -505,7 +513,16 @@ export default function LiveApp() {
     live
       .registry(controller.signal)
       .then((value) => {
-        if (!controller.signal.aborted) setRegistry(value);
+        if (controller.signal.aborted) return;
+        if (
+          !properties.every(({ id }) =>
+            value.properties.some(
+              (p) => p.property_id === id && p.model_version,
+            ),
+          )
+        )
+          throw new Error("Incomplete property registry");
+        setRegistry(value);
       })
       .catch((error) => {
         if (!controller.signal.aborted) setRegistryError(failureText(error));
@@ -535,6 +552,7 @@ export default function LiveApp() {
       gate.current.invalidate();
       setLoading(false);
       setView(initialView());
+      structureLookup.cancel();
       setSearchFocused(false);
       setError("");
     };
@@ -552,7 +570,7 @@ export default function LiveApp() {
     },
     [],
   );
-  function navigate(next: View) {
+  function navigate(next: Route) {
     if (view === next) return;
     if (next === "explore" && view === "discover") setExploreSource("discover");
     if (next === "explore" && view === "analysis")
@@ -600,11 +618,7 @@ export default function LiveApp() {
     }
     // Navigate before issuing: hash navigation must not invalidate the new work.
     if (view !== "analysis") {
-      history.replaceState(
-        null,
-        "",
-        `${location.pathname}${location.search}#analysis`,
-      );
+      history.pushState(null, "", "#analysis");
       setView("analysis");
       setSearchFocused(false);
     }
@@ -645,65 +659,15 @@ export default function LiveApp() {
       },
     );
   }
-  /** Guided journey: predict two or more materials and line them up. */
-  function compareJourney(formulas: string[]) {
-    const prop: PropertyId = "experimental_bandgap_eV";
-    const spec = registry?.properties.find((p) => p.property_id === prop);
-    clearRequest();
-    if (!spec) {
-      setError(
-        "service_unavailable: Property registry is unavailable. Retry the local connection.",
-      );
-      return;
-    }
-    setProjectNotice(`Predicting ${formulas.join(" and ")} for comparison…`);
-    void gate.current.run(
-      (signal) =>
-        live.predict(
-          {
-            property_id: prop,
-            model_version: spec.model_version,
-            candidates: formulas.map((formula, i) => ({
-              formula,
-              user_id: `compare-${i + 1}`,
-            })),
-            requested_outputs: outputs(spec),
-          },
-          signal,
-        ),
-      (value) => {
-        const added = value.results
-          .filter((row) => !row.error && row.point)
-          .map((row) => ({
-            id: crypto.randomUUID(),
-            name: row.original_formula!,
-            savedAt: new Date().toISOString(),
-            response: value,
-            rowIndex: row.row_index,
-            structure: captureStructure(value, row),
-          }));
-        setInvestigations((current) => [...current, ...added]);
-        setComparisons(added.map((v) => v.id).slice(-4));
-        navigate("compare");
-        setProjectNotice(
-          `${added.map((v) => v.name).join(" and ")} added to Compare. Save a project to keep them.`,
-        );
-      },
-      (reason) => setProjectNotice(failureText(reason)),
-    );
-  }
   function screeningJourney() {
-    setDiscoverySession((current) => ({
-      ...createLiveSession(),
-      text: "CdTe\nGaAs\nInP\nCuInSe2\nCdSe\nZnTe\nAlSb\nGaSe",
-      range: [1.1, 1.8],
-      rankingMode: current.rankingMode,
-    }));
-    navigate("discover");
+    navigate("example-solar");
+  }
+  function compareJourney() {
+    navigate("example-compare");
   }
   function submit(event: FormEvent) {
     event.preventDefault();
-    analyse(formula);
+    if (entry) analyse(formula);
   }
   function openMaterial(
     value: PredictionResponse,
@@ -957,6 +921,7 @@ export default function LiveApp() {
             setError("");
           }}
           onSelect={(value) => {
+            if (!entry) return;
             setFormula(value);
             analyse(value);
           }}
@@ -1028,10 +993,15 @@ export default function LiveApp() {
         <div className="header-actions">
           <span
             className="mode-indicator"
-            title="Predictions are calculated on this computer by the Anisometric Version 2 model. They are model estimates, not experimental measurements."
+            role="status"
+            data-ready={!!registry}
           >
             <i aria-hidden="true" />
-            Live local
+            {registry
+              ? "Live local · ready"
+              : registryError
+                ? "Unavailable"
+                : "Connecting…"}
           </span>
           <button
             className={view === "projects" ? "active" : ""}
@@ -1148,7 +1118,12 @@ export default function LiveApp() {
       )}
       {registryError && (
         <div className="fixture-banner" role="alert">
-          {registryError}
+          Local predictions unavailable.
+          <Button onClick={() => navigate("research")}>Explore research</Button>
+          <details>
+            <summary>Connection details</summary>
+            {registryError}
+          </details>
           <Button onClick={() => setRegistryAttempt((n) => n + 1)}>
             Retry local connection
           </Button>
@@ -1186,7 +1161,19 @@ export default function LiveApp() {
         className={view === "home" ? "landing-main" : "workspace"}
         data-motion={motion && !searchFocused ? "on" : "off"}
       >
-        {view === "home" ? (
+        {!registry && view !== "home" && view !== "research" ? (
+          <p className="workspace-intro">
+            This workspace needs a local connection.{" "}
+            <a href="#research">Explore research</a>
+          </p>
+        ) : view === "example-compare" || view === "example-solar" ? (
+          <Example
+            kind={view}
+            registry={registry!}
+            theme={theme}
+            accent={accent}
+          />
+        ) : view === "home" ? (
           <>
             <Backdrop motion={motion && !searchFocused} />
             <div className="landing-content">
@@ -1200,11 +1187,20 @@ export default function LiveApp() {
                   </p>
                 )}
                 <div className="example-formulas">
-                  <span>Try a formula</span>
+                  <span>
+                    {property === "critical_temperature_K"
+                      ? "Known superconductors only · estimates Tc in K, no detection or interval"
+                      : "Try a formula"}
+                  </span>
                   {properties
                     .find((p) => p.id === property)!
                     .examples.map((f) => (
-                      <button type="button" key={f} onClick={() => analyse(f)}>
+                      <button
+                        type="button"
+                        key={f}
+                        disabled={!entry}
+                        onClick={() => analyse(f, property)}
+                      >
                         <Formula value={f} />
                       </button>
                     ))}
@@ -1215,7 +1211,11 @@ export default function LiveApp() {
                 not experimental measurements.
               </p>
               <div className="landing-journeys" aria-label="Ways to start">
-                <button type="button" onClick={() => analyse("ZnO")}>
+                <button
+                  type="button"
+                  disabled={!registry}
+                  onClick={() => analyse("ZnO", "experimental_bandgap_eV")}
+                >
                   <span className="journey-step">Investigate</span>
                   <b>
                     What is the band gap of <Formula value="ZnO" />?
@@ -1224,7 +1224,7 @@ export default function LiveApp() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => compareJourney(["GaAs", "GaN"])}
+                  onClick={() => compareJourney()}
                   disabled={!registry}
                 >
                   <span className="journey-step">Compare</span>
@@ -1233,7 +1233,11 @@ export default function LiveApp() {
                   </b>
                   <span>Two semiconductors, side by side.</span>
                 </button>
-                <button type="button" onClick={screeningJourney}>
+                <button
+                  type="button"
+                  disabled={!registry}
+                  onClick={screeningJourney}
+                >
                   <span className="journey-step">Discover</span>
                   <b>Screen candidates for solar absorbers</b>
                   <span>Rank a list against a 1.1–1.8 eV target.</span>
@@ -1372,8 +1376,9 @@ export default function LiveApp() {
                   )}
                 {!loading && !error && !response && (
                   <GettingStarted
-                    onInvestigate={(f) => analyse(f)}
-                    onCompare={() => compareJourney(["GaAs", "GaN"])}
+                    property={property}
+                    onInvestigate={(f) => analyse(f, property)}
+                    onCompare={() => compareJourney()}
                     onScreen={screeningJourney}
                     ready={!!registry}
                   />
@@ -1478,7 +1483,7 @@ export default function LiveApp() {
                     }));
                   openMaterial(r, row);
                 }}
-                onExample={() => compareJourney(["GaAs", "GaN"])}
+                onExample={() => compareJourney()}
                 onAdd={addToComparison}
                 addProperty={
                   (comparedMaterials()[0]?.response.property_id ??
@@ -1488,6 +1493,7 @@ export default function LiveApp() {
             )}
             {view === "research" && (
               <ResearchExperience
+                ready={!!registry && registry.schema_version === "2.0.0"}
                 theme={theme}
                 accent={accent}
                 motion={motion}

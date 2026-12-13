@@ -21,6 +21,7 @@ const numberText = (value: number | null | undefined) =>
   value == null ? "Unavailable" : value.toPrecision(6);
 
 export default function MaterialComparison({
+  example = false,
   investigations,
   shortlist,
   selections,
@@ -38,6 +39,7 @@ export default function MaterialComparison({
   addProperty?: PropertyId;
   /** Guided start: predict two familiar materials and compare them. */
   onExample?: () => void;
+  example?: boolean;
   investigations: Investigation[];
   shortlist: Record<string, SavedMaterial>;
   selections: string[];
@@ -336,50 +338,56 @@ export default function MaterialComparison({
     value.toFixed(Math.max(1, tickDecimals));
   return (
     <div className="material-comparison page-enter">
-      <div className="workspace-intro">
-        <div>
-          <p className="eyebrow">COMPARE</p>
-          <h1>Compare materials side by side.</h1>
-          <p>
-            Choose two to four saved materials. Nothing is recalculated — you
-            see exactly what was predicted.
-          </p>
-        </div>
-      </div>
-      <fieldset className="comparison-choices">
-        <legend>Materials to compare</legend>
-        {choices.length ? (
-          choices.map((c) => (
-            <label key={c.id} title={c.material.response.model_version}>
-              <input
-                type="checkbox"
-                checked={selections.includes(c.id)}
-                disabled={!selections.includes(c.id) && selected.length >= 4}
-                onChange={() =>
-                  onSelections(
-                    selections.includes(c.id)
-                      ? selections.filter((id) => id !== c.id)
-                      : [...selections, c.id],
-                  )
-                }
-              />
-              {c.label} · {c.material.response.units}{" "}
-              <GenerationTag response={c.material.response} />
-            </label>
-          ))
-        ) : (
-          <div className="comparison-empty">
-            <p>
-              Nothing to compare yet. Add a material below, use{" "}
-              <b>Add to comparison</b> on any investigation, or start with an
-              example.
-            </p>
-            {onExample && (
-              <Button onClick={onExample}>Compare GaAs and GaN</Button>
-            )}
+      {!example && (
+        <>
+          <div className="workspace-intro">
+            <div>
+              <p className="eyebrow">COMPARE</p>
+              <h1>Compare materials side by side.</h1>
+              <p>
+                Choose two to four saved materials. Nothing is recalculated —
+                you see exactly what was predicted.
+              </p>
+            </div>
           </div>
-        )}
-      </fieldset>
+          <fieldset className="comparison-choices">
+            <legend>Materials to compare</legend>
+            {choices.length ? (
+              choices.map((c) => (
+                <label key={c.id} title={c.material.response.model_version}>
+                  <input
+                    type="checkbox"
+                    checked={selections.includes(c.id)}
+                    disabled={
+                      !selections.includes(c.id) && selected.length >= 4
+                    }
+                    onChange={() =>
+                      onSelections(
+                        selections.includes(c.id)
+                          ? selections.filter((id) => id !== c.id)
+                          : [...selections, c.id],
+                      )
+                    }
+                  />
+                  {c.label} · {c.material.response.units}{" "}
+                  <GenerationTag response={c.material.response} />
+                </label>
+              ))
+            ) : (
+              <div className="comparison-empty">
+                <p>
+                  Nothing to compare yet. Add a material below, use{" "}
+                  <b>Add to comparison</b> on any investigation, or start with
+                  an example.
+                </p>
+                {onExample && (
+                  <Button onClick={onExample}>Compare GaAs and GaN</Button>
+                )}
+              </div>
+            )}
+          </fieldset>
+        </>
+      )}
       {addForm}
       {selected.length > 0 && !okay && (
         <p role="alert">
@@ -474,9 +482,10 @@ export default function MaterialComparison({
             </figcaption>
           </figure>
           <p className="micro-copy comparison-note">
-            Overlapping intervals mean the model cannot reliably tell these
-            materials apart. Crystal structures are independent references and
-            may come from different measurement conditions; no stability or
+            Interval overlap alone cannot establish the ordering of two
+            materials. These intervals describe individual estimates, not their
+            difference. Crystal structures are independent references and may
+            come from different measurement conditions; no stability or
             synthesis comparison follows.
           </p>
           <div
@@ -504,42 +513,44 @@ export default function MaterialComparison({
                     ))}
                   </tr>
                 ))}
-                <tr>
-                  <th>Actions</th>
-                  {selected.map((c) => (
-                    <td key={c.id}>
-                      <div className="comparison-actions">
-                        <Button
-                          onClick={() =>
-                            onInspect(
-                              c.material.response,
-                              c.material.row,
-                              c.material.structure,
-                            )
-                          }
-                        >
-                          Inspect {c.material.row.original_formula}
-                        </Button>
-                        <Button
-                          kind="ghost"
-                          onClick={() =>
-                            onShortlist(
-                              c.material.response,
-                              c.material.row,
-                              c.material.structure,
-                            )
-                          }
-                        >
-                          {shortlist[
-                            materialKey(c.material.response, c.material.row)
-                          ]
-                            ? "Remove from shortlist"
-                            : "Add to shortlist"}
-                        </Button>
-                      </div>
-                    </td>
-                  ))}
-                </tr>
+                {!example && (
+                  <tr>
+                    <th>Actions</th>
+                    {selected.map((c) => (
+                      <td key={c.id}>
+                        <div className="comparison-actions">
+                          <Button
+                            onClick={() =>
+                              onInspect(
+                                c.material.response,
+                                c.material.row,
+                                c.material.structure,
+                              )
+                            }
+                          >
+                            Inspect {c.material.row.original_formula}
+                          </Button>
+                          <Button
+                            kind="ghost"
+                            onClick={() =>
+                              onShortlist(
+                                c.material.response,
+                                c.material.row,
+                                c.material.structure,
+                              )
+                            }
+                          >
+                            {shortlist[
+                              materialKey(c.material.response, c.material.row)
+                            ]
+                              ? "Remove from shortlist"
+                              : "Add to shortlist"}
+                          </Button>
+                        </div>
+                      </td>
+                    ))}
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

@@ -1733,3 +1733,25 @@
     grid-row: auto;
   }
 }
+
+.mini-table button.withheld {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--surface),
+    var(--surface) 3px,
+    var(--line) 3px,
+    var(--line) 5px
+  );
+  color: var(--fg);
+}
+.mini-table button:focus-visible {
+  outline: 2px solid var(--accent-text);
+  z-index: 2;
+}
+.mode-indicator[data-ready="false"] i {
+  background: var(--muted);
+  box-shadow: none;
+}
+.rx [id^="rx-"] {
+  scroll-margin-top: 5rem;
+}

@@ -193,8 +193,9 @@ export default function ProjectionView({
         {values.length
           ? `${colour === "property" ? "Predicted value" : "Model spread (ensemble SD)"} colour range ${low.toPrecision(3)}–${high.toPrecision(3)} ${projection.units}.`
           : "No values are available for this colour encoding."}{" "}
-        SD describes model variability, not calibrated uncertainty. Ring:
-        shortlisted. Solid outline: selected.
+        {spread &&
+          "SD describes model variability, not calibrated uncertainty. "}
+        Ring: shortlisted. Solid outline: selected.
       </p>
       <div className="projection-scroll">
         <svg

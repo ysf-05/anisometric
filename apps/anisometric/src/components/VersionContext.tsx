@@ -53,17 +53,7 @@ export function ResearchLink({
   children: string;
 }) {
   return (
-    <a
-      className="research-link"
-      href="#research"
-      onClick={() => {
-        try {
-          sessionStorage.setItem("anisometric.researchSection", section);
-        } catch {
-          /* Optional navigation hint only. */
-        }
-      }}
-    >
+    <a className="research-link" href={`#${section}`}>
       {children} →
     </a>
   );

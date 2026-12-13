@@ -246,7 +246,7 @@ function CoverageMap({ population }: { population: string }) {
   );
 }
 
-export default function UncertaintyLab() {
+export default function UncertaintyLab({ ready = true }: { ready?: boolean }) {
   const [point, setPoint] = useState(1.4);
   const [level, setLevel] = useState<Level>("0.9");
   const [population, setPopulation] = useState("all");
@@ -333,23 +333,25 @@ export default function UncertaintyLab() {
             if (live) run(live.label, value);
           }}
         />
-        <form
-          className="ulive-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            run();
-          }}
-        >
-          <input
-            aria-label="Composition for a live interval"
-            placeholder="Live interval, e.g. CdSe"
-            value={formula}
-            onChange={(e) => setFormula(e.target.value)}
-          />
-          <button className="button secondary" type="submit">
-            Predict
-          </button>
-        </form>
+        {ready && (
+          <form
+            className="ulive-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              run();
+            }}
+          >
+            <input
+              aria-label="Composition for a live interval"
+              placeholder="Live interval, e.g. CdSe"
+              value={formula}
+              onChange={(e) => setFormula(e.target.value)}
+            />
+            <button className="button secondary" type="submit">
+              Predict
+            </button>
+          </form>
+        )}
       </div>
       {error && (
         <p className="rerror" role="alert">

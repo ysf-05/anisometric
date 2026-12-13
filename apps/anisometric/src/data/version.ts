@@ -95,6 +95,18 @@ export function identityText(row: PredictionRow, response: PredictionResponse) {
       detail:
         "The Version 2 model was fitted on this composition, so the prediction is in-sample and likely to look more accurate than for a new material.",
     };
+  if (response.units === "K")
+    return status.previously_evaluated
+      ? {
+          text: "Held out for a construction check",
+          detail:
+            "This composition was excluded from fitting and used to check the Tc model during construction. No Tc interval is served.",
+        }
+      : {
+          text: "Not in the reference data",
+          detail:
+            "Outside the Tc training and construction-check sets. This does not establish novelty.",
+        };
   if (status.previously_evaluated)
     return {
       text: "In the calibration set",

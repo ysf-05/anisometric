@@ -26,16 +26,7 @@ import briefUrl from "../../../../../output/pdf/Anisometric_Research_Brief.pdf?u
 import v1PaperUrl from "../../../../../output/pdf/BandGapAtlas_Research_Paper.pdf?url";
 import "./research.css";
 
-const ACTS: [string, string][] = [
-  ["rx-problem", "Problem"],
-  ["rx-representation", "Representation"],
-  ["rx-generalisation", "Generalisation"],
-  ["rx-properties", "Two properties"],
-  ["rx-reliability", "Reliability"],
-  ["rx-laboratory", "Laboratory"],
-  ["rx-conclusions", "Conclusions"],
-];
-
+import { ACTS, useSectionRoute } from "./routes";
 function Act({
   id,
   index,
@@ -64,7 +55,7 @@ function Act({
   );
 }
 
-function Explorer({ motion }: { motion: boolean }) {
+function Explorer({ motion, ready }: { motion: boolean; ready: boolean }) {
   const [property, setProperty] = useState<"bg" | "tc">("bg");
   const [mode, setMode] = useState<"density" | "median">("density");
   const [draft, setDraft] = useState("CdTe, GaN, SrTiO3, CsPbI3");
@@ -74,6 +65,7 @@ function Explorer({ motion }: { motion: boolean }) {
     n: number;
     median: number;
   } | null>(null);
+  const [cursor, setCursor] = useState(0);
   const [element, setElement] = useState<string | null>(null);
   const gate = useRef(new RequestGate());
   const [view, visible] = useInView<HTMLDivElement>();
@@ -114,9 +106,9 @@ function Explorer({ motion }: { motion: boolean }) {
     );
   }
   useEffect(() => {
-    if (visible) drop(draft, property);
+    if (ready && visible) drop(draft, property);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [property, visible]);
+  }, [property, visible, ready]);
   const max = property === "bg" ? 4 : 90;
   const counts = Object.values(agg.elements)
     .map((e) => e.n ?? 0)
@@ -150,22 +142,24 @@ function Explorer({ motion }: { motion: boolean }) {
           ]}
           onChange={setMode}
         />
-        <form
-          className="explorer-drop"
-          onSubmit={(e) => {
-            e.preventDefault();
-            drop();
-          }}
-        >
-          <input
-            aria-label="Compositions to place on the landscape"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-          />
-          <button className="button secondary" type="submit">
-            Place
-          </button>
-        </form>
+        {ready && (
+          <form
+            className="explorer-drop"
+            onSubmit={(e) => {
+              e.preventDefault();
+              drop();
+            }}
+          >
+            <input
+              aria-label="Compositions to place on the landscape"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+            />
+            <button className="button secondary" type="submit">
+              Place
+            </button>
+          </form>
+        )}
       </div>
       {error && (
         <p className="rerror" role="alert">
@@ -188,7 +182,11 @@ function Explorer({ motion }: { motion: boolean }) {
             <b>{agg.training_compositions.toLocaleString()}</b>
             <span>training compositions</span>
             <b>{agg.calibration_compositions.toLocaleString()}</b>
-            <span>held out for calibration</span>
+            <span>
+              {property === "bg"
+                ? "held out for interval calibration"
+                : "held out for a Tc construction check"}
+            </span>
           </div>
           <div
             className="explorer-hist"
@@ -263,12 +261,57 @@ function Explorer({ motion }: { motion: boolean }) {
           role="group"
           aria-label="Training compositions containing each element"
         >
-          {periodicCells.map((cell) => {
+          {periodicCells.map((cell, index) => {
             const e = agg.elements[cell.symbol];
             const t = e?.n ? Math.log1p(e.n) / Math.log1p(maxCount) : 0;
             return (
               <button
                 key={cell.symbol}
+                tabIndex={index === cursor ? 0 : -1}
+                onFocus={() => setCursor(index)}
+                onKeyDown={(event) => {
+                  const key = event.key;
+                  if (
+                    ![
+                      "ArrowRight",
+                      "ArrowLeft",
+                      "ArrowUp",
+                      "ArrowDown",
+                      "Home",
+                      "End",
+                    ].includes(key)
+                  )
+                    return;
+                  event.preventDefault();
+                  let next = index;
+                  if (key === "Home") next = 0;
+                  else if (key === "End") next = periodicCells.length - 1;
+                  else if (key === "ArrowRight" || key === "ArrowLeft")
+                    next =
+                      (index +
+                        (key === "ArrowRight" ? 1 : -1) +
+                        periodicCells.length) %
+                      periodicCells.length;
+                  else {
+                    const direction = key === "ArrowUp" ? -1 : 1;
+                    for (
+                      let row = cell.row + direction;
+                      row >= 0 && row <= 10;
+                      row += direction
+                    ) {
+                      const at = periodicCells.findIndex(
+                        (c) => c.row === row && c.col === cell.col,
+                      );
+                      if (at >= 0) {
+                        next = at;
+                        break;
+                      }
+                    }
+                  }
+                  event.currentTarget.parentElement
+                    ?.querySelectorAll("button")
+                    [next]?.focus();
+                }}
                 type="button"
                 style={{
                   gridRow: cell.row + 1,
@@ -277,7 +320,7 @@ function Explorer({ motion }: { motion: boolean }) {
                     ? `color-mix(in srgb, var(--chart) ${Math.round(12 + t * 70)}%, var(--surface))`
                     : undefined,
                 }}
-                className={`${e?.n ? "" : "absent"} ${element === cell.symbol ? "active" : ""}`}
+                className={`${e?.n ? "" : e ? "withheld" : "absent"} ${element === cell.symbol ? "active" : ""}`}
                 aria-pressed={element === cell.symbol}
                 aria-label={`${cell.symbol}: ${e?.n ? `${e.n} training compositions` : e ? "fewer than five compositions" : "absent from training"}`}
                 onClick={() =>
@@ -292,7 +335,9 @@ function Explorer({ motion }: { motion: boolean }) {
         <p className="rnote" aria-live="polite">
           {selected
             ? `${element}: ${selected.n ? selected.n.toLocaleString() : "fewer than five"} training compositions${selected.median !== null ? `, median reported ${property === "bg" ? "gap" : "Tc"} ${fmt(selected.median, property === "bg" ? 2 : 1)} ${units}` : ""}.`
-            : "Elemental coverage of the training data. Select an element. Pale cells are absent, so any formula containing them is outside the model’s experience."}
+            : element
+              ? element + " is absent from training."
+              : "Use arrow keys to explore. Pale cells are absent. Hatched cells occur in fewer than five compositions and their values are withheld."}
         </p>
       </div>
       <p className="rfoot">
@@ -312,27 +357,16 @@ function Explorer({ motion }: { motion: boolean }) {
 export default function ResearchExperience({
   theme,
   accent,
+  ready = true,
   motion = true,
 }: {
   theme: Theme;
   accent: Accent;
+  ready?: boolean;
   motion?: boolean;
 }) {
   const [current, setCurrent] = useState(ACTS[0][0]);
-  useEffect(() => {
-    // Arriving from an evidence link in Investigation or Discover.
-    let target: string | null = null;
-    try {
-      target = sessionStorage.getItem("anisometric.researchSection");
-      sessionStorage.removeItem("anisometric.researchSection");
-    } catch {
-      target = null;
-    }
-    if (target && ACTS.some(([id]) => id === target))
-      requestAnimationFrame(() =>
-        document.getElementById(target!)?.scrollIntoView({ block: "start" }),
-      );
-  }, []);
+  const go = useSectionRoute(motion);
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -385,12 +419,8 @@ export default function ResearchExperience({
   const tcBetter = research.tc.units.filter(
     (u) => u.delta.T_lgbm_D3 < 0,
   ).length;
-  const go = (id: string) =>
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   return (
-    <div className="rx page-enter">
+    <div id="research" className="rx page-enter">
       <nav className="rx-nav" aria-label="Research sections">
         {ACTS.map(([id, label], i) => (
           <a
@@ -544,7 +574,7 @@ export default function ResearchExperience({
           </p>
         }
       >
-        <Explorer motion={motion} />
+        <Explorer motion={motion} ready={ready} />
       </Act>
 
       <Act
@@ -565,7 +595,7 @@ export default function ResearchExperience({
           </p>
         }
       >
-        <RepresentationLab />
+        {ready && <RepresentationLab />}
       </Act>
 
       <Act
@@ -671,7 +701,7 @@ export default function ResearchExperience({
           </p>
         }
       >
-        <UncertaintyLab />
+        <UncertaintyLab ready={ready} />
         <h3 className="rx-subhead">Choosing what to make next</h3>
         <p className="rx-subtext">
           Better point predictions place more genuine window materials at the
@@ -679,7 +709,7 @@ export default function ResearchExperience({
           and descriptive; a ranking prioritises experiments, it does not
           predict their success.
         </p>
-        <ScreeningLab />
+        {ready && <ScreeningLab />}
         <h3 className="rx-subhead">Related chemistry, separate structures</h3>
         <p className="rx-subtext">
           A composition&apos;s closest relatives differ by one element from the
@@ -687,7 +717,7 @@ export default function ResearchExperience({
           corrected predictions. Open any of them with an independently sourced
           crystal structure.
         </p>
-        <AnalogueLab theme={theme} accent={accent} />
+        {ready && <AnalogueLab theme={theme} accent={accent} />}
       </Act>
 
       <Act
@@ -701,8 +731,8 @@ export default function ResearchExperience({
         }
         lede={
           <p>
-            Every number below is computed now, on this computer, by the same
-            models that serve Anisometric: a new composition in about{" "}
+            When connected, demonstrations are computed, on this computer, by
+            the same models that serve Anisometric: a new composition in about{" "}
             {(research.performance.single_investigation_cold * 1000).toFixed(0)}{" "}
             ms, a repeat in about{" "}
             {(
@@ -714,7 +744,11 @@ export default function ResearchExperience({
           </p>
         }
       >
-        <PredictionLab />
+        {ready ? (
+          <PredictionLab />
+        ) : (
+          <p>Live demonstrations require a local Version 2 connection.</p>
+        )}
       </Act>
 
       <Act
@@ -844,10 +878,12 @@ export default function ResearchExperience({
           Brgoch, 2018) and UCI Superconductivity Data (Hamidieh, 2018).
           Predictions are model estimates, not measurements.
         </p>
-        <details className="rx-archive">
-          <summary>Version 1 study archive</summary>
-          <Research />
-        </details>
+        {ready && (
+          <details className="rx-archive">
+            <summary>Version 1 study archive</summary>
+            <Research />
+          </details>
+        )}
       </Act>
     </div>
   );
