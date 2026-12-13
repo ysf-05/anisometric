@@ -171,11 +171,10 @@ function Preview() {
           />
         )}
         <p className="micro-copy">
-          Synthetic component fixture roundtrip: {unpack(pack(state)).version}.
-          Original general design preview remains at{" "}
-          <a href="/?mode=synthetic">?mode=synthetic</a>; verified
-          structure-display harness at{" "}
-          <a href="/crystal-preview.html">crystal-preview.html</a>.
+          {unpack(pack(state)).version !== state.version &&
+            "The example could not be restored."}{" "}
+          <a href="/?mode=synthetic">Interface demo</a> ·{" "}
+          <a href="/crystal-preview.html">Crystal viewer</a>
         </p>
       </main>
     </div>

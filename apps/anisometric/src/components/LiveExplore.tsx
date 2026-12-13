@@ -36,7 +36,7 @@ import type { Dispatch, SetStateAction } from "react";
 import type { ExplorationMemory } from "../data/projects";
 import "./guidance.css";
 import { GenerationTag, SupportCaution } from "./VersionContext";
-import { compatibleInterval, isV2 } from "../data/version";
+import { compatibleInterval, isV2, identityText } from "../data/version";
 
 type Load<T> = {
   key: string;
@@ -137,7 +137,7 @@ export default function LiveExplore({
         key,
         status: "error",
         error:
-          "unavailable: A supported projection capability and registry are required. Retry the local registry connection or submit a supported property.",
+          "unavailable: Reconnect to the local service or choose a property with a chemical map.",
       });
       return;
     }
@@ -158,7 +158,7 @@ export default function LiveExplore({
         key,
         status: "error",
         error:
-          "historical_population: These materials were predicted by an earlier model version and no chemical-space view was saved with them. Predict them again with Version 2 to explore; projections from different versions are not comparable.",
+          "historical_population: This saved set has no chemical map. Predict the materials again to explore them.",
       });
       return;
     }
@@ -330,7 +330,7 @@ export default function LiveExplore({
       </div>
       <p className="micro-copy">
         {source.units === "K" ? "Conditional Tc" : "Band gap"} ·{" "}
-        {source.model_version} · {source.summary.input_rows} rows,{" "}
+        {source.summary.input_rows} rows,{" "}
         {source.summary.unique_valid_compositions} unique valid compositions.
         Display filters change only what is shown, never your results or
         rankings.
@@ -552,7 +552,12 @@ export default function LiveExplore({
                     dataCode={warning.code}
                     key={`${warning.code}:${i}`}
                   >
-                    {warning.message}
+                    {["known_training", "calibration_cohort"].includes(
+                      warning.code,
+                    )
+                      ? (identityText(selected, source)?.detail ??
+                        warning.message)
+                      : warning.message}
                   </Notice>
                 ))}
             </aside>
@@ -578,25 +583,19 @@ export default function LiveExplore({
       )}
       <details className="technical-details">
         <summary>Exploration provenance and scientific limits</summary>
+        <p>Source DOI · {source.provenance.dataset_doi}</p>
         <p>
-          Model: {source.model_version}; DOI: {source.provenance.dataset_doi}
+          For local use only. Data and models are subject to separate
+          redistribution restrictions.
         </p>
-        <p>
-          Serving manifest SHA-256: {source.provenance.serving_manifest_sha256}
-        </p>
-        <p>
-          Training identity SHA-256:{" "}
-          {source.provenance.training_identity_sha256}
-        </p>
-        <p>{source.provenance.licensing}</p>
         <p>
           {isV2(source)
-            ? "Version 2 coordinates come from a projection fitted on the Version 2 training compositions; they are not comparable with Version 1 coordinates. "
-            : "Version 1 historical coordinates; not comparable with Version 2. "}
+            ? "The map uses the training compositions as its frame of reference. "
+            : "Historical map. Positions cannot be compared across maps. "}
           Display-only PCA proximity and elemental frequencies are not
           calibrated confidence, physical coordinates or importance scores.
           Composition-only analogue relationships imply no structure, phase,
-          oxidation state or mechanism. No crystal viewer is implemented here.
+          oxidation state or mechanism.
         </p>
       </details>
     </div>

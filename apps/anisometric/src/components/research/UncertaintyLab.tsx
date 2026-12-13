@@ -15,25 +15,25 @@ const METHODS: { key: string; base: string; method: string; label: string }[] =
       key: "v1",
       base: "O0",
       method: "U0_constant",
-      label: "Version 1: constant width",
+      label: "Reference · constant width",
     },
     {
       key: "u0",
       base: "E1a_mean",
       method: "U0_constant",
-      label: "E1a: constant width",
+      label: "Ensemble · constant width",
     },
     {
       key: "u2",
       base: "E1a_mean",
       method: "U2_learned_scale",
-      label: "E1a: learned scale",
+      label: "Ensemble · learned scale",
     },
     {
       key: "u4",
       base: "E1a_mean",
       method: "U4_mondrian_zero",
-      label: "E1a-U4: two groups (Version 2)",
+      label: "Ensemble · two groups",
     },
   ];
 const POPULATIONS: [string, string][] = [
@@ -235,7 +235,7 @@ function CoverageMap({ population }: { population: string }) {
         ))}
       </ul>
       <figcaption>
-        Stage B confirmation, three nominal levels per procedure (left to right:
+        Internal evaluation, three nominal levels per procedure (left to right:
         80, 90, 95%). Up is better coverage, left is narrower. Coverage is the
         share of compositions whose reported gap fell inside; it is not a
         probability for one material.
@@ -330,11 +330,12 @@ export default function UncertaintyLab({
           </small>
         </div>
         <p>
-          Version 2 calibrates two groups separately, using each held-out
+          The method calibrates two groups separately, using each held-out
           composition&apos;s largest error. Compositions predicted near zero are
           mostly reported zeros, whose errors are small, so they receive tight
           intervals; every other prediction shares one wider half-width. The
-          interval belongs to the E1a point only. Tc has no calibrated interval.
+          interval belongs to the ensemble estimate only. Tc has no calibrated
+          interval.
         </p>
       </div>
       <div className="rcontrols">
@@ -357,7 +358,7 @@ export default function UncertaintyLab({
       {wide && (
         <p className="rnote">
           Where intervals still fail: for reported gaps above 3 eV, nominal 90%
-          Version 2 intervals contained {pct(wide.coverage, 1)} of compositions.
+          Two-group intervals contained {pct(wide.coverage, 1)} of compositions.
           Wide gaps are systematically underpredicted, and no procedure
           evaluated here restores nominal coverage for them.
         </p>

@@ -1,3 +1,4 @@
+import { checkCopy } from "./check-copy.mjs";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFileSync, readdirSync } from "node:fs";
@@ -116,7 +117,7 @@ try {
         path: process.env.CAPTURES + "/window-" + width + ".png",
       });
     await page.goBack();
-    await page.getByText("Take a 90-second tour").click();
+    await page.getByText("Take a tour").click();
     await expect(at("#rx-problem h2")).toBeFocused();
     await expect(at(".mini-table button")).toHaveCount(118);
     await expect(at(".mini-table button.withheld").first()).toHaveAttribute(
@@ -142,11 +143,22 @@ try {
     await expect(at("#rx-reliability")).toContainText("75.5%");
     await expect(at("#rx-properties")).toContainText("10.72 K");
     await expect(at("form")).toHaveCount(0);
+    await checkCopy(page);
     for (const selector of ["#rx-reliability", "#rx-properties"]) {
       await at(selector + " .evidence>summary").click();
       await at(selector + " .evidence details summary").click();
-      await expect(at(selector + " .evidence code").first()).toContainText(
-        "results/milestone10b/",
+      await expect(at(selector + " .evidence code").first()).toHaveText(
+        /\.[a-z]+\s*[0-9a-f]{64}/i,
+      );
+      const receipt = await at(
+        selector + " .evidence a[download]",
+      ).getAttribute("href");
+      assert(
+        JSON.parse(decodeURIComponent(receipt.split(",")[1])).every(
+          (s) =>
+            s.path.startsWith("results/milestone10b/") &&
+            s.sha256.length === 64,
+        ),
       );
       await fits();
     }

@@ -430,10 +430,10 @@ export default function ProjectionView({
         </p>
       )}
       <p className="micro-copy">
-        {projection.warning} These are training-fitted display coordinates, not
-        physical spatial positions. Filters change visibility only. Showing{" "}
-        {visible.length} of {all.length} canonical compositions; no points or
-        confidence surfaces are invented.
+        Nearby points have similar composition descriptors. Distance on this map
+        is unrelated to physical distance and cannot measure confidence. Compare
+        positions only within this map. Showing {visible.length} of {all.length}{" "}
+        compositions.
         {landscape && (
           <>
             {" "}

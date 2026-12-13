@@ -158,18 +158,27 @@ export const TC = "critical_temperature_K" as const;
 
 /** Readable names for evaluated procedures (labels as in the result reports). */
 export const procedures: Record<string, { name: string; note: string }> = {
-  O0: { name: "Version 1 method", note: "Original XGBoost, refit" },
-  F1_lgbm_D3: { name: "LightGBM · D3", note: "Filtered D2 descriptors" },
-  F1_lgbm_D2: { name: "LightGBM · D2", note: "Chemistry descriptors" },
-  E1a_mean: { name: "E1a ensemble", note: "Mean of D3 and D2 models" },
-  A1_E1a_mean: { name: "E1a + analogue", note: "Strict analogue correction" },
+  O0: { name: "Reference", note: "XGBoost" },
+  F1_lgbm_D3: {
+    name: "Filtered LightGBM",
+    note: "Filtered chemistry descriptors",
+  },
+  F1_lgbm_D2: { name: "LightGBM", note: "Chemistry descriptors" },
+  E1a_mean: { name: "Ensemble", note: "Mean of both LightGBM estimates" },
+  A1_E1a_mean: {
+    name: "Ensemble + analogue",
+    note: "Strict analogue correction",
+  },
   Z1_lgbm_D0: { name: "Hurdle model", note: "Zero / magnitude split" },
   E1b_stack: { name: "Stacked ensemble", note: "Cross-fitted stack" },
-  O0_Tc: { name: "Version 1 method", note: "Original Tc model" },
+  O0_Tc: { name: "Reference", note: "Reference Tc estimate" },
   FR_Tc: { name: "Fractions only", note: "Elemental fractions" },
-  T_lgbm_D3: { name: "LightGBM · D3", note: "Version 2 Tc model" },
-  T_lgbm_D2: { name: "LightGBM · D2", note: "Chemistry descriptors" },
-  T_xgb_D2: { name: "XGBoost · D2", note: "Chemistry descriptors" },
+  T_lgbm_D3: {
+    name: "Filtered LightGBM",
+    note: "Filtered chemistry descriptors",
+  },
+  T_lgbm_D2: { name: "LightGBM", note: "Chemistry descriptors" },
+  T_xgb_D2: { name: "XGBoost", note: "Chemistry descriptors" },
   E1_Tc: { name: "Ensemble", note: "Tc ensemble" },
 };
 

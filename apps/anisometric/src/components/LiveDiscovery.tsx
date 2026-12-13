@@ -737,13 +737,10 @@ export default function LiveDiscovery({
           <details className="stage-technical">
             <summary>Processing details</summary>
             <p className="micro-copy">
-              Every row is predicted by the frozen local model, including
-              invalid rows (reported with their error). CSV preserves supplied
-              user IDs. Equivalent compositions share one scientific identity;
-              duplicates stay visible in direct input, while prepared source
-              populations are deduplicated in Python with their original source
-              associations. Save a project to keep this population and its
-              configuration; snapshot exports never recalculate predictions.
+              Invalid rows stay visible with an explanation. Imported lists keep
+              your row IDs. When combining sources, equivalent compositions
+              share one entry and retain their source links. Save a project to
+              keep the list and its settings.
             </p>
           </details>
         </div>
@@ -778,14 +775,10 @@ export default function LiveDiscovery({
                   </b>
                 </div>
                 <p>
-                  Model estimates from composition alone ·{" "}
+                  Estimates from composition alone{" "}
                   <GenerationTag response={response} />
                 </p>
               </div>
-              <details className="stage-technical">
-                <summary>Model identifier</summary>
-                <code>{response.model_version}</code>
-              </details>
               {rankable && !historicalRun && session.eligibility && (
                 <p className="next-ranking" role="status">
                   Target {session.range.join("–")} eV ·{" "}
@@ -982,7 +975,7 @@ export default function LiveDiscovery({
               </label>
               <p className="micro-copy">
                 {session.rankingMode === "discovery" && v2Entry
-                  ? "Discovery mode skips compositions the Version 2 model was trained on or calibrated with, so rankings focus on materials it has not seen. Not appearing there does not make a material new."
+                  ? "Discovery mode excludes compositions used for training or calibration. Other compositions may already be known."
                   : session.rankingMode === "discovery"
                     ? "Discovery mode skips compositions already in the training or benchmark data, so rankings focus on materials the model has not seen. Not appearing there does not make a material new."
                     : "Research mode ranks every valid composition, including well-known ones — useful for comparing familiar materials. All original rows stay listed, including explicit invalid-row errors; only valid unique compositions receive ranks."}
@@ -1049,9 +1042,7 @@ export default function LiveDiscovery({
                       ))}
                     </details>
                     <p className="micro-copy">
-                      Review SHA-256: {session.eligibility.review_sha256}.
-                      Comparison/export rechecks this exact acknowledged
-                      population.
+                      Exports and comparisons use the same reviewed list.
                     </p>
                   </details>
                   {!session.eligibility.summary.eligible_compositions && (
@@ -1074,9 +1065,8 @@ export default function LiveDiscovery({
           )}
           {rankable && response && historicalRun && (
             <Notice>
-              This saved run was ranked with the Version 1 model and is shown
-              exactly as recorded. Predict the candidate pool again (step 2) to
-              rank it with Version 2.
+              Historical ranking, shown as saved. Predict the candidate pool
+              again in step 2 to create a new ranking.
             </Notice>
           )}
           {rankable && response && !historicalRun && (
@@ -1235,10 +1225,6 @@ export default function LiveDiscovery({
                     {pair.jaccard?.toFixed(3) ?? "unavailable"}
                   </p>
                 ))}
-                <p className="micro-copy">
-                  Population SHA-256:{" "}
-                  {session.comparison.comparison.candidate_pool_sha256}
-                </p>
               </details>
               {ranked ? (
                 <>
@@ -1246,7 +1232,11 @@ export default function LiveDiscovery({
                     <Button onClick={exportRanking}>Export ranking CSV</Button>
                   </SectionHeading>
                   {ranked.warning && (
-                    <p className="micro-copy">{ranked.warning}</p>
+                    <p className="micro-copy">
+                      {isV2(ranked)
+                        ? "Rankings help prioritise experiments. They cannot establish synthesis feasibility, a chance of success or which strategy will work best. Intervals give no probability of meeting the target."
+                        : ranked.warning}
+                    </p>
                   )}
                   <p className="micro-copy">
                     Top {ranked.achieved_unique_budget} of requested{" "}

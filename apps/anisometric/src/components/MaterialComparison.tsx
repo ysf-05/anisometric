@@ -14,7 +14,12 @@ import type { Investigation, StructureSelection } from "../data/projects";
 import { curatedRecords } from "../integration/curatedCatalogue";
 import "./guidance.css";
 import { GenerationTag } from "./VersionContext";
-import { compatibleInterval, generationLabel, isV2 } from "../data/version";
+import {
+  compatibleInterval,
+  generationLabel,
+  isV2,
+  identityText,
+} from "../data/version";
 
 // Presentation only; saved packets and exports retain their original values.
 const numberText = (value: number | null | undefined) =>
@@ -308,15 +313,22 @@ export default function MaterialComparison({
       },
     ],
     ["Structural checksum", (m) => structure(m)?.hash ?? "Unavailable"],
+    ["Dataset DOI", (m) => m.response.provenance.dataset_doi],
     [
-      "Model / serving artifact",
+      "Data and limitations",
       (m) =>
-        `${generationLabel(m.response)}; ${m.response.model_version}; schema ${m.response.schema_version}; ${m.response.provenance.serving_manifest_sha256}`,
-    ],
-    [
-      "Identity / limitations",
-      (m) =>
-        `${JSON.stringify(m.row.identity_status)}; ${m.row.warnings.map((w) => w.message).join("; ")}`,
+        [
+          identityText(m.row, m.response)?.detail,
+          ...m.row.warnings
+            .filter(
+              (w) =>
+                !isV2(m.response) ||
+                !["known_training", "calibration_cohort"].includes(w.code),
+            )
+            .map((w) => w.message),
+        ]
+          .filter(Boolean)
+          .join(" ") || "No additional warnings.",
     ],
   ]);
   // Shared axis for the side-by-side interval chart (display only).
@@ -354,7 +366,7 @@ export default function MaterialComparison({
             <legend>Materials to compare</legend>
             {choices.length ? (
               choices.map((c) => (
-                <label key={c.id} title={c.material.response.model_version}>
+                <label key={c.id}>
                   <input
                     type="checkbox"
                     checked={selections.includes(c.id)}
@@ -393,8 +405,8 @@ export default function MaterialComparison({
         <p role="alert">
           {new Set(selected.map((c) => c.material.response.schema_version))
             .size > 1
-            ? "Version 1 historical records and Version 2 predictions come from different models and cannot be compared side by side. Compare within one version, or predict the historical material again with Version 2."
-            : "These materials were predicted for different properties or by different model versions, so they cannot be compared. Choose a compatible group."}
+            ? "Historical results can only be compared with each other. Predict those formulas again to compare them with new estimates."
+            : "Choose compatible estimates for the same property to compare these materials."}
         </p>
       )}
       {choices.length > 0 && selected.length < 2 && (
@@ -431,17 +443,14 @@ export default function MaterialComparison({
                       </h2>
                       <p>
                         {band
-                          ? `Nominal ${Math.round(100 * band.level)}% prediction interval ${numberText(band.lower)}–${numberText(band.upper)} ${m.response.units} (${band.method})`
+                          ? `Nominal ${Math.round(100 * band.level)}% prediction interval ${numberText(band.lower)}–${numberText(band.upper)} ${m.response.units}`
                           : m.response.units === "K"
                             ? "Conditional on known superconductivity. No calibrated interval."
                             : "No compatible interval."}
                       </p>
                       <p>
-                        {generationLabel(m.response)} ·{" "}
-                        {m.response.model_version} · schema{" "}
-                        {m.response.schema_version}
-                        <br />
-                        Serving manifest SHA-256{" "}
+                        {generationLabel(m.response)} · Dataset DOI{" "}
+                        {m.response.provenance.dataset_doi}
                         {m.response.provenance.serving_manifest_sha256}
                       </p>
                     </div>

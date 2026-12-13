@@ -177,7 +177,7 @@ export default function ResultsExplorer({
           reference={ref?.value}
           units={units}
           digits={bg ? 3 : 2}
-          caption={`${bg ? "Band-gap" : "Tc"} Stage B confirmation, repeat-averaged ${metric === "bias" ? "bias" : metric.toUpperCase()} (${units}); whiskers span three repeats. Vertical line: Version 1 method refit on identical data.`}
+          caption={`${bg ? "Band-gap" : "Tc"} results, repeat-averaged ${metric === "bias" ? "bias" : metric.toUpperCase()} (${units}); whiskers span three repeats. The vertical line marks the reference method on matching data.`}
         />
       ) : (
         <p className="rnote">This population is suppressed for small size.</p>
@@ -186,7 +186,7 @@ export default function ResultsExplorer({
         <UnitStrip
           values={units15}
           units={units}
-          label={`fold × repeat units: ${bg ? "E1a" : "LightGBM-D3"} minus Version 1 method, composition-balanced MAE (${units}). Left of the line is better.`}
+          label={`fold × repeat units: ${bg ? "Ensemble" : "Temperature estimate"} minus reference, composition-balanced MAE (${units}). Left of the line is better.`}
         />
       )}
     </div>

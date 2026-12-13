@@ -74,19 +74,17 @@ export function PredictionEvidence({
     <section className="version-evidence" aria-label="Evidence for this model">
       {tc ? (
         <p>
-          In an internal confirmation, this modelling procedure had a typical
-          error of <b>{p.composition_median_mae_K.toFixed(1)} K</b> (the Version
-          1 method: {p.version1_method_mae_K.toFixed(1)} K). Materials with Tc
-          of {p.high_tc_threshold_K} K or more were underestimated by about{" "}
+          In internal tests, the mean absolute error was{" "}
+          <b>{p.composition_median_mae_K.toFixed(1)} K</b>. Materials with Tc of{" "}
+          {p.high_tc_threshold_K} K or more were underestimated by about{" "}
           {Math.abs(p.high_tc_bias_K).toFixed(0)} K on average.
         </p>
       ) : (
         <>
           <p>
-            In an internal confirmation, this modelling procedure had a typical
-            error of <b>{p.composition_balanced_mae_eV.toFixed(2)} eV</b> (the
-            Version 1 method: {p.version1_method_mae_eV.toFixed(2)} eV). Gaps
-            above 3 eV were underestimated by about{" "}
+            In internal tests, the mean absolute error was{" "}
+            <b>{p.composition_balanced_mae_eV.toFixed(2)} eV</b>. Gaps above 3
+            eV were underestimated by about{" "}
             {Math.abs(p.wide_gap_bias_eV).toFixed(2)} eV on average.
           </p>
           {i && (
@@ -101,9 +99,8 @@ export function PredictionEvidence({
         </>
       )}
       <p className="micro-copy">
-        {e.label}. {e.population}. These figures describe how the procedure
-        performed when evaluated, not a measured accuracy of the model serving
-        these predictions. Source: {e.source}.
+        The study used previously examined data. Accuracy for new materials
+        remains uncertain.
       </p>
       <ResearchLink section={tc ? "rx-properties" : "rx-reliability"}>
         Explore this evidence in Research
@@ -123,11 +120,13 @@ export function ScreeningEvidence({ entry }: { entry?: RegistryEntry | null }) {
         eV window in retrospective tests, about <b>{pct(s.precision_at_50)}</b>{" "}
         of this procedure&apos;s top 50 had a reported gap in the window
         (repeats {pct(s.precision_at_50_range[0])}–
-        {pct(s.precision_at_50_range[1])}; Version 1 method{" "}
-        {pct(s.version1_method_precision_at_50)}; random selection about{" "}
-        {pct(s.random_expectation_at_50)}).
+        {pct(s.precision_at_50_range[1])}). Random selection averaged{" "}
+        {pct(s.random_expectation_at_50)}.
       </p>
-      <p className="micro-copy">{s.qualification}</p>
+      <p className="micro-copy">
+        These historical results cannot establish how often a new candidate will
+        meet your target.
+      </p>
       <ResearchLink section="rx-reliability">
         Try the screening experiment in Research
       </ResearchLink>
@@ -158,25 +157,21 @@ export function HistoricalBanner({
   return (
     <div className="historical-banner" role="note">
       <div>
-        <b>{generationLabel(response)} record</b> · {response.model_version}
+        <b>Historical result</b>
         <p>
-          Saved from the earlier Version 1 model and shown exactly as recorded.
-          Its values, intervals and labels are not comparable with current
-          Version 2 predictions and are never recalculated.
+          Shown as saved. Predict this formula again to compare it with new
+          estimates.
         </p>
       </div>
-      {onRepredict && (
-        <Button onClick={onRepredict}>Predict again with Version 2</Button>
-      )}
+      {onRepredict && <Button onClick={onRepredict}>Predict again</Button>}
     </div>
   );
 }
 
 export function GenerationTag({ response }: { response: PredictionResponse }) {
+  if (isV2(response)) return null;
   return (
-    <span
-      className={`generation-tag ${isV2(response) ? "current" : "historical"}`}
-    >
+    <span className="generation-tag historical">
       {generationLabel(response)}
     </span>
   );

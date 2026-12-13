@@ -220,7 +220,7 @@ export default function GuidedInvestigation({
                 {crystal ? (
                   <>
                     <p>
-                      Bundled ZnO · {crystal.phase}, {crystal.crystalSystem},
+                      ZnO reference · {crystal.phase}, {crystal.crystalSystem},
                       space group {crystal.spaceGroup}.{" "}
                       <a
                         href={crystal.state.source.reference}
@@ -240,7 +240,7 @@ export default function GuidedInvestigation({
                   </>
                 ) : (
                   <p>
-                    No verified bundled structure is available. Continue with
+                    No verified reference structure is available. Continue with
                     the formula alone.
                   </p>
                 )}

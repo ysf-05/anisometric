@@ -352,12 +352,11 @@ export default function App() {
             </span>
           ) : (
             <span>
-              Design preview ·{" "}
+              Illustrative demo ·{" "}
               <strong>
-                all displayed per-material values and rankings are invented
-                fixtures.
+                All material values and rankings here are invented.
               </strong>{" "}
-              Live inference is not connected.
+              Live predictions are unavailable.
             </span>
           )}
         </div>

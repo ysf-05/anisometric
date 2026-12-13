@@ -127,7 +127,7 @@ export type AutomaticSelection = {
 
 export const policySummary =
   "Exact composition only; ordered, fully occupied CIFs that pass local verification; " +
-  "attributed bundled references first; then COD records measured near room temperature " +
+  "local references first; then COD records measured near room temperature " +
   "(273–313 K), then those without a reported temperature; named phases and dated " +
   "literature references preferred; lowest COD ID breaks ties. Up to 24 COD records are " +
   "ranked and at most three new CIFs are downloaded per lookup. This is a documentation " +

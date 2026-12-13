@@ -93,7 +93,7 @@ function remember(key: string, value: boolean) {
   }
 }
 const viewTitles: Record<Route, string> = {
-  tour: "Guided investigation",
+  tour: "Take a tour",
   "example-solar": "Solar example",
   "example-compare": "Comparison example",
   home: "Predictive Materials Informatics",
@@ -125,12 +125,8 @@ export default function LiveApp() {
     [design, setDesign] = useState(false);
   const [motion, setMotion] = useState(true),
     [searchFocused, setSearchFocused] = useState(false);
-  const [dismissed, setDismissed] = useState(() =>
-    preference("anisometric.tourDismissed"),
-  );
   function leaveTour(where: "home" | "research") {
     remember("anisometric.tourDismissed", true);
-    setDismissed(true);
     navigate(where);
     if (where === "home")
       requestAnimationFrame(() =>
@@ -421,7 +417,7 @@ export default function LiveApp() {
       );
     if (current[0] && current[0].response.model_version !== spec.model_version)
       return Promise.resolve(
-        `The selected materials were predicted by ${current[0].response.model_version}, but new predictions use ${spec.model_version}, so they cannot be compared. Saved results are never recalculated.`,
+        "Historical results can only be compared with each other. Predict these formulas again to compare them with new estimates.",
       );
     if (current.some((m) => m.row.original_formula === text))
       return Promise.resolve(`${text} is already in this comparison.`);
@@ -666,7 +662,7 @@ export default function LiveApp() {
         const row = value.results[0];
         setAnnouncement(
           row && !row.error && row.point
-            ? `Received live local prediction for ${input}.`
+            ? `Estimate ready for ${input}.`
             : row?.error
               ? `Could not predict ${input}. ${friendlyError(row.error.code, row.error.message)}`
               : `Could not predict ${input}. No prediction result was returned.`,
@@ -1017,9 +1013,7 @@ export default function LiveApp() {
           >
             <i aria-hidden="true" />
             {registry ? (
-              <>
-                <span className="live-prefix">Live local · </span>Ready
-              </>
+              <>Ready</>
             ) : registryError ? (
               "Unavailable"
             ) : (
@@ -1127,16 +1121,6 @@ export default function LiveApp() {
               Expand technical details by default
             </label>
           </fieldset>
-          <details>
-            <summary>Developer previews</summary>
-            <a href="?mode=synthetic#home">
-              Activate synthetic development mode
-            </a>
-            <br />
-            <a href="/research-preview.html">
-              Synthetic projects and comparison preview
-            </a>
-          </details>
         </aside>
       )}
       {registryError && (
@@ -1198,7 +1182,7 @@ export default function LiveApp() {
               exit={leaveTour}
             />
           ) : (
-            <p>This tour requires Version 2.</p>
+            <p>Connect to the local prediction service to take a tour.</p>
           )
         ) : view === "example-compare" || view === "example-solar" ? (
           <Example
@@ -1215,15 +1199,6 @@ export default function LiveApp() {
               <p className="landing-description">{brand.description}</p>
               <div className="search-block">
                 {searchForm(true)}
-                {registry?.schema_version === "2.0.0" && (
-                  <button
-                    className="tour-link"
-                    onClick={() => navigate("tour")}
-                  >
-                    {dismissed ? "Replay" : "Take"} a 90-second ZnO band-gap
-                    tour
-                  </button>
-                )}
                 {error && (
                   <p role="alert" id="formula-error" className="form-error">
                     {error}
@@ -1247,11 +1222,34 @@ export default function LiveApp() {
                         <Formula value={f} />
                       </button>
                     ))}
+                  {registry?.schema_version === "2.0.0" && (
+                    <button
+                      className="tour-link"
+                      onClick={() => navigate("tour")}
+                    >
+                      <svg
+                        aria-hidden="true"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 20 20"
+                        fill="none"
+                      >
+                        <circle
+                          cx="10"
+                          cy="10"
+                          r="8.5"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                        />
+                        <path fill="currentColor" d="M8 6.4v7.2l5.6-3.6z" />
+                      </svg>
+                      Take a tour
+                    </button>
+                  )}
                 </div>
               </div>
               <p className="landing-disclosure">
-                Model estimates from composition, calculated on this computer —
-                not experimental measurements.
+                Estimates use composition alone. Actual measurements may differ.
               </p>
               <div className="landing-journeys" aria-label="Ways to start">
                 <button

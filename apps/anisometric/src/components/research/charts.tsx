@@ -145,7 +145,7 @@ export function UnitStrip({
       <svg
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label={`${label}: ${better} of ${values.length} units lower error than the Version 1 method.`}
+        aria-label={`${label}: ${better} of ${values.length} units lower error than the reference.`}
       >
         <path className="rchart-reference" d={`M${x(0)} 8V${height - 24}`} />
         {ticks([lo, hi], 6).map((t) => (

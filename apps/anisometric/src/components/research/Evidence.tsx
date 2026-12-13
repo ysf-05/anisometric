@@ -28,18 +28,17 @@ export function Evidence({ kind }: { kind: keyof typeof kinds }) {
     <details className="rx-method evidence">
       <summary>How was this measured?</summary>
       <p>
-        Stage B · Internal confirmation on previously examined data. Five folds
-        kept complete chemical systems together. Three repeats reused
-        compositions. The Version 1 procedure was refitted on matching data.
-        These results describe procedures. The final serving models have no
-        separate accuracy estimate.
+        Five folds kept chemical systems together. Three repeats reused
+        compositions. The study compared methods using matching data. This was
+        an internal evaluation on previously examined data. Accuracy on new
+        materials remains uncertain.
       </p>
       {kind === "coverage" ? (
         <>
           <p>
-            For nominal 90% U4 intervals, coverage measures the fraction of
+            For nominal 90% intervals, coverage measures the fraction of
             reported gaps contained, with composition weighting. Ranges show
-            variation over repeats. The V1 constant-width reference covered{" "}
+            variation over repeats. The constant-width reference covered{" "}
             {pct(original.coverage, 1)} overall at a mean width of{" "}
             {original.mean_width.toFixed(3)} eV.
           </p>
@@ -50,7 +49,7 @@ export function Evidence({ kind }: { kind: keyof typeof kinds }) {
             aria-label="Coverage source excerpt"
           >
             <table>
-              <caption>Stage B · E1a with U4</caption>
+              <caption>Band-gap interval coverage</caption>
               <thead>
                 <tr>
                   <th>Population</th>
@@ -84,8 +83,9 @@ export function Evidence({ kind }: { kind: keyof typeof kinds }) {
           </p>
           {kind === "gap" && (
             <p>
-              E1a improved on O0 in {wins} of 15 fold and repeat comparisons.
-              The percentage reduction uses the overall MAEs.
+              The ensemble had lower error than the reference in {wins} of 15
+              fold and repeat comparisons. The percentage reduction uses the
+              overall MAEs.
             </p>
           )}
           {kind === "window" && (
@@ -98,9 +98,9 @@ export function Evidence({ kind }: { kind: keyof typeof kinds }) {
           )}
           {kind === "tc" && (
             <p>
-              LightGBM-D3 estimates median reported Tc for known
-              superconductors. The fractions-only comparison was post hoc,
-              without multiplicity adjustment.
+              The study estimates median reported Tc for known superconductors.
+              The fractions-only comparison was post hoc, without multiplicity
+              adjustment.
             </p>
           )}
           <div
@@ -110,12 +110,12 @@ export function Evidence({ kind }: { kind: keyof typeof kinds }) {
             aria-label="MAE source excerpt"
           >
             <table>
-              <caption>Stage B · MAE and paired differences ({units})</caption>
+              <caption>MAE and paired differences ({units})</caption>
               <thead>
                 <tr>
                   <th>Population</th>
                   <th>Compositions</th>
-                  <th>V1 refit</th>
+                  <th>Reference</th>
                   <th>Selected</th>
                   <th>Δ [95% CI]</th>
                 </tr>
@@ -127,7 +127,7 @@ export function Evidence({ kind }: { kind: keyof typeof kinds }) {
                       {kind === "window"
                         ? i
                           ? "Reported in range"
-                          : "O0 in range"
+                          : "Predicted in range"
                         : "All"}
                     </th>
                     <td>{r.n.toLocaleString()}</td>
@@ -158,12 +158,28 @@ export function Evidence({ kind }: { kind: keyof typeof kinds }) {
         {kinds[kind].map((k) => (
           <p key={k}>
             <code>
-              {sources[k].path}
+              {sources[k].path.split("/").at(-1)}
               <br />
               {sources[k].sha256}
             </code>
           </p>
         ))}
+        <a
+          className="research-link"
+          download={`anisometric-${kind}-sources.json`}
+          href={
+            "data:application/json;charset=utf-8," +
+            encodeURIComponent(
+              JSON.stringify(
+                kinds[kind].map((k) => sources[k]),
+                null,
+                2,
+              ),
+            )
+          }
+        >
+          Download source paths and checksums
+        </a>
       </details>
     </details>
   );
@@ -201,12 +217,8 @@ export function Credits() {
       <summary>Contributions and AI assistance</summary>
       <p>
         The researcher set the questions, safeguards and interpretation goals
-        and approved the study decisions. Codex helped implement Version 1 with
-        ChatGPT-assisted reviews. Claude Code carried out the Version 2
-        investigation, integration and manuscript drafting under the
-        researcher’s direction. Codex assisted with this interactive
-        presentation. Authorship and final wording await researcher
-        confirmation.
+        and approved the study decisions. Codex and Claude Code assisted with
+        the analysis, software and writing. ChatGPT assisted with review.
       </p>
       <p>
         Data sources include Matbench experimental gaps (Zhuo, Mansouri Tehrani

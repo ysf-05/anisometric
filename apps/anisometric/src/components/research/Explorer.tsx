@@ -70,7 +70,7 @@ export default function Explorer({
           motion={motion}
           valueMax={max}
           onFocusCell={setFocusCell}
-          label={`${property === "bg" ? "Band-gap" : "Superconductor"} training compositions in the Version 2 display projection`}
+          label={`${property === "bg" ? "Band-gap" : "Superconductor"} training compositions on the chemical map`}
         />
         <aside className="explorer-side">
           <div className="explorer-scale">

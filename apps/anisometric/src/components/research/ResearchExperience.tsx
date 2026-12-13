@@ -21,7 +21,6 @@ import LiveInterval from "./LiveInterval";
 import ScreeningLab from "./ScreeningLab";
 import AnalogueLab from "./AnalogueLab";
 import PredictionLab from "./PredictionLab";
-import Research from "../Research";
 import paperUrl from "../../../../../output/pdf/Anisometric_V2_Research_Paper.pdf?url";
 import supplementUrl from "../../../../../output/pdf/Anisometric_V2_Supplementary_Information.pdf?url";
 import briefUrl from "../../../../../output/pdf/Anisometric_Research_Brief.pdf?url";
@@ -272,7 +271,7 @@ export default function ResearchExperience({
             </dd>
             <small>
               −{(((o0.mae - e1a.mae) / o0.mae) * 100).toFixed(0)}% vs the
-              Version 1 method, improved in {unitsBetter} of{" "}
+              reference, with lower error in {unitsBetter} of{" "}
               {research.band_gap_stage_b.units.length} fold and repeat
               comparisons
             </small>
@@ -311,9 +310,8 @@ export default function ResearchExperience({
           </div>
         </dl>
         <p className="rx-qualifier">
-          Stage B was internal confirmation on previously examined data.
-          Final-bundle accuracy, external validation and prospective discovery
-          remain unestablished.
+          The study used previously examined data. Independent validation and
+          prospective discovery remain open questions.
         </p>
         <div className="rx-docs">
           <a
@@ -338,7 +336,7 @@ export default function ResearchExperience({
             disabled={!ready}
             onClick={() => go("rx-laboratory")}
           >
-            Test the models
+            Try a formula
           </button>
         </div>
       </header>
@@ -369,7 +367,7 @@ export default function ResearchExperience({
       <Act
         id="rx-representation"
         index="02"
-        kicker="ACT I · REPRESENTING CHEMISTRY"
+        kicker="CHEMICAL COMPOSITION"
         title={
           <>
             Chemistry has to become <em>numbers.</em>
@@ -380,7 +378,7 @@ export default function ResearchExperience({
             A formula becomes 156 descriptors: how atoms are shared, which
             orbitals hold the valence electrons, whether a charge-balanced
             combination of charges is feasible under the descriptor rules. This
-            is one representation studied in Stage A.
+            is one way to represent a material using its formula alone.
           </p>
         }
       >
@@ -390,7 +388,7 @@ export default function ResearchExperience({
       <Act
         id="rx-generalisation"
         index="03"
-        kicker="ACT II · LEARNING BEYOND FAMILIAR CHEMISTRY"
+        kicker="UNFAMILIAR CHEMISTRY"
         title={
           <>
             A fifth less error <em>overall.</em>
@@ -399,27 +397,22 @@ export default function ResearchExperience({
         lede={
           <>
             <p>
-              Each fold held out entire chemical systems. The refitted Version 1
-              baseline missed by {o0.mae.toFixed(3)} eV on average. E1a missed
-              by {e1a.mae.toFixed(3)} eV. Errors fell in all 15 fold and repeat
-              comparisons, by different amounts. Stage A explored individual
-              descriptors. Stage B compared complete procedures, so it cannot
-              isolate the effect of a single change.
+              Each test held out entire chemical systems. The reference method
+              missed by {o0.mae.toFixed(3)} eV on average, compared with{" "}
+              {e1a.mae.toFixed(3)} eV for the ensemble. The ensemble had lower
+              error in all 15 comparisons. These tests compare complete methods
+              and cannot isolate a single cause.
             </p>
             <Evidence kind="gap" />
             <details className="rx-method">
-              <summary>How the confirmation was designed</summary>
+              <summary>How the comparison works</summary>
               <p>
-                The design pool (Version 1 training and development data) was
-                used for exploratory model selection in Stage A. Finalists were
-                then frozen and confirmed in Stage B on the evaluation pool:{" "}
-                {o0.compositions.toLocaleString()} compositions, re-partitioned
-                into chemical-system folds. That pool had been examined in
-                earlier milestones, so this is an internal, pre-registered
-                confirmation. Promotion required a Holm-adjusted paired
-                bootstrap over chemical systems, non-inferiority on reported
-                zeros, positives, the screening window and the least familiar
-                third, and a minimum meaningful improvement of 0.010 eV.
+                The study grouped {o0.compositions.toLocaleString()}{" "}
+                compositions by chemical system so that each system appeared on
+                only one side of each train–test split. The evaluation used
+                previously examined data. To account for related observations,
+                the analysis resampled whole chemical systems and adjusted for
+                multiple comparisons.
               </p>
             </details>
           </>
@@ -435,7 +428,7 @@ export default function ResearchExperience({
       <Act
         id="rx-properties"
         index="04"
-        kicker="ACT III · DIFFERENT PROPERTIES, DIFFERENT REPRESENTATIONS"
+        kicker="SUPERCONDUCTIVITY"
         title={
           <>
             Can we beat <em>fractions alone?</em>
@@ -458,7 +451,7 @@ export default function ResearchExperience({
       <Act
         id="rx-reliability"
         index="05"
-        kicker="ACT IV · PREDICTING RESPONSIBLY"
+        kicker="UNCERTAINTY"
         title={
           <>
             Knowing how wrong <em>a prediction might be.</em>
@@ -466,21 +459,21 @@ export default function ResearchExperience({
         }
         lede={
           <p>
-            Version 2 band-gap intervals are{" "}
+            The band-gap intervals were{" "}
             {(
               ((v1i.mean_width - v2i.mean_width) / v1i.mean_width) *
               100
             ).toFixed(0)}
-            % narrower than Version 1&apos;s at similar overall coverage, and in
-            the screening window they move from{" "}
+            % narrower than constant-width intervals at similar overall
+            coverage. Within the screening window, coverage rose from{" "}
             {pct(iv("O0", "U0_constant", "O0_predicted_window_fixed").coverage)}{" "}
             to{" "}
             {pct(
               iv("E1a_mean", "U4_mondrian_zero", "O0_predicted_window_fixed")
                 .coverage,
-            )}{" "}
-            coverage. The trick is to calibrate compositions that look like
-            reported zeros separately from everything else.
+            )}
+            . The method calibrates intervals separately for very small
+            predicted gaps and for larger gaps.
           </p>
         }
       >
@@ -501,9 +494,9 @@ export default function ResearchExperience({
         <h3 className="rx-subhead">Related chemistry, separate structures</h3>
         <p className="rx-subtext">
           A composition&apos;s closest relatives differ by one element from the
-          same periodic group. They are useful context, and in Version 1 they
-          corrected predictions. Open any of them with an independently sourced
-          crystal structure.
+          same periodic group. Explore these relationships alongside
+          independently sourced crystal structures. Related compositions provide
+          context without changing the estimate.
         </p>
         {ready && <AnalogueLab theme={theme} accent={accent} />}
       </Act>
@@ -511,31 +504,25 @@ export default function ResearchExperience({
       <Act
         id="rx-laboratory"
         index="06"
-        kicker="ACT V · RESEARCH INTO PRACTICE"
+        kicker="PREDICTION LAB"
         title={
           <>
-            Test the models <em>yourself.</em>
+            Try a formula <em>yourself.</em>
           </>
         }
         lede={
           <p>
-            Local Version 2 demonstrations use the serving models. Recorded
-            timings were about{" "}
-            {(research.performance.single_investigation_cold * 1000).toFixed(0)}{" "}
-            ms for a new composition, a repeat in about{" "}
-            {(
-              research.performance.single_investigation_repeated * 1000
-            ).toFixed(0)}{" "}
-            ms, a 128-composition pool in{" "}
-            {research.performance.batch_128_cold.toFixed(2)} s (measured local
-            timings, not guarantees).
+            Enter a formula or a list of materials. Add your measurements to see
+            how closely the estimates match.
           </p>
         }
       >
         {ready ? (
           <PredictionLab />
         ) : (
-          <p>Live demonstrations require a local Version 2 connection.</p>
+          <p>
+            Connect to the local prediction service to try your own formulas.
+          </p>
         )}
       </Act>
 
@@ -553,7 +540,7 @@ export default function ResearchExperience({
           <ol className="rx-contributions">
             <li>
               <b>Grouped band-gap error fell by about 20% overall.</b> This
-              result applies to the full E1a procedure under the Stage B split.
+              comparison held out entire chemical systems.
             </li>
             <li>
               <b>The Tc comparison remains inconclusive.</b> In a post hoc
@@ -565,12 +552,6 @@ export default function ResearchExperience({
               Calibrating predicted-zero and positive gaps separately gives
               narrower intervals at similar coverage, with near-nominal coverage
               in the screening window.
-            </li>
-            <li>
-              <b>Research and instrument are one system.</b> The confirmed
-              procedures were rebuilt into hash-verified serving models with
-              exact numerical parity, and the application keeps every earlier
-              prediction as a labelled historical record.
             </li>
           </ol>
           <div className="rx-limits" id="rx-limitations">
@@ -585,7 +566,7 @@ export default function ResearchExperience({
               </li>
               <li>
                 Tc is conditional on superconductivity; it does not detect it.
-                The Tc serving model has no confirmed interval.
+                No calibrated Tc interval is available.
               </li>
               <li>
                 Gaps above 3 eV are underpredicted (about{" "}
@@ -603,10 +584,8 @@ export default function ResearchExperience({
                 oxygen roughly triples every procedure&apos;s error.
               </li>
               <li>
-                All confirmation is internal and on previously examined data; no
-                independent external validation. Stage B describes evaluated
-                procedures; the serving models were built on larger populations
-                and their own accuracy is not separately measured.
+                The study used previously examined data. Independent tests would
+                be needed to establish accuracy on new materials.
               </li>
               <li>
                 Screening results are retrospective and descriptive, not
@@ -617,7 +596,7 @@ export default function ResearchExperience({
         </div>
         <div className="rx-documents">
           <a href={paperUrl} target="_blank" rel="noreferrer">
-            <span className="eyebrow">PAPER · VERSION 2</span>
+            <span className="eyebrow">RESEARCH PAPER</span>
             <b>Learning beyond familiar chemistry</b>
             <small>
               Chemical representation, generalisation and calibrated uncertainty
@@ -638,9 +617,9 @@ export default function ResearchExperience({
             <small>Full tables, search spaces and secondary analyses</small>
           </a>
           <a href={v1PaperUrl} target="_blank" rel="noreferrer">
-            <span className="eyebrow">VERSION 1 · HISTORICAL</span>
+            <span className="eyebrow">EARLIER STUDY</span>
             <b>Original study manuscript</b>
-            <small>Preserved as published in the first investigation</small>
+            <small>Background and original findings</small>
           </a>
         </div>
         <div className="rx-future">
@@ -660,12 +639,6 @@ export default function ResearchExperience({
           Brgoch, 2018) and UCI Superconductivity Data (Hamidieh, 2018).
           Predictions are model estimates, not measurements.
         </p>
-        {ready && (
-          <details className="rx-archive">
-            <summary>Version 1 study archive</summary>
-            <Research />
-          </details>
-        )}
       </Act>
     </div>
   );

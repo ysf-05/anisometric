@@ -237,7 +237,12 @@ export default function LiveAnalysis({
   const notices = v2
     ? row.warnings.filter(
         (w) =>
-          !["unseen_elements", "missing_features_imputed"].includes(w.code),
+          ![
+            "known_training",
+            "calibration_cohort",
+            "unseen_elements",
+            "missing_features_imputed",
+          ].includes(w.code),
       )
     : row.warnings;
   const unavailable = Object.entries(row.unavailable).filter(
@@ -652,18 +657,16 @@ export default function LiveAnalysis({
         key={`technical-${detailed}`}
         open={detailed}
       >
-        <summary>Model, support & scientific boundaries</summary>
+        <summary>Data sources and limitations</summary>
         {v2 ? (
           <div className="technical-grid">
             <div>
-              <h3>Data and model</h3>
+              <h3>What this estimate means</h3>
               <p>
-                {response.model_version} · schema {response.schema_version}
+                {tc
+                  ? "Estimated median reported critical temperature for a known superconductor."
+                  : "Estimated experimental band gap from composition alone."}
               </p>
-              {entry && "point_estimator" in entry && (
-                <p>{entry.point_estimator}</p>
-              )}
-              <p>Target: {response.target_estimand}</p>
               {interval && "group" in interval && (
                 <p>
                   Interval group:{" "}
@@ -674,11 +677,11 @@ export default function LiveAnalysis({
                   {Math.round(interval.level * 100)}%.
                 </p>
               )}
-              <p>
-                Input row {row.row_index} / user ID: {row.user_id}
-              </p>
               <p>Source DOI: {response.provenance.dataset_doi}</p>
-              <p>{response.provenance.licensing}</p>
+              <p>
+                For local use only. Data and models are subject to separate
+                redistribution restrictions.
+              </p>
             </div>
             <div>
               <h3>Chemical support</h3>
@@ -724,46 +727,17 @@ export default function LiveAnalysis({
               ) : (
                 <p>Support diagnostics were not returned.</p>
               )}
-              <p>Identity: {row.canonical_id}</p>
-              <p>
-                Reference membership:{" "}
-                {row.identity_status?.cohorts.length
-                  ? row.identity_status.cohorts
-                      .map((c) => (c === "train" ? "training" : c))
-                      .join(", ")
-                  : "neither training nor calibration"}
-              </p>
-            </div>
-            <div>
-              <h3>Provenance</h3>
-              <p className="mono">
-                Serving manifest: {response.provenance.serving_manifest_sha256}
-              </p>
-              <p className="mono">
-                Construction freeze:{" "}
-                {response.provenance.research_freeze_sha256}
-              </p>
-              {"application_reference_sha256" in response.provenance && (
-                <p className="mono">
-                  Reference membership:{" "}
-                  {response.provenance.application_reference_sha256}
-                </p>
-              )}
-              <p>{response.provenance.canonicalisation}</p>
             </div>
           </div>
         ) : (
           <div className="technical-grid">
             <div>
               <h3>Data and model</h3>
-              <p>{response.model_version}</p>
-              <p>Target: {response.target_estimand}</p>
-              <p>
-                Input row {row.row_index} / user ID: {row.user_id}
-              </p>
               <p>Source DOI: {response.provenance.dataset_doi}</p>
-              <p>Scientific status: {response.provenance.scientific_status}</p>
-              <p>{response.provenance.licensing}</p>
+              <p>
+                For local use only. Data and models are subject to separate
+                redistribution restrictions.
+              </p>
             </div>
             <div>
               <h3>Support diagnostics</h3>
@@ -793,16 +767,6 @@ export default function LiveAnalysis({
               {row.warnings.map((w, i) => (
                 <p key={i}>Warning code: {w.code}</p>
               ))}
-            </div>
-            <div>
-              <h3>Provenance</h3>
-              <p className="mono">
-                Serving SHA-256: {response.provenance.serving_manifest_sha256}
-              </p>
-              <p className="mono">
-                Research freeze: {response.provenance.research_freeze_sha256}
-              </p>
-              <p>{response.provenance.canonicalisation}</p>
             </div>
           </div>
         )}

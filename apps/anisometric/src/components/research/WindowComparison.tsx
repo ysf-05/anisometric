@@ -8,7 +8,7 @@ export default function WindowComparison() {
   const row = reported ? gaps.reported_window : gaps.O0_predicted_window_fixed;
   return (
     <div className="window-study">
-      <p className="eyebrow">Stage B · Selection and evaluation</p>
+      <p className="eyebrow">Selection and evaluation</p>
       <h3>Which materials are we measuring?</h3>
       <p>Keep the gap range fixed. Change which values decide who gets in.</p>
       <div
@@ -25,7 +25,7 @@ export default function WindowComparison() {
         className="window-switch"
       >
         <button aria-pressed={!reported} onClick={() => setReported(false)}>
-          V1 predicted in range
+          Predicted in range
         </button>
         <button aria-pressed={reported} onClick={() => setReported(true)}>
           Reported in range
@@ -36,13 +36,13 @@ export default function WindowComparison() {
           <b>{row.n} compositions per repeat on average.</b>{" "}
           {reported
             ? "Choose by reported gaps. This question requires the answers in advance."
-            : "Choose by the refitted V1 baseline. Both procedures are judged on that same selection in each repeat."}
+            : "Choose by the reference prediction. Both procedures are judged on that same selection in each repeat."}
         </p>
         <figure className="mae-bars">
           <figcaption>Mean absolute error · eV · lower is better</figcaption>
           {[row.reference, row.selected].map((value, i) => (
             <div key={i}>
-              <span>{i ? "E1a" : "V1 refit"}</span>
+              <span>{i ? "Ensemble" : "Reference"}</span>
               <div>
                 <i style={{ width: (value / 0.8) * 100 + "%" }} />
               </div>
@@ -73,14 +73,14 @@ export default function WindowComparison() {
           <span>+0.05</span>
         </div>
         <p>
-          Paired change in MAE (E1a minus V1) <b>{row.delta.toFixed(3)} eV</b>.
-          The 95% confidence interval runs from {row.lower.toFixed(3)} to{" "}
-          {row.upper.toFixed(3)} eV.
+          Paired change in MAE (ensemble minus reference){" "}
+          <b>{row.delta.toFixed(3)} eV</b>. The 95% confidence interval runs
+          from {row.lower.toFixed(3)} to {row.upper.toFixed(3)} eV.
         </p>
         <p className="window-takeaway">
           {reported
             ? "The interval includes zero. We cannot establish a reduction for materials whose reported gaps are in range."
-            : "The interval lies below zero. E1a made smaller errors on average for the materials the baseline would have selected."}
+            : "The interval lies below zero. The ensemble made smaller errors on average for the materials the baseline would have selected."}
         </p>
       </div>
       <Evidence kind="window" />

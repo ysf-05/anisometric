@@ -280,7 +280,7 @@ export default function AnalogueLab({
                 ? "Relationships could not be loaded; see the message above."
                 : !others.length
                   ? "No training composition differs from this one by a single same-group swap at the same proportions. That is a property of the data, not an error."
-                  : `${others.length} related training composition${others.length === 1 ? "" : "s"} shown (up to 10). Values are live Version 2 predictions; related compositions are in the training data, so their predictions are in-sample.`}
+                  : `${others.length} related training composition${others.length === 1 ? "" : "s"} shown (up to 10). Values are estimates; related compositions are in the training data, so their predictions are in-sample.`}
           </p>
         </div>
         <div className="analogue-structure">
@@ -309,7 +309,7 @@ export default function AnalogueLab({
       </div>
       <div className="analogue-history">
         <div>
-          <span className="eyebrow">VERSION 1 · ORIGINAL STUDY</span>
+          <span className="eyebrow">ORIGINAL STUDY</span>
           <p>
             Correcting a prediction with its closest strict analogue lowered
             error for the {c.bg_eligible_n.value} eligible held-out compositions
@@ -322,7 +322,7 @@ export default function AnalogueLab({
         </div>
         {a1 && e1 && a1all && e1all && (
           <div>
-            <span className="eyebrow">STAGE B · CONFIRMATION</span>
+            <span className="eyebrow">INTERNAL EVALUATION</span>
             <p>
               On top of the stronger {procedures.E1a_mean.name}, the same
               correction moved error from {e1.mae.toFixed(3)} to{" "}
@@ -330,8 +330,8 @@ export default function AnalogueLab({
               compositions that have an analogue. Across all compositions the
               gain was {(e1all.mae - a1all.mae).toFixed(3)} eV, below the
               pre-registered 0.010 eV minimum meaningful improvement, and no
-              interval was confirmed for corrected points. Version 2 therefore
-              shows relationships for context and applies no correction.
+              interval was confirmed for corrected points. Anisometric shows
+              relationships for context and applies no correction.
             </p>
           </div>
         )}

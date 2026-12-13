@@ -6,7 +6,7 @@
 
 The candidate directory is `apps/anisometric/dist-research/` only. A clean build produced nine files. The entry HTML loads one JS bundle, one stylesheet and three local variable fonts. Three text files carry the project and React-family software notices and the font notices. Browser checks loaded only the entry, bundles and fonts. CSS and JS include the interactive controls. The landscape is a two-component display projection. The slider illustrates interval geometry from precomputed widths.
 
-The data inputs are a digest-pinned subset of the M10D aggregate JSON and a separate reviewed extract of seven aggregate CSVs. The build excludes the public directory, sourcemaps, fixtures, API clients, PDFs, structural files, model artefacts, project data and private cohort identities. Review the Vite allowlist, digests, minimum cell size, linked tables and possible inference by differencing again whenever inputs change. The browser and output checks supplement manual inspection. They cannot certify anonymity or redistribution rights.
+The data inputs are a digest-pinned subset of the research aggregates and a separate reviewed extract of seven aggregate CSVs. The build excludes the public directory, sourcemaps, fixtures, API clients, PDFs, structural files, model artefacts, project data and private cohort identities. Review the Vite allowlist, digests, minimum cell size, linked tables and possible inference by differencing again whenever inputs change. The browser and output checks supplement manual inspection. They cannot certify anonymity or redistribution rights.
 
 ## Suggested attribution for review
 

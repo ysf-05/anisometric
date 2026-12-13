@@ -457,18 +457,14 @@ function ViewerPreview() {
             Prediction evidence & provenance <span>+</span>
           </summary>
           <div>
-            <p>
-              This explicitly activated design harness reads unchanged invented
-              fixtures from <code>src/data/fixtures.json</code>. It does not
-              call the scientific API or load private artifacts.
-            </p>
+            <p>This local example uses invented values.</p>
             <dl>
               <div>
-                <dt>Fixture model</dt>
-                <dd>{response.model_version}</dd>
+                <dt>Data</dt>
+                <dd>Synthetic example</dd>
               </div>
               <div>
-                <dt>Composition identity from fixture</dt>
+                <dt>Example composition</dt>
                 <dd>{row.canonical_id}</dd>
               </div>
             </dl>

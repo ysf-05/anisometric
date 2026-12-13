@@ -94,7 +94,7 @@ function Preview() {
         )}
       </nav>
       <section id="research">
-        <p className="eyebrow">Experimental band gaps · Stage B</p>
+        <p className="eyebrow">Experimental band gaps</p>
         <h1>
           Can a formula predict a material’s <em>band gap?</em>
         </h1>
@@ -108,7 +108,7 @@ function Preview() {
           <figcaption>Mean absolute error · smaller is better</figcaption>
           {[gap.reference, gap.selected].map((v, i) => (
             <div key={i}>
-              <span>{i ? "E1a" : "V1 refit"}</span>
+              <span>{i ? "Ensemble" : "Reference"}</span>
               <i style={{ width: v * 200 + "%" }} />
               <b>{v.toFixed(3)} eV</b>
             </div>
@@ -126,7 +126,7 @@ function Preview() {
               go("rx-problem");
             }}
           >
-            Take a 90-second tour
+            Take a tour
           </button>
           <button
             className="button secondary"
@@ -149,10 +149,9 @@ function Preview() {
       <section id="rx-generalisation">
         <h2>Testing unfamiliar chemical systems</h2>
         <p>
-          We held out entire sets of elements together and compared both
-          procedures on matching cases. Exploratory descriptor studies informed
-          selection. The confirmation changed the complete modelling procedure,
-          so it cannot isolate the effect of descriptors.
+          Each test held out entire chemical systems. Both methods faced the
+          same cases, so we could compare their errors directly. These
+          comparisons cannot isolate the effect of any one descriptor.
         </p>
         <Evidence kind="gap" />
         <WindowComparison />
@@ -181,8 +180,9 @@ function Preview() {
         <h2>What remains unknown?</h2>
         <p>
           Composition alone cannot distinguish phases, pressure or processing. A
-          reported zero does not prove metallicity. Final-bundle accuracy,
-          external validation and prospective discovery remain unestablished.
+          reported zero does not prove metallicity. Independent tests on new
+          materials are still needed to establish predictive accuracy and
+          discovery potential.
         </p>
         <Credits />
         <a href="#research">Return to overview</a>

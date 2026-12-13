@@ -1,3 +1,4 @@
+import { checkCopy } from "./check-copy.mjs";
 // Operator-only. Build with isolated API ports and run ONLY against disposable QA services.
 import { chromium, expect } from "@playwright/test";
 import path from "node:path";
@@ -54,6 +55,7 @@ try {
   await at("#landing-property").selectOption("critical_temperature_K");
   await at(".landing-journeys button").first().click();
   await expect(at(".hero-number")).toContainText("eV");
+  await checkCopy(page);
   assert.equal(requests.at(-1).property_id, "experimental_bandgap_eV");
   await expect(at("#workspace-property")).toHaveValue(
     "experimental_bandgap_eV",
@@ -63,6 +65,7 @@ try {
   await at("#landing-property").selectOption("critical_temperature_K");
   await at(".example-formulas button").first().click();
   await expect(at(".hero-number")).toContainText("K");
+  await checkCopy(page);
   assert.equal(requests.at(-1).candidates[0].formula, "MgB2");
   assert(!requests.at(-1).interval_level);
   await page.getByText("Add to comparison", { exact: true }).click();
@@ -77,6 +80,7 @@ try {
   await expect(at(".next-ranking")).toContainText("2 eligible");
   await page.getByText("Compare supported strategies").click();
   await expect(at(".strategy-comparison")).toBeFocused();
+  await checkCopy(page);
   await home();
   await at(".landing-journeys button").last().click();
   await expect(at("textarea").first()).toHaveValue(/CdTe/);
@@ -122,13 +126,15 @@ try {
   await expect(at(".comparison-chart-row")).toHaveCount(2);
   await at(".tour-answer summary").click();
   await expect(at(".tour-answer p")).toContainText("interval");
+  await checkCopy(page);
   assert(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   );
   await page.keyboard.press("Escape");
-  await expect(at(".tour-link")).toContainText("Replay");
+  await expect(at(".tour-link")).toHaveText("Take a tour");
+  await checkCopy(page);
   await page.setViewportSize({ width: 320, height: 800 });
   await at(".tour-link").click();
   await expect(at(".tour-atoms")).toBeVisible();
@@ -164,18 +170,18 @@ try {
   await expect(at("#rx-reliability-title")).toBeFocused();
   await at(".rx-contents select").selectOption("rx-problem");
   await expect(at("#rx-problem-title")).toBeFocused();
+  await checkCopy(page);
   await page.goBack();
   await expect(at("#rx-reliability-title")).toBeFocused();
   await page.goForward();
   await expect(at("#rx-problem-title")).toBeFocused();
+  await checkCopy(page);
   await expect(at('.mini-table button[tabindex="0"]')).toHaveCount(1);
   await at(".mini-table button").first().focus();
   await page.keyboard.press("ArrowRight");
   await expect(at(".mini-table button").nth(1)).toBeFocused();
   assert.deepEqual(errors, []);
-  console.log(
-    "Live V2 example, registry, workspace and Research checks passed.",
-  );
+  console.log("Live example, registry, workspace and Research checks passed.");
 } finally {
   await browser.close();
 }

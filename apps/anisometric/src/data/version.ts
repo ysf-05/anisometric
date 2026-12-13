@@ -20,9 +20,7 @@ export function isV2(response: {
 }
 
 export function generationLabel(response: { schema_version: string }) {
-  return response.schema_version === CURRENT_SCHEMA
-    ? "Version 2"
-    : "Version 1 · historical";
+  return response.schema_version === CURRENT_SCHEMA ? "Estimate" : "Historical";
 }
 
 /** The one interval that belongs to the displayed point, or undefined. */
@@ -93,19 +91,19 @@ export function identityText(row: PredictionRow, response: PredictionResponse) {
     return {
       text: "In the training data",
       detail:
-        "The Version 2 model was fitted on this composition, so the prediction is in-sample and likely to look more accurate than for a new material.",
+        "This composition was used for training. Its estimate may look more accurate than one for a new material.",
     };
   if (response.units === "K")
     return status.previously_evaluated
       ? {
-          text: "Held out for a construction check",
+          text: "Held out for testing",
           detail:
-            "This composition was excluded from fitting and used to check the Tc model during construction. No Tc interval is served.",
+            "This composition was used to check the Tc estimates and was excluded from training. No calibrated Tc interval is available.",
         }
       : {
           text: "Not in the reference data",
           detail:
-            "Outside the Tc training and construction-check sets. This does not establish novelty.",
+            "This composition was outside the Tc training and test sets. This does not establish novelty.",
         };
   if (status.previously_evaluated)
     return {
@@ -116,6 +114,6 @@ export function identityText(row: PredictionRow, response: PredictionResponse) {
   return {
     text: "Not in the reference data",
     detail:
-      "Not among the Version 2 training or calibration compositions. This is not a novelty claim — the material may be well known elsewhere.",
+      "Outside the training and calibration sets. This material may already be known.",
   };
 }

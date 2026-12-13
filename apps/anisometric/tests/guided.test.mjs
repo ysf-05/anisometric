@@ -13,7 +13,7 @@ test("held-out Tc is a construction check and V1 keeps its own language", () => 
   const current = { schema_version: "2.0.0" };
   assert.match(
     identityText(row, { ...current, units: "K" }).text,
-    /construction check/,
+    /Held out for testing/,
   );
   assert.match(
     identityText(row, { ...current, units: "eV" }).detail,
