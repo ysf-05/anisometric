@@ -3068,7 +3068,7 @@
       "units": "eV"
     }
   },
-  "provenance": "Existing M7 synthetic envelopes plus explicitly invented M8A values and authored orders. No inference/model/reference data used.",
+  "provenance": "Existing archive synthetic envelopes plus explicitly invented preview values and authored orders. No inference/model/reference data used.",
   "rankings": {
     "classifier:1": {
       "achieved_unique_budget": 1,

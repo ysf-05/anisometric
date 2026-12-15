@@ -27,7 +27,7 @@ def make_figures(root: Path) -> None:
             "axes.spines.right": False,
             "pdf.fonttype": 42,
             "svg.fonttype": "none",
-            "svg.hashsalt": "bandgap-atlas-milestone-1",
+            "svg.hashsalt": "bandgap-atlas-audit",
         }
     )
     fig, axes = plt.subplots(2, 2, figsize=(11, 8), layout="constrained")

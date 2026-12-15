@@ -111,6 +111,18 @@ export default function LiveDiscovery({
   const rankGate = useRef(new RequestGate()),
     reviewGate = useRef(new RequestGate());
   const [reviewLoading, setReviewLoading] = useState(false);
+  const showResults = useRef(false);
+  const shortlistPanel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (session.comparison && showResults.current) {
+      showResults.current = false;
+      shortlistPanel.current?.focus({ preventScroll: true });
+      shortlistPanel.current?.scrollIntoView({
+        block: "start",
+        behavior: "instant",
+      });
+    }
+  }, [session.comparison]);
   const file = useRef<HTMLInputElement>(null);
   useEffect(
     () => () => {
@@ -361,6 +373,7 @@ export default function LiveDiscovery({
           signal,
         ),
       (comparison) => {
+        showResults.current = true;
         setSession((current) => ({
           ...current,
           comparison,
@@ -451,9 +464,9 @@ export default function LiveDiscovery({
           <p className="eyebrow">DISCOVER</p>
           <h1>Screen materials against a target.</h1>
           <p>
-            Set the property range you need, give Anisometric a list of
-            materials, and rank them to decide what to test first. Rankings are
-            model estimates for prioritising — not proof that a material works.
+            Set a target range, add a list of materials, and rank them to decide
+            what to test first. Rankings are estimates for prioritising, not
+            proof that a material works.
           </p>
         </div>
       </div>
@@ -487,8 +500,8 @@ export default function LiveDiscovery({
           "Which property, which range, and how many materials could you realistically test?",
         )}
         <div className="stage-body objective-grid">
-          <label>
-            Property
+          <label className="objective-field">
+            <span>Property</span>
             <select
               aria-label="Batch material property"
               value={session.property}
@@ -500,10 +513,11 @@ export default function LiveDiscovery({
                 </option>
               ))}
             </select>
+            <small>Estimate for each material.</small>
           </label>
           {rankable && (
             <>
-              <fieldset>
+              <fieldset className="objective-field">
                 <legend>Target band gap (eV)</legend>
                 <div className="range-inputs">
                   <input
@@ -532,9 +546,10 @@ export default function LiveDiscovery({
                     }
                   />
                 </div>
+                <small>Set the gap range you want to test.</small>
               </fieldset>
-              <label>
-                Experimental budget
+              <label className="objective-field">
+                <span>Experimental budget</span>
                 <input
                   type="number"
                   min="1"
@@ -584,27 +599,23 @@ export default function LiveDiscovery({
           </p>
         )}
         {rankable && v2Entry && (
-          <p className="micro-copy">
-            Candidates are ranked by how close their predicted band gap is to
-            the middle of your range; a seeded random order is shown alongside
-            as a reference. Intervals are displayed but never used as a
-            probability of falling in the range.
+          <p className="d-note objective-note">
+            Compare distance from the target midpoint with a seeded random
+            order. Intervals don’t affect rank.
           </p>
         )}
         {rankable && !v2Entry && !strategies.includes("classifier") && (
-          <p className="micro-copy">
-            Classifier, strict-corrected and pure-strict ranking are unavailable
-            for this target window. Outside the default 0.8–2.5 eV window only
-            exploratory strategies (closest to range midpoint, ensemble-spread
-            penalty, random order) are offered; they have no retrospective
-            validation for this range.
+          <p className="d-note objective-note">
+            Outside the default 0.8–2.5 eV window only exploratory strategies
+            are offered (range midpoint, ensemble-spread penalty, random order).
+            They have no retrospective validation for this range.
           </p>
         )}
         {entry && !rankable && (
           <Notice>
-            Tc discovery ranking is unavailable. The Tc model assumes a material
-            is already a superconductor and cannot detect superconductivity; you
-            can still predict a list of known superconductors.
+            Ranking is unavailable for Tc. The model assumes each material
+            already superconducts, so you can predict a list of known
+            superconductors but not screen for new ones.
           </Notice>
         )}
       </section>
@@ -661,27 +672,29 @@ export default function LiveDiscovery({
             )}
             <textarea
               id="live-candidate-pool"
+              name="candidates"
+              spellCheck={false}
+              autoComplete="off"
               value={session.text}
               rows={6}
               maxLength={2_000_000}
               onChange={(e) => edit({ text: e.target.value })}
             />
-            <p className="micro-copy">
-              Up to 128 rows per run (CSV up to 2 MB). Your list is processed on
-              this computer.
+            <p className="d-note">
+              Up to 128 rows per run (CSV up to 2 MB). Your list stays on this
+              computer.
             </p>
           </div>
           {session.property === "experimental_bandgap_eV" ? (
             <details
-              className="source-finder"
+              className="source-finder stage-technical"
               open={sourcesOpen}
               onToggle={(e) => setSourcesOpen(e.currentTarget.open)}
             >
               <summary>
-                Find or generate candidates
-                <span>
-                  COD records · hypothetical suggestions · cached CIF
-                  compositions
+                <span className="source-finder-title">
+                  Find or generate candidates
+                  <small>COD, suggestions or local files</small>
                 </span>
               </summary>
               <CandidateSources
@@ -695,9 +708,9 @@ export default function LiveDiscovery({
               />
             </details>
           ) : (
-            <p className="micro-copy">
+            <p className="d-note">
               Candidate sourcing and hypothetical generation are unavailable for
-              Tc. Enter Tc candidates manually.
+              Tc. Enter Tc candidates above.
             </p>
           )}
           <div className="inline-actions stage-actions">
@@ -723,15 +736,25 @@ export default function LiveDiscovery({
           )}
           <details className="stage-technical">
             <summary>Processing details</summary>
-            <p className="micro-copy">
-              Every row is predicted by the frozen local model, including
-              invalid rows (reported with their error). CSV preserves supplied
-              user IDs. Equivalent compositions share one scientific identity;
-              duplicates stay visible in direct input, while prepared source
-              populations are deduplicated in Python with their original source
-              associations. Save a project to keep this population and its
-              configuration; snapshot exports never recalculate predictions.
-            </p>
+            <div className="d-cols">
+              <div>
+                <h3 className="d-heading">Input rows</h3>
+                <ul className="d-list checks">
+                  <li>Imported rows keep their IDs.</li>
+                  <li>Invalid rows stay visible with a reason.</li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="d-heading">Prepared list</h3>
+                <ul className="d-list checks">
+                  <li>
+                    Equivalent compositions share an entry and keep each source
+                    link.
+                  </li>
+                  <li>Save a project to keep the list and its settings.</li>
+                </ul>
+              </div>
+            </div>
           </details>
         </div>
       </section>
@@ -765,10 +788,33 @@ export default function LiveDiscovery({
                   </b>
                 </div>
                 <p>
-                  Model estimates from composition alone ·{" "}
-                  {response.model_version} <GenerationTag response={response} />
+                  Estimates from composition alone{" "}
+                  <GenerationTag response={response} />
                 </p>
               </div>
+              {rankable && !historicalRun && session.eligibility && (
+                <p className="next-ranking" role="status">
+                  Target {session.range.join("–")} eV ·{" "}
+                  {session.eligibility.summary.eligible_compositions} eligible ·
+                  budget {session.budget}.{" "}
+                  <button
+                    className="text-link"
+                    onClick={() => {
+                      const target = document.querySelector<HTMLElement>(
+                        session.eligibility?.summary.eligible_compositions
+                          ? ".discovery-controls select"
+                          : ".eligibility-review select",
+                      );
+                      target?.focus();
+                      target?.scrollIntoView({ block: "center" });
+                    }}
+                  >
+                    {session.eligibility.summary.eligible_compositions
+                      ? "Choose a strategy to build the shortlist"
+                      : "Review exclusions or edit the list"}
+                  </button>
+                </p>
+              )}
               <HistoricalBanner response={response} />
               {!response.summary.valid_rows && (
                 <Notice>
@@ -821,7 +867,7 @@ export default function LiveDiscovery({
                                 </button>
                               )}
                               <small className="row-id">
-                                row {row.row_index} · {row.user_id}
+                                Candidate {row.row_index + 1}
                               </small>
                             </td>
                             <td data-label="Predicted">
@@ -900,10 +946,27 @@ export default function LiveDiscovery({
                     <CandidateProvenance
                       origin={originForRow(session.population, detail)}
                     />
-                    <p className="micro-copy">
-                      Input row {detail.row_index} · user {detail.user_id} ·{" "}
-                      {detail.chemical_system} · {detail.canonical_id}
-                    </p>
+                    <details className="candidate-identifiers">
+                      <summary>Input identifiers</summary>
+                      <dl className="d-facts">
+                        <div>
+                          <dt>Input row</dt>
+                          <dd>{detail.row_index}</dd>
+                        </div>
+                        <div>
+                          <dt>User ID</dt>
+                          <dd>{detail.user_id}</dd>
+                        </div>
+                        <div>
+                          <dt>System</dt>
+                          <dd>{detail.chemical_system}</dd>
+                        </div>
+                        <div>
+                          <dt>Composition</dt>
+                          <dd className="mono">{detail.canonical_id}</dd>
+                        </div>
+                      </dl>
+                    </details>
                     <Button
                       kind="primary"
                       onClick={() => onAnalyse(response, detail)}
@@ -930,35 +993,34 @@ export default function LiveDiscovery({
                   onChange={(e) => changeMode(e.target.value as RankingMode)}
                 >
                   <option value="discovery">
-                    {v2Entry
-                      ? "Discovery · exclude training and calibration compositions"
-                      : "Discovery · exclude known benchmark identities"}
+                    Discovery · exclude known inputs
                   </option>
                   <option value="research">
-                    Unrestricted research comparison · include known compounds
+                    Unrestricted research comparison
                   </option>
                 </select>
               </label>
-              <p className="micro-copy">
+              <p className="d-note">
                 {session.rankingMode === "discovery" && v2Entry
-                  ? "Discovery mode skips compositions the Version 2 model was trained on or calibrated with, so rankings focus on materials it has not seen. Not appearing there does not make a material new."
+                  ? "Skips compositions used for training or calibration. The rest may still be known materials."
                   : session.rankingMode === "discovery"
-                    ? "Discovery mode skips compositions already in the training or benchmark data, so rankings focus on materials the model has not seen. Not appearing there does not make a material new."
-                    : "Research mode ranks every valid composition, including well-known ones — useful for comparing familiar materials. All original rows stay listed, including explicit invalid-row errors; only valid unique compositions receive ranks."}
+                    ? "Skips compositions already in the training or benchmark data. Not appearing there does not make a material new."
+                    : "Ranks every valid unique composition, including well-known ones. Invalid rows stay listed without a rank."}
               </p>
               {reviewLoading && (
                 <p role="status">Checking which materials are eligible…</p>
               )}
               {session.eligibility ? (
                 <>
-                  <p>
+                  <p className="d-lede">
                     <b>
                       {session.eligibility.summary.eligible_compositions}{" "}
                       eligible unique compositions
                     </b>{" "}
                     of {session.eligibility.summary.input_valid_compositions}{" "}
-                    valid ({session.eligibility.summary.excluded_rows} rows
-                    excluded). Mode: {session.eligibility.mode}.
+                    valid · Excluded rows:{" "}
+                    {session.eligibility.summary.excluded_rows} · Mode:{" "}
+                    {session.eligibility.mode}
                   </p>
                   <Button
                     kind="ghost"
@@ -973,59 +1035,84 @@ export default function LiveDiscovery({
                   </Button>
                   <details>
                     <summary>Exclusion details</summary>
-                    <ul>
-                      {Object.entries(
-                        session.eligibility.summary.categories,
-                      ).map(([kind, count]) => (
-                        <li key={kind}>
-                          {kind.replaceAll("_", " ")}: {count.rows} rows /{" "}
-                          {count.compositions} compositions
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="micro-copy">
-                      Categories are mutually exclusive (fitting takes priority
-                      over evaluated). Frozen flag row counts can overlap:
-                      fitting{" "}
-                      {session.eligibility.summary.frozen_flag_rows_may_overlap
-                        ?.known_training ?? "unavailable"}
-                      ; previously evaluated{" "}
-                      {session.eligibility.summary.frozen_flag_rows_may_overlap
-                        ?.previously_evaluated ?? "unavailable"}
-                      . {session.eligibility.summary.eligible_rows} eligible
-                      original rows / {session.eligibility.summary.input_rows};
-                      mode {session.eligibility.mode}.
-                    </p>
-                    <details>
-                      <summary>Exact reviewed ranking inputs</summary>
-                      {session.eligibility.rows.map((row) => (
-                        <p key={row.row_index}>
-                          {row.row_index} / {row.user_id}:{" "}
-                          {row.original_formula} ·{" "}
-                          {row.category.replaceAll("_", " ")} ·{" "}
-                          {row.eligible ? "eligible" : "excluded"}
+                    <div className="d-cols">
+                      <div>
+                        <h3 className="d-heading">Rows by category</h3>
+                        <ul className="d-list">
+                          {Object.entries(
+                            session.eligibility.summary.categories,
+                          ).map(([kind, count]) => (
+                            <li key={kind}>
+                              <b>{kind.replaceAll("_", " ")}</b> · {count.rows}{" "}
+                              {count.rows === 1 ? "row" : "rows"} ·{" "}
+                              {count.compositions}{" "}
+                              {count.compositions === 1
+                                ? "composition"
+                                : "compositions"}
+                            </li>
+                          ))}
+                        </ul>
+                        <p className="d-note">
+                          Each row counts once. Training takes priority over
+                          evaluation.
                         </p>
-                      ))}
+                      </div>
+                      <div>
+                        <h3 className="d-heading">
+                          Reference flags can overlap
+                        </h3>
+                        <dl className="d-facts">
+                          <div>
+                            <dt>Used for training</dt>
+                            <dd>
+                              {session.eligibility.summary
+                                .frozen_flag_rows_may_overlap?.known_training ??
+                                "unavailable"}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Previously evaluated</dt>
+                            <dd>
+                              {session.eligibility.summary
+                                .frozen_flag_rows_may_overlap
+                                ?.previously_evaluated ?? "unavailable"}
+                            </dd>
+                          </div>
+                        </dl>
+                        <p className="d-note">
+                          Exports and comparisons use the same{" "}
+                          {session.eligibility.summary.eligible_rows} eligible
+                          rows out of {session.eligibility.summary.input_rows}{" "}
+                          inputs.
+                        </p>
+                      </div>
+                    </div>
+                    <details>
+                      <summary>Reviewed ranking inputs</summary>
+                      <ul className="d-list d-flow">
+                        {session.eligibility.rows.map((row) => (
+                          <li key={row.row_index}>
+                            <b>{row.original_formula}</b> · row {row.row_index}{" "}
+                            · ID {row.user_id} ·{" "}
+                            {row.category.replaceAll("_", " ")} ·{" "}
+                            {row.eligible ? "eligible" : "excluded"}
+                          </li>
+                        ))}
+                      </ul>
                     </details>
-                    <p className="micro-copy">
-                      Review SHA-256: {session.eligibility.review_sha256}.
-                      Comparison/export rechecks this exact acknowledged
-                      population.
-                    </p>
                   </details>
                   {!session.eligibility.summary.eligible_compositions && (
                     <Notice>
-                      No eligible compositions remain. Provide other inputs or
-                      explicitly select unrestricted research comparison; no
-                      replacement population is used.
+                      No eligible compositions remain. Add other formulas or
+                      switch to the unrestricted research comparison.
                     </Notice>
                   )}
                 </>
               ) : (
                 !reviewLoading && (
-                  <p className="micro-copy">
-                    Eligibility has not been checked for these inputs yet, so
-                    ranking is disabled. Your predictions remain available.
+                  <p className="d-note">
+                    Eligibility hasn’t been checked for this list yet, so
+                    ranking is off. Your predictions are unaffected.
                   </p>
                 )
               )}
@@ -1033,9 +1120,8 @@ export default function LiveDiscovery({
           )}
           {rankable && response && historicalRun && (
             <Notice>
-              This saved run was ranked with the Version 1 model and is shown
-              exactly as recorded. Predict the candidate pool again (step 2) to
-              rank it with Version 2.
+              Historical ranking, shown as saved. Predict the candidate pool
+              again in step 2 to create a new ranking.
             </Notice>
           )}
           {rankable && response && !historicalRun && (
@@ -1086,9 +1172,9 @@ export default function LiveDiscovery({
               >
                 Compare supported strategies
               </Button>
-              <p className="micro-copy">
-                Ranks the same eligible population with every supported strategy
-                so you can see how the choice of strategy changes the selection.
+              <p className="d-note">
+                Ranks the same eligible list with every strategy, so you can see
+                how the choice changes the selection.
               </p>
             </section>
           )}
@@ -1129,15 +1215,20 @@ export default function LiveDiscovery({
             </p>
           )}
           {session.comparison && response && (
-            <section className="strategy-comparison">
-              <p>
-                All strategies rank the same population (
+            <section
+              className="strategy-comparison"
+              aria-label="Shortlist results"
+              tabIndex={-1}
+              ref={shortlistPanel}
+            >
+              <p className="d-lede">
+                Every strategy ranks the same{" "}
                 {session.rankingMode === "research"
                   ? session.candidates?.length
                   : session.eligibility?.summary.eligible_rows}{" "}
-                rows / {session.eligibility?.summary.eligible_compositions}{" "}
-                unique; mode {session.rankingMode}). A strong historical ranking
-                does not guarantee performance on a new list.
+                rows ({session.eligibility?.summary.eligible_compositions}{" "}
+                unique, {session.rankingMode} mode). Results on earlier lists
+                don’t predict success here.
               </p>
               <div className="strategy-rows">
                 {session.comparison.rankings.map((result) => (
@@ -1181,18 +1272,22 @@ export default function LiveDiscovery({
                 ))}
               </div>
               <details className="comparison-pairs">
-                <summary>Pairwise strategy overlap details</summary>
-                {session.comparison.comparison.comparisons.map((pair) => (
-                  <p key={`${pair.first}:${pair.second}`}>
-                    {labels[pair.first]} / {labels[pair.second]}:{" "}
-                    {pair.intersection} shared of {pair.union}; Jaccard{" "}
-                    {pair.jaccard?.toFixed(3) ?? "unavailable"}
-                  </p>
-                ))}
-                <p className="micro-copy">
-                  Population SHA-256:{" "}
-                  {session.comparison.comparison.candidate_pool_sha256}
+                <summary>How much the strategies overlap</summary>
+                <p className="d-note">
+                  The Jaccard score divides shared selections by all distinct
+                  selections across the two lists.
                 </p>
+                <ul className="d-list d-flow">
+                  {session.comparison.comparison.comparisons.map((pair) => (
+                    <li key={`${pair.first}:${pair.second}`}>
+                      <b>
+                        {labels[pair.first]} / {labels[pair.second]}
+                      </b>{" "}
+                      · {pair.intersection} shared of {pair.union} · Jaccard{" "}
+                      {pair.jaccard?.toFixed(3) ?? "unavailable"}
+                    </li>
+                  ))}
+                </ul>
               </details>
               {ranked ? (
                 <>
@@ -1200,14 +1295,20 @@ export default function LiveDiscovery({
                     <Button onClick={exportRanking}>Export ranking CSV</Button>
                   </SectionHeading>
                   {ranked.warning && (
-                    <p className="micro-copy">{ranked.warning}</p>
+                    <p className="d-note">
+                      {isV2(ranked)
+                        ? "Rankings cannot establish synthesis feasibility, likelihood of success or a superior strategy."
+                        : ranked.warning}
+                    </p>
                   )}
-                  <p className="micro-copy">
-                    Top {ranked.achieved_unique_budget} of requested{" "}
-                    {ranked.requested_budget} selected.{" "}
+                  <p className="d-note">
+                    <b>
+                      Top {ranked.achieved_unique_budget} of{" "}
+                      {ranked.requested_budget} selected.
+                    </b>{" "}
                     {isV2(ranked)
-                      ? "The score is the predicted value's distance from the target midpoint (or a seeded order). Intervals are shown for context and never enter the score."
-                      : "The ranked value follows the strategy; the predicted value is shown separately. Classifier scores are uncalibrated and are not probabilities."}{" "}
+                      ? "Scores use midpoint distance or seeded order. Intervals don’t affect rank."
+                      : "The ranked value follows the strategy; the predicted value is shown separately. Classifier scores are uncalibrated, not probabilities."}{" "}
                     Score units: {ranked.score_units}.
                   </p>
                   <div
@@ -1337,9 +1438,8 @@ export default function LiveDiscovery({
           )}
           {response?.units === "K" && (
             <Notice>
-              No Tc discovery ranking, calibrated Tc intervals or
-              superconductivity detection are available. Tc predictions are
-              conditional on known-superconductor sampling.
+              Tc has no ranking, calibrated interval or superconductivity
+              detection. Each estimate assumes the material superconducts.
             </Notice>
           )}
         </div>

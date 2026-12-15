@@ -5,6 +5,7 @@ Not imported by production. Scientific predictions in browser tests remain genui
 
 import argparse
 import json
+import os
 import signal
 import tempfile
 from pathlib import Path
@@ -13,7 +14,7 @@ from bandgap_engine.schemas import BANDGAP
 from local_crystallography.cache import Cache
 from local_crystallography.contracts import encoded
 from local_crystallography.identity import cod_formula
-from local_crystallography.server import StructureServer
+from local_crystallography import server as fixture_server
 from local_crystallography.service import Structures
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,7 +45,11 @@ def main():
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM, stop)
     with tempfile.TemporaryDirectory(prefix='anisometric-structural-fixture-') as tmp:
-        server = StructureServer(args.port, Structures(Cache(Path(tmp) / 'cache'), FixtureProvider()))
+        # Only the isolated, network-free test server accepts the release preview.
+        preview = 'http://127.0.0.1:4195'
+        if os.environ.get('ANISOMETRIC_BASE_URL') == preview:
+            fixture_server.ORIGINS = fixture_server.ORIGINS | {preview}
+        server = fixture_server.StructureServer(args.port, Structures(Cache(Path(tmp) / 'cache'), FixtureProvider()))
         print(json.dumps({'fixture_port': server.server_port, 'network': False}), flush=True)
         try:
             server.serve_forever()

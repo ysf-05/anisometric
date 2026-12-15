@@ -1,12 +1,12 @@
-"""Version 2 formula-to-property inference from the trusted M10C.1 serving bundle (schema 2.0.0).
+"""Version 2 formula-to-property inference from the trusted serving serving bundle (schema 2.0.0).
 
 No fitting, recalibration or request-time pickle loading. The scientific path is the frozen
-M10C.1 runtime (``bandgap_atlas.v2_runtime``): identity validation, D2 featurisation, exported
+serving runtime (``bandgap_atlas.v2_runtime``): identity validation, D2 featurisation, exported
 median-plus-indicator preprocessing, native LightGBM, individual clipping, E1a averaging and
 U4 Mondrian intervals. This module adds only batching, bounded memoisation and the versioned
 transport contract.
 
-Removed for Version 2 (R3 and the M10C.1 capability table): ensemble dispersion, predicted
+Removed for Version 2 (R3 and the serving capability table): ensemble dispersion, predicted
 error scale, Version 1 interval radii, classifiers and numerical analogue correction. Their
 fields are present as ``null`` so a Version 2 packet can never be mistaken for one that has them.
 """
@@ -37,7 +37,7 @@ INTERVAL_METHOD = 'u4_mondrian_split_conformal'
 REFERENCE_CONTRACT = 'anisometric-v2-application-reference-1'
 CONFIG_CONTRACT = 'anisometric-v2-application-config-1'
 ROOT = Path(__file__).resolve().parents[2]
-CONFIG = ROOT / 'configs/m10c_application_v2.json'
+CONFIG = ROOT / 'configs/application_v2.json'
 
 
 class FeatureCache:
@@ -84,7 +84,7 @@ def featurise_batch(items, descriptor, magpie_signature, d2_names):
     JSON construction); each composition is featurised independently of the others.
     """
     from bandgap_atlas.features import featurize_formulas
-    from bandgap_atlas.m10b_stage_a import d2_block
+    from bandgap_atlas.v2_stage_a import d2_block
 
     matrices, definitions = featurize_formulas([formula for formula, _, _ in items])
     actual = [(d['name'], d['source_table_sha256']) for d in definitions if 'magpie_safe' in d['active_in']]
@@ -170,7 +170,7 @@ class EngineV2:
         return {'model_version': spec['bundle']['model_version'], 'research_freeze_sha256': self.bundle.manifest['freeze_receipt_sha256'],
                 'serving_manifest_sha256': self.manifest_hash, 'dataset_doi': app['dataset_doi'], 'feature_signature_sha256': self.feature_signature_sha256,
                 'canonicalisation': app['canonicalisation'], 'training_identity_sha256': spec['training_identity_sha256'],
-                'scientific_status': 'version2_serving_bundle_m10c1; local_inference', 'licensing': app['licensing'],
+                'scientific_status': 'version2_serving_bundle_serving; local_inference', 'licensing': app['licensing'],
                 'bundle_schema_version': self.bundle.manifest['schema_version'], 'application_reference_sha256': self.reference_hash}
 
     def registry(self):

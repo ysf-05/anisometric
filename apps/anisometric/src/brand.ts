@@ -7,7 +7,6 @@ export const brand = {
   tagline: "Beyond familiar chemistry.",
   proposition:
     "Predict material properties. Explore chemical space. Prioritise experiments.",
-  phase: "M8A · Local design preview",
 } as const;
 export const properties = [
   {

@@ -5,7 +5,7 @@ independently supplied SHA-256) and allowlisted ``.json``, ``.npz`` and ``.txt``
 
 Order of operations reproduces the evaluated research pipelines exactly:
 
-* features: ``featurize_formulas`` (magpie_safe, fractions) and ``m10b_stage_a.d2_block``;
+* features: ``featurize_formulas`` (magpie_safe, fractions) and ``v2_stage_a.d2_block``;
 * preprocessing: median fill with frozen statistics, then missing indicators for the
   frozen indicator columns appended after the filled matrix (sklearn SimpleImputer with
   ``add_indicator=True, keep_empty_features=True``);
@@ -44,7 +44,7 @@ def featurise(formula: str, atomic_fractions: dict[str, float], canonical_id: st
     parser for band gap, exact parts for Tc), as used for the training D2 block.
     """
     from bandgap_atlas.features import featurize_formulas
-    from bandgap_atlas.m10b_stage_a import d2_block
+    from bandgap_atlas.v2_stage_a import d2_block
 
     matrices, _ = featurize_formulas([formula])
     rows = pd.DataFrame({"canonical_id": [canonical_id],

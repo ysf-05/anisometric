@@ -16,8 +16,7 @@ Legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
 Every original CIF notice is retained. Some records additionally state
 scientific-community use with attribution; that condition is met by the
 accompanying original reference in both the viewer and generated catalogue.
-This is a private scientific design preview, not permission to release the
-application, its models or training records. These records are independent of
+These records are independent of
 all restricted prediction artifacts and training measurements.
 
 | COD | Display reference | Verified source and original reference |
@@ -56,17 +55,16 @@ npm test
 ```
 
 Run these commands from `apps/anisometric`. Only this explicitly selected small
-catalogue is bundled. No general retrieval service, runtime COD request or
-automatic formula-to-structure assignment is implemented. Brookite is deferred;
-no unverified alternative is substituted.
+catalogue is bundled. The optional local structural service can verify additional COD records.
+No unverified alternative is substituted.
 
-## M8C.3 curated live association
+## Verified curated live association
 
 The reviewed five-record catalogue is now used by the unified live application.
 `src/integration/curatedStructures.json` explicitly associates both scientific
 properties' Python canonical identities with only these record IDs, pinning the
 catalogue, canonicalisation-source and trusted serving hashes. Run
-`PYTHONPATH=src:secondary:inference .venv/bin/python scripts/verify_milestone8c3_catalogue.py`
+`PYTHONPATH=src:secondary:inference .venv/bin/python scripts/verify_catalogue.py`
 from the repository root to verify it. JavaScript performs exact ID lookup only.
 This addition does not change the retained CIFs/conversion/catalogue bytes,
 create a general resolver, link a record to a training measurement or turn

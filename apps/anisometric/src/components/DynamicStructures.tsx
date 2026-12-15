@@ -11,6 +11,19 @@ import type {
 import { Button } from "./ui";
 import "./structures.css";
 
+const stamp = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+function when(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : stamp.format(date);
+}
+/** COD pads Hill formulas with dashes ("- As Ga -"); show the formula alone. */
+function tidyFormula(value: string) {
+  return value.replace(/^[\s-]+|[\s-]+$/g, "").replace(/\s+/g, " ") || value;
+}
+
 export default function DynamicStructures({
   context,
   contextKey,
@@ -159,7 +172,10 @@ export default function DynamicStructures({
         </Button>
       </div>
       <label className="structural-import">
-        Import your own CIF (up to 1 MB; checked locally, never uploaded)
+        <span>
+          Import your own CIF{" "}
+          <small>Up to 1 MB. Checked locally, never uploaded.</small>
+        </span>
         <input
           type="file"
           accept=".cif,chemical/x-cif,text/plain"
@@ -179,9 +195,10 @@ export default function DynamicStructures({
         </p>
       )}
       {error && packet && (
-        <p className="micro-copy">
+        <p className="d-note">
           The list below is from an earlier search (
-          {packet.retrieved_at ?? "time unknown"}), not a fresh one.
+          {packet.retrieved_at ? when(packet.retrieved_at) : "time unknown"}),
+          not a fresh one.
         </p>
       )}
       {packet && (
@@ -190,22 +207,30 @@ export default function DynamicStructures({
             COD records with this composition · {packet.matches.length} shown of{" "}
             {packet.total_matches}
           </summary>
-          <p className="micro-copy">
-            Ordered by the structure-selection policy (room-temperature,
-            documented records first). Labels are provisional until the CIF is
-            verified.{" "}
-            {packet.retrieved_at
-              ? `Searched ${packet.retrieved_at} via ${packet.provider}.`
-              : "No COD search cached yet."}
-          </p>
-          {!packet.matches.length && (
-            <p>
-              No matching COD metadata records are available in this response.
+          <div className="structural-intro">
+            <p className="d-note">
+              Best-documented, room-temperature records first. Details are
+              provisional until a CIF is verified.{" "}
+              {packet.retrieved_at
+                ? `Searched ${when(packet.retrieved_at)}.`
+                : "No COD search cached yet."}
             </p>
+            {!offline && (
+              <Button
+                kind="ghost"
+                onClick={() => searchCod(true)}
+                disabled={!!loading}
+              >
+                Refresh COD metadata
+              </Button>
+            )}
+          </div>
+          {!packet.matches.length && (
+            <p className="d-note">No matching COD records in this search.</p>
           )}
-          <div className="structural-result-list">
+          <ul className="structural-result-list">
             {rankMatches(packet.matches, cache).map(({ match, reasons }) => (
-              <div
+              <li
                 key={match.cod_id}
                 className={
                   selected?.record.kind === "cod" &&
@@ -216,21 +241,41 @@ export default function DynamicStructures({
               >
                 <div>
                   <b>
-                    COD {match.cod_id} ·{" "}
-                    {match.name ?? "Named phase not supplied"}
+                    COD {match.cod_id}
+                    <span>{match.name ?? "Unnamed phase"}</span>
                   </b>
-                  <p>
-                    {match.formula} ·{" "}
-                    {match.space_group ?? "Space group not supplied"}
-                    {match.temperature_K
-                      ? ` · ${match.temperature_K} K`
-                      : " · Temperature not supplied"}
-                  </p>
-                  <p>{match.reference}</p>
-                  <span>{reasons.join(" · ")} · Provisional metadata</span>
+                  <dl className="structural-meta">
+                    <div>
+                      <dt>Formula</dt>
+                      <dd translate="no">{tidyFormula(match.formula)}</dd>
+                    </div>
+                    <div>
+                      <dt>Space group</dt>
+                      <dd translate="no">{match.space_group ?? "—"}</dd>
+                    </div>
+                    <div>
+                      <dt>Temperature</dt>
+                      <dd>
+                        {match.temperature_K
+                          ? `${match.temperature_K} K`
+                          : "Not reported"}
+                      </dd>
+                    </div>
+                  </dl>
+                  {match.reference && (
+                    <p className="structural-citation">{match.reference}</p>
+                  )}
+                  {reasons.length > 0 && (
+                    <ul className="structural-tags" aria-label="Ranking notes">
+                      {reasons.map((reason) => (
+                        <li key={reason}>{reason}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
                 <Button
                   onClick={() => load({ cod_id: match.cod_id })}
+                  label={`Verify and view COD ${match.cod_id}`}
                   disabled={
                     !!loading ||
                     (offline &&
@@ -241,48 +286,50 @@ export default function DynamicStructures({
                       ))
                   }
                 >
-                  Verify and view COD {match.cod_id}
+                  Verify and view
                 </Button>
-              </div>
+              </li>
             ))}
-          </div>
-          {!offline && (
-            <Button onClick={() => searchCod(true)} disabled={!!loading}>
-              Refresh COD metadata
-            </Button>
-          )}
+          </ul>
         </details>
       )}
       {(cached?.key === contextKey || packet) && (
         <details className="structural-matches" open>
           <summary>Verified local records · {cache.length}</summary>
           {!cache.length && (
-            <p>No matching verified records in the local structural cache.</p>
+            <p className="d-note">
+              No verified records for this composition in the local cache.
+            </p>
           )}
-          <div className="structural-result-list">
+          <ul className="structural-result-list">
             {cache.map((item) => (
-              <div key={item.record_key}>
+              <li key={item.record_key}>
                 <div>
                   <b>
                     {item.kind === "cod"
                       ? `COD ${item.provider_id}`
-                      : "User-supplied CIF"}{" "}
-                    · {item.name ?? "Name not supplied"}
+                      : "User-supplied CIF"}
+                    <span>{item.name ?? "Unnamed"}</span>
                   </b>
-                  <p>Original retrieval/import: {item.retrieved_at}</p>
+                  <p className="structural-citation">
+                    {item.kind === "cod" ? "Retrieved" : "Imported"}{" "}
+                    {when(item.retrieved_at)}
+                  </p>
                 </div>
                 <Button
                   onClick={() => load({ record_key: item.record_key })}
+                  label={`View cached ${
+                    item.kind === "cod"
+                      ? `COD ${item.provider_id}`
+                      : item.record_key.slice(-8)
+                  }`}
                   disabled={!!loading}
                 >
-                  View cached{" "}
-                  {item.kind === "cod"
-                    ? `COD ${item.provider_id}`
-                    : item.record_key.slice(-8)}
+                  View cached
                 </Button>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </details>
       )}
       {selected && (

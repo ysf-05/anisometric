@@ -209,7 +209,7 @@ export default function LiveAnalysis({
   const interval = compatibleInterval(response, row);
   const tc = response.units === "K";
   const weak = v2 && cautions(row).some((c) => c !== "imputed_descriptors");
-  // Contextual notes, shown only where they apply (M10B Stage B, procedure-level).
+  // Contextual notes, shown only where they apply (Stage B, procedure-level).
   const wideGap =
     v2 && !tc && (row.point.base >= 3 || (interval?.upper ?? 0) > 3);
   const highTc = v2 && tc && row.point.base >= 40;
@@ -237,7 +237,12 @@ export default function LiveAnalysis({
   const notices = v2
     ? row.warnings.filter(
         (w) =>
-          !["unseen_elements", "missing_features_imputed"].includes(w.code),
+          ![
+            "known_training",
+            "calibration_cohort",
+            "unseen_elements",
+            "missing_features_imputed",
+          ].includes(w.code),
       )
     : row.warnings;
   const unavailable = Object.entries(row.unavailable).filter(
@@ -263,22 +268,6 @@ export default function LiveAnalysis({
               </span>
             )}
           </p>
-        </div>
-        <div className="material-actions">
-          <Button kind={added ? "secondary" : "primary"} onClick={onShortlist}>
-            {added ? "In shortlist" : "Add to shortlist"}
-          </Button>
-          {onCompare &&
-            (inComparison && onOpenCompare ? (
-              <Button onClick={onOpenCompare}>Open comparison</Button>
-            ) : (
-              <Button onClick={onCompare}>Add to comparison</Button>
-            ))}
-          {onSave && (
-            <Button kind="ghost" onClick={onSave}>
-              Save investigation
-            </Button>
-          )}
         </div>
       </header>
       {tc && !v2 && (
@@ -482,9 +471,11 @@ export default function LiveAnalysis({
             >
               <summary>How reliable is this prediction?</summary>
               <PredictionEvidence entry={entry} />
-              <p className="micro-copy">
-                {qualification(entry, "chemical_support")}
-              </p>
+              {qualification(entry, "chemical_support") && (
+                <p className="d-note">
+                  {qualification(entry, "chemical_support")}
+                </p>
+              )}
             </details>
           )}
           {!tc && !v2 && (
@@ -498,83 +489,121 @@ export default function LiveAnalysis({
               {interval && (
                 <IntervalHistoricalContext response={response} row={row} />
               )}
-              <p className="micro-copy">
-                The interval belongs to the predicted value only; the
-                related-material adjustment does not inherit it. No independent
-                external validation has been performed.
-              </p>
+              <ul className="d-list limits">
+                <li>
+                  The interval covers the predicted value only, not the
+                  related-material adjustment.
+                </li>
+                <li>No independent external validation has been performed.</li>
+              </ul>
             </details>
           )}
-        </aside>
-        <StructureBoundary key={`${response.property_id}:${row.canonical_id}`}>
-          <Suspense
-            fallback={
-              <section className="structure-progress" role="status">
-                <p>Loading the structure viewer…</p>
-              </section>
-            }
-          >
-            <CuratedCrystal
-              savedSelection={structuralSelection}
-              onSelection={onStructureSelection}
-              response={response}
-              row={row}
-              theme={theme}
-              accent={accent}
-              lookup={lookup}
-              offline={offline}
-              onOffline={onOffline}
-              onLookup={onLookup}
-              historical={historical}
-            />
-          </Suspense>
-        </StructureBoundary>
-      </div>
-      <div className="analysis-secondary">
-        <section className="composition-card">
-          <h2>Composition</h2>
-          <div
-            className="composition-stack"
-            role="img"
-            aria-label={
-              "Atomic fractions: " +
-              fractions
-                .map(([s, f]) => `${s} ${(f * 100).toFixed(1)}%`)
-                .join(", ")
-            }
-          >
-            {fractions.map(([s, f], i) => (
-              <span
-                key={s}
-                style={{
-                  width: `${(f / total) * 100}%`,
-                  background: palette[i % palette.length],
-                }}
-              />
-            ))}
+          <div className="material-actions">
+            <Button
+              kind={added ? "secondary" : "primary"}
+              onClick={onShortlist}
+            >
+              {added ? "In shortlist" : "Add to shortlist"}
+            </Button>
+            {onCompare &&
+              (inComparison && onOpenCompare ? (
+                <Button onClick={onOpenCompare}>Open comparison</Button>
+              ) : (
+                <Button onClick={onCompare}>Add to comparison</Button>
+              ))}
+            {onSave && (
+              <Button kind="ghost" onClick={onSave}>
+                Save investigation
+              </Button>
+            )}
           </div>
-          <ul className="composition-legend">
-            {fractions.map(([s, f], i) => (
-              <li key={s}>
-                <i style={{ background: palette[i % palette.length] }} />
-                <b>{s}</b>
-                <span>{(f * 100).toFixed(1)}% of atoms</span>
-              </li>
-            ))}
-          </ul>
-          <p className="micro-copy">
-            Chemical system {row.chemical_system}. Composition alone does not
-            determine structure, oxidation state or stability.
-          </p>
-        </section>
-        <AnalogueCard
-          response={response}
-          row={row}
-          canonicalFormula={formulaFromCanonical}
-          onInvestigate={onInvestigate}
-          onExplore={onExplore}
-        />
+        </aside>
+        <details
+          className="structure-fold"
+          key={row.canonical_id}
+          open={!window.matchMedia("(max-width: 760px)").matches}
+        >
+          <summary>Independent crystal structure and source</summary>
+          <StructureBoundary
+            key={`${response.property_id}:${row.canonical_id}`}
+          >
+            <Suspense
+              fallback={
+                <section className="structure-progress" role="status">
+                  <p>Loading the structure viewer…</p>
+                </section>
+              }
+            >
+              <CuratedCrystal
+                savedSelection={structuralSelection}
+                onSelection={onStructureSelection}
+                response={response}
+                row={row}
+                theme={theme}
+                accent={accent}
+                lookup={lookup}
+                offline={offline}
+                onOffline={onOffline}
+                onLookup={onLookup}
+                historical={historical}
+              />
+            </Suspense>
+          </StructureBoundary>
+        </details>
       </div>
+      <details
+        className="composition-fold"
+        open={!window.matchMedia("(max-width: 760px)").matches}
+      >
+        <summary>Composition and chemical analogues</summary>
+        <div className="analysis-secondary">
+          <section className="composition-card">
+            <h2>Composition</h2>
+            <div className="composition-body">
+              <div
+                className="composition-stack"
+                role="img"
+                aria-label={
+                  "Atomic fractions: " +
+                  fractions
+                    .map(([s, f]) => `${s} ${(f * 100).toFixed(1)}%`)
+                    .join(", ")
+                }
+              >
+                {fractions.map(([s, f], i) => (
+                  <span
+                    key={s}
+                    style={{
+                      width: `${(f / total) * 100}%`,
+                      background: palette[i % palette.length],
+                    }}
+                  />
+                ))}
+              </div>
+              <ul className="composition-legend">
+                {fractions.map(([s, f], i) => (
+                  <li key={s}>
+                    <i style={{ background: palette[i % palette.length] }} />
+                    <b translate="no">{s}</b>
+                    <span>{(f * 100).toFixed(1)}%</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <p className="d-note">
+              Atomic fractions in the {row.chemical_system} system. Composition
+              alone does not fix structure, oxidation state or stability.
+            </p>
+          </section>
+          <AnalogueCard
+            response={response}
+            row={row}
+            canonicalFormula={formulaFromCanonical}
+            onInvestigate={onInvestigate}
+            onExplore={onExplore}
+          />
+        </div>
+      </details>
       {(notices.length > 0 || unavailable.length > 0) && (
         <div className="investigation-notices">
           {notices.map((warning, i) => (
@@ -634,157 +663,217 @@ export default function LiveAnalysis({
         key={`technical-${detailed}`}
         open={detailed}
       >
-        <summary>Model, support & scientific boundaries</summary>
+        <summary>Data sources and limitations</summary>
         {v2 ? (
-          <div className="technical-grid">
+          <div className="technical-grid estimate-details">
             <div>
-              <h3>Data and model</h3>
-              <p>
-                {response.model_version} · schema {response.schema_version}
+              <h3>This estimate</h3>
+              <p className="d-lede">
+                {tc
+                  ? "The median reported critical temperature, assuming the material is a known superconductor."
+                  : "Predicted from the elements in your formula and their proportions."}
               </p>
-              {entry && "point_estimator" in entry && (
-                <p>{entry.point_estimator}</p>
-              )}
-              <p>Target: {response.target_estimand}</p>
-              {interval && "group" in interval && (
-                <p>
-                  Interval group:{" "}
-                  {interval.group === "predicted_below_threshold"
-                    ? `predicted below ${interval.group_threshold} eV`
-                    : `predicted at or above ${interval.group_threshold} eV`}
-                  ; half-width {interval.quantile.toFixed(4)} eV at nominal{" "}
-                  {Math.round(interval.level * 100)}%.
-                </p>
-              )}
-              <p>
-                Input row {row.row_index} / user ID: {row.user_id}
-              </p>
-              <p>Source DOI: {response.provenance.dataset_doi}</p>
-              <p>{response.provenance.licensing}</p>
+              <ul className="d-list limits">
+                {tc ? (
+                  <li>It cannot tell whether a material superconducts.</li>
+                ) : (
+                  <li>
+                    Phase, pressure and processing can change the measured band
+                    gap.
+                  </li>
+                )}
+                <li>
+                  Local use only. Data and models have separate redistribution
+                  terms.
+                </li>
+              </ul>
+              <dl className="d-facts input-provenance">
+                <div>
+                  <dt>Composition ID</dt>
+                  <dd>
+                    <code translate="no">{row.canonical_id}</code>
+                  </dd>
+                </div>
+                {row.user_id != null &&
+                  !["single", "compare"].includes(row.user_id) && (
+                    <div>
+                      <dt>Your input</dt>
+                      <dd>
+                        Input row {row.row_index} / user ID: {row.user_id}
+                      </dd>
+                    </div>
+                  )}
+                {interval && "group" in interval && (
+                  <>
+                    <div>
+                      <dt>Calibration group</dt>
+                      <dd>
+                        Predictions{" "}
+                        {interval.group === "predicted_below_threshold"
+                          ? "below"
+                          : "of at least"}{" "}
+                        {interval.group_threshold} eV
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Half-width at {Math.round(interval.level * 100)}%</dt>
+                      <dd>±{interval.quantile.toFixed(3)} eV</dd>
+                    </div>
+                  </>
+                )}
+                <div>
+                  <dt>Training data</dt>
+                  <dd>
+                    <a
+                      href={`https://doi.org/${response.provenance.dataset_doi}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {tc ? "UCI Superconductivity" : "Experimental band gaps"}{" "}
+                      ↗
+                    </a>
+                  </dd>
+                </div>
+              </dl>
             </div>
             <div>
               <h3>Chemical support</h3>
               {row.chemical_support && "cautions" in row.chemical_support ? (
                 <>
-                  <p>
-                    Nearest training composition: fraction L1{" "}
-                    {row.chemical_support.fraction_L1.toFixed(3)}; descriptor
-                    RMS {row.chemical_support.robust_RMS.toFixed(3)}.
-                    Descriptive, not a calibrated confidence.
+                  <p className="d-lede">
+                    How close this formula sits to the nearest training
+                    composition. Smaller is closer.
                   </p>
-                  <p>
-                    Chemical system {row.chemical_system}:{" "}
-                    {row.chemical_support.familiar_system
-                      ? "present in training"
-                      : "absent from training"}
-                    .
+                  <dl className="d-facts">
+                    <div>
+                      <dt>{row.chemical_system} in training</dt>
+                      <dd>
+                        {row.chemical_support.familiar_system ? "Yes" : "No"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Fraction distance (L1)</dt>
+                      <dd>{row.chemical_support.fraction_L1.toFixed(3)}</dd>
+                    </div>
+                    <div>
+                      <dt>Descriptor distance (RMS)</dt>
+                      <dd>{row.chemical_support.robust_RMS.toFixed(3)}</dd>
+                    </div>
+                    <div>
+                      <dt>Descriptors filled with medians</dt>
+                      <dd>
+                        {row.chemical_support.imputed_descriptor_count} of{" "}
+                        {row.chemical_support.descriptor_count}
+                      </dd>
+                    </div>
+                    {!!row.chemical_support.imputed_feature_names.length && (
+                      <div>
+                        <dt>Missing descriptors</dt>
+                        <dd>
+                          {row.chemical_support.imputed_feature_names
+                            .slice(0, 8)
+                            .join(", ")}
+                          {row.chemical_support.imputed_feature_names.length > 8
+                            ? ", …"
+                            : ""}
+                        </dd>
+                      </div>
+                    )}
+                    {!!row.chemical_support.outside_training_feature_names
+                      .length && (
+                      <div>
+                        <dt>Outside training range</dt>
+                        <dd>
+                          {row.chemical_support.outside_training_feature_names
+                            .slice(0, 6)
+                            .join(", ")}
+                          {row.chemical_support.outside_training_feature_names
+                            .length > 6
+                            ? ", …"
+                            : ""}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                  <p className="d-note">
+                    Distances describe similarity. They are not a confidence
+                    score.
                   </p>
-                  <p>
-                    Unavailable descriptors filled with training medians:{" "}
-                    {row.chemical_support.imputed_descriptor_count} of{" "}
-                    {row.chemical_support.descriptor_count}
-                    {row.chemical_support.imputed_feature_names.length
-                      ? ` (${row.chemical_support.imputed_feature_names.slice(0, 8).join(", ")}${row.chemical_support.imputed_feature_names.length > 8 ? ", …" : ""})`
-                      : ""}
-                    .
-                  </p>
-                  {row.chemical_support.outside_training_feature_names.length >
-                    0 && (
-                    <p>
-                      Outside the training range:{" "}
-                      {row.chemical_support.outside_training_feature_names
-                        .slice(0, 6)
-                        .join(", ")}
-                      {row.chemical_support.outside_training_feature_names
-                        .length > 6
-                        ? ", …"
-                        : ""}
-                      .
-                    </p>
-                  )}
                 </>
               ) : (
-                <p>Support diagnostics were not returned.</p>
+                <p className="d-note">Support diagnostics were unavailable.</p>
               )}
-              <p>Identity: {row.canonical_id}</p>
-              <p>
-                Reference membership:{" "}
-                {row.identity_status?.cohorts.length
-                  ? row.identity_status.cohorts
-                      .map((c) => (c === "train" ? "training" : c))
-                      .join(", ")
-                  : "neither training nor calibration"}
-              </p>
-            </div>
-            <div>
-              <h3>Provenance</h3>
-              <p className="mono">
-                Serving manifest: {response.provenance.serving_manifest_sha256}
-              </p>
-              <p className="mono">
-                Construction freeze:{" "}
-                {response.provenance.research_freeze_sha256}
-              </p>
-              {"application_reference_sha256" in response.provenance && (
-                <p className="mono">
-                  Reference membership:{" "}
-                  {response.provenance.application_reference_sha256}
-                </p>
-              )}
-              <p>{response.provenance.canonicalisation}</p>
             </div>
           </div>
         ) : (
-          <div className="technical-grid">
+          <div className="technical-grid estimate-details">
             <div>
               <h3>Data and model</h3>
-              <p>{response.model_version}</p>
-              <p>Target: {response.target_estimand}</p>
-              <p>
-                Input row {row.row_index} / user ID: {row.user_id}
+              <dl className="d-facts">
+                <div>
+                  <dt>Source DOI</dt>
+                  <dd>{response.provenance.dataset_doi}</dd>
+                </div>
+                <div>
+                  <dt>Identity</dt>
+                  <dd>
+                    <code translate="no">{row.canonical_id}</code>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Benchmark status</dt>
+                  <dd>{identityLabel(row.identity_status)}</dd>
+                </div>
+                <div>
+                  <dt>Known training</dt>
+                  <dd>{String(row.identity_status?.known_training)}</dd>
+                </div>
+                <div>
+                  <dt>Previously evaluated</dt>
+                  <dd>{String(row.identity_status?.previously_evaluated)}</dd>
+                </div>
+              </dl>
+              <p className="d-note">
+                Local use only. Data and models have separate redistribution
+                terms.
               </p>
-              <p>Source DOI: {response.provenance.dataset_doi}</p>
-              <p>Scientific status: {response.provenance.scientific_status}</p>
-              <p>{response.provenance.licensing}</p>
             </div>
             <div>
               <h3>Support diagnostics</h3>
-              <p>
-                Fraction L1:{" "}
-                {row.chemical_support?.fraction_L1 ?? "unavailable"}; descriptor
-                RMS: {row.chemical_support?.robust_RMS ?? "unavailable"}.
+              <dl className="d-facts">
+                <div>
+                  <dt>Fraction L1</dt>
+                  <dd>{row.chemical_support?.fraction_L1 ?? "unavailable"}</dd>
+                </div>
+                <div>
+                  <dt>Descriptor RMS</dt>
+                  <dd>{row.chemical_support?.robust_RMS ?? "unavailable"}</dd>
+                </div>
+                {row.analogue && (
+                  <div>
+                    <dt>Strict analogue</dt>
+                    <dd>
+                      {row.analogue.relationship}
+                      {row.analogue.selected_anchor
+                        ? `; anchor ${row.analogue.selected_anchor.canonical_id}; preserved fractions ${JSON.stringify(row.analogue.selected_anchor.preserved_shared_fractions)}`
+                        : ""}
+                      ; analogue-corrected point{" "}
+                      {typeof corrected === "number"
+                        ? corrected
+                        : "unavailable"}
+                    </dd>
+                  </div>
+                )}
+                {row.warnings.map((w, i) => (
+                  <div key={i}>
+                    <dt>Warning code</dt>
+                    <dd>{w.code}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="d-note">
                 Descriptive, not a calibrated confidence threshold.
               </p>
-              <p>Identity: {row.canonical_id}</p>
-              <p>Benchmark status: {identityLabel(row.identity_status)}</p>
-              <p>
-                Known training: {String(row.identity_status?.known_training)};
-                previously evaluated:{" "}
-                {String(row.identity_status?.previously_evaluated)}
-              </p>
-              {row.analogue && (
-                <p>
-                  Strict analogue: {row.analogue.relationship}
-                  {row.analogue.selected_anchor
-                    ? `; anchor ${row.analogue.selected_anchor.canonical_id}; preserved fractions ${JSON.stringify(row.analogue.selected_anchor.preserved_shared_fractions)}`
-                    : ""}
-                  ; analogue-corrected point{" "}
-                  {typeof corrected === "number" ? corrected : "unavailable"}.
-                </p>
-              )}
-              {row.warnings.map((w, i) => (
-                <p key={i}>Warning code: {w.code}</p>
-              ))}
-            </div>
-            <div>
-              <h3>Provenance</h3>
-              <p className="mono">
-                Serving SHA-256: {response.provenance.serving_manifest_sha256}
-              </p>
-              <p className="mono">
-                Research freeze: {response.provenance.research_freeze_sha256}
-              </p>
-              <p>{response.provenance.canonicalisation}</p>
             </div>
           </div>
         )}

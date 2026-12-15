@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def local_engine():
-    receipt = json.loads((ROOT / 'results/milestone7/bundle_receipt.json').read_text())
+    receipt = json.loads((ROOT / 'results/inference_v1/bundle_receipt.json').read_text())
     return Engine(ROOT / 'artifacts/local/m7-reference-v1', expected_manifest_sha256=receipt['manifest_sha256'])
 
 

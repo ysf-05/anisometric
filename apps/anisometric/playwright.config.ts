@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 import path from "node:path";
 const results = path.resolve(
-  process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/milestone8b/local",
+  process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/api/local",
 );
 const baseURL = process.env.ANISOMETRIC_BASE_URL ?? "http://127.0.0.1:5173";
 if (!["http://127.0.0.1:5173", "http://127.0.0.1:4173"].includes(baseURL))
@@ -24,7 +24,7 @@ export default defineConfig({
       ? { executablePath: process.env.ANISOMETRIC_BROWSER_EXECUTABLE }
       : {},
     headless: true,
-    // M9C: automatic structure lookup must not contact the real COD from the
+    // guidance: automatic structure lookup must not contact the real COD from the
     // general regression suite. Specs that exercise online lookup opt out and
     // use the deterministic local fixture provider instead.
     storageState: {

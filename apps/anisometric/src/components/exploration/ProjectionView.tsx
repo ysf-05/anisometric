@@ -189,12 +189,10 @@ export default function ProjectionView({
           </div>
         )}
       </div>
-      <p className="micro-copy">
-        {values.length
-          ? `${colour === "property" ? "Predicted value" : "Model spread (ensemble SD)"} colour range ${low.toPrecision(3)}–${high.toPrecision(3)} ${projection.units}.`
-          : "No values are available for this colour encoding."}{" "}
-        SD describes model variability, not calibrated uncertainty. Ring:
-        shortlisted. Solid outline: selected.
+      <p className="d-note">
+        {!values.length && "No values available for this colour scale. "}
+        {spread && "Ensemble SD shows model variability only. "}A solid outline
+        marks the selection. A dashed ring marks shortlisted materials.
       </p>
       <div className="projection-scroll">
         <svg
@@ -428,20 +426,19 @@ export default function ProjectionView({
             : ""}
         </p>
       )}
-      <p className="micro-copy">
-        {projection.warning} These are training-fitted display coordinates, not
-        physical spatial positions. Filters change visibility only. Showing{" "}
-        {visible.length} of {all.length} canonical compositions; no points or
-        confidence surfaces are invented.
-        {landscape && (
-          <>
-            {" "}
-            Shaded cells summarise where the model's training compositions sit
-            in this same projection; a point far from them is in less familiar
-            chemistry. This is a display aid, not a confidence score.
-          </>
-        )}
-      </p>
+      <div className="projection-notes">
+        <p className="d-lede">
+          Showing {visible.length} of {all.length}{" "}
+          {all.length === 1 ? "composition" : "compositions"}. Nearby points
+          have similar descriptors.
+        </p>
+        <ul className="d-list limits">
+          <li>Distance on the map cannot measure confidence.</li>
+          {landscape && (
+            <li>Points far from shaded cells have less familiar chemistry.</li>
+          )}
+        </ul>
+      </div>
       {!visible.length && (
         <p role="status">No candidates match the display filters.</p>
       )}

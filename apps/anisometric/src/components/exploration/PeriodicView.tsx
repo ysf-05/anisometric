@@ -28,10 +28,9 @@ export default function PeriodicView({
         );
   return (
     <section className="live-periodic" aria-label="Live periodic summary">
-      <p>
-        Highlight: selected composition. Outline: element display filter. Counts
-        describe the complete validated population, not the currently visible
-        subset.
+      <p className="d-note">
+        Highlighted: elements in the selected material. Outlined: the element
+        filter. Counts cover your whole list, not just the filtered view.
       </p>
       <div
         className="periodic-scroll"
@@ -86,9 +85,8 @@ export default function PeriodicView({
         </div>
       </div>
       <p className="training-coverage-legend">
-        Shading: training compositions containing the element (log scale;
-        stronger shading = more). Dashed: absent from training — formulas with
-        it are outside the model's experience.
+        Shading: how many training compositions contain the element (log scale).
+        Dashed: absent from training, so outside the model’s experience.
       </p>
       {active ? (
         <div className="exploration-element-inspector" aria-live="polite">
@@ -136,7 +134,7 @@ export default function PeriodicView({
               </dd>
             </div>
           </dl>
-          <p>Same-group metadata context — not an eligibility calculation:</p>
+          <p>Same group (not an eligibility calculation)</p>
           <div className="exploration-candidates">
             {group.map((element) => (
               <Button
@@ -147,22 +145,21 @@ export default function PeriodicView({
               </Button>
             ))}
           </div>
-          <p className="micro-copy">
-            Only the Python analogue response establishes strict eligible
-            substitutions. Group membership does not establish a shared
-            structure, phase, oxidation state or mechanism.
+          <p className="d-note">
+            Sharing a group doesn’t imply a shared structure, phase, oxidation
+            state or mechanism. Eligible substitutions appear in the analogue
+            network.
           </p>
         </div>
       ) : (
-        <p>
-          Select an element to inspect its atomic fraction, candidate frequency,
-          training availability and group context.
+        <p className="d-note">
+          Select an element to see its fraction, how often it appears and its
+          group.
         </p>
       )}
-      <p className="micro-copy">
-        {data.metadata_source}. Candidate frequencies and training availability
-        are counts, not property predictions, importance scores or calibrated
-        reliability. No elemental importance score is supplied.
+      <p className="d-note">
+        Element data from pymatgen. Counts are frequencies, not property
+        predictions, importance scores or calibrated reliability.
       </p>
     </section>
   );

@@ -14,7 +14,7 @@ from .service import Structures
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8770)
-    parser.add_argument('--provider', choices=sorted(PROVIDERS), default='granada')
+    parser.add_argument('--provider', choices=sorted(PROVIDERS), default='cod')
     parser.add_argument('--cache-dir', type=Path, default=Path.home() / '.cache/anisometric/structures-v1')
     parser.add_argument('--project-store', type=Path, help='Optional private durable source-population store outside repository')
     args = parser.parse_args()

@@ -98,6 +98,38 @@ export function rankMatches(
     );
 }
 
+/** COD records persist independently of search metadata, including across
+ * provider changes. Never auto-select a user's private CIF. */
+export function cachedCandidates(
+  matches: StructureMatch[],
+  cached: CachedStructure[],
+) {
+  const ranked = rankMatches(matches, cached).filter((item) => item.cached);
+  const ids = new Set(ranked.map((item) => item.match.cod_id));
+  const candidates = ranked.map((item) => ({
+    id: item.match.cod_id,
+    ambient: item.ambient,
+    reasons: item.reasons,
+  }));
+  for (const record of [...cached].sort(
+    (a, b) => Number(a.provider_id) - Number(b.provider_id),
+  )) {
+    if (
+      record.kind !== "cod" ||
+      !/^[1-9]\d{6}$/.test(record.provider_id) ||
+      ids.has(record.provider_id)
+    )
+      continue;
+    ids.add(record.provider_id);
+    candidates.push({
+      id: record.provider_id,
+      ambient: "unreported",
+      reasons: ["Verified local COD record for this composition"],
+    });
+  }
+  return candidates;
+}
+
 /** Conditions reported inside the verified CIF itself. */
 export function verifiedConditions(packet: RecordPacket): Ambient {
   let result: Ambient = "unreported";
@@ -127,7 +159,7 @@ export type AutomaticSelection = {
 
 export const policySummary =
   "Exact composition only; ordered, fully occupied CIFs that pass local verification; " +
-  "attributed bundled references first; then COD records measured near room temperature " +
+  "local references first; then COD records measured near room temperature " +
   "(273–313 K), then those without a reported temperature; named phases and dated " +
   "literature references preferred; lowest COD ID breaks ties. Up to 24 COD records are " +
   "ranked and at most three new CIFs are downloaded per lookup. This is a documentation " +

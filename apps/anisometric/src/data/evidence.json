@@ -1,5 +1,5 @@
 {
-  "M7": {
+  "archive": {
     "models": 29,
     "pages": [
       13,
@@ -21,7 +21,7 @@
           "weighting": "composition"
         }
       },
-      "source": "results/milestone5/metrics.csv",
+      "source": "results/heldout/metrics.csv",
       "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
       "status": "protected_primary",
       "value": 0.47569670681077386,
@@ -39,7 +39,7 @@
           "window": "primary"
         }
       },
-      "source": "results/milestone5/screening.csv",
+      "source": "results/heldout/screening.csv",
       "source_sha256": "56abd6e81e9c8bca0233f6ca8a7fe33df1298016bd772ef78a12a8e3b2292181",
       "status": "protected_primary",
       "value": 20.0,
@@ -57,7 +57,7 @@
           "subgroup": "all"
         }
       },
-      "source": "results/milestone5/conformal.csv",
+      "source": "results/heldout/conformal.csv",
       "source_sha256": "bdd2246da5a7c3cddc0e58a67d00232f9be57f7c9ce112cb93d5e1185ec74768",
       "status": "primary",
       "value": 90.66232356134635,
@@ -69,7 +69,7 @@
       "selector": {
         "formula": "100*(1-bg_base/bg_fractions)"
       },
-      "source": "results/milestone5/metrics.csv",
+      "source": "results/heldout/metrics.csv",
       "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
       "status": "protected",
       "value": 21.777552847720305,
@@ -87,7 +87,7 @@
           "weighting": "composition"
         }
       },
-      "source": "results/milestone5/metrics.csv",
+      "source": "results/heldout/metrics.csv",
       "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
       "status": "protected_primary",
       "value": 0.4876413207485574,
@@ -105,7 +105,7 @@
           "weighting": "composition"
         }
       },
-      "source": "results/milestone5/metrics.csv",
+      "source": "results/heldout/metrics.csv",
       "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
       "status": "protected_primary",
       "value": 0.42214218401922415,
@@ -123,7 +123,7 @@
           "weighting": "composition"
         }
       },
-      "source": "results/milestone5/metrics.csv",
+      "source": "results/heldout/metrics.csv",
       "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
       "status": "protected_primary",
       "value": 203.0,
@@ -141,7 +141,7 @@
           "weighting": "composition"
         }
       },
-      "source": "results/milestone5/metrics.csv",
+      "source": "results/heldout/metrics.csv",
       "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
       "status": "protected_primary",
       "value": 0.6081332457992658,
@@ -153,7 +153,7 @@
       "selector": {
         "formula": "100*(1-bg_corrected_full/bg_base)"
       },
-      "source": "results/milestone5/metrics.csv",
+      "source": "results/heldout/metrics.csv",
       "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
       "status": "protected",
       "value": 3.0348822033932077,
@@ -173,7 +173,7 @@
           "weighting": "composition"
         }
       },
-      "source": "results/milestone5/paired.csv",
+      "source": "results/heldout/paired.csv",
       "source_sha256": "1d9a20aea5e56b4b4baa5e6b1577c519b8a12f7f0df2b5156f37d41d91edd953",
       "status": "protected_primary",
       "value": 34.97536945812808,
@@ -191,7 +191,7 @@
           "window": "primary"
         }
       },
-      "source": "results/milestone5/screening.csv",
+      "source": "results/heldout/screening.csv",
       "source_sha256": "56abd6e81e9c8bca0233f6ca8a7fe33df1298016bd772ef78a12a8e3b2292181",
       "status": "protected_primary",
       "value": 17.0,
@@ -209,7 +209,7 @@
           "window": "primary"
         }
       },
-      "source": "results/milestone5/screening.csv",
+      "source": "results/heldout/screening.csv",
       "source_sha256": "56abd6e81e9c8bca0233f6ca8a7fe33df1298016bd772ef78a12a8e3b2292181",
       "status": "protected_primary",
       "value": 18.0,
@@ -227,7 +227,7 @@
           "window": "primary"
         }
       },
-      "source": "results/milestone5/screening.csv",
+      "source": "results/heldout/screening.csv",
       "source_sha256": "56abd6e81e9c8bca0233f6ca8a7fe33df1298016bd772ef78a12a8e3b2292181",
       "status": "protected_primary",
       "value": 13.0,
@@ -255,7 +255,7 @@
           "window": "primary"
         }
       },
-      "source": "results/milestone5/screening.csv",
+      "source": "results/heldout/screening.csv",
       "source_sha256": "56abd6e81e9c8bca0233f6ca8a7fe33df1298016bd772ef78a12a8e3b2292181",
       "status": "protected_primary",
       "value": 16.0,
@@ -273,7 +273,7 @@
           "weighting": "composition"
         }
       },
-      "source": "results/milestone5/metrics.csv",
+      "source": "results/heldout/metrics.csv",
       "source_sha256": "fb80263e79272c9f0b83d95ef3479f47592c2da3005eb4a824af4b4bd05dc4e3",
       "status": "protected_primary",
       "value": 921.0,
@@ -291,7 +291,7 @@
           "subgroup": "all"
         }
       },
-      "source": "results/milestone5/conformal.csv",
+      "source": "results/heldout/conformal.csv",
       "source_sha256": "bdd2246da5a7c3cddc0e58a67d00232f9be57f7c9ce112cb93d5e1185ec74768",
       "status": "primary",
       "value": 2.0782401183373715,

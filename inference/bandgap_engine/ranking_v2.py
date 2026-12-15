@@ -1,6 +1,6 @@
 """Version 2 band-gap prioritisation: E1a point midpoint distance and the seeded random reference.
 
-Strategies removed for Version 2 (M10C.1 capability table): ensemble penalty (no ensemble),
+Strategies removed for Version 2 (serving capability table): ensemble penalty (no ensemble),
 strict-corrected and pure-strict (no numerical analogue correction) and window classifiers
 (Version 1 artifacts). U4 bounds are carried for display only and never enter a score; they are
 not window-membership probabilities. Rankings are descriptive prioritisation, not discovery claims.

@@ -136,7 +136,7 @@ test("scientific components render explicit compatibility, qualifications and ac
               ? "Verified aggregate evidence"
               : route === "home"
                 ? "SYNTHETIC DESIGN PREVIEW"
-                : "all displayed per-material values and rankings are invented fixtures",
+                : "All material values and rankings here are invented.",
           ),
           route,
         );

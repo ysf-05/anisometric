@@ -127,13 +127,12 @@ function Ladder({
   steps: { label: string; value: number; key: string; strong?: boolean }[];
 }) {
   const base = steps[0].value;
-  const lo = Math.min(...steps.map((s) => s.value)) * 0.97;
-  const x = linear([lo, base * 1.005], [0, 100]);
+  const x = linear([0, Math.max(...steps.map((s) => s.value))], [0, 100]);
   return (
     <div className="ladder">
       <h4>{title}</h4>
       <p className="ladder-key">
-        Bar length is mean absolute error: shorter is better.
+        Mean absolute error from zero. Shorter bars mean smaller errors.
       </p>
       <ol>
         {steps.map((s) => (
@@ -336,7 +335,7 @@ export default function RepresentationLab() {
           <span className="stage-index">04 · Prediction</span>
           <div className="stage-predictions">
             <div>
-              <small>Band gap · E1a</small>
+              <small>Band gap</small>
               <b>
                 {fmt(ready?.bg?.point?.base)}
                 <em>eV</em>
@@ -348,7 +347,7 @@ export default function RepresentationLab() {
               )}
             </div>
             <div>
-              <small>Tc · LightGBM-D3, if superconducting</small>
+              <small>Tc if superconducting</small>
               <b>
                 {fmt(ready?.tc?.point?.base, 1)}
                 <em>K</em>
@@ -356,7 +355,7 @@ export default function RepresentationLab() {
               <span>Conditional; no interval</span>
             </div>
           </div>
-          <p>Live from the Version 2 models on this computer.</p>
+          <p>Estimated from composition alone.</p>
         </section>
       </div>
       <div className="ladders">
@@ -364,7 +363,7 @@ export default function RepresentationLab() {
           title="Band gap · each step adds representation"
           units="eV"
           steps={[
-            { key: "O0", label: "Version 1 method", value: mae("O0") },
+            { key: "O0", label: "Reference", value: mae("O0") },
             {
               key: "lgbm_D0",
               label: "Tuned · elemental statistics",
@@ -377,18 +376,18 @@ export default function RepresentationLab() {
             },
             {
               key: "F1_lgbm_D2",
-              label: "+ chemistry descriptors (D2)",
+              label: "Chemistry descriptors",
               value: mae("F1_lgbm_D2"),
               strong: true,
             },
             {
               key: "F1_lgbm_D3",
-              label: "Correlation-filtered (D3)",
+              label: "Correlation-filtered",
               value: mae("F1_lgbm_D3"),
             },
             {
               key: "E1a_mean",
-              label: "E1a: mean of D3 and D2",
+              label: "Mean of both estimates",
               value: mae("E1a_mean"),
               strong: true,
             },
@@ -398,7 +397,7 @@ export default function RepresentationLab() {
           title="Tc · the gain comes from element identity"
           units="K"
           steps={[
-            { key: "O0_Tc", label: "Version 1 method", value: tmae("O0_Tc") },
+            { key: "O0_Tc", label: "Reference", value: tmae("O0_Tc") },
             {
               key: "T_xgb_D0",
               label: "Tuned · elemental statistics",
@@ -412,12 +411,12 @@ export default function RepresentationLab() {
             },
             {
               key: "T_lgbm_D2",
-              label: "+ chemistry descriptors (D2)",
+              label: "Chemistry descriptors",
               value: tmae("T_lgbm_D2"),
             },
             {
               key: "T_lgbm_D3",
-              label: "Correlation-filtered (D3)",
+              label: "Correlation-filtered",
               value: tmae("T_lgbm_D3"),
             },
             { key: "FR_Tc", label: "Fractions only", value: tmae("FR_Tc") },
@@ -425,9 +424,8 @@ export default function RepresentationLab() {
         />
       </div>
       <p className="rnote">
-        Stage A development results on the design pool (exploratory model
-        selection, mean absolute error). For band gaps the decisive step is
-        chemistry: removing the single charge-balance descriptor raises error by{" "}
+        These exploratory results show mean absolute error. For the band gap,
+        removing the charge-balance descriptor changed MAE by{" "}
         {compound.delta.toFixed(3)} eV (95% CI {compound.ci95_low.toFixed(3)} to{" "}
         {compound.ci95_high.toFixed(3)}). For Tc, knowing which elements are
         present carries most of the signal; chemistry descriptors add little.

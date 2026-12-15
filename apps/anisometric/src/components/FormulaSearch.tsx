@@ -1,5 +1,5 @@
 /** Accessible formula combobox. Suggestions are local text matches only. */
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import type { Ref } from "react";
 import type { PropertyId } from "../brand";
 import { suggestFormulas } from "../data/formulaCatalogue";
@@ -38,6 +38,16 @@ export default function FormulaSearch({
     suggestions.length === 1 && suggestions[0].formula === value.trim()
   );
   const open = focused && !dismissed && useful && suggestions.length > 0;
+  useEffect(() => {
+    setActive(-1);
+    setDismissed(false);
+  }, [property, value]);
+  useEffect(() => {
+    if (open && active >= 0)
+      document
+        .getElementById(`${listId}-${active}`)
+        ?.scrollIntoView({ block: "nearest" });
+  }, [open, active, listId]);
   const choose = (formula: string) => {
     setDismissed(true);
     setActive(-1);
@@ -53,7 +63,7 @@ export default function FormulaSearch({
         aria-expanded={open}
         aria-controls={listId}
         aria-activedescendant={
-          open && active >= 0 ? `${listId}-${active}` : undefined
+          open && suggestions[active] ? `${listId}-${active}` : undefined
         }
         aria-describedby={describedBy}
         value={value}
@@ -62,7 +72,10 @@ export default function FormulaSearch({
         autoComplete="off"
         autoCapitalize="off"
         spellCheck={false}
-        onFocus={() => setFocused(true)}
+        onFocus={() => {
+          setFocused(true);
+          setDismissed(false);
+        }}
         onBlur={() => {
           setFocused(false);
           setActive(-1);
@@ -76,7 +89,7 @@ export default function FormulaSearch({
           if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             if (!suggestions.length || !useful) return;
             e.preventDefault();
-            if (!open) {
+            if (!open || active < 0) {
               setDismissed(false);
               setActive(e.key === "ArrowDown" ? 0 : suggestions.length - 1);
               return;
@@ -87,7 +100,7 @@ export default function FormulaSearch({
                 (current + step + suggestions.length) % suggestions.length,
             );
           } else if (e.key === "Enter") {
-            if (open && active >= 0) {
+            if (open && suggestions[active]) {
               e.preventDefault();
               choose(suggestions[active].formula);
             } else {

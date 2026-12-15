@@ -18,50 +18,94 @@ export function CandidateProvenance({ origin }: { origin?: CandidateOrigin }) {
       <summary>
         Candidate origin · {origin.candidate.sources.length} source associations
       </summary>
-      <p className="micro-copy">
-        Prepared population {origin.population_id}. Canonical identity{" "}
-        {origin.candidate.canonical_id}.
-      </p>
+      <dl className="d-facts">
+        <div>
+          <dt>Population</dt>
+          <dd className="mono">{origin.population_id}</dd>
+        </div>
+        <div>
+          <dt>Composition</dt>
+          <dd className="mono">{origin.candidate.canonical_id}</dd>
+        </div>
+      </dl>
       {origin.candidate.sources.map((source, i) => (
         <div key={source.source_id + ":" + i}>
-          <b>
+          <h4 className="d-heading">
             {source.kind.replaceAll("_", " ")}
             {source.provider_id ? ` · ${source.provider_id}` : ""}
-          </b>
-          <p>
-            Original formula: {source.original_formula}.{" "}
-            {source.original_user_id != null
-              ? `Original user ID: ${source.original_user_id}. `
-              : ""}
-            {source.seed_formula
-              ? `Seed: ${source.seed_formula}; ${source.replace_element} → ${source.replacement}. `
-              : ""}
-          </p>
-          {source.verification && (
-            <p>
-              {source.verification.replaceAll("_", " ")}
-              {source.cif_sha256 ? ` · CIF SHA-256 ${source.cif_sha256}` : ""}
-            </p>
-          )}
+          </h4>
+          <dl className="d-facts">
+            <div>
+              <dt>Original formula</dt>
+              <dd>{source.original_formula}</dd>
+            </div>
+            {source.original_user_id != null && (
+              <div>
+                <dt>User ID</dt>
+                <dd>{source.original_user_id}</dd>
+              </div>
+            )}
+            {source.seed_formula && (
+              <div>
+                <dt>Seed</dt>
+                <dd>
+                  {source.seed_formula} · {source.replace_element} →{" "}
+                  {source.replacement}
+                </dd>
+              </div>
+            )}
+            {source.verification && (
+              <div>
+                <dt>Verification</dt>
+                <dd>{source.verification.replaceAll("_", " ")}</dd>
+              </div>
+            )}
+            {source.cif_sha256 && (
+              <div>
+                <dt>CIF SHA-256</dt>
+                <dd className="mono">{source.cif_sha256}</dd>
+              </div>
+            )}
+            {source.reference && (
+              <div>
+                <dt>Reference</dt>
+                <dd>{source.reference}</dd>
+              </div>
+            )}
+            {source.retrieved_at && (
+              <div>
+                <dt>Retrieved</dt>
+                <dd>{source.retrieved_at}</dd>
+              </div>
+            )}
+            {source.licence && (
+              <div>
+                <dt>Licence</dt>
+                <dd>{source.licence}</dd>
+              </div>
+            )}
+          </dl>
           {source.compatibility && (
-            <p>
-              Passed tabulated heuristics only. Common signed state overlap:{" "}
-              {source.compatibility.tabulated_common_state_overlap?.join(", ")};
-              no actual oxidation states assigned or charge balance/stability
-              verified. {source.compatibility.qualification}
-            </p>
-          )}
-          {source.reference && <p>{source.reference}</p>}
-          {source.retrieved_at && (
-            <p>Original retrieval: {source.retrieved_at}</p>
+            <ul className="d-list limits">
+              <li>
+                Shared tabulated states:{" "}
+                {source.compatibility.tabulated_common_state_overlap?.join(
+                  ", ",
+                ) || "none"}
+                . No oxidation states assigned.
+              </li>
+              <li>
+                Charge balance and stability remain unverified.{" "}
+                {source.compatibility.qualification}
+              </li>
+            </ul>
           )}
           {source.source_url && (
             <a href={source.source_url} target="_blank" rel="noreferrer">
               Original provider record ↗
             </a>
           )}
-          {source.licence && <p>{source.licence}</p>}
-          <p>{source.qualification}</p>
+          <p className="d-note">{source.qualification}</p>
         </div>
       ))}
     </details>
@@ -219,35 +263,42 @@ export default function CandidateSources({
   return (
     <section
       className="candidate-sources"
+      spellCheck={false}
       aria-label="Candidate preparation and source review"
     >
-      <p className="candidate-sources-intro">
-        Pick a source, narrow it with element filters, then prepare the list.
-        COD records are documented compositions; suggestions are hypothetical.
-        Database records and unique compositions are counted separately. A
-        composition missing from references is not proof of novelty, and
-        stability is unknown — not disproven.
-      </p>
-      <label>
-        Candidate source
-        <select
-          aria-label="Candidate source"
-          value={source}
-          onChange={(e) => change(() => setSource(e.target.value))}
-        >
-          <option value="manual">My formulas / CSV</option>
-          <option value="cod">Documented COD composition metadata</option>
-          <option value="generate">Hypothetical same-group suggestions</option>
-          <option value="cache">Verified local CIF compositions</option>
-        </select>
-      </label>
+      <div className="d-cols candidate-sources-intro">
+        <div>
+          <label className="candidate-source-select">
+            Candidate source
+            <select
+              aria-label="Candidate source"
+              value={source}
+              onChange={(e) => change(() => setSource(e.target.value))}
+            >
+              <option value="manual">My formulas / CSV</option>
+              <option value="cod">Documented COD compositions</option>
+              <option value="generate">
+                Hypothetical same-group suggestions
+              </option>
+              <option value="cache">Verified local CIF compositions</option>
+            </select>
+          </label>
+        </div>
+        <div>
+          <p className="d-lede">Filter by element, then prepare the list.</p>
+          <p className="d-note">
+            COD lists documented compositions. Suggestions are hypothetical.
+            Missing records alone cannot establish novelty or stability.
+          </p>
+        </div>
+      </div>
       <div className="candidate-parameters">
         <label>
           Include elements
           <input
             aria-label="Include candidate elements"
             value={include}
-            placeholder="e.g. O"
+            placeholder="e.g. O…"
             onChange={(e) => change(() => setInclude(e.target.value))}
           />
         </label>
@@ -256,7 +307,7 @@ export default function CandidateSources({
           <input
             aria-label="Exclude candidate elements"
             value={exclude}
-            placeholder="e.g. Pb,Cd"
+            placeholder="e.g. Pb, Cd…"
             onChange={(e) => change(() => setExclude(e.target.value))}
           />
         </label>
@@ -265,7 +316,7 @@ export default function CandidateSources({
           <input
             aria-label="Exact candidate chemical system"
             value={system}
-            placeholder="e.g. O,Zn; optional"
+            placeholder="Optional, e.g. O, Zn…"
             onChange={(e) => change(() => setSystem(e.target.value))}
           />
         </label>
@@ -292,7 +343,7 @@ export default function CandidateSources({
           />
         </label>
         <label>
-          Unique population limit
+          Maximum compositions
           <input
             type="number"
             min="1"
@@ -315,7 +366,7 @@ export default function CandidateSources({
               />
             </label>
             <label>
-              Replace element species
+              Element to replace
               <input
                 aria-label="Replace seed element"
                 value={replace}
@@ -323,7 +374,7 @@ export default function CandidateSources({
               />
             </label>
             <label>
-              Explicit replacement elements
+              Replacement elements
               <input
                 aria-label="Suggestion replacement elements"
                 value={targets}
@@ -331,23 +382,29 @@ export default function CandidateSources({
               />
             </label>
           </div>
-          <Notice>
-            One whole-species substitution at fixed stoichiometry, supported
-            main groups 1,2,13–17 only. Signed common-state overlap and
-            tabulated electronegativity order are exploratory checks, not
-            oxidation-state, charge-balance, stability or structure
-            verification. No inherited accuracy/hit-rate or novelty claim.
-          </Notice>
+          <ul className="d-list limits d-flow">
+            <li>
+              One whole-element swap at fixed stoichiometry, within main groups
+              1, 2 and 13–17.
+            </li>
+            <li>
+              Common-state and electronegativity checks are exploratory, not
+              proof of charge balance, stability or structure.
+            </li>
+            <li>Suggestions inherit no accuracy or novelty claim.</li>
+          </ul>
         </>
       )}
       {source === "cod" && (
         <>
-          <Notice>
-            Only composition constraints go to COD. No targets, predictions,
-            training records or files are transmitted. Metadata alone does not
-            verify an experimental material or CIF.
-          </Notice>
-          <label>
+          <ul className="d-list limits d-flow">
+            <li>
+              Only your element filters go to COD. No targets, predictions or
+              files are sent.
+            </li>
+            <li>Metadata alone doesn’t verify a material or its CIF.</li>
+          </ul>
+          <label className="candidate-offline">
             <input
               type="checkbox"
               aria-label="Offline candidate sourcing"
@@ -368,7 +425,7 @@ export default function CandidateSources({
           </Button>
         )}
         {pool && (
-          <Button onClick={exportPool}>
+          <Button kind="ghost" onClick={exportPool}>
             Export population provenance JSON
           </Button>
         )}
@@ -377,33 +434,45 @@ export default function CandidateSources({
       {error && <p role="alert">{error}</p>}
       {pool && (
         <div className="prepared-population">
-          <p>
-            <b>{pool.summary.population_size} reviewed unique compositions</b> /{" "}
-            {pool.summary.unique_before_limit} before limit;{" "}
-            {pool.summary.input_records} usable source records;{" "}
-            {pool.summary.merged_equivalent_records} equivalent records merged;{" "}
-            {pool.summary.invalid_records} invalid;{" "}
-            {pool.summary.filtered_records} excluded;{" "}
-            {pool.summary.truncated_compositions} truncated.
+          <p className="d-lede">
+            <b>{pool.summary.population_size} reviewed unique compositions</b>{" "}
+            of {pool.summary.unique_before_limit} before the limit.
           </p>
-          <p>
-            Source method: {String(pool.context.method)}.{" "}
-            {pool.context.metadata_rows_received != null
-              ? `${pool.context.metadata_rows_received} metadata records received; ${(pool.context.rejected_metadata as unknown[])?.length ?? 0} metadata records rejected. `
-              : ""}
-            {pool.context.access ? `Access: ${pool.context.access}. ` : ""}
-            {pool.context.retrieved_at
-              ? `Original metadata retrieval: ${pool.context.retrieved_at}.`
-              : ""}
-          </p>
-          <p className="micro-copy">
-            Complete prepared population: {pool.population_id}. The standard
-            launcher retains server-issued source populations across restart
-            (bounded to 256); standalone/test services may expire them. Saved
-            project exports retain their own provenance snapshot. Pair with
-            Python prediction/ranking CSV by input user ID and canonical
-            identity. A truncated population is the explicitly selected subset,
-            never the whole database.
+          <dl className="d-facts">
+            <div>
+              <dt>Source records</dt>
+              <dd>
+                {pool.summary.input_records} usable ·{" "}
+                {pool.summary.merged_equivalent_records} merged ·{" "}
+                {pool.summary.invalid_records} invalid ·{" "}
+                {pool.summary.filtered_records} excluded ·{" "}
+                {pool.summary.truncated_compositions} truncated
+              </dd>
+            </div>
+            <div>
+              <dt>Method</dt>
+              <dd>
+                {String(pool.context.method)}
+                {pool.context.metadata_rows_received != null
+                  ? ` · ${pool.context.metadata_rows_received} metadata records received, ${(pool.context.rejected_metadata as unknown[])?.length ?? 0} rejected`
+                  : ""}
+                {pool.context.access ? ` · ${pool.context.access}` : ""}
+              </dd>
+            </div>
+            {!!pool.context.retrieved_at && (
+              <div>
+                <dt>Retrieved</dt>
+                <dd>{String(pool.context.retrieved_at)}</dd>
+              </div>
+            )}
+            <div>
+              <dt>List ID</dt>
+              <dd className="mono">{pool.population_id}</dd>
+            </div>
+          </dl>
+          <p className="d-note">
+            A truncated list is the subset you selected, never the whole
+            database. Save a project to keep its provenance.
           </p>
           {Array.isArray(pool.context.rejected_suggestions) &&
             pool.context.rejected_suggestions.length > 0 && (
@@ -412,33 +481,39 @@ export default function CandidateSources({
                   Rejected suggestion targets ·{" "}
                   {pool.context.rejected_suggestions.length}
                 </summary>
-                {(
-                  pool.context.rejected_suggestions as {
-                    replacement: string;
-                    code: string;
-                    qualification: string;
-                  }[]
-                ).map((item) => (
-                  <p key={item.replacement}>
-                    {item.replacement}: {item.code}. {item.qualification}
-                  </p>
-                ))}
+                <ul className="d-list limits">
+                  {(
+                    pool.context.rejected_suggestions as {
+                      replacement: string;
+                      code: string;
+                      qualification: string;
+                    }[]
+                  ).map((item) => (
+                    <li key={item.replacement}>
+                      <b>{item.replacement}</b> · {item.code}.{" "}
+                      {item.qualification}
+                    </li>
+                  ))}
+                </ul>
               </details>
             )}
           {pool.issues.length > 0 && (
             <details>
               <summary>Invalid source rows · {pool.issues.length}</summary>
-              {pool.issues.map((item) => (
-                <p key={item.source_index}>
-                  {item.source_index}: {item.formula} · {item.code}
-                </p>
-              ))}
+              <ul className="d-list limits">
+                {pool.issues.map((item) => (
+                  <li key={item.source_index}>
+                    <b>Row {item.source_index}</b> · {item.formula} ·{" "}
+                    {item.code}
+                  </li>
+                ))}
+              </ul>
             </details>
           )}
           {pool.candidates.length === 0 && (
             <Notice>
-              No candidates remain. Adjust constraints/source or use manual
-              input; no substitute population was generated.
+              No candidates remain. Loosen the filters, change the source or
+              enter formulas yourself.
             </Notice>
           )}
           <div className="table-scroll">

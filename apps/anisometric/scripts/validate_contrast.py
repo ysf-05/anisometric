@@ -1,4 +1,4 @@
-"""Verify rendered current appearances; preserve historical M8A contrast receipts."""
+"""Verify rendered current appearances; preserve historical preview contrast receipts."""
 import subprocess
 from pathlib import Path
 

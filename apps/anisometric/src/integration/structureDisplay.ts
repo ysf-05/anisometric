@@ -1,7 +1,6 @@
-/** Replit-owned viewer input only. Separate from frozen scientific v1.0.0 DTOs.
- * No structure is inferred from a formula or a model prediction. No provider
- * or viewer is implemented by M8B. Coordinates, if later supplied, require
- * their own verified source and local-use permission.
+/** Crystal viewer input, separate from the prediction response.
+ * Coordinates require an independently verified source and permission for local use.
+ * A formula or property estimate alone cannot determine a crystal structure.
  */
 export type StructureDisplayState =
   | { status: "unavailable"; reason: string }

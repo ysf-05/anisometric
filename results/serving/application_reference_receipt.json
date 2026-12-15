@@ -1,0 +1,23 @@
+{
+  "application_reference_sha256": "f7e4799eaf5f85849272495a467712dc630b35084f8e6396ac178a663070494c",
+  "bundle_manifest_sha256": "38c760c30ec4b5453ad7608758abc9c232c475734ccdb5e404df6c8880513481",
+  "contract": "anisometric-v2-application-reference-1",
+  "freeze_receipt_sha256": "fd00bb787c4ea359a7956496376dec873cc8c70b89667b1210cfdbc9c21380f5",
+  "properties": {
+    "band_gap": {
+      "bundle_training_file_sha256": "42f7aab5f8449cfa3ae20db3e0e84957ff497661c0904571275ef0e59fe8ed01",
+      "calibration_compositions": 920,
+      "model_version": "bandgap-m10c-e1a-v2",
+      "role_manifest_sha256": "fcaca06763c478fab4e0577f9e73be8cb44731b6449fa0688efbfc115d1f038c",
+      "training_compositions": 3681
+    },
+    "tc": {
+      "bundle_training_file_sha256": "08086a9c489d570ae2a1bf28f8524d345b6277a0fcf71ec2c44d1f76600e811a",
+      "calibration_compositions": 3032,
+      "model_version": "tc-m10c-lgbm-d3-v2",
+      "role_manifest_sha256": "c618f4348ef3f7aedb1eecc9f7d34cdd9aef25974ed648e04542e2d71c078ec6",
+      "training_compositions": 12132
+    }
+  },
+  "statement": "Identity-only membership derived from the frozen serving serving roles: training = fit + selection, calibration = the held-out U4 calibration cohort. No labels, predictions or bundle contents are changed. The reference itself (record-level identities) stays local and ignored."
+}

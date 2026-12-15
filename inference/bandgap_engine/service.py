@@ -44,7 +44,7 @@ class ScientificService:
 
 
 class ScientificServiceV2(ScientificService):
-    """Version 2 boundary (schema 2.0.0) for the trusted M10C.1 bundle; same transport routes."""
+    """Version 2 boundary (schema 2.0.0) for the trusted serving bundle; same transport routes."""
 
     schema_version = '2.0.0'
 

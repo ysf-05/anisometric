@@ -23,15 +23,15 @@ def port(value):
     return number
 
 
-V2_BUNDLE = ROOT / 'results/milestone10c/local/v2_bundle'
-V2_REFERENCE = ROOT / 'results/milestone10c/local/v2_application/application_reference.json'
+V2_BUNDLE = ROOT / 'results/serving/local/v2_bundle'
+V2_REFERENCE = ROOT / 'results/serving/local/v2_application/application_reference.json'
 
 
 def trusted_v2():
-    """Committed M10C.1 digests only; never computed from the untrusted local files."""
-    build = json.loads((ROOT / 'results/milestone10c/receipt_build.json').read_text())
-    check = json.loads((ROOT / 'results/milestone10c/receipt_check.json').read_text())
-    reference = json.loads((ROOT / 'results/milestone10c/application_reference_receipt.json').read_text())
+    """Committed serving digests only; never computed from the untrusted local files."""
+    build = json.loads((ROOT / 'results/serving/receipt_build.json').read_text())
+    check = json.loads((ROOT / 'results/serving/receipt_check.json').read_text())
+    reference = json.loads((ROOT / 'results/serving/application_reference_receipt.json').read_text())
     if not check.get('all_passed') or check['bundle_manifest_sha256'] != build['bundle_manifest_sha256'] or reference['bundle_manifest_sha256'] != build['bundle_manifest_sha256']:
         raise ValueError('Version 2 receipts disagree or a construction check did not pass; the bundle is not trusted.')
     return build['bundle_manifest_sha256'], reference['application_reference_sha256']
@@ -44,7 +44,7 @@ def configuration(science_root, api_port, generation='v2'):
         if not python.is_file():
             raise ValueError('Missing the pinned Version 2 application runtime (.venv-v2); create it from requirements.lock and inference/local_scientific_api/requirements.lock.')
         if not (bundle / 'manifest.json').is_file() or not V2_REFERENCE.is_file():
-            raise ValueError('Missing the trusted Version 2 bundle or application reference under results/milestone10c/local; no automatic reconstruction is permitted.')
+            raise ValueError('Missing the trusted Version 2 bundle or application reference under results/serving/local; no automatic reconstruction is permitted.')
         digest, reference_digest = trusted_v2()
         library_root = ROOT
     else:
@@ -54,7 +54,7 @@ def configuration(science_root, api_port, generation='v2'):
             raise ValueError('Missing operator scientific Python runtime (.venv/bin/python); supply --science-root with the preserved environment.')
         if not (bundle / 'manifest.json').is_file():
             raise ValueError('Missing preserved serving bundle (artifacts/local/m7-reference-v1/manifest.json); no automatic reconstruction is permitted.')
-        digest = json.loads((ROOT / 'results/milestone7/bundle_receipt.json').read_text())['manifest_sha256']
+        digest = json.loads((ROOT / 'results/inference_v1/bundle_receipt.json').read_text())['manifest_sha256']
         reference_digest = None
         library_root = science_root
     if not (APP / 'node_modules/.bin/vite').is_file():
@@ -165,7 +165,7 @@ def launch(args):
         if args.generation == 'v2' and (version1 / 'manifest.json').is_file():
             # Optional: the preserved Version 1 bundle powers only the labelled research comparison.
             generation += ['--research-version1-bundle', str(version1), '--research-version1-sha256',
-                           json.loads((ROOT / 'results/milestone7/bundle_receipt.json').read_text())['manifest_sha256']]
+                           json.loads((ROOT / 'results/inference_v1/bundle_receipt.json').read_text())['manifest_sha256']]
         api = subprocess.Popen([str(python), '-m', 'local_scientific_api', *generation, '--bundle', str(bundle), '--trusted-manifest-sha256', digest, '--port', str(args.api_port), '--project-store', str(args.project_store)], cwd=ROOT, env=env, start_new_session=os.name == 'posix')
         children.append(api)
         deadline = time.monotonic() + 20
@@ -219,12 +219,12 @@ def launch(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--generation', choices=['v2', 'v1'], default='v2', help='Scientific model generation. Version 2 (trusted M10C.1 bundle) is the default; v1 serves the preserved Version 1 bundle for historical regression.')
+    parser.add_argument('--generation', choices=['v2', 'v1'], default='v2', help='Scientific model generation. Version 2 (trusted serving bundle) is the default; v1 serves the preserved Version 1 bundle for historical regression.')
     parser.add_argument('--science-root', type=Path, default=ROOT, help='Version 1 only: operator checkout holding the existing .venv, Version 1 bundle and OpenMP; no artifact copies are made.')
     parser.add_argument('--frontend-port', type=int, choices=[4173, 5173], default=4173, help='Existing allowlisted loopback browser origin only.')
     parser.add_argument('--api-port', type=port, default=8769)
     parser.add_argument('--structural-port', type=port, default=8770)
-    parser.add_argument('--provider', choices=['granada', 'cod'], default='granada', help='Fixed COD destination; no URL input.')
+    parser.add_argument('--provider', choices=['granada', 'cod'], default='cod', help='Fixed COD destination; no URL input.')
     parser.add_argument('--structure-cache', type=Path, default=Path.home() / '.cache/anisometric/structures-v1', help='Bounded structural cache outside the repository/static workspace.')
     parser.add_argument('--no-structures', action='store_true', help='Explicit scientific-only operation; no structural service or fixture substitution.')
     parser.add_argument('--project-store', type=Path, default=Path.home() / '.local/share/anisometric/projects-v1/projects.sqlite', help='Private persistent project store outside the repository; separate from structural cache.')

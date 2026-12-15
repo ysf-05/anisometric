@@ -63,12 +63,7 @@ async function transport<T>(
       method: body === undefined ? "GET" : "POST",
       headers: body === undefined ? {} : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal:
-        body === undefined
-          ? signal
-          : signal
-            ? AbortSignal.any([signal, AbortSignal.timeout(60000)])
-            : AbortSignal.timeout(60000),
+      signal: body === undefined ? signal : AbortSignal.timeout(60000),
       cache: "no-store",
       credentials: "omit",
     });
@@ -111,7 +106,9 @@ async function call<T>(
   if (body === undefined) return transport<T>(path, body, signal, csv);
   const task = scientificTail.then(async () => {
     if (signal?.aborted) throw new DOMException("Cancelled", "AbortError");
-    const value = await transport<T>(path, body, signal, csv);
+    // Aborting an in-flight read releases fetch, but leaves the Python worker
+    // occupied. Keep the queue locked until it answers, then drop stale results.
+    const value = await transport<T>(path, body, undefined, csv);
     if (signal?.aborted) throw new DOMException("Cancelled", "AbortError");
     return value;
   });
@@ -326,7 +323,7 @@ export function supportedStrategies(
   range: [number, number],
 ): string[] {
   if (!entry.capabilities.includes("ranking")) return [];
-  // Version 2: point-based and the seeded random reference only (M10C.1 capability table).
+  // The current model exposes point ranking and a seeded random reference.
   if ("strategies" in entry) return [...entry.strategies];
   const exact = Object.values(entry.windows).some(
     (window) =>

@@ -1,4 +1,4 @@
-/* M9C guidance, journeys and app-level indicators (approved tokens only). */
+/* Guided examples and service status */
 .mode-indicator {
   display: inline-flex;
   align-items: center;
@@ -25,61 +25,173 @@
     margin-right: 2px;
   }
 }
-.landing-disclosure {
-  max-width: 560px;
+/* The examples read as one set, separate from the formula input. */
+.mode-live .landing-content {
+  width: min(720px, 90%);
+  margin: clamp(36px, 8svh, 112px) auto 38px;
+}
+.mode-live .landing-main {
+  min-height: calc(100svh - 84px);
+}
+.mode-live .landing-description {
+  margin-top: 6px;
+  text-wrap: balance;
+}
+.mode-live .search-block {
+  margin: 30px auto 0;
+  max-width: 650px;
+}
+.mode-live .landing-search .property-field {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.mode-live .landing-search .property-field label {
+  font: inherit;
+  font-size: 0.875rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.mode-live .landing-search .property-field select {
+  color: var(--accent-text);
+  font-weight: 550;
+  font-size: 0.9rem;
+}
+.mode-live .landing-search .formula-field {
+  margin-top: 12px;
+}
+.mode-live .example-formulas {
+  gap: 6px 10px;
+  margin-top: 12px;
+}
+.mode-live .example-formulas button:not(.tour-link) {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 5px 12px;
+  background: var(--surface);
+}
+.mode-live .example-formulas button:not(.tour-link):hover {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+.mode-live .landing-disclosure {
+  margin-top: 16px;
+  text-wrap: balance;
 }
 .landing-journeys {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 28px auto 0;
-  max-width: 760px;
+  margin: 24px auto 0;
   text-align: left;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 10px;
 }
 .landing-journeys button {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
-  gap: 6px;
-  padding: 16px 18px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  gap: 5px;
+  padding: 16px 20px;
   cursor: pointer;
-  transition:
-    border-color var(--fast) var(--ease),
-    transform var(--fast) var(--ease);
-  backdrop-filter: blur(4px);
+  transition: background var(--fast) var(--ease);
+  border-radius: 9px;
+}
+.landing-journeys button + button {
+  border-left: 1px solid var(--line);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
 }
 .landing-journeys button:hover:not(:disabled),
 .landing-journeys button:focus-visible {
-  border-color: var(--accent);
-  transform: translateY(-1px);
+  background: var(--accent-wash);
 }
 .landing-journeys button:disabled {
   opacity: 0.6;
-  cursor: progress;
+  cursor: not-allowed;
 }
 .landing-journeys b {
+  font-family: var(--wordmark-font);
   font-weight: 500;
-  font-size: 0.9375rem;
+  font-size: 1.34rem;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
   color: var(--fg);
 }
 .landing-journeys button > span:last-child {
   font-size: 0.8125rem;
   color: var(--muted);
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 .journey-step {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 0.8125rem;
+  font-weight: 550;
   color: var(--accent-text);
+  margin-bottom: 5px;
 }
-@media (max-width: 720px) {
+.journey-step::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+  transform: rotate(45deg);
+}
+.mode-live .landing-secondary {
+  margin-top: 12px;
+}
+.mode-live .landing-motion {
+  margin-top: 6px;
+}
+@media (max-width: 760px) {
+  .mode-live .landing-content {
+    margin: 36px auto 210px;
+  }
+  .mode-live .search-block {
+    margin-top: 20px;
+  }
+  .mode-live .landing-search .property-field label {
+    font-size: 0.78rem;
+  }
+  .mode-live .landing-search .property-field select {
+    font-size: 0.8125rem;
+  }
+  .mode-live .example-formulas {
+    gap: 6px;
+  }
+  .mode-live .example-formulas button:not(.tour-link) {
+    padding: 5px 9px;
+    min-height: 36px;
+  }
   .landing-journeys {
     grid-template-columns: 1fr;
+  }
+  .landing-journeys button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 13px 16px;
+    gap: 3px 8px;
+  }
+  .landing-journeys button + button {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .journey-step {
+    grid-area: 1/2;
+    gap: 10px;
+    margin: 0;
+  }
+  .landing-journeys button > span:last-child {
+    grid-column: 1/-1;
+  }
+  .landing-journeys b {
+    font-size: 1.15rem;
   }
 }
 .getting-started {
@@ -396,10 +508,7 @@
   font-size: 0.9375rem;
   color: var(--accent-text);
 }
-.source-finder > summary span {
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
+
 .source-finder[open] {
   padding-bottom: 16px;
 }
@@ -773,18 +882,11 @@
   margin: 8px 0;
 }
 
-/* M10A Discover layout corrections */
+/* interface Discover layout corrections */
 .staged-discovery .stage-body > p,
 .staged-discovery .stage-body .micro-copy,
-.staged-discovery .eligibility-review > p,
-.candidate-sources-intro {
+.staged-discovery .eligibility-review > p {
   max-width: 78ch;
-}
-.candidate-sources-intro {
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: var(--muted);
-  margin: 0 0 14px;
 }
 .source-finder .candidate-sources > label,
 .source-finder .candidate-parameters {
@@ -848,7 +950,7 @@
   }
 }
 
-/* M10A Research: formatting only */
+/* interface Research: formatting only */
 .research .research-title > p {
   max-width: 64ch;
 }
@@ -860,7 +962,7 @@
   max-width: 72ch;
 }
 
-/* M10A Explore */
+/* interface Explore */
 .live-explore .exploration-detail h2 {
   margin: 8px 0 6px;
 }
@@ -974,5 +1076,349 @@
     )
     > span {
     visibility: hidden;
+  }
+}
+
+.comparison-print,
+.guided .print-action {
+  display: none;
+}
+@media print {
+  body:has(.comparison-print)
+    :is(
+      .app-header,
+      .project-status,
+      .project-message,
+      .fixture-banner,
+      .skip-link,
+      .sr-only,
+      .guided > :not(.material-comparison),
+      .workspace > :not(.material-comparison, .guided),
+      .material-comparison > :not(.comparison-print)
+    ) {
+    display: none !important;
+  }
+  body:has(.comparison-print) :is(.workspace, .material-comparison, .guided) {
+    display: block;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+  .comparison-print {
+    display: block;
+    color: #111;
+    background: white;
+    font: 10pt/1.3 sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .comparison-print h1 {
+    font-size: 18pt;
+  }
+  .comparison-print h2 {
+    font-size: 13pt;
+    margin: 12pt 0 4pt;
+  }
+  .comparison-print p {
+    margin: 4pt 0;
+  }
+  .comparison-print > div {
+    border-top: 1px solid #aaa;
+    break-inside: avoid;
+    margin: 8pt 0;
+  }
+}
+@media (max-width: 760px) {
+  .mode-live .mode-indicator {
+    font-size: 0.65rem;
+    letter-spacing: 0;
+    gap: 4px;
+  }
+  .mode-indicator .live-prefix {
+    display: none;
+  }
+  .mode-live .fixture-banner {
+    top: 110px;
+  }
+}
+
+.mode-live .header-actions > button[title] svg {
+  display: none;
+}
+.mode-live .header-actions > button[aria-current],
+.mode-live .header-actions > button:hover {
+  background: var(--accent-wash);
+  border-radius: var(--radius);
+  color: var(--accent-text);
+}
+.mode-indicator[data-ready="false"] i {
+  background: var(--warning);
+  box-shadow: 0 0 0 3px var(--warning-bg);
+}
+@media (max-width: 920px) {
+  .mode-live .header-actions > button[title] {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 38px;
+    color: var(--muted);
+    padding: 0;
+  }
+  .mode-live .header-actions > button[title] span {
+    display: none;
+  }
+  .mode-live .header-actions > button[title] svg {
+    display: block;
+  }
+  .mode-live .header-actions {
+    gap: 2px;
+  }
+  .mode-live .mode-indicator {
+    font-size: 0;
+    gap: 0;
+    margin-right: 5px;
+  }
+}
+@media (max-width: 760px) {
+  .mode-live .app-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 56px 42px;
+    height: auto;
+    gap: 0;
+    padding-inline: 4%;
+  }
+  .mode-live .app-header nav {
+    grid-column: 1/-1;
+    height: 100%;
+  }
+  .mode-live .app-header nav button {
+    padding: 0 0 4px;
+  }
+  .mode-live .app-header .wordmark {
+    gap: 6px;
+    font-size: clamp(1.12rem, 5.5vw, 1.4rem);
+  }
+  .mode-live .app-header .icon-button {
+    width: 36px;
+    height: 38px;
+  }
+  .mode-live .header-actions {
+    margin: 0;
+  }
+  .mode-live .landing-search .formula-field input {
+    font-size: 1rem;
+  }
+  .mode-live .landing-search .formula-suggestions {
+    left: -17px;
+    right: -17px;
+    top: calc(100% + 17px);
+  }
+}
+@media (max-width: 360px) {
+  .mode-live .app-header .brand-mark {
+    display: none;
+  }
+}
+
+/* Discover: fields fill their cells and share one baseline. */
+.staged-discovery .objective-grid {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.staged-discovery .objective-grid > .objective-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 46px auto;
+  justify-content: stretch;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.staged-discovery .objective-field legend {
+  float: left;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+}
+.staged-discovery .objective-field :is(select, input) {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.staged-discovery .objective-field :is(select, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.staged-discovery .objective-field .range-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  clear: both;
+}
+.staged-discovery .objective-field .range-inputs input {
+  width: 100%;
+}
+.staged-discovery .objective-field small {
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.staged-discovery .objective-examples {
+  margin-top: 20px;
+}
+.staged-discovery .objective-examples button {
+  min-height: 34px;
+}
+.staged-discovery .discover-stage > .objective-note {
+  margin: 14px 0 0 48px;
+}
+.staged-discovery .stage-body {
+  gap: 20px;
+}
+.staged-discovery .stage-body > details {
+  margin: 0;
+}
+/* The candidate finder is a standard disclosure spanning the stage. */
+.staged-discovery .source-finder {
+  border-radius: 10px;
+}
+.staged-discovery .source-finder > summary {
+  flex-wrap: nowrap;
+  align-items: center;
+  font-size: 0.9375rem;
+}
+.source-finder-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  min-width: 0;
+}
+.source-finder-title small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.staged-discovery .source-finder .candidate-sources > label,
+.staged-discovery .source-finder .candidate-parameters {
+  max-width: none;
+}
+.staged-discovery .stage-technical:not(.source-finder) > summary {
+  font-size: 0.875rem;
+}
+.staged-discovery .stage-technical[open] > summary {
+  margin-bottom: var(--inset);
+}
+.staged-discovery .candidate-identifiers > summary {
+  font-size: 0.8125rem;
+  min-height: 36px;
+  padding: 6px 10px;
+}
+.staged-discovery .candidate-identifiers[open] > summary {
+  margin-bottom: 10px;
+}
+.staged-discovery .eligibility-review {
+  display: grid;
+  gap: 12px;
+}
+.staged-discovery .eligibility-review > * {
+  margin: 0;
+}
+.staged-discovery .eligibility-review > label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  max-width: 560px;
+}
+.staged-discovery .eligibility-review details details {
+  margin-top: 12px;
+}
+.staged-discovery .strategy-comparison > .d-lede {
+  margin-bottom: 4px;
+}
+@media (max-width: 860px) {
+  .staged-discovery .objective-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 620px) {
+  .staged-discovery .discover-stage > .objective-note {
+    margin-left: 0;
+  }
+}
+.staged-discovery .eligibility-review select,
+.staged-discovery .discovery-controls select {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 0.9375rem;
+}
+.staged-discovery .discovery-controls {
+  align-items: end;
+}
+.staged-discovery .discovery-controls > label {
+  flex: 0 1 340px;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.staged-discovery .discovery-controls > .d-note {
+  flex-basis: 100%;
+  margin: 0;
+}
+.staged-discovery .candidate-detail > * + * {
+  margin-top: 12px;
+}
+.staged-discovery .candidate-detail .d-facts {
+  grid-template-columns: max-content minmax(0, 1fr);
+  font-size: 0.8125rem;
+}
+.staged-discovery .stage-technical .d-heading,
+.staged-discovery .eligibility-review .d-heading {
+  font:
+    550 0.9375rem/1.45 "Geist Variable",
+    system-ui,
+    sans-serif;
+  letter-spacing: normal;
+  margin: 0;
+}
+.staged-discovery .objective-note.d-note {
+  max-width: none;
+}
+.staged-discovery .stage-body .materials-input .d-note {
+  margin: 0;
+}
+.staged-discovery .objective-field :is(select, input) {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .staged-discovery .objective-examples button,
+  .staged-discovery .compact-select select {
+    min-height: 44px;
+  }
+  .staged-discovery .objective-examples > span {
+    flex-basis: 100%;
+  }
+  .staged-discovery .objective-examples button {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    width: 100%;
+    align-items: center;
   }
 }

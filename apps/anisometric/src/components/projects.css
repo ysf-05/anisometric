@@ -183,7 +183,7 @@
   font-size: 2.5rem;
   color: var(--fg);
 }
-.material-comparison tbody tr:first-child td {
+.material-comparison > .table-scroll tbody tr:first-child td {
   font: 1.75rem var(--font-mono);
   color: var(--accent-text);
   padding-top: 28px;
@@ -342,11 +342,125 @@ body:has(.research-preview) {
   .material-comparison tr > :first-child {
     width: 128px;
   }
-  .material-comparison tbody tr:first-child td {
+  .material-comparison > .table-scroll tbody tr:first-child td {
     font-size: 1.25rem;
   }
   .research-preview .app-header nav {
     margin-left: 0;
     width: 100%;
+  }
+}
+
+/* Readable measures and aligned controls in Projects and the shortlist. */
+.research-projects > .workspace-intro p:not(.eyebrow),
+.planner > .workspace-intro p:not(.eyebrow),
+.material-comparison .workspace-intro p:not(.eyebrow) {
+  max-width: 64ch;
+  text-wrap: pretty;
+}
+.project-backups .d-list {
+  max-width: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 8px 32px;
+}
+.project-backups .project-import {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.project-backups .project-import input[type="file"] {
+  width: min(100%, 520px);
+  color: var(--fg);
+}
+.project-list article .inline-actions {
+  align-items: center;
+  gap: 8px 16px;
+}
+.project-list article p {
+  font-variant-numeric: tabular-nums;
+}
+.planner .shortlist-toolbar {
+  align-items: end;
+  gap: 12px;
+  padding-bottom: 20px;
+  margin-bottom: 8px;
+}
+.planner .shortlist-toolbar > label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin-right: auto;
+}
+.planner .shortlist-toolbar select {
+  min-width: 220px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  color: var(--fg);
+}
+.material-comparison .comparison-note {
+  max-width: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 8px 40px;
+  margin: 16px 0 24px;
+}
+@media (max-width: 620px) {
+  .planner .shortlist-toolbar > label,
+  .planner .shortlist-toolbar select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+.planner .shortlist-exports {
+  gap: 12px;
+  padding-block: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.planner .shortlist-toolbar > label {
+  min-width: 0;
+  max-width: 100%;
+}
+.planner .shortlist-toolbar select {
+  max-width: 100%;
+}
+.planner .table-scroll td {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 620px) {
+  .planner :is(.shortlist-toolbar, .shortlist-exports) .button,
+  .project-backups .button {
+    width: 100%;
+  }
+}
+.comparison-technical thead .formula {
+  font-size: 1.25rem;
+}
+.comparison-technical tbody tr:first-child td {
+  font: 0.8125rem/1.55 var(--font-mono);
+}
+@media (max-width: 620px) {
+  .material-comparison .table-scroll table {
+    min-width: 0;
+    width: max-content;
+    table-layout: auto;
+  }
+  .material-comparison .table-scroll :is(th, td) {
+    width: 48vw;
+    min-width: 46vw;
+    max-width: 48vw;
+    padding: 12px 10px;
+  }
+  .material-comparison .table-scroll tr > :first-child {
+    width: 28vw;
+    min-width: 28vw;
+    max-width: 28vw;
+    overflow-wrap: anywhere;
+  }
+  .material-comparison thead .formula {
+    font-size: 1.375rem;
   }
 }

@@ -25,7 +25,7 @@ def reconstruct(root: Path, force_check=False):
     cache = root / 'results/features/cache'
     roles_path = root / 'results/baselines/local/active_roles.csv'
     pred_path = root / 'results/baselines/local/development_predictions.csv'
-    historical = {str(p.relative_to(root)): sha256(p) for directory in ['results/features', 'results/baselines', 'results/milestone3'] for p in (root / directory).rglob('*')
+    historical = {str(p.relative_to(root)): sha256(p) for directory in ['results/features', 'results/baselines', 'results/generalisation'] for p in (root / directory).rglob('*')
                   if p.is_file() and not any(x in p.parts for x in ['local', 'cache', 'smoke'])}
     scratch_parent = root / '.cache'
     scratch_parent.mkdir(exist_ok=True)
@@ -41,7 +41,7 @@ def reconstruct(root: Path, force_check=False):
             shutil.copy2(source, dest)
             copied.append(str(dest.relative_to(root)))
 
-    with tempfile.TemporaryDirectory(prefix='m4_reconstruct_', dir=scratch_parent) as tmp:
+    with tempfile.TemporaryDirectory(prefix='analogy_reconstruct_', dir=scratch_parent) as tmp:
         stage = Path(tmp)
         (stage / 'data/raw').mkdir(parents=True)
         shutil.copy2(root / 'data/raw/matbench_expt_gap.json.gz', stage / 'data/raw/matbench_expt_gap.json.gz')

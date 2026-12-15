@@ -1,7 +1,0 @@
-regime,measure,level,quantile,quantile_rank,calibration_records,calibration_compositions
-chemical_system,secondary_ensemble_scale,0.8,2.9024216571093464,604,754,753
-chemical_system,secondary_ensemble_scale,0.9,4.489453045319369,679,754,753
-chemical_system,secondary_ensemble_scale,0.95,6.0746504749538355,717,754,753
-random_composition,secondary_ensemble_scale,0.8,2.5527848997634393,604,754,753
-random_composition,secondary_ensemble_scale,0.9,4.071635579218316,679,754,753
-random_composition,secondary_ensemble_scale,0.95,5.660378121063045,717,754,753

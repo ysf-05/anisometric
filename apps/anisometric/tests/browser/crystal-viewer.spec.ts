@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import path from "node:path";
 
 const captures = path.resolve(
-  process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/milestone8b/local",
+  process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/api/local",
   "crystal-viewer",
 );
 const canvas = (page: Page) => page.locator(".crystal-canvas canvas");

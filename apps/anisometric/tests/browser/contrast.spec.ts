@@ -123,7 +123,7 @@ test("rendered text contrast for both accents, themes and surfaces", async ({
     }
   const css = await fs.readFile("src/styles.css");
   const directory = path.resolve(
-    process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/milestone8b/local",
+    process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/api/local",
   );
   await fs.mkdir(directory, { recursive: true });
   await fs.writeFile(

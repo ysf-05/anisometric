@@ -40,7 +40,11 @@ const EXAMPLES = ["GaN", "ZnSe", "MgO", "CdTe", "SrTiO3"];
 export default function AnalogueLab({
   theme,
   accent,
+  offline,
+  onOffline,
 }: {
+  offline: boolean;
+  onOffline: (next: boolean) => void;
   theme: Theme;
   accent: Accent;
 }) {
@@ -50,26 +54,30 @@ export default function AnalogueLab({
   const [predictions, setPredictions] = useState<PredictionResponseV2 | null>(
     null,
   );
+  const [retry, setRetry] = useState(0);
   const [chosen, setChosen] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading",
   );
   const [error, setError] = useState("");
   const gate = useRef(new RequestGate());
-  const lookup = useStructureLookup();
+  const { start, cancel, state: lookupState } = useStructureLookup();
   const [view, visible] = useInView<HTMLDivElement>();
-  const offline = (() => {
-    try {
-      return localStorage.getItem("anisometric.structuresOffline") === "1";
-    } catch {
-      return false;
-    }
-  })();
-  useEffect(() => {
-    if (!visible) return;
+  function chooseFormula(value: string) {
+    setDraft(value);
+    setChosen(0);
+    if (value === formula && status !== "error") return;
+    setNodes([]);
+    setPredictions(null);
     setStatus("loading");
     setError("");
-    void gate.current.run(
+    if (value === formula) setRetry((n) => n + 1);
+    else setFormula(value);
+  }
+  useEffect(() => {
+    if (!visible) return;
+    const active = gate.current;
+    void active.run(
       async (signal) => {
         const network = await live.network(
           { property_id: BG, candidates: [{ formula, user_id: "query" }] },
@@ -121,15 +129,15 @@ export default function AnalogueLab({
         );
       },
     );
-    return () => gate.current.invalidate();
-  }, [formula, visible]);
+    return () => active.invalidate();
+  }, [formula, visible, retry]);
   const selectedRow = predictions?.results[chosen] as
     PredictionRowV2 | undefined;
   useEffect(() => {
     if (selectedRow?.original_formula && !selectedRow.error)
-      lookup.start(selectedRow.original_formula, BG, offline);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedRow?.original_formula]);
+      start(selectedRow.original_formula, BG, offline);
+    return cancel;
+  }, [selectedRow, offline, start, cancel]);
 
   const c = evidence.claims as Record<string, { value: number }>;
   const points = research.band_gap_stage_b.points;
@@ -154,7 +162,7 @@ export default function AnalogueLab({
         className="rinput"
         onSubmit={(e) => {
           e.preventDefault();
-          if (draft.trim()) setFormula(draft.trim());
+          if (draft.trim()) chooseFormula(draft.trim());
         }}
       >
         <label htmlFor="analogue-formula">Composition</label>
@@ -173,7 +181,7 @@ export default function AnalogueLab({
               key={f}
               type="button"
               aria-pressed={formula === f}
-              onClick={() => (setDraft(f), setFormula(f))}
+              onClick={() => chooseFormula(f)}
             >
               <Formula value={f} />
             </button>
@@ -249,7 +257,12 @@ export default function AnalogueLab({
               tabIndex={0}
               aria-label={`${formula}, query composition`}
               onClick={() => setChosen(0)}
-              onKeyDown={(e) => e.key === "Enter" && setChosen(0)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setChosen(0);
+                }
+              }}
             >
               <circle cx={centre} cy={centre} r={42} />
               <text
@@ -280,10 +293,43 @@ export default function AnalogueLab({
                 ? "Relationships could not be loaded; see the message above."
                 : !others.length
                   ? "No training composition differs from this one by a single same-group swap at the same proportions. That is a property of the data, not an error."
-                  : `${others.length} related training composition${others.length === 1 ? "" : "s"} shown (up to 10). Values are live Version 2 predictions; related compositions are in the training data, so their predictions are in-sample.`}
+                  : `Showing ${others.length} training analogue${others.length === 1 ? "" : "s"} (up to 10). Their estimates are in-sample. Select a formula to inspect its crystal reference.`}
           </p>
+          {others.length > 0 && (
+            <div
+              className="analogue-choices"
+              role="group"
+              aria-label="Select a composition to view"
+            >
+              <h4>Compare predicted gaps</h4>
+              {nodes.map((node, index) => {
+                const row = predictions?.results[index];
+                return (
+                  <button
+                    key={node.id}
+                    type="button"
+                    aria-pressed={chosen === index}
+                    onClick={() => setChosen(index)}
+                  >
+                    <Formula value={node.formula} />
+                    <span>{index === 0 ? "Query" : node.swap}</span>
+                    <span>
+                      {row?.point
+                        ? `${row.point.base.toFixed(2)} eV`
+                        : "Unavailable"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
         <div className="analogue-structure">
+          {status === "loading" && (
+            <p className="rnote" role="status">
+              Finding crystal references for <Formula value={formula} />…
+            </p>
+          )}
           {predictions && selectedRow && !selectedRow.error && (
             <Boundary key={`${selectedRow.canonical_id}`}>
               <Suspense
@@ -296,45 +342,61 @@ export default function AnalogueLab({
                   row={selectedRow}
                   theme={theme}
                   accent={accent}
-                  lookup={lookup.state}
+                  lookup={lookupState}
                   offline={offline}
+                  onOffline={onOffline}
                   onLookup={() =>
-                    lookup.start(selectedRow.original_formula!, BG, offline)
+                    start(selectedRow.original_formula!, BG, offline)
                   }
                 />
               </Suspense>
             </Boundary>
           )}
         </div>
-      </div>
-      <div className="analogue-history">
-        <div>
-          <span className="eyebrow">VERSION 1 · ORIGINAL STUDY</span>
-          <p>
-            Correcting a prediction with its closest strict analogue lowered
-            error for the {c.bg_eligible_n.value} eligible held-out compositions
-            ({c.bg_eligible_base.value.toFixed(3)} →{" "}
-            {c.bg_eligible_corrected.value.toFixed(3)} eV), but worsened about{" "}
-            {c.bg_harmed_pct.value.toFixed(0)}% of them, and analogues were too
-            sparse to move the full population by more than{" "}
-            {c.bg_full_gain.value.toFixed(1)}%.
-          </p>
-        </div>
-        {a1 && e1 && a1all && e1all && (
+        <div className="analogue-history">
+          <h4>Did analogue corrections help?</h4>
           <div>
-            <span className="eyebrow">STAGE B · CONFIRMATION</span>
+            <p className="eyebrow">
+              Original study · {c.bg_eligible_n.value} eligible compositions
+            </p>
+            <p className="analogue-delta">
+              {c.bg_eligible_base.value.toFixed(3)} →{" "}
+              {c.bg_eligible_corrected.value.toFixed(3)} eV{" "}
+              <small>mean absolute error</small>
+            </p>
             <p>
-              On top of the stronger {procedures.E1a_mean.name}, the same
-              correction moved error from {e1.mae.toFixed(3)} to{" "}
-              {a1.mae.toFixed(3)} eV for the {Math.round(a1.compositions)}{" "}
-              compositions that have an analogue. Across all compositions the
-              gain was {(e1all.mae - a1all.mae).toFixed(3)} eV, below the
-              pre-registered 0.010 eV minimum meaningful improvement, and no
-              interval was confirmed for corrected points. Version 2 therefore
-              shows relationships for context and applies no correction.
+              The closest analogue reduced average error, but made{" "}
+              {c.bg_harmed_pct.value.toFixed(0)}% of eligible predictions worse.
+              Across the full sample, error fell by{" "}
+              {c.bg_full_gain.value.toFixed(1)}%.
             </p>
           </div>
-        )}
+          {a1 && e1 && a1all && e1all && (
+            <div>
+              <p className="eyebrow">
+                Internal evaluation · {Math.round(a1.compositions)} eligible
+                compositions
+              </p>
+              <p className="analogue-delta">
+                {e1.mae.toFixed(3)} → {a1.mae.toFixed(3)} eV{" "}
+                <small>mean absolute error</small>
+              </p>
+              <p>
+                Across all compositions, the{" "}
+                {procedures.E1a_mean.name.toLowerCase()} gained{" "}
+                {(e1all.mae - a1all.mae).toFixed(3)} eV, below the
+                pre-registered 0.010 eV threshold. No interval was confirmed for
+                corrected estimates.
+              </p>
+              <p>
+                <strong>
+                  The app shows analogues for context and leaves predictions
+                  unchanged.
+                </strong>
+              </p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

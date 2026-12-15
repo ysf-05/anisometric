@@ -1,4 +1,4 @@
-/* M9C Investigation hierarchy: material → prediction + crystal → next steps.
+/* guidance Investigation hierarchy: material → prediction + crystal → next steps.
    Uses the approved tokens, type scale and divided-surface language only. */
 body:has(.mode-live.view-analysis) {
   min-width: 0;
@@ -275,11 +275,6 @@ body:has(.mode-live.view-analysis) {
 .structure-panel .viewer-source-details code {
   overflow-wrap: anywhere;
 }
-.structure-why ul {
-  margin: 4px 0 8px;
-  padding-left: 18px;
-  font-size: 0.875rem;
-}
 .structure-progress,
 .structure-unavailable {
   border: 1px dashed var(--line-strong);
@@ -326,7 +321,8 @@ body:has(.mode-live.view-analysis) {
   flex-direction: column;
   gap: 12px;
 }
-.structure-options .structural-result-list > .is-selected {
+.structure-options .structural-result-list > .is-selected,
+.structure-options .structural-result-list > .is-selected:hover {
   border-color: var(--accent);
   background: var(--accent-wash);
 }
@@ -496,7 +492,7 @@ body:has(.mode-live.view-analysis) {
   }
 }
 
-/* Chemical analogue tiers (M10A) */
+/* Chemical analogue tiers (interface) */
 .analogue-tier {
   display: grid;
   gap: 8px;
@@ -605,4 +601,291 @@ body:has(.mode-live.view-analysis) {
   .structure-panel:has(.structure-progress) {
     min-height: 640px;
   }
+}
+
+.structure-fold {
+  min-width: 0;
+}
+.structure-fold > summary,
+.composition-fold > summary {
+  padding: 14px 16px;
+  cursor: pointer;
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.composition-fold {
+  border-bottom: 1px solid var(--line);
+}
+.next-ranking {
+  margin-block: 12px;
+  line-height: 1.6;
+}
+.live-investigation .material-actions {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  .live-investigation .prediction-card {
+    padding: 16px;
+    gap: 10px;
+  }
+  .live-investigation .material-actions .button {
+    flex: 1 1 auto;
+    min-height: 40px;
+    padding: 8px;
+    font-size: 0.82rem;
+  }
+  .live-investigation .next-steps {
+    margin-block: 16px;
+  }
+}
+
+.strategy-comparison {
+  scroll-margin-top: 130px;
+}
+
+/* Share a row without moving or remounting the search while a user types. */
+@media (min-width: 1040px) {
+  .view-analysis
+    .workspace:has(
+      > .workspace-search + .live-investigation > .material-head:first-child
+    ) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(52%, 600px);
+    gap: 24px;
+    align-content: start;
+    padding-top: 28px;
+    & > .live-investigation {
+      display: contents;
+    }
+    & > .workspace-search {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: center;
+      margin: 0;
+      min-width: 0;
+      z-index: 3;
+    }
+    & .material-head {
+      grid-column: 1;
+      grid-row: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    & .material-head h1 {
+      font-size: clamp(2.75rem, 4.2vw, 3.5rem);
+    }
+    & > :not(.workspace-search),
+    & > .live-investigation > :not(.material-head) {
+      grid-column: 1/-1;
+      min-width: 0;
+    }
+    & .compact-search {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+}
+.view-analysis .workspace :is(details, h1, button, input, select) {
+  scroll-margin-top: 122px;
+}
+
+.input-provenance {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  margin-block: 10px;
+}
+.input-provenance code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+/* Composition and analogues: one panel body, no boxes inside the fold.
+   Composition is a strip across the top; analogue tiers share the row below. */
+.live-investigation .composition-fold .analysis-secondary {
+  display: block;
+  padding: clamp(18px, 2vw, 26px) clamp(16px, 2vw, 26px);
+}
+.live-investigation .composition-fold .analysis-secondary > section {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: none;
+  gap: 14px;
+}
+.live-investigation .composition-fold .analysis-secondary > section + section {
+  margin-top: clamp(18px, 2vw, 26px);
+  padding-top: clamp(18px, 2vw, 26px);
+  border-top: 1px solid var(--line);
+}
+.composition-card {
+  display: grid !important;
+  grid-template-columns: minmax(150px, max-content) minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(20px, 3vw, 44px);
+  row-gap: 10px !important;
+}
+.composition-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 10px 24px;
+  min-width: 0;
+}
+.composition-card > .d-note {
+  grid-column: 2;
+  margin: 0 !important;
+  max-width: none;
+}
+.composition-legend span {
+  font-variant-numeric: tabular-nums;
+}
+.analogue-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+}
+.analogue-head .analogue-system {
+  margin: 0;
+}
+.analogue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 20px clamp(24px, 4vw, 56px);
+  align-items: start;
+}
+.analogue-tier {
+  gap: 10px;
+  align-content: start;
+}
+.analogue-tier .micro-copy {
+  margin: 0;
+}
+.analogue-list li {
+  padding: 8px 12px;
+}
+.analogue-list li > b {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .composition-card,
+  .composition-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .composition-card > .d-note {
+    grid-column: 1;
+  }
+}
+
+/* Disclosure bodies on Investigate share one rhythm. */
+.live-investigation {
+  --d-gap: 14px;
+}
+.evidence-details[open] > summary {
+  margin-bottom: 14px;
+}
+.version-evidence {
+  font-size: 0.875rem;
+}
+.version-evidence .d-facts {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.version-evidence .d-facts > div + div > dt {
+  margin-top: 10px;
+}
+.version-evidence .d-facts dt {
+  font-size: 0.75rem;
+}
+.version-evidence .research-link {
+  margin-top: 12px;
+}
+.structure-panel .viewer-source-details > div {
+  padding-top: 0;
+  color: inherit;
+}
+.structure-panel .viewer-source-details + .viewer-source-details {
+  margin-top: 10px;
+}
+.d-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.d-links a,
+.d-facts a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-underline-offset: 3px;
+}
+.d-links a:hover,
+.d-facts a:hover {
+  text-decoration-color: currentColor;
+}
+.d-hash {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem !important;
+  cursor: help;
+}
+/* Data sources and limitations: two balanced columns of the same parts. */
+.app .estimate-details h3 {
+  margin-bottom: 12px;
+}
+.app .estimate-details p.d-lede {
+  font-size: 0.9375rem;
+  margin: 0;
+}
+.app .estimate-details p.d-note {
+  font-size: 0.8125rem;
+  margin: var(--d-gap) 0 0;
+}
+.app .estimate-details .d-facts {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0;
+  max-width: none;
+}
+.app .estimate-details .d-facts > div {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  gap: 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.app .estimate-details .d-facts dd {
+  text-align: right;
+  font-weight: 500;
+}
+.app .estimate-details .d-facts code {
+  font-size: 0.75rem;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.app .estimate-details .input-provenance {
+  margin-block: var(--d-gap) 0;
+  color: inherit;
+  font-size: 0.875rem;
+}
+@media (max-width: 760px) {
+  .app .estimate-details .d-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .app .estimate-details .d-facts dd {
+    text-align: left;
+  }
+  .app .estimate-details .d-facts > div + div > dt {
+    margin-top: 0;
+  }
+}
+
+.live-investigation .d-heading {
+  font-family: inherit;
+  letter-spacing: 0;
+}
+.app .estimate-details p.d-lede {
+  color: var(--fg);
 }

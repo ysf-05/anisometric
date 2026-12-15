@@ -1,62 +1,51 @@
 /**
  * The prediction laboratory: genuine live inference from the Version 2 serving
  * models, the preserved Version 1 models beside them (research route, when
- * available), and comparison with references the visitor supplies. A single
+ * available), and comparison with public examples or supplied measurements. A single
  * prediction has an absolute error; aggregate metrics appear only for a set.
  * Rows in the training data are flagged and excluded from set metrics by
  * default. Frozen held-out evaluation lives in the results explorers, as
  * aggregates; it is never simulated here.
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Formula } from "../ui";
 import { RequestGate, failureText } from "../../data/live";
 import type { PredictionRowV1, PredictionRowV2 } from "../../data/adapter";
 import { BG, TC, fmt, researchApi } from "../../data/research";
 import { cautions } from "../../data/version";
 import { Segmented } from "./charts";
+import "./lab-sources.css";
+
+import {
+  bandGapExamples,
+  temperatureExamples,
+  parseInputs,
+  exampleText,
+} from "../../data/labExamples";
 
 type Mode = "versions" | "set";
-type Row = {
-  formula: string;
-  reference: number | null;
-  referenceError: string;
+type Row = ReturnType<typeof parseInputs>[number] & {
   v2: PredictionRowV2 | null;
   v1: PredictionRowV1 | null;
 };
-const DEFAULTS: Record<string, string> = {
-  [BG]: "GaAs\nZnO\nSi\nCdTe\nGaN\nMgO",
-  [TC]: "MgB2\nYBa2Cu3O7\nNb3Sn\nNbN\nLa1.85Sr0.15CuO4\nFeSe",
-};
+const EXAMPLES = { [BG]: bandGapExamples, [TC]: temperatureExamples };
 
-function parse(text: string, limit: number) {
-  return text
-    .split(/\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .slice(0, limit)
-    .map((line) => {
-      const [formula, value] = line.split(/[,\t;]/).map((v) => v.trim());
-      if (value === undefined || value === "")
-        return { formula, reference: null, referenceError: "" };
-      const n = Number(value);
-      return Number.isFinite(n) && n >= 0
-        ? { formula, reference: n, referenceError: "" }
-        : {
-            formula,
-            reference: null,
-            referenceError: `“${value}” is not a nonnegative number`,
-          };
-    });
-}
-
-function membership(row: PredictionRowV2 | null) {
+function membership(row: PredictionRowV2 | null, tc: boolean) {
   const s = row?.identity_status;
   if (!s) return null;
   if (s.known_training)
     return { key: "training", text: "In training · in-sample" };
   if (s.previously_evaluated)
-    return { key: "calibration", text: "Calibration cohort" };
-  return { key: "new", text: "Not in reference data" };
+    return {
+      key: "calibration",
+      text: tc ? "Held out for testing" : "Calibration cohort",
+    };
+  return {
+    key: "new",
+    text: tc
+      ? "Outside training and test sets"
+      : "Outside training and calibration",
+  };
 }
 
 function metrics(pairs: { pred: number; ref: number }[]) {
@@ -76,8 +65,12 @@ function metrics(pairs: { pred: number; ref: number }[]) {
 
 export default function PredictionLab() {
   const [property, setProperty] = useState<typeof BG | typeof TC>(BG);
-  const [mode, setMode] = useState<Mode>("versions");
-  const [text, setText] = useState(DEFAULTS[BG]);
+  const [mode, setMode] = useState<Mode>("set");
+  const [drafts, setDrafts] = useState(() => ({
+    [BG]: exampleText(EXAMPLES[BG]),
+    [TC]: exampleText(EXAMPLES[TC]),
+  }));
+  const text = drafts[property];
   const [rows, setRows] = useState<Row[]>([]);
   const [v1Status, setV1Status] = useState<"available" | "unavailable" | null>(
     null,
@@ -88,11 +81,33 @@ export default function PredictionLab() {
   const gate = useRef(new RequestGate());
   const units = property === BG ? "eV" : "K";
   const limit = mode === "versions" ? 8 : 64;
-  function run() {
-    const parsed = parse(text, limit);
-    if (!parsed.length) return;
-    setBusy(true);
+  const inputs = parseInputs(text, EXAMPLES[property]);
+  const tooMany = inputs.length > limit;
+  const hasReference = rows.some(
+    (r) => r.reference !== null || r.referenceError,
+  );
+  const showBaseline = mode === "versions" && v1Status === "available";
+  function resetResults() {
+    gate.current.invalidate();
+    setBusy(false);
     setError("");
+    setRows([]);
+    setV1Status(null);
+    setIncludeTraining(false);
+  }
+  function updateText(next: string) {
+    resetResults();
+    setDrafts((old) => ({ ...old, [property]: next }));
+  }
+  useEffect(() => {
+    const active = gate.current;
+    return () => active.invalidate();
+  }, []);
+  function run() {
+    const parsed = inputs;
+    if (!parsed.length || tooMany) return;
+    resetResults();
+    setBusy(true);
     void gate.current.run(
       async (signal) => {
         const formulas = parsed.map((p) => p.formula);
@@ -142,36 +157,22 @@ export default function PredictionLab() {
   const digits = property === BG ? 2 : 1;
   const scored = rows.filter((r) => r.reference !== null && r.v2?.point);
   const eligible = scored.filter(
-    (r) => includeTraining || !r.v2?.identity_status?.known_training,
+    (r) =>
+      (!showBaseline || r.v1?.point) &&
+      (includeTraining ||
+        (r.v2?.identity_status?.known_training === false &&
+          (!showBaseline || r.v1?.identity_status?.known_training === false))),
   );
   const setMetrics = metrics(
     eligible.map((r) => ({ pred: r.v2!.point!.base, ref: r.reference! })),
   );
-  const setMetricsV1 =
-    mode === "versions" && v1Status === "available"
-      ? metrics(
-          eligible
-            .filter((r) => r.v1?.point)
-            .map((r) => ({ pred: r.v1!.point!.base, ref: r.reference! })),
-        )
-      : null;
+  const setMetricsV1 = showBaseline
+    ? metrics(
+        eligible.map((r) => ({ pred: r.v1!.point!.base, ref: r.reference! })),
+      )
+    : null;
   return (
     <div className="prediction-lab">
-      <div className="lab-kinds" aria-label="Kinds of evidence on this page">
-        <span className="kind live">
-          <b>Live inference</b> Version 2 serving models, computed now
-        </span>
-        <span className="kind frozen">
-          <b>Frozen evaluation</b> held-out results, shown as aggregates in Acts
-          II–IV
-        </span>
-        <span className="kind user">
-          <b>Your reference</b> values you enter; unverified
-        </span>
-        <span className="kind training">
-          <b>Seen in training</b> in-sample, not a validation
-        </span>
-      </div>
       <div className="lab-console">
         <div className="lab-controls">
           <Segmented
@@ -182,41 +183,91 @@ export default function PredictionLab() {
               [TC, "Critical temperature"],
             ]}
             onChange={(value) => {
+              if (value === property) return;
+              resetResults();
               setProperty(value);
-              setText(DEFAULTS[value]);
-              setRows([]);
             }}
           />
           <Segmented<Mode>
             label="Mode"
             value={mode}
             options={[
-              ["versions", "Version 1 vs 2 (≤ 8)"],
+              ["versions", "Compare with baseline (≤ 8)"],
               ["set", "Evaluate a set (≤ 64)"],
             ]}
             onChange={(value) => {
+              if (value === mode) return;
               setMode(value);
-              setRows([]);
+              resetResults();
             }}
           />
         </div>
-        <label htmlFor="lab-input" className="lab-input-label">
-          One composition per line. Optionally add your own measured value after
-          a comma, e.g. <code>GaAs, 1.42</code>
-        </label>
-        <textarea
-          id="lab-input"
-          rows={6}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          spellCheck={false}
-        />
+        <div className="lab-entry">
+          <div className="lab-editor">
+            <label htmlFor="lab-input" className="lab-input-label">
+              Formula, optional reference ({units})
+            </label>
+            <textarea
+              id="lab-input"
+              rows={6}
+              value={text}
+              onChange={(e) => updateText(e.target.value)}
+              spellCheck={false}
+              aria-describedby="lab-help"
+              placeholder={property === BG ? "GaAs, 1.424" : "MgB2, 39"}
+            />
+            <small className="rnote" role="status">
+              {inputs.length} / {limit} rows ·{" "}
+              {inputs.filter((r) => r.reference !== null).length} with a
+              reference
+            </small>
+          </div>
+          <aside id="lab-help">
+            <h4>Compare with a reference</h4>
+            <p className="d-lede">
+              Enter one formula per line. Examples use published values unless
+              you add a comma and a measured value in {units}.
+            </p>
+            <p className="d-note">
+              Only formulas reach the local model. References stay in your
+              browser.
+            </p>
+            <details className="lab-sources">
+              <summary>Published values ({units})</summary>
+              <ul>
+                {EXAMPLES[property].map(({ formula, value, source, url }) => (
+                  <li key={formula}>
+                    <a href={url} target="_blank" rel="noreferrer">
+                      <Formula value={formula} />
+                      <span>
+                        {value} {units}
+                      </span>
+                      <small>{source} ↗</small>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => updateText(exampleText(EXAMPLES[property]))}
+            >
+              Restore examples
+            </button>
+          </aside>
+        </div>
+        {tooMany && (
+          <p role="alert" className="rerror">
+            Enter up to {limit} formulas in this mode.
+          </p>
+        )}
         <div className="lab-actions">
           <button
             className="button primary"
             type="button"
             onClick={run}
-            disabled={busy}
+            disabled={busy || !inputs.length || tooMany}
           >
             {busy ? "Predicting…" : "Run live prediction"}
           </button>
@@ -237,10 +288,15 @@ export default function PredictionLab() {
         <div className="lab-results">
           {mode === "versions" && v1Status === "unavailable" && (
             <p className="rnote">
-              The preserved Version 1 bundle is not loaded on this computer, so
-              only Version 2 predictions are shown.
+              The comparison baseline is unavailable on this computer. Your
+              estimates are shown below.
             </p>
           )}
+          <p className="rnote" role="status">
+            {hasReference
+              ? "Absolute error is the distance from the reference, calculated before rounding. Phase and measurement conditions can affect this comparison."
+              : "Estimates only. Add a measured value after the formula to calculate absolute error."}
+          </p>
           <div
             className="table-scroll"
             tabIndex={0}
@@ -250,16 +306,20 @@ export default function PredictionLab() {
               <thead>
                 <tr>
                   <th>Composition</th>
-                  <th>Version 2 · live</th>
-                  {mode === "versions" && <th>Version 1 · preserved</th>}
-                  <th>Your reference</th>
-                  <th>|Error| V2</th>
-                  {mode === "versions" && <th>|Error| V1</th>}
+                  <th>Estimate</th>
+                  {showBaseline && <th>Baseline</th>}
+                  {hasReference && (
+                    <>
+                      <th>Reference</th>
+                      <th>Absolute error</th>
+                      {showBaseline && <th>Baseline error</th>}
+                    </>
+                  )}
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r, i) => {
-                  const m = membership(r.v2);
+                  const m = membership(r.v2, property === TC);
                   const interval = r.v2?.uncertainty?.intervals[0];
                   const weak = r.v2
                     ? cautions(r.v2).some((c) => c !== "imputed_descriptors")
@@ -276,9 +336,11 @@ export default function PredictionLab() {
                           <span className="chip caution">Limited support</span>
                         )}
                       </td>
-                      <td>
-                        {r.v2?.error ? (
-                          <span className="rerror">{r.v2.error.code}</span>
+                      <td data-label="Estimate">
+                        {r.v2?.error || !r.v2?.point ? (
+                          <span className="rerror">
+                            {r.v2?.error?.code ?? "No estimate"}
+                          </span>
                         ) : (
                           <>
                             <b className="lab-value">
@@ -286,14 +348,16 @@ export default function PredictionLab() {
                             </b>
                             {interval && (
                               <small>
-                                90% {fmt(interval.lower)}–{fmt(interval.upper)}
+                                {Math.round(interval.level * 100)}% interval ·{" "}
+                                {fmt(interval.lower, digits)}–
+                                {fmt(interval.upper, digits)} {units}
                               </small>
                             )}
                           </>
                         )}
                       </td>
-                      {mode === "versions" && (
-                        <td className="historical">
+                      {showBaseline && (
+                        <td data-label="Baseline" className="historical">
                           {r.v1?.error
                             ? r.v1.error.code
                             : r.v1?.point
@@ -301,35 +365,62 @@ export default function PredictionLab() {
                               : "—"}
                         </td>
                       )}
-                      <td>
-                        {r.reference !== null ? (
-                          <>
-                            {fmt(r.reference, digits)} {units}
-                            <small>user-supplied · unverified</small>
-                          </>
-                        ) : r.referenceError ? (
-                          <small className="rerror">{r.referenceError}</small>
-                        ) : (
-                          <small>none</small>
-                        )}
-                      </td>
-                      <td>
-                        {r.reference !== null && r.v2?.point
-                          ? fmt(
-                              Math.abs(r.v2.point.base - r.reference),
-                              digits + 1,
-                            )
-                          : "—"}
-                      </td>
-                      {mode === "versions" && (
-                        <td className="historical">
-                          {r.reference !== null && r.v1?.point
-                            ? fmt(
-                                Math.abs(r.v1.point.base - r.reference),
-                                digits + 1,
-                              )
-                            : "—"}
-                        </td>
+                      {hasReference && (
+                        <>
+                          <td data-label="Reference">
+                            {r.reference !== null ? (
+                              <>
+                                {r.reference} {units}
+                                <small>
+                                  {r.citation ? (
+                                    <a
+                                      href={r.citation.url}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      {r.citation.source} ↗
+                                    </a>
+                                  ) : (
+                                    "Your measurement"
+                                  )}
+                                </small>
+                              </>
+                            ) : r.referenceError ? (
+                              <small className="rerror">
+                                {r.referenceError}
+                              </small>
+                            ) : (
+                              <small>No reference supplied</small>
+                            )}
+                          </td>
+                          <td data-label="Absolute error">
+                            {r.reference !== null && r.v2?.point ? (
+                              `${fmt(Math.abs(r.v2.point.base - r.reference), digits)} ${units}`
+                            ) : (
+                              <small>
+                                {r.reference === null
+                                  ? "Needs reference"
+                                  : "No estimate"}
+                              </small>
+                            )}
+                          </td>
+                          {showBaseline && (
+                            <td
+                              data-label="Baseline error"
+                              className="historical"
+                            >
+                              {r.reference !== null && r.v1?.point ? (
+                                `${fmt(Math.abs(r.v1.point.base - r.reference), digits)} ${units}`
+                              ) : (
+                                <small>
+                                  {r.reference === null
+                                    ? "Needs reference"
+                                    : "No estimate"}
+                                </small>
+                              )}
+                            </td>
+                          )}
+                        </>
                       )}
                     </tr>
                   );
@@ -354,52 +445,53 @@ export default function PredictionLab() {
                     <dd>{setMetrics.n}</dd>
                   </div>
                   <div>
-                    <dt>MAE · V2</dt>
+                    <dt>MAE</dt>
                     <dd>
-                      {fmt(setMetrics.mae, digits + 1)} {units}
+                      {fmt(setMetrics.mae, digits)} {units}
                     </dd>
                   </div>
                   {setMetricsV1 && (
                     <div className="historical">
-                      <dt>MAE · V1</dt>
+                      <dt>MAE · baseline</dt>
                       <dd>
-                        {fmt(setMetricsV1.mae, digits + 1)} {units}
+                        {fmt(setMetricsV1.mae, digits)} {units}
                       </dd>
                     </div>
                   )}
                   <div>
-                    <dt>RMSE · V2</dt>
+                    <dt>RMSE</dt>
                     <dd>
-                      {fmt(setMetrics.rmse, digits + 1)} {units}
+                      {fmt(setMetrics.rmse, digits)} {units}
                     </dd>
                   </div>
                   <div>
-                    <dt>Bias · V2</dt>
+                    <dt>Bias</dt>
                     <dd>
                       {setMetrics.bias >= 0 ? "+" : "−"}
-                      {fmt(Math.abs(setMetrics.bias), digits + 1)} {units}
+                      {fmt(Math.abs(setMetrics.bias), digits)} {units}
                     </dd>
                   </div>
                   <div>
-                    <dt>Median |error| · V2</dt>
+                    <dt>Median |error|</dt>
                     <dd>
-                      {fmt(setMetrics.median, digits + 1)} {units}
+                      {fmt(setMetrics.median, digits)} {units}
                     </dd>
                   </div>
                 </dl>
               ) : (
                 <p className="rnote">
                   {setMetrics?.n === 1
-                    ? "One scored row has an absolute error, not an MAE. Add references for two or more compositions to see set metrics."
-                    : "No eligible rows with references. Rows seen in training are excluded unless included above."}
+                    ? "Add a second eligible reference to see average errors."
+                    : showBaseline
+                      ? "Averages require references and estimates from both models. Training rows are excluded by default."
+                      : "No eligible rows. Training rows are excluded by default."}
                 </p>
               )}
               <p className="rnote">
-                Metrics over your references describe your set only. They are
-                not a validation of the models: the references are unverified,
-                the set is small and self-selected, and Version 1 and Version 2
-                were trained on different populations. Membership chips refer to
-                the Version 2 training and calibration populations.
+                These examples illustrate individual comparisons. They cannot
+                establish accuracy on new materials.
+                {showBaseline &&
+                  " Both averages use the same rows. By default, neither model may have trained on them. Labels describe the main model only."}
               </p>
             </div>
           )}

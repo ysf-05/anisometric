@@ -1,0 +1,31 @@
+{
+  "amendment": "research/development.md",
+  "base_protocol": "research/protocol.md",
+  "base_config": "configs/v2_protocol.json",
+  "environment": {"path": ".venv-v2", "added": {"lightgbm": "4.7.0", "catboost": "1.2.10"}, "openmp": ".cache/openmp/libomp/23.1.6/lib"},
+  "deferred": ["tier2_neural", "tabpfn", "text_trained_embeddings", "additional_datasets", "multi_fidelity", "structure_aware", "tc", "stage_b", "historical_anchor", "element_holdouts"],
+  "budgets": {"tier1_wall_hours": 6, "tier1b_wall_hours": 3, "tier1b_new_disk_GiB": 1, "stack_expert_cut_order": ["kernel_ridge", "mlp", "knn"]},
+  "threads": {"search": 4, "original_O0": 2},
+  "search_seed_base": 20261215,
+  "original_seed": 20261128,
+  "oof": {"folds": 5, "seed": 20261205},
+  "bootstrap_member_seeds": [20261210, 20261211, 20261212, 20261213, 20261214, 20261215, 20261216, 20261217, 20261218, 20261219, 20261220, 20261221],
+  "uncertainty_floor_eV": 0.05,
+  "lgbm_fixed": {"num_leaves": 31, "learning_rate": 0.05, "n_estimators": 400, "min_child_samples": 20, "random_state": 20261128},
+  "hurdle_tau_grid": [0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70],
+  "correction_strengths": [0.0, 0.25, 0.5, 0.75, 1.0],
+  "O0S_alpha": 0.5,
+  "stack_experts_fixed": {
+    "knn": {"n_neighbors": 10, "weights": "distance"},
+    "kernel_ridge": {"kernel": "rbf", "alpha": 1.0, "gamma": "1/n_features"},
+    "mlp": {"hidden_layer_sizes": [256, 128], "early_stopping": true, "max_iter": 500, "random_state": 20261128}
+  },
+  "d2_featurizers": ["Stoichiometry", "ValenceOrbital", "IonProperty(fast=True)", "BandCenter", "AtomicOrbitals(numeric+character one-hot)", "TMetalFraction"],
+  "d3_correlation_threshold": 0.98,
+  "embeddings": {
+    "source": "https://github.com/CompRhys/aviary/tree/3f4db21c2b807ebe993f02d8ba13aafbdd7e07a1/aviary/embeddings/element",
+    "megnet16_sha256": "0600512a4905158e72488a87f09f8629531288b2220525c87dd1ba1bc234e8a6",
+    "cgcnn92_sha256": "60facdaec96394a047bd351559f42f8997f2d4441a83923cbcf88dd77c446e0e"
+  },
+  "gate": {"bootstrap_replicates": 2000, "bootstrap_seed": 20261214, "gate_interval": 0.90, "report_interval": 0.95, "minimum_improvement_eV": 0.010}
+}

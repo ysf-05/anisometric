@@ -87,7 +87,7 @@ async function predict(page: Page, formula: string) {
   await expect(page.locator(".hero-number")).toHaveText(
     `${result.results[0].point.base.toFixed(2)}${result.units}`,
   );
-  // M9C: manual search/import tools sit behind "Change structure".
+  // guidance: manual search/import tools sit behind "Change structure".
   await page.getByRole("button", { name: "Change structure" }).click();
   await expect(tools(page)).toBeVisible();
   return result;
@@ -120,7 +120,9 @@ test("multiple independently converted records preserve genuine values and scien
   await expect(page.locator(".structural-matches").first()).toContainText(
     "2 shown of 2",
   );
-  await expect(tools(page)).toContainText("Provisional metadata");
+  await expect(tools(page)).toContainText(
+    "provisional until a CIF is verified",
+  );
   await page
     .getByRole("button", { name: "Verify and view COD 5000223" })
     .click();
@@ -242,7 +244,10 @@ for (const [code, status] of [
     await page.getByRole("button", { name: "Search COD", exact: true }).click();
     await expect(tools(page).getByRole("alert")).toContainText(code);
     await expect(page.locator(".hero-number")).toHaveText(point);
-    await expect(page.locator(".mode-indicator")).toContainText("Live local");
+    await expect(page.locator(".mode-indicator")).toHaveAttribute(
+      "data-ready",
+      "true",
+    );
   });
 }
 
@@ -347,7 +352,10 @@ test("structural connection failure and scientific failure stay independent with
   await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.getByRole("alert")).toContainText("service_failure");
   await expect(page.locator(".hero-number")).toHaveCount(0);
-  await expect(page.locator(".mode-indicator")).toContainText("Live local");
+  await expect(page.locator(".mode-indicator")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
   const status = await page.request.get(
     `http://127.0.0.1:${port}/structures/v1/status`,
   );

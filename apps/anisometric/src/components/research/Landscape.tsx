@@ -58,6 +58,7 @@ export default function Landscape({
     n: number;
     median: number;
   } | null>(null);
+  const [dragging, setDragging] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [visible, setVisible] = useState(true);
   const drag = useRef<{
@@ -215,20 +216,47 @@ export default function Landscape({
     return { o, top, base, inside };
   });
 
-  function pointer(event: React.PointerEvent<SVGSVGElement>) {
-    const rect = svg.current!.getBoundingClientRect();
-    const px = ((event.clientX - rect.left) / rect.width) * W,
-      py = ((event.clientY - rect.top) / rect.height) * H;
-    if (drag.current) {
-      setYaw(drag.current.yaw + (px - drag.current.x) * 0.008);
-      setPitch(
-        Math.max(
-          0.45,
-          Math.min(1.35, drag.current.pitch + (py - drag.current.y) * 0.004),
-        ),
+  // Labels are placed top to bottom; one that would overprint an earlier
+  // label steps down a line, and flips left at the right edge.
+  const placed: { x0: number; x1: number; y: number }[] = [];
+  const labels = new Map<
+    string,
+    { x: number; y: number; anchor: "start" | "end"; text: string }
+  >();
+  for (const { o, top } of [...marks].sort((a, b) => a.top[1] - b.top[1])) {
+    const text =
+      o.label +
+      (o.value != null
+        ? ` · ${o.value.toFixed(units === "K" ? 1 : 2)} ${units}`
+        : "");
+    const width = text.length * 8 + 6;
+    const flip = top[0] + 10 + width > W - 4;
+    const x0 = flip ? top[0] - 10 - width : top[0] + 10;
+    let y = Math.max(14, top[1] + 4);
+    for (let tries = 0; tries < 12; tries++) {
+      const hit = placed.find(
+        (b) => x0 < b.x1 && x0 + width > b.x0 && Math.abs(b.y - y) < 17,
       );
-      return;
+      if (!hit) break;
+      y = hit.y + 17;
     }
+    placed.push({ x0, x1: x0 + width, y });
+    labels.set(o.id, {
+      x: flip ? top[0] - 10 : top[0] + 10,
+      y,
+      anchor: flip ? "end" : "start",
+      text,
+    });
+  }
+
+  function place(event: React.PointerEvent<SVGSVGElement>) {
+    const rect = svg.current!.getBoundingClientRect();
+    return [
+      ((event.clientX - rect.left) / rect.width) * W,
+      ((event.clientY - rect.top) / rect.height) * H,
+    ] as const;
+  }
+  function probe(px: number, py: number) {
     let best: typeof hover = null,
       distance = 26 * 26;
     for (const c of data.cells) {
@@ -242,11 +270,37 @@ export default function Landscape({
     setHover(best);
     onFocusCell?.(best ? { n: best.n, median: best.median } : null);
   }
+  function clearProbe() {
+    setHover(null);
+    onFocusCell?.(null);
+  }
+  function pointer(event: React.PointerEvent<SVGSVGElement>) {
+    const [px, py] = place(event);
+    if (drag.current) {
+      setYaw(drag.current.yaw + (px - drag.current.x) * 0.008);
+      setPitch(
+        Math.max(
+          0.45,
+          Math.min(1.35, drag.current.pitch + (py - drag.current.y) * 0.004),
+        ),
+      );
+      return;
+    }
+    probe(px, py);
+  }
+  function release(event: React.PointerEvent<SVGSVGElement>, inside: boolean) {
+    if (!drag.current) return;
+    drag.current = null;
+    setDragging(false);
+    // The surface has turned: probe again where the pointer is now.
+    if (inside && event.pointerType === "mouse") probe(...place(event));
+  }
 
   return (
     <figure className="landscape">
       <svg
         ref={svg}
+        className={dragging ? "dragging" : undefined}
         viewBox={`0 0 ${W} ${H}`}
         role={decorative ? undefined : "img"}
         aria-hidden={decorative || undefined}
@@ -257,21 +311,18 @@ export default function Landscape({
         }
         tabIndex={decorative ? -1 : 0}
         onPointerDown={(event) => {
-          const rect = svg.current!.getBoundingClientRect();
-          drag.current = {
-            x: ((event.clientX - rect.left) / rect.width) * W,
-            y: ((event.clientY - rect.top) / rect.height) * H,
-            yaw,
-            pitch,
-          };
-          (event.target as Element).setPointerCapture?.(event.pointerId);
+          const [x, y] = place(event);
+          drag.current = { x, y, yaw, pitch };
+          setDragging(true);
+          clearProbe();
+          svg.current?.setPointerCapture?.(event.pointerId);
         }}
         onPointerMove={pointer}
-        onPointerUp={() => (drag.current = null)}
-        onPointerCancel={() => (drag.current = null)}
+        onPointerUp={(event) => release(event, true)}
+        onPointerCancel={(event) => release(event, false)}
+        onLostPointerCapture={(event) => release(event, false)}
         onPointerLeave={() => {
-          setHover(null);
-          onFocusCell?.(null);
+          if (!drag.current) clearProbe();
         }}
         onKeyDown={(event) => {
           if (event.key === "ArrowLeft") setYaw((y) => y - 0.12);
@@ -301,21 +352,22 @@ export default function Landscape({
           >
             <path d={`M${base[0]} ${base[1]}L${top[0]} ${top[1]}`} />
             <circle cx={top[0]} cy={top[1]} r={o.tone === "related" ? 4 : 6} />
-            <text x={top[0] + 10} y={top[1] + 4}>
-              {o.label}
-              {o.value != null
-                ? ` · ${o.value.toFixed(units === "K" ? 1 : 2)} ${units}`
-                : ""}
+            <text
+              x={labels.get(o.id)!.x}
+              y={labels.get(o.id)!.y}
+              textAnchor={labels.get(o.id)!.anchor}
+            >
+              {labels.get(o.id)!.text}
             </text>
           </g>
         ))}
-        {hover && (
+        {hover && !dragging && (
           <g className="landscape-probe" pointerEvents="none">
             <circle cx={hover.sx} cy={hover.sy} r="5" />
           </g>
         )}
       </svg>
-      {hover && (
+      {hover && !dragging && (
         <p className="landscape-tip" role="status">
           {hover.n.toLocaleString()} training compositions · median{" "}
           {hover.median.toFixed(units === "K" ? 1 : 2)} {units}

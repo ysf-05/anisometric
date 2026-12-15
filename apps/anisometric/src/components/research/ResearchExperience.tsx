@@ -1,3 +1,6 @@
+import { OperationalEvidence } from "../ReviewEvidence";
+import WindowComparison from "./WindowComparison";
+import { Evidence, CoverageFinding, TcFinding } from "./Evidence";
 /**
  * Research: an interactive account of the Anisometric investigation. Frozen
  * evidence appears as committed aggregates; live demonstrations call the local
@@ -7,35 +10,25 @@ import { useEffect, useRef, useState } from "react";
 import { useInView } from "./useInView";
 import type { ReactNode } from "react";
 import { RequestGate, failureText, live } from "../../data/live";
-import { BG, TC, fmt, pct, research } from "../../data/research";
+import { BG, TC, pct, research } from "../../data/research";
 import type { Accent, Theme } from "../../brand";
 import Landscape from "./Landscape";
-import type { Overlay } from "./Landscape";
-import { Segmented } from "./charts";
-import { periodicCells } from "./periodic";
+import Explorer, { type PlacementProps } from "./Explorer";
+
 import RepresentationLab from "./RepresentationLab";
 import ResultsExplorer from "./ResultsExplorer";
 import UncertaintyLab from "./UncertaintyLab";
+import LiveInterval from "./LiveInterval";
 import ScreeningLab from "./ScreeningLab";
 import AnalogueLab from "./AnalogueLab";
 import PredictionLab from "./PredictionLab";
-import Research from "../Research";
 import paperUrl from "../../../../../output/pdf/Anisometric_V2_Research_Paper.pdf?url";
 import supplementUrl from "../../../../../output/pdf/Anisometric_V2_Supplementary_Information.pdf?url";
 import briefUrl from "../../../../../output/pdf/Anisometric_Research_Brief.pdf?url";
 import v1PaperUrl from "../../../../../output/pdf/BandGapAtlas_Research_Paper.pdf?url";
 import "./research.css";
 
-const ACTS: [string, string][] = [
-  ["rx-problem", "Problem"],
-  ["rx-representation", "Representation"],
-  ["rx-generalisation", "Generalisation"],
-  ["rx-properties", "Two properties"],
-  ["rx-reliability", "Reliability"],
-  ["rx-laboratory", "Laboratory"],
-  ["rx-conclusions", "Conclusions"],
-];
-
+import { ACTS, useSectionRoute } from "./routes";
 function Act({
   id,
   index,
@@ -64,22 +57,11 @@ function Act({
   );
 }
 
-function Explorer({ motion }: { motion: boolean }) {
-  const [property, setProperty] = useState<"bg" | "tc">("bg");
-  const [mode, setMode] = useState<"density" | "median">("density");
+function Placement({ property, setOverlay }: PlacementProps) {
   const [draft, setDraft] = useState("CdTe, GaN, SrTiO3, CsPbI3");
-  const [overlay, setOverlay] = useState<Overlay[]>([]);
   const [error, setError] = useState("");
-  const [focusCell, setFocusCell] = useState<{
-    n: number;
-    median: number;
-  } | null>(null);
-  const [element, setElement] = useState<string | null>(null);
   const gate = useRef(new RequestGate());
   const [view, visible] = useInView<HTMLDivElement>();
-  const agg =
-    property === "bg" ? research.aggregates.band_gap : research.aggregates.tc;
-  const units = property === "bg" ? "eV" : "K";
   function drop(text = draft, prop = property) {
     const formulas = text
       .split(/[,\n]/)
@@ -115,224 +97,53 @@ function Explorer({ motion }: { motion: boolean }) {
   }
   useEffect(() => {
     if (visible) drop(draft, property);
+    return () => gate.current.invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [property, visible]);
-  const max = property === "bg" ? 4 : 90;
-  const counts = Object.values(agg.elements)
-    .map((e) => e.n ?? 0)
-    .filter(Boolean);
-  const maxCount = Math.max(...counts);
-  const hist =
-    property === "bg"
-      ? research.aggregates.band_gap.labels.positive
-      : research.aggregates.tc.labels.histogram;
-  // Reported zeros get their own labelled bar so the positive distribution stays readable.
-  const histMax = Math.max(...hist.map((h) => h.n ?? 0));
-  const selected = element ? agg.elements[element] : null;
   return (
-    <div className="explorer" ref={view}>
-      <div className="explorer-controls">
-        <Segmented
-          label="Dataset"
-          value={property}
-          options={[
-            ["bg", "Band gaps"],
-            ["tc", "Superconductors"],
-          ]}
-          onChange={setProperty}
+    <div ref={view}>
+      {" "}
+      <form
+        className="explorer-drop"
+        onSubmit={(e) => {
+          e.preventDefault();
+          drop();
+        }}
+      >
+        <input
+          aria-label="Compositions to place on the landscape"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
         />
-        <Segmented
-          label="Surface colour"
-          value={mode}
-          options={[
-            ["density", "Density"],
-            ["median", property === "bg" ? "Median band gap" : "Median Tc"],
-          ]}
-          onChange={setMode}
-        />
-        <form
-          className="explorer-drop"
-          onSubmit={(e) => {
-            e.preventDefault();
-            drop();
-          }}
-        >
-          <input
-            aria-label="Compositions to place on the landscape"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-          />
-          <button className="button secondary" type="submit">
-            Place
-          </button>
-        </form>
-      </div>
+        <button className="button secondary" type="submit">
+          Place
+        </button>
+      </form>
       {error && (
         <p className="rerror" role="alert">
           {error}
         </p>
       )}
-      <div className="explorer-body">
-        <Landscape
-          data={agg.landscape}
-          mode={mode}
-          units={units}
-          overlay={overlay}
-          motion={motion}
-          valueMax={max}
-          onFocusCell={setFocusCell}
-          label={`${property === "bg" ? "Band-gap" : "Superconductor"} training compositions in the Version 2 display projection`}
-        />
-        <aside className="explorer-side">
-          <div className="explorer-scale">
-            <b>{agg.training_compositions.toLocaleString()}</b>
-            <span>training compositions</span>
-            <b>{agg.calibration_compositions.toLocaleString()}</b>
-            <span>held out for calibration</span>
-          </div>
-          <div
-            className="explorer-hist"
-            aria-label={`Distribution of reported ${property === "bg" ? "band gaps" : "critical temperatures"}`}
-          >
-            <span className="eyebrow">
-              {property === "bg"
-                ? "Reported band gap"
-                : "Reported Tc (median per composition)"}
-            </span>
-            <div className="hist-bars">
-              {property === "bg" && (
-                <i
-                  className="hist-zero"
-                  style={{ height: "100%" }}
-                  title={`${research.aggregates.band_gap.labels.reported_zero} compositions reported as zero (separate scale)`}
-                >
-                  <span>
-                    {research.aggregates.band_gap.labels.reported_zero.toLocaleString()}
-                  </span>
-                </i>
-              )}
-              {hist.map((h) => (
-                <i
-                  key={h.lo}
-                  style={{ height: `${((h.n ?? 0) / histMax) * 100}%` }}
-                  title={`${h.lo}–${h.hi} ${units}: ${h.n ?? "fewer than 5"}`}
-                />
-              ))}
-            </div>
-            <span className="hist-axis">
-              {property === "bg" ? (
-                <>
-                  <em>zero</em>
-                  <em>0</em>
-                  <em>3</em>
-                  <em>6+ eV</em>
-                </>
-              ) : (
-                <>
-                  <em>0</em>
-                  <em>70</em>
-                  <em>140+ K</em>
-                </>
-              )}
-            </span>
-          </div>
-          <div className="explorer-complexity">
-            <span className="eyebrow">Elements per composition</span>
-            {Object.entries(agg.complexity).map(([k, v]) => (
-              <div key={k}>
-                <em>{k}</em>
-                <i
-                  style={{
-                    width: `${((v ?? 0) / Math.max(...Object.values(agg.complexity).map((x) => x ?? 0))) * 100}%`,
-                  }}
-                />
-                <small>{v?.toLocaleString() ?? "<5"}</small>
-              </div>
-            ))}
-          </div>
-          <p className="explorer-probe" aria-live="polite">
-            {focusCell
-              ? `This cell: ${focusCell.n.toLocaleString()} compositions, median ${fmt(focusCell.median, property === "bg" ? 2 : 1)} ${units}.`
-              : "Hover the surface to read a cell; drag or use arrow keys to rotate."}
-          </p>
-        </aside>
-      </div>
-      <div className="explorer-periodic">
-        <div
-          className="mini-table"
-          role="group"
-          aria-label="Training compositions containing each element"
-        >
-          {periodicCells.map((cell) => {
-            const e = agg.elements[cell.symbol];
-            const t = e?.n ? Math.log1p(e.n) / Math.log1p(maxCount) : 0;
-            return (
-              <button
-                key={cell.symbol}
-                type="button"
-                style={{
-                  gridRow: cell.row + 1,
-                  gridColumn: cell.col + 1,
-                  background: e?.n
-                    ? `color-mix(in srgb, var(--chart) ${Math.round(12 + t * 70)}%, var(--surface))`
-                    : undefined,
-                }}
-                className={`${e?.n ? "" : "absent"} ${element === cell.symbol ? "active" : ""}`}
-                aria-pressed={element === cell.symbol}
-                aria-label={`${cell.symbol}: ${e?.n ? `${e.n} training compositions` : e ? "fewer than five compositions" : "absent from training"}`}
-                onClick={() =>
-                  setElement(element === cell.symbol ? null : cell.symbol)
-                }
-              >
-                {cell.symbol}
-              </button>
-            );
-          })}
-        </div>
-        <p className="rnote" aria-live="polite">
-          {selected
-            ? `${element}: ${selected.n ? selected.n.toLocaleString() : "fewer than five"} training compositions${selected.median !== null ? `, median reported ${property === "bg" ? "gap" : "Tc"} ${fmt(selected.median, property === "bg" ? 2 : 1)} ${units}` : ""}.`
-            : "Elemental coverage of the training data. Select an element. Pale cells are absent, so any formula containing them is outside the model’s experience."}
-        </p>
-      </div>
-      <p className="rfoot">
-        Aggregate view: each surface cell summarises at least {research.k_min}{" "}
-        compositions ({agg.landscape.withheld_in_small_cells} in sparser cells
-        are withheld); height is log density, lightly smoothed for display. Axes
-        are the first two principal components of 126 elemental descriptors (
-        {pct(agg.landscape.variance_ratio[0])} and{" "}
-        {pct(agg.landscape.variance_ratio[1])} of variance). Placed compositions
-        use the same projection through the live service. Proximity here is a
-        display aid, not a confidence score.
-      </p>
     </div>
   );
 }
-
 export default function ResearchExperience({
   theme,
   accent,
+  offline,
+  onOffline,
+  ready = true,
   motion = true,
 }: {
   theme: Theme;
   accent: Accent;
+  offline: boolean;
+  onOffline: (next: boolean) => void;
+  ready?: boolean;
   motion?: boolean;
 }) {
   const [current, setCurrent] = useState(ACTS[0][0]);
-  useEffect(() => {
-    // Arriving from an evidence link in Investigation or Discover.
-    let target: string | null = null;
-    try {
-      target = sessionStorage.getItem("anisometric.researchSection");
-      sessionStorage.removeItem("anisometric.researchSection");
-    } catch {
-      target = null;
-    }
-    if (target && ACTS.some(([id]) => id === target))
-      requestAnimationFrame(() =>
-        document.getElementById(target!)?.scrollIntoView({ block: "start" }),
-      );
-  }, []);
+  const go = useSectionRoute(motion);
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -357,11 +168,6 @@ export default function ResearchExperience({
   );
   const o0 = bgAll.find((p) => p.candidate === "O0")!,
     e1a = bgAll.find((p) => p.candidate === "E1a_mean")!;
-  const win = research.band_gap_stage_b.points.filter(
-    (p) => p.population === "O0_predicted_window_fixed",
-  );
-  const w0 = win.find((p) => p.candidate === "O0")!,
-    w1 = win.find((p) => p.candidate === "E1a_mean")!;
   const iv = (base: string, method: string, population = "all") =>
     research.band_gap_stage_b.intervals.find(
       (r) =>
@@ -374,8 +180,7 @@ export default function ResearchExperience({
     v2i = iv("E1a_mean", "U4_mondrian_zero");
   const tcAll = research.tc.points.filter((p) => p.population === "all");
   const t0 = tcAll.find((p) => p.pipeline === "O0_Tc")!,
-    t3 = tcAll.find((p) => p.pipeline === "T_lgbm_D3")!,
-    fr = tcAll.find((p) => p.pipeline === "FR_Tc")!;
+    t3 = tcAll.find((p) => p.pipeline === "T_lgbm_D3")!;
   const high = research.tc.high_tc.find(
     (r) => r.population === "high_Tc_ge77" && r.pipeline === "T_lgbm_D3",
   );
@@ -385,13 +190,19 @@ export default function ResearchExperience({
   const tcBetter = research.tc.units.filter(
     (u) => u.delta.T_lgbm_D3 < 0,
   ).length;
-  const go = (id: string) =>
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   return (
-    <div className="rx page-enter">
+    <div id="research" className="rx page-enter">
       <nav className="rx-nav" aria-label="Research sections">
+        <label className="rx-contents">
+          Contents
+          <select value={current} onChange={(e) => go(e.target.value)}>
+            {ACTS.map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
         {ACTS.map(([id, label], i) => (
           <a
             key={id}
@@ -465,12 +276,16 @@ export default function ResearchExperience({
             </dd>
             <small>
               −{(((o0.mae - e1a.mae) / o0.mae) * 100).toFixed(0)}% vs the
-              Version 1 method, improved in {unitsBetter} of{" "}
-              {research.band_gap_stage_b.units.length} tests
+              reference, with lower error in {unitsBetter} of{" "}
+              {research.band_gap_stage_b.units.length} fold and repeat
+              comparisons
             </small>
+            <a className="research-link" href="#rx-generalisation">
+              How was this measured?
+            </a>
           </div>
           <div>
-            <dt>90% interval width at matched coverage</dt>
+            <dt>90% interval width at similar coverage</dt>
             <dd>
               {v1i.mean_width.toFixed(2)} <span>→</span>{" "}
               {v2i.mean_width.toFixed(2)}
@@ -479,6 +294,9 @@ export default function ResearchExperience({
             <small>
               coverage {pct(v1i.coverage, 1)} → {pct(v2i.coverage, 1)}
             </small>
+            <a className="research-link" href="#rx-reliability">
+              How was this measured?
+            </a>
           </div>
           <div>
             <dt>Critical-temperature error</dt>
@@ -488,15 +306,17 @@ export default function ResearchExperience({
             </dd>
             <small>
               R² {t0.r2?.toFixed(2)} → {t3.r2?.toFixed(2)}, improved in{" "}
-              {tcBetter} of {research.tc.units.length} tests
+              {tcBetter} of {research.tc.units.length} fold and repeat
+              comparisons
             </small>
+            <a className="research-link" href="#rx-properties">
+              How was this measured?
+            </a>
           </div>
         </dl>
         <p className="rx-qualifier">
-          Pre-registered internal confirmation on re-partitioned data examined
-          in earlier stages: matched comparisons against the original
-          procedures, not independent external validation and not the measured
-          accuracy of the live models.
+          The study used previously examined data. Independent validation and
+          prospective discovery remain open questions.
         </p>
         <div className="rx-docs">
           <a
@@ -518,9 +338,10 @@ export default function ResearchExperience({
           <button
             type="button"
             className="button ghost"
+            disabled={!ready}
             onClick={() => go("rx-laboratory")}
           >
-            Test the models
+            Try a formula
           </button>
         </div>
       </header>
@@ -537,20 +358,21 @@ export default function ResearchExperience({
         lede={
           <p>
             A model is easiest to trust inside the chemistry it was trained on.
-            This landscape shows that chemistry: every composition the Version 2
-            models learned from, gathered by elemental similarity. Place any
-            formula on it to see whether it lands on familiar ground or in open
-            space.
+            The landscape groups training compositions by descriptor similarity.
+            Cells with fewer than five compositions are withheld.
           </p>
         }
       >
-        <Explorer motion={motion} />
+        <a className="research-link" href="#rx-generalisation">
+          Follow the evidence from chemistry to errors →
+        </a>
+        <Explorer motion={motion} placement={ready ? Placement : undefined} />
       </Act>
 
       <Act
         id="rx-representation"
         index="02"
-        kicker="ACT I · REPRESENTING CHEMISTRY"
+        kicker="CHEMICAL COMPOSITION"
         title={
           <>
             Chemistry has to become <em>numbers.</em>
@@ -560,75 +382,73 @@ export default function ResearchExperience({
           <p>
             A formula becomes 156 descriptors: how atoms are shared, which
             orbitals hold the valence electrons, whether a charge-balanced
-            compound is even possible. Try a composition and follow it into the
-            model.
+            combination of charges is feasible under the descriptor rules. This
+            is one way to represent a material using its formula alone.
           </p>
         }
       >
-        <RepresentationLab />
+        {ready && <RepresentationLab />}
       </Act>
 
       <Act
         id="rx-generalisation"
         index="03"
-        kicker="ACT II · LEARNING BEYOND FAMILIAR CHEMISTRY"
+        kicker="UNFAMILIAR CHEMISTRY"
         title={
           <>
-            A fifth less error, <em>in every test.</em>
+            A fifth less error <em>overall.</em>
           </>
         }
         lede={
           <>
             <p>
-              Each test holds out entire chemical systems, so the model never
-              sees any compound built from the same elements. Five folds, three
-              repeats, the original method refit on identical data, and every
-              criterion fixed before a single outcome was scored. The
-              chemistry-aware E1a ensemble lowered band-gap error from{" "}
-              {o0.mae.toFixed(3)} to {e1a.mae.toFixed(3)} eV overall and from{" "}
-              {w0.mae.toFixed(3)} to {w1.mae.toFixed(3)} eV in the screening
-              window.
+              Each test held out entire chemical systems. The reference method
+              missed by {o0.mae.toFixed(3)} eV on average, compared with{" "}
+              {e1a.mae.toFixed(3)} eV for the ensemble. The ensemble had lower
+              error in all 15 comparisons. These tests compare complete methods
+              and cannot isolate a single cause.
             </p>
+            <Evidence kind="gap" />
             <details className="rx-method">
-              <summary>How the confirmation was designed</summary>
-              <p>
-                The design pool (Version 1 training and development data) was
-                used for exploratory model selection in Stage A. Finalists were
-                then frozen and confirmed in Stage B on the evaluation pool:{" "}
-                {o0.compositions.toLocaleString()} compositions, re-partitioned
-                into chemical-system folds. That pool had been examined in
-                earlier milestones, so this is an internal, pre-registered
-                confirmation. Promotion required a Holm-adjusted paired
-                bootstrap over chemical systems, non-inferiority on reported
-                zeros, positives, the screening window and the least familiar
-                third, and a minimum meaningful improvement of 0.010 eV.
+              <summary>How the comparison works</summary>
+              <p className="d-lede">
+                {o0.compositions.toLocaleString()} compositions, grouped by
+                chemical system.
+              </p>
+              <ul className="d-list checks">
+                <li>
+                  Each system appears on only one side of a train–test split.
+                </li>
+                <li>
+                  Uncertainty comes from resampling whole systems, because
+                  related compositions are not independent.
+                </li>
+                <li>Results are adjusted for multiple comparisons.</li>
+              </ul>
+              <p className="d-note">
+                The evaluation used previously examined data.
               </p>
             </details>
           </>
         }
       >
+        <WindowComparison />
         <ResultsExplorer property="bg" />
+        <a className="research-link" href="#rx-reliability">
+          Next, see when the intervals miss →
+        </a>
       </Act>
 
       <Act
         id="rx-properties"
         index="04"
-        kicker="ACT III · DIFFERENT PROPERTIES, DIFFERENT REPRESENTATIONS"
+        kicker="SUPERCONDUCTIVITY"
         title={
           <>
-            Superconductivity learns <em>something else.</em>
+            Can we beat <em>fractions alone?</em>
           </>
         }
-        lede={
-          <p>
-            The descriptors that transformed band-gap prediction barely move
-            critical temperature. Version 2 lowers Tc error from{" "}
-            {t0.mae.toFixed(2)} to {t3.mae.toFixed(2)} K, but a model given only
-            elemental fractions reaches {fr.mae.toFixed(2)} K in the same tests:
-            for superconductors, which elements are present matters more than
-            how their chemistry is summarised.
-          </p>
-        }
+        lede={<TcFinding />}
       >
         <ResultsExplorer property="tc" />
         {high && (
@@ -645,33 +465,42 @@ export default function ResearchExperience({
       <Act
         id="rx-reliability"
         index="05"
-        kicker="ACT IV · PREDICTING RESPONSIBLY"
+        kicker="UNCERTAINTY"
         title={
           <>
             Knowing how wrong <em>a prediction might be.</em>
           </>
         }
         lede={
-          <p>
-            Version 2 band-gap intervals are{" "}
-            {(
-              ((v1i.mean_width - v2i.mean_width) / v1i.mean_width) *
-              100
-            ).toFixed(0)}
-            % narrower than Version 1&apos;s at the same overall coverage, and
-            in the screening window they move from{" "}
-            {pct(iv("O0", "U0_constant", "O0_predicted_window_fixed").coverage)}{" "}
-            to{" "}
-            {pct(
-              iv("E1a_mean", "U4_mondrian_zero", "O0_predicted_window_fixed")
-                .coverage,
-            )}{" "}
-            coverage. The trick is to calibrate compositions that look like
-            reported zeros separately from everything else.
-          </p>
+          <>
+            <p>
+              The band-gap intervals were{" "}
+              {(
+                ((v1i.mean_width - v2i.mean_width) / v1i.mean_width) *
+                100
+              ).toFixed(0)}
+              % narrower than constant-width intervals at similar overall
+              coverage. Within the screening window, coverage rose from{" "}
+              {pct(
+                iv("O0", "U0_constant", "O0_predicted_window_fixed").coverage,
+              )}{" "}
+              to{" "}
+              {pct(
+                iv("E1a_mean", "U4_mondrian_zero", "O0_predicted_window_fixed")
+                  .coverage,
+              )}
+              . The method calibrates intervals separately for very small
+              predicted gaps and for larger gaps.
+            </p>
+            <CoverageFinding />
+          </>
         }
       >
-        <UncertaintyLab />
+        <p className="rnote">
+          The slider shows illustrative interval geometry. Only a submitted
+          formula produces a live estimate.
+        </p>
+        <UncertaintyLab query={ready ? LiveInterval : undefined} />
         <h3 className="rx-subhead">Choosing what to make next</h3>
         <p className="rx-subtext">
           Better point predictions place more genuine window materials at the
@@ -679,42 +508,47 @@ export default function ResearchExperience({
           and descriptive; a ranking prioritises experiments, it does not
           predict their success.
         </p>
-        <ScreeningLab />
+        {ready && <ScreeningLab />}
         <h3 className="rx-subhead">Related chemistry, separate structures</h3>
         <p className="rx-subtext">
           A composition&apos;s closest relatives differ by one element from the
-          same periodic group. They are useful context, and in Version 1 they
-          corrected predictions. Open any of them with an independently sourced
-          crystal structure.
+          same periodic group. Explore these relationships alongside
+          independently sourced crystal structures. Related compositions provide
+          context without changing the estimate.
         </p>
-        <AnalogueLab theme={theme} accent={accent} />
+        {ready && (
+          <AnalogueLab
+            offline={offline}
+            onOffline={onOffline}
+            theme={theme}
+            accent={accent}
+          />
+        )}
       </Act>
 
       <Act
         id="rx-laboratory"
         index="06"
-        kicker="ACT V · RESEARCH INTO PRACTICE"
+        kicker="PREDICTION LAB"
         title={
           <>
-            Test the models <em>yourself.</em>
+            Try a formula <em>yourself.</em>
           </>
         }
         lede={
           <p>
-            Every number below is computed now, on this computer, by the same
-            models that serve Anisometric: a new composition in about{" "}
-            {(research.performance.single_investigation_cold * 1000).toFixed(0)}{" "}
-            ms, a repeat in about{" "}
-            {(
-              research.performance.single_investigation_repeated * 1000
-            ).toFixed(0)}{" "}
-            ms, a 128-composition pool in{" "}
-            {research.performance.batch_128_cold.toFixed(2)} s (measured local
-            timings, not guarantees).
+            Run the examples to compare live estimates with published values, or
+            enter your own formulas and measurements.
           </p>
         }
       >
-        <PredictionLab />
+        {ready ? (
+          <PredictionLab />
+        ) : (
+          <p>
+            Connect to the local prediction service to try your own formulas.
+          </p>
+        )}
       </Act>
 
       <Act
@@ -730,32 +564,19 @@ export default function ResearchExperience({
         <div className="rx-conclusions">
           <ol className="rx-contributions">
             <li>
-              <b>
-                Chemistry-aware representation generalises better to unseen
-                chemical systems.
-              </b>{" "}
-              Adding charge-balance, valence-orbital and ionic descriptors
-              lowered band-gap error by about a fifth in a pre-registered,
-              chemical-system-grouped confirmation, consistently across all
-              fifteen tests and across oxides, halides and wide gaps.
+              <b>Grouped band-gap error fell by about 20% overall.</b> This
+              comparison held out entire chemical systems.
             </li>
             <li>
-              <b>Representation gains are property-specific.</b> The same
-              descriptors add little for superconducting Tc, where elemental
-              identity carries most of the signal; the confirmed Tc model is not
-              distinguishable from a fractions-only baseline.
+              <b>The Tc comparison remains inconclusive.</b> In a post hoc
+              comparison, the selected model showed no clear advantage over
+              elemental fractions alone.
             </li>
             <li>
               <b>Uncertainty can be made sharper without losing coverage.</b>{" "}
               Calibrating predicted-zero and positive gaps separately gives
-              narrower intervals at matched coverage, with near-nominal coverage
+              narrower intervals at similar coverage, with near-nominal coverage
               in the screening window.
-            </li>
-            <li>
-              <b>Research and instrument are one system.</b> The confirmed
-              procedures were rebuilt into hash-verified serving models with
-              exact numerical parity, and the application keeps every earlier
-              prediction as a labelled historical record.
             </li>
           </ol>
           <div className="rx-limits" id="rx-limitations">
@@ -770,7 +591,7 @@ export default function ResearchExperience({
               </li>
               <li>
                 Tc is conditional on superconductivity; it does not detect it.
-                The Tc serving model has no confirmed interval.
+                No calibrated Tc interval is available.
               </li>
               <li>
                 Gaps above 3 eV are underpredicted (about{" "}
@@ -788,10 +609,8 @@ export default function ResearchExperience({
                 oxygen roughly triples every procedure&apos;s error.
               </li>
               <li>
-                All confirmation is internal and on previously examined data; no
-                independent external validation. Stage B describes evaluated
-                procedures; the serving models were built on larger populations
-                and their own accuracy is not separately measured.
+                The study used previously examined data. Independent tests would
+                be needed to establish accuracy on new materials.
               </li>
               <li>
                 Screening results are retrospective and descriptive, not
@@ -802,7 +621,7 @@ export default function ResearchExperience({
         </div>
         <div className="rx-documents">
           <a href={paperUrl} target="_blank" rel="noreferrer">
-            <span className="eyebrow">PAPER · VERSION 2</span>
+            <span className="eyebrow">RESEARCH PAPER</span>
             <b>Learning beyond familiar chemistry</b>
             <small>
               Chemical representation, generalisation and calibrated uncertainty
@@ -818,36 +637,49 @@ export default function ResearchExperience({
             </small>
           </a>
           <a href={supplementUrl} target="_blank" rel="noreferrer">
-            <span className="eyebrow">SUPPLEMENT</span>
+            <span className="eyebrow">Supplementary information</span>
             <b>Methods, configurations and diagnostics</b>
             <small>Full tables, search spaces and secondary analyses</small>
           </a>
           <a href={v1PaperUrl} target="_blank" rel="noreferrer">
-            <span className="eyebrow">VERSION 1 · HISTORICAL</span>
+            <span className="eyebrow">EARLIER STUDY</span>
             <b>Original study manuscript</b>
-            <small>Preserved as published in the first investigation</small>
+            <small>Background and original findings</small>
           </a>
         </div>
+        <details className="rx-archive">
+          <summary>Earlier study: band-gap screening results</summary>
+          <p className="d-lede">
+            A different model and evaluation split. These results do not measure
+            the accuracy of the current predictor.
+          </p>
+          <OperationalEvidence />
+        </details>
         <div className="rx-future">
           <h3>Open directions</h3>
-          <p>
-            Independent, temporally separated experimental data for external
-            validation; structure-aware representations where phases are known;
-            methods that extrapolate to unseen elements; interval procedures
-            that hold for wide gaps and high Tc; and prospective screening with
-            measured outcomes.
-          </p>
+          <ul className="d-list">
+            <li>
+              Validate against independent experiments reported after the
+              training period.
+            </li>
+            <li>Include crystal structures where the phase is known.</li>
+            <li>Test whether predictions generalise to unseen elements.</li>
+            <li>
+              Improve interval coverage for wide gaps and develop intervals for
+              high Tc.
+            </li>
+            <li>
+              Screen candidates prospectively and compare predictions with
+              measurements.
+            </li>
+          </ul>
         </div>
         <p className="rx-disclosure">
-          AI-assisted independent research. Not peer reviewed; no institutional
-          endorsement. Data: matbench_expt_gap (Zhuo, Mansouri Tehrani and
-          Brgoch, 2018) and UCI Superconductivity Data (Hamidieh, 2018).
-          Predictions are model estimates, not measurements.
+          Independent research. No peer review or institutional endorsement.
+          Sources include matbench_expt_gap (Zhuo, Mansouri Tehrani and Brgoch,
+          2018) and UCI Superconductivity Data (Hamidieh, 2018). Predictions are
+          model estimates, not measurements.
         </p>
-        <details className="rx-archive">
-          <summary>Version 1 study archive</summary>
-          <Research />
-        </details>
       </Act>
     </div>
   );

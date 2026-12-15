@@ -1,0 +1,113 @@
+{
+  "phase": "check",
+  "finished_utc": "2026-12-09T08:53:48.447473+00:00",
+  "git_head": "e48e3ec46994f1d60afec644a9b1f4afe5952d1c",
+  "bundle_manifest_sha256": "38c760c30ec4b5453ad7608758abc9c232c475734ccdb5e404df6c8880513481",
+  "checks": {
+    "band_gap_calibration_disjoint_compositions": true,
+    "band_gap_calibration_disjoint_systems": true,
+    "tc_calibration_disjoint_compositions": true,
+    "tc_calibration_disjoint_systems": true,
+    "band_gap_zero_labels_in_training": true,
+    "band_gap_no_target_transform_sampled": true,
+    "band_gap_u4_groups_min_unique_compositions": true,
+    "band_gap_refit_byte_identical": true,
+    "band_gap_d3_reproduced": true,
+    "plausible_u4_0.8_predicted_zero": true,
+    "plausible_u4_0.8_predicted_positive": true,
+    "plausible_u4_0.9_predicted_zero": true,
+    "plausible_u4_0.9_predicted_positive": true,
+    "plausible_u4_0.95_predicted_zero": true,
+    "plausible_u4_0.95_predicted_positive": true,
+    "plausible_band_gap_calibration_mae": true,
+    "plausible_tc_calibration_mae": true,
+    "feature_parity_training_cache": true,
+    "native_vs_pipeline_parity": true,
+    "e1a_clip_then_mean": true,
+    "version1_bundles_unchanged": true,
+    "historical_results_and_app_unchanged": true
+  },
+  "detail": {
+    "reproducibility_seconds": 14.97830120899016,
+    "parity_rows": 146,
+    "parity_max_abs_diff": 0.0,
+    "parity_status_counts": [
+      {
+        "property": "band_gap",
+        "kind": "ordinary",
+        "status": "predicted",
+        "n": 8
+      },
+      {
+        "property": "band_gap",
+        "kind": "previously_problematic",
+        "status": "predicted",
+        "n": 4
+      },
+      {
+        "property": "band_gap",
+        "kind": "previously_problematic",
+        "status": "refused: canonical_precision_limit",
+        "n": 1
+      },
+      {
+        "property": "band_gap",
+        "kind": "training",
+        "status": "training",
+        "n": 13
+      },
+      {
+        "property": "band_gap",
+        "kind": "training_zero_gap",
+        "status": "training",
+        "n": 37
+      },
+      {
+        "property": "band_gap",
+        "kind": "unusual",
+        "status": "predicted",
+        "n": 10
+      },
+      {
+        "property": "band_gap",
+        "kind": "zero_gap",
+        "status": "predicted",
+        "n": 5
+      },
+      {
+        "property": "tc",
+        "kind": "ordinary",
+        "status": "predicted",
+        "n": 8
+      },
+      {
+        "property": "tc",
+        "kind": "previously_problematic",
+        "status": "predicted",
+        "n": 5
+      },
+      {
+        "property": "tc",
+        "kind": "training",
+        "status": "training",
+        "n": 40
+      },
+      {
+        "property": "tc",
+        "kind": "unusual",
+        "status": "predicted",
+        "n": 10
+      },
+      {
+        "property": "tc",
+        "kind": "zero_gap",
+        "status": "predicted",
+        "n": 5
+      }
+    ],
+    "version1_copies_matching_inference_v1_receipt": 8,
+    "version1_copies": 8,
+    "unexpected_changes": []
+  },
+  "all_passed": true
+}

@@ -507,7 +507,7 @@ body:has(.viewer-main) {
   overflow-wrap: anywhere;
 }
 .viewer-source-details {
-  margin-right: 28px;
+  min-width: 0;
   border-top: 1px solid var(--line);
   padding: 16px 0 24px;
   font-size: 14px;

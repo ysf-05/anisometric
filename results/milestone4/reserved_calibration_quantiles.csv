@@ -1,7 +1,0 @@
-regime,measure,level,quantile,quantile_rank,calibration_records,calibration_compositions,calibration_systems
-chemical_system,constant_scale,0.8,0.745611596107483,604,754,753,593
-chemical_system,constant_scale,0.9,1.3776537013053893,679,754,753,593
-chemical_system,constant_scale,0.95,1.891920566558838,717,754,753,593
-random_composition,constant_scale,0.8,0.7148139095306396,604,754,753,593
-random_composition,constant_scale,0.9,1.35761559009552,679,754,753,593
-random_composition,constant_scale,0.95,1.828010222017765,717,754,753,593

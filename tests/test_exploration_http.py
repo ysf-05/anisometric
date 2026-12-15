@@ -1,4 +1,4 @@
-"""M8C exploration parity against a separately loaded frozen engine; no refit."""
+"""explore exploration parity against a separately loaded frozen engine; no refit."""
 
 import copy
 import json
@@ -19,7 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture(scope='module')
 def engines():
-    digest = json.loads((ROOT / 'results/milestone7/bundle_receipt.json').read_text())['manifest_sha256']
+    if not (ROOT / 'artifacts/local/m7-reference-v1/manifest.json').is_file():
+        pytest.skip('Requires the restricted reference bundle')
+    digest = json.loads((ROOT / 'results/inference_v1/bundle_receipt.json').read_text())['manifest_sha256']
     directory = ROOT / 'artifacts/local/m7-reference-v1'
     return ScientificService(Engine(directory, expected_manifest_sha256=digest)), ScientificService(Engine(directory, expected_manifest_sha256=digest))
 

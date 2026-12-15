@@ -16,38 +16,53 @@ export function OperationalEvidence() {
       className="review-evidence"
       aria-label="Historical operational band-gap performance"
     >
-      <p className="eyebrow">HISTORICAL EVIDENCE / CONTEXT MATTERS</p>
-      <p>
-        <b>Original primary full-population MAE {full.mae_eV.toFixed(4)} eV</b>{" "}
-        · {full.compositions} protected compositions / {full.systems} systems.
-      </p>
-      <p>
-        <b>
-          Operational predicted 0.8–2.5 eV: MAE {op.mae_eV.toFixed(4)} eV, R²{" "}
-          {op.r2.toFixed(4)}
-        </b>{" "}
-        · {op.compositions} compositions / {op.systems} systems.
-        Fractions-baseline MAE {fractions.mae_eV.toFixed(4)} eV on the same
-        compositions, selected by the Magpie base prediction. Secondary
-        descriptive subgroup; no demonstrated subgroup superiority or new-pool
-        accuracy guarantee.
-      </p>
-      <p>
-        Standard nominal 90% intervals: overall observed{" "}
-        {(overall.composition_coverage * 100).toFixed(2)}% / n=
-        {overall.compositions}, mean displayed width{" "}
-        {overall.mean_width_eV.toFixed(4)} eV; operational observed{" "}
-        {(interval.composition_coverage * 100).toFixed(2)}% / n=
-        {interval.compositions}, mean width {interval.mean_width_eV.toFixed(4)}{" "}
-        eV.
-      </p>
-      <p className="micro-copy">
-        Original committed M5 metrics.csv and conformal.csv, chemical-system
-        workflow. Subgroup evidence is retrospective and secondary, not
-        conditional conformal calibration or an individual success probability.
-        Chemistry/distribution shift can invalidate coverage. No new outcomes or
-        quantiles.
-      </p>
+      <h3 className="d-heading">Original study</h3>
+      <dl className="d-facts">
+        <div>
+          <dt>Full test set</dt>
+          <dd>
+            <b>MAE {full.mae_eV.toFixed(4)} eV</b> · {full.compositions}{" "}
+            held-out compositions / {full.systems} systems
+          </dd>
+        </div>
+        <div>
+          <dt>Predicted 0.8–2.5 eV</dt>
+          <dd>
+            <b>
+              MAE {op.mae_eV.toFixed(4)} eV, R² {op.r2.toFixed(4)}
+            </b>{" "}
+            · {op.compositions} compositions / {op.systems} systems
+          </dd>
+        </div>
+        <div>
+          <dt>Fractions baseline, same set</dt>
+          <dd>MAE {fractions.mae_eV.toFixed(4)} eV</dd>
+        </div>
+        <div>
+          <dt>90% intervals, overall</dt>
+          <dd>
+            {(overall.composition_coverage * 100).toFixed(2)}% / n=
+            {overall.compositions} · mean width{" "}
+            {overall.mean_width_eV.toFixed(4)} eV
+          </dd>
+        </div>
+        <div>
+          <dt>90% intervals, 0.8–2.5 eV</dt>
+          <dd>
+            {(interval.composition_coverage * 100).toFixed(2)}% / n=
+            {interval.compositions} · mean width{" "}
+            {interval.mean_width_eV.toFixed(4)} eV
+          </dd>
+        </div>
+      </dl>
+      <ul className="d-list limits">
+        <li>Chemical systems were held out together.</li>
+        <li>
+          The 0.8–2.5 eV subgroup is retrospective. It shows no subgroup
+          superiority and is not an individual success probability.
+        </li>
+        <li>A shift in chemistry can invalidate coverage.</li>
+      </ul>
     </section>
   );
 }
@@ -66,30 +81,35 @@ export function IntervalHistoricalContext({
       className="review-evidence interval-history"
       aria-label="Historical interval coverage context"
     >
-      <p>
-        Supplied nominal 90% conventional interval width:{" "}
-        {(interval.upper - interval.lower).toFixed(4)} eV.
-      </p>
-      <p>
-        Historical predicted-gap regime {bin.lower}–{bin.upper ?? "∞"} eV (
-        {bin.upper === null
-          ? "lower-inclusive"
-          : "lower-inclusive, upper-exclusive"}
-        ): observed {(bin.values.composition_coverage * 100).toFixed(2)}%
-        coverage / n={bin.values.compositions}; historical mean displayed width{" "}
-        {bin.values.mean_width_eV.toFixed(4)} eV.
-      </p>
-      {operational && (
-        <p>
-          Inclusive predicted 0.8–2.5 eV operational population: observed{" "}
-          {(operational.values.composition_coverage * 100).toFixed(2)}% / n=
-          {operational.values.compositions}, mean width{" "}
-          {operational.values.mean_width_eV.toFixed(4)} eV.
-        </p>
-      )}
-      <p>
-        Historical empirical strata only; not conditional or individual coverage
-        guarantees. No transfer to analogue corrections or shifted chemistry.
+      <dl className="d-facts">
+        <div>
+          <dt>This 90% interval</dt>
+          <dd>{(interval.upper - interval.lower).toFixed(4)} eV wide</dd>
+        </div>
+        <div>
+          <dt>
+            Predicted {bin.lower}–{bin.upper ?? "∞"} eV, historically
+          </dt>
+          <dd>
+            {(bin.values.composition_coverage * 100).toFixed(2)}% coverage / n=
+            {bin.values.compositions} · mean width{" "}
+            {bin.values.mean_width_eV.toFixed(4)} eV
+          </dd>
+        </div>
+        {operational && (
+          <div>
+            <dt>Predicted 0.8–2.5 eV, historically</dt>
+            <dd>
+              {(operational.values.composition_coverage * 100).toFixed(2)}% / n=
+              {operational.values.compositions} · mean width{" "}
+              {operational.values.mean_width_eV.toFixed(4)} eV
+            </dd>
+          </div>
+        )}
+      </dl>
+      <p className="d-note">
+        Historical strata only. Not a guarantee for this material, for analogue
+        corrections or for shifted chemistry.
       </p>
     </div>
   );
@@ -97,9 +117,8 @@ export function IntervalHistoricalContext({
 export function IdentityDisclosure({ row }: { row: PredictionRow }) {
   return (
     <p className="review-identity">
-      <b>{identityLabel(row.identity_status)}</b>. Flags concern available
-      frozen references, not scientific novelty, source independence or chemical
-      validity.
+      <b>{identityLabel(row.identity_status)}</b>. Reflects the reference data
+      only, not novelty, source independence or chemical validity.
     </p>
   );
 }

@@ -122,7 +122,7 @@ export function displaySites(structure: AvailableStructure, repeats: 1 | 2) {
   }).flat();
 }
 
-/** Tones approved in the M9A/M9B visual review; kept for continuity. */
+/** Tones approved in the visual review; kept for continuity. */
 const approvedTones: Record<string, string> = {
   Zn: "#87aecd",
   O: "#d3a48f",

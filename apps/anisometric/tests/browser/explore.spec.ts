@@ -475,7 +475,7 @@ test("desktop and mobile Explore are readable with bounded plots/table and inspe
   await predictPool(page);
   await explore(page);
   const directory = path.resolve(
-    process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/milestone8c/local",
+    process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/explore/local",
     "screenshots",
   );
   await fs.mkdir(directory, { recursive: true });

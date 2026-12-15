@@ -51,7 +51,7 @@ def aggregate_predictions(predictions: pd.DataFrame) -> pd.DataFrame:
 
 def validate_predictions(predictions: pd.DataFrame, roles: pd.DataFrame) -> None:
     if set(predictions.partition) != {"development"}:
-        raise ValueError("Only development predictions are authorised in Milestone 2")
+        raise ValueError("Only development predictions are authorised in baselines")
     if predictions.duplicated([*KEYS, "sample_id"]).any():
         raise ValueError("Duplicate prediction lineage")
     expected = roles.rename(columns={"role": "expected_role"})

@@ -11,7 +11,7 @@ from pymatgen.core import Element
 
 from .contracts import StructureError
 
-CONFIG_PATH = Path(__file__).resolve().parents[2] / 'configs/application_candidate_review1.json'
+CONFIG_PATH = Path(__file__).resolve().parents[2] / 'configs/application_candidate_eligibility.json'
 POLICY = json.loads(CONFIG_PATH.read_text())
 
 

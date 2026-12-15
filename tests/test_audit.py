@@ -39,6 +39,7 @@ def test_corrupted_raw_rejected_without_overwrite(tmp_path):
     assert sha256(raw) == digest
 
 
+@pytest.mark.skipif(not Path('data/processed/audited_compositions.csv').is_file(), reason='Requires a local research input or original freeze')
 def test_official_outputs_if_available():
     root = Path.cwd()
     path = root / "results/audits/summary.json"

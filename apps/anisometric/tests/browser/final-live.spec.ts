@@ -175,7 +175,9 @@ for (const theme of ["light", "dark"]) {
         }
         if (name === "Research") {
           // Version 1 evidence is preserved in the labelled archive.
-          await page.getByText("Version 1 study archive").click();
+          await page
+            .getByText("Earlier study: band-gap screening results")
+            .click();
           await expect(
             page.getByRole("region", {
               name: "Historical operational band-gap performance",

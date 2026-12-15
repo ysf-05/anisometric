@@ -1,0 +1,30 @@
+{
+  "contract": "anisometric-public-aggregates-1",
+  "output": "apps/anisometric/src/data/researchV2.json",
+  "output_sha256": "07c21413c31e7515a89c9c3200ea79a9e25387355d09165c09b820c728324005",
+  "k_min": 5,
+  "bundle_manifest_sha256": "38c760c30ec4b5453ad7608758abc9c232c475734ccdb5e404df6c8880513481",
+  "committed_sources_sha256": {
+    "results/study/stage_b/point_metrics.csv": "fddb576f68bff3612c25ec3e3f9e44a4efc88f2a526312d97a3af0a1bace9567",
+    "results/study/stage_b/intervals.csv": "cda2c3f11ff0bd4b7a2c2a8db0fb2c88e0995f24366633cc5a1b7c50f14968d7",
+    "results/study/stage_b/screening.csv": "55b7eb399c21ef5f10aee9979bd1551b8a890f348b9454b24206564db87d01de",
+    "results/study/stage_b/stability_by_unit.csv": "9a864b416b2222d1f7b41812cd779eae791141e3b22828728c2391dd6e135039",
+    "results/study/stage_b/secondary_results.csv": "8e213408336987616347a0cd8824d721160af1f3b2122ef83f3c1a5606ba1735",
+    "results/study/stage_a/point_metrics.csv": "ce6f22c56345aa17ed502d96aa0eabb209ab8b7e5e74e1044f85865905f8005a",
+    "results/study/stage_a/descriptor_ablation.csv": "90184bbfddabed24c38f18b50f6b22d5aebe7f31d269626a07ca27cf14f48875",
+    "results/study/tc/stage_b/point_metrics.csv": "a07ac20ce0d3858170d93c4f3af7cedfe8382421c19d7e8aea884c07fb3d3b53",
+    "results/study/tc/stage_a/point_metrics.csv": "23e38e049d5af8ca6c85f29e6b76f095820585570d9c1d283218a804a4f464ae",
+    "results/study/tc/stage_b/stability_by_unit.csv": "70e08860e518efa4731b96a89388ae0d6dc6a4efd607b1776ab1dc76ed16eae5",
+    "results/study/tc/stage_b/high_tc_underprediction.csv": "6f000b12beb8a638872d88b2390f979cf3efd5f4976e41a031634ea6ebade10c",
+    "results/study/tc/stage_b/intervals.csv": "3a5adc44b254c9e84fd48944707320b671f2fb2987e062f71071e1f045c2e2d5",
+    "results/study/audit/population.csv": "d1549997760f9c9cb16e6d3974f18b4e9b0f7e0ec4265934b1249b8958df1258",
+    "results/serving/receipt_build.json": "0a28c40023e6376a9cd806a052e08e454afd77f900a2bfb14cc646b1ab0e7006",
+    "results/serving/performance_receipt.json": "c1d1d0213a4527b2e0d768de3970d955c654f82e288cb18a42dbf8d614442e4d"
+  },
+  "local_inputs": "Version 2 bundle support arrays and training identities; audited band-gap records; frozen Tc composition table (all local, ignored)",
+  "landscape_withheld": {
+    "band_gap": 443,
+    "tc": 163
+  },
+  "scope": "Original aggregate bytes. Source paths adapted for this distribution; original study results are unchanged."
+}

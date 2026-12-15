@@ -1,14 +1,12 @@
 /**
  * Uncertainty laboratory. Geometry uses the actual Version 2 U4 quantiles
- * (M10C.1 build receipt); live intervals come from the service; the
+ * (serving build receipt); live intervals come from the service; the
  * coverage/width map uses frozen Stage B aggregates. Coverage is marginal
  * over many compositions, never a probability for one material.
  */
-import { useRef, useState } from "react";
-import { RequestGate, failureText, friendlyError } from "../../data/live";
-import type { PredictionRowV2 } from "../../data/adapter";
-import { BG, fmt, pct, research, researchApi } from "../../data/research";
-import { Segmented, linear, ticks } from "./charts";
+import { useState, type ComponentType } from "react";
+import { fmt, pct, research } from "../../data/aggregates";
+import { Segmented, linear, ticks, usePlotWidth } from "./charts";
 
 type Level = "0.8" | "0.9" | "0.95";
 const METHODS: { key: string; base: string; method: string; label: string }[] =
@@ -17,25 +15,25 @@ const METHODS: { key: string; base: string; method: string; label: string }[] =
       key: "v1",
       base: "O0",
       method: "U0_constant",
-      label: "Version 1: constant width",
+      label: "Reference · constant width",
     },
     {
       key: "u0",
       base: "E1a_mean",
       method: "U0_constant",
-      label: "E1a: constant width",
+      label: "Ensemble · constant width",
     },
     {
       key: "u2",
       base: "E1a_mean",
       method: "U2_learned_scale",
-      label: "E1a: learned scale",
+      label: "Ensemble · learned scale",
     },
     {
       key: "u4",
       base: "E1a_mean",
       method: "U4_mondrian_zero",
-      label: "E1a-U4: two groups (Version 2)",
+      label: "Ensemble · two groups",
     },
   ];
 const POPULATIONS: [string, string][] = [
@@ -61,60 +59,69 @@ function Geometry({
   const half = below ? q.predicted_zero : q.predicted_positive;
   const lo = Math.max(0, point - half),
     hi = point + half;
-  const width = 760,
-    x = linear([0, 8.5], [40, width - 30]);
+  const { plot, width } = usePlotWidth(920);
+  const end = Math.ceil(Math.max(hi, live?.upper ?? 0, 1) * 1.1);
+  const x = linear([0, end], [16, width - 18]);
   return (
-    <svg
-      className="ugeometry"
-      viewBox={`0 0 ${width} 170`}
-      role="img"
-      aria-label={`Predicted ${point.toFixed(2)} eV falls in the ${below ? "below 0.1 eV" : "at or above 0.1 eV"} group; nominal ${Number(level) * 100}% interval ${lo.toFixed(2)} to ${hi.toFixed(2)} eV.`}
-    >
-      <rect
-        className="ugroup-zero"
-        x={x(0)}
-        y={18}
-        width={x(research.u4.threshold_eV) - x(0)}
-        height={86}
-      />
-      <text className="ugroup-label" x={x(0) + 4} y={14}>
-        &lt; 0.1 eV group
-      </text>
-      <path className="uaxis" d={`M${x(0)} 104H${x(8.5)}`} />
-      {ticks([0, 8], 8).map((t) => (
-        <g key={t}>
-          <path className="uaxis" d={`M${x(t)} 104v5`} />
-          <text className="utick" x={x(t)} y={124} textAnchor="middle">
-            {t}
-          </text>
-        </g>
-      ))}
-      <text className="utick" x={x(8.5)} y={142} textAnchor="end">
-        band gap / eV
-      </text>
-      <rect
-        className="uinterval"
-        x={x(lo)}
-        y={44}
-        width={Math.max(2, x(hi) - x(lo))}
-        height={22}
-      />
-      <path className="ubound" d={`M${x(lo)} 40v30M${x(hi)} 40v30`} />
-      <circle className="upoint" cx={x(point)} cy={55} r={6} />
-      <text className="ulabel" x={x(hi) + 8} y={60}>
-        ±{half.toFixed(2)} eV
-      </text>
+    <>
+      <svg
+        ref={plot}
+        className="ugeometry"
+        viewBox={`0 0 ${width} 170`}
+        role="img"
+        aria-label={`Predicted ${point.toFixed(2)} eV falls in the ${below ? "below 0.1 eV" : "at or above 0.1 eV"} group; nominal ${Number(level) * 100}% interval ${lo.toFixed(2)} to ${hi.toFixed(2)} eV.`}
+      >
+        <rect
+          className="ugroup-zero"
+          x={x(0)}
+          y={18}
+          width={x(research.u4.threshold_eV) - x(0)}
+          height={86}
+        />
+        <text className="ugroup-label" x={x(0) + 4} y={14}>
+          &lt; 0.1 eV group
+        </text>
+        <path className="uaxis" d={`M${x(0)} 104H${x(end)}`} />
+        {ticks([0, end], width < 480 ? 5 : 8).map((t) => (
+          <g key={t}>
+            <path className="uaxis" d={`M${x(t)} 104v5`} />
+            <text className="utick" x={x(t)} y={124} textAnchor="middle">
+              {t}
+            </text>
+          </g>
+        ))}
+        <text className="utick" x={x(end)} y={142} textAnchor="end">
+          band gap / eV
+        </text>
+        <rect
+          className="uinterval"
+          x={x(lo)}
+          y={44}
+          width={Math.max(2, x(hi) - x(lo))}
+          height={22}
+        />
+        <path className="ubound" d={`M${x(lo)} 40v30M${x(hi)} 40v30`} />
+        <circle className="upoint" cx={x(point)} cy={55} r={6} />
+        <text className="ulabel" x={width - 8} textAnchor="end" y={14}>
+          ±{half.toFixed(2)} eV
+        </text>
+        {live && (
+          <g className="ulive">
+            <path d={`M${x(live.lower)} 88H${x(live.upper)}`} />
+            <path d={`M${x(live.lower)} 82v12M${x(live.upper)} 82v12`} />
+            <circle cx={x(live.point)} cy={88} r={4.5} />
+            <title>{live.label} (live)</title>
+          </g>
+        )}
+      </svg>
       {live && (
-        <g className="ulive">
-          <path d={`M${x(live.lower)} 88H${x(live.upper)}`} />
-          <path d={`M${x(live.lower)} 82v12M${x(live.upper)} 82v12`} />
-          <circle cx={x(live.point)} cy={88} r={4.5} />
-          <text x={x(live.upper) + 8} y={92}>
-            {live.label} (live)
-          </text>
-        </g>
+        <p className="d-note live-bounds" role="status">
+          <b>{live.label} (live)</b> · {live.point.toFixed(2)} eV ·{" "}
+          {Number(level) * 100}% interval {live.lower.toFixed(2)}–
+          {live.upper.toFixed(2)} eV
+        </p>
       )}
-    </svg>
+    </>
   );
 }
 
@@ -122,17 +129,57 @@ function CoverageMap({ population }: { population: string }) {
   const rows = research.band_gap_stage_b.intervals.filter(
     (r) => r.population === population,
   );
-  const width = 760,
-    height = 360,
-    left = 56,
-    bottom = 46;
+  const { plot, width } = usePlotWidth(860);
+  const compact = width < 500;
+  const height = compact ? 300 : 330,
+    left = compact ? 42 : 56,
+    right = compact ? 44 : 88,
+    top = 34,
+    bottom = 58;
+  // Fit both axes to the selected population. The nominal levels always stay
+  // in view so a shortfall reads against its target.
+  const nominal = [0.8, 0.9, 0.95];
+  const coverages = rows.map((r) => r.coverage);
+  const snap = (v: number, step: number, up: boolean) =>
+    Number(
+      ((up ? Math.ceil(v / step) : Math.floor(v / step)) * step).toFixed(4),
+    );
+  const yDomain: [number, number] = [
+    snap(Math.min(...coverages, nominal[0]) - 0.012, 0.025, false),
+    Math.min(1, snap(Math.max(...coverages, nominal[2]) + 0.008, 0.025, true)),
+  ];
   const widths = rows.map((r) => r.mean_width);
-  const x = linear([0, Math.max(...widths) * 1.1], [left, width - 24]);
-  const y = linear([0.6, 1], [height - bottom, 16]);
+  const spread = Math.max(...widths) - Math.min(...widths) || 1;
+  const xStep = spread > 1.2 ? 0.5 : 0.25;
+  const xDomain: [number, number] = [
+    Math.max(0, snap(Math.min(...widths) - spread * 0.06, xStep, false)),
+    snap(Math.max(...widths) + spread * 0.04, xStep, true),
+  ];
+  const x = linear(xDomain, [left, width - right]);
+  const y = linear(yDomain, [height - bottom, top]);
+  const yTicks = ticks(yDomain, yDomain[1] - yDomain[0] > 0.3 ? 4 : 5);
   const [focus, setFocus] = useState<string | null>(null);
   return (
     <figure className="rchart coverage-map">
+      <p className="rchart-title">
+        Coverage against interval width,{" "}
+        {POPULATIONS.find(([k]) => k === population)?.[1].toLowerCase()}
+      </p>
+      <ul className="cmap-legend">
+        {METHODS.map((m) => (
+          <li
+            key={m.key}
+            className={`cmethod-key ${m.key}`}
+            onMouseEnter={() => setFocus(m.key)}
+            onMouseLeave={() => setFocus(null)}
+          >
+            <i aria-hidden="true" />
+            {m.label}
+          </li>
+        ))}
+      </ul>
       <svg
+        ref={plot}
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label={`Coverage against mean interval width for ${population}: ${METHODS.map(
@@ -144,46 +191,55 @@ function CoverageMap({ population }: { population: string }) {
           },
         ).join("; ")}`}
       >
-        {[0.8, 0.9, 0.95].map((l) => (
-          <g key={l} className="nominal">
-            <path d={`M${left} ${y(l)}H${width - 24}`} />
-            <text x={left + 6} y={y(l) - 5}>
-              nominal {l * 100}%
+        <text className="caxis-title" x={0} y={14}>
+          Observed coverage
+        </text>
+        {yTicks.map((t) => (
+          <g key={t} className="cgrid">
+            <path d={`M${left} ${y(t)}H${width - right}`} />
+            <text
+              className="rchart-tick"
+              x={left - 8}
+              y={y(t) + 4}
+              textAnchor="end"
+            >
+              {(t * 100).toFixed(0)}%
             </text>
           </g>
         ))}
-        {ticks([0.6, 1], 4).map((t) => (
-          <text
-            key={t}
-            className="rchart-tick"
-            x={left - 8}
-            y={y(t) + 4}
-            textAnchor="end"
-          >
-            {(t * 100).toFixed(0)}%
-          </text>
+        {nominal.map((l) => (
+          <g key={l} className="nominal">
+            <path d={`M${left} ${y(l)}H${width - right}`} />
+            <text x={width - right + 8} y={y(l) + 4}>
+              {compact ? "" : "target "}
+              {l * 100}%
+            </text>
+          </g>
         ))}
-        {ticks([0, Math.max(...widths) * 1.1], 6).map((t) => (
-          <text
-            key={t}
-            className="rchart-tick"
-            x={x(t)}
-            y={height - bottom + 18}
-            textAnchor="middle"
-          >
-            {t}
-          </text>
+        <path
+          className="caxis"
+          d={`M${left} ${height - bottom}H${width - right}`}
+        />
+        {ticks(xDomain, compact ? 4 : 6).map((t) => (
+          <g key={t}>
+            <path className="caxis" d={`M${x(t)} ${height - bottom}v5`} />
+            <text
+              className="rchart-tick"
+              x={x(t)}
+              y={height - bottom + 20}
+              textAnchor="middle"
+            >
+              {t}
+            </text>
+          </g>
         ))}
         <text
-          className="rchart-tick"
-          x={width - 24}
-          y={height - 8}
-          textAnchor="end"
+          className="caxis-title"
+          x={(left + width - right) / 2}
+          y={height - 10}
+          textAnchor="middle"
         >
-          mean interval width / eV
-        </text>
-        <text className="rchart-tick" x={left} y={12}>
-          observed coverage
+          Mean interval width (eV)
         </text>
         {METHODS.map((m) => {
           const pts = rows
@@ -223,77 +279,37 @@ function CoverageMap({ population }: { population: string }) {
           );
         })}
       </svg>
-      <ul className="cmap-legend">
-        {METHODS.map((m) => (
-          <li
-            key={m.key}
-            className={`cmethod-key ${m.key}`}
-            onMouseEnter={() => setFocus(m.key)}
-            onMouseLeave={() => setFocus(null)}
-          >
-            <i aria-hidden="true" />
-            {m.label}
-          </li>
-        ))}
-      </ul>
       <figcaption>
-        Stage B confirmation, three nominal levels per procedure (left to right:
-        80, 90, 95%). Up is better coverage, left is narrower. Coverage is the
-        share of compositions whose reported gap fell inside; it is not a
-        probability for one material.
+        Dashed lines mark target coverage (right). Each curve joins one method’s
+        80%, 90% and 95% intervals. Moving left means narrower intervals. Axes
+        fit the selected population. Coverage describes the group, never an
+        individual probability.
       </figcaption>
     </figure>
   );
 }
 
-export default function UncertaintyLab() {
+type LiveValue = {
+  lower: number;
+  upper: number;
+  point: number;
+  label: string;
+} | null;
+export type QueryProps = {
+  level: Level;
+  setPoint: (n: number) => void;
+  live: LiveValue;
+  setLive: (v: LiveValue) => void;
+};
+export default function UncertaintyLab({
+  query: Query,
+}: {
+  query?: ComponentType<QueryProps>;
+}) {
   const [point, setPoint] = useState(1.4);
   const [level, setLevel] = useState<Level>("0.9");
   const [population, setPopulation] = useState("all");
-  const [formula, setFormula] = useState("");
-  const [live, setLive] = useState<{
-    lower: number;
-    upper: number;
-    point: number;
-    label: string;
-  } | null>(null);
-  const [error, setError] = useState("");
-  const gate = useRef(new RequestGate());
-  function run(next = formula, nextLevel = level) {
-    if (!next.trim()) return;
-    setError("");
-    void gate.current.run(
-      (signal) =>
-        researchApi.predict(
-          BG,
-          [next.trim()],
-          ["base", "intervals"],
-          signal,
-          Number(nextLevel) as 0.8 | 0.9 | 0.95,
-        ),
-      (response) => {
-        const row = response.results[0] as PredictionRowV2;
-        const interval = row?.uncertainty?.intervals[0];
-        if (row?.error || !row?.point || !interval) {
-          setLive(null);
-          setError(
-            row?.error
-              ? `${friendlyError(row.error.code, row.error.message)} (${row.error.code})`
-              : "No compatible interval returned.",
-          );
-          return;
-        }
-        setLive({
-          lower: interval.lower,
-          upper: interval.upper,
-          point: row.point.base,
-          label: next.trim(),
-        });
-        setPoint(Math.min(8, row.point.base));
-      },
-      (e) => setError(failureText(e)),
-    );
-  }
+  const [live, setLive] = useState<LiveValue>(null);
   const q = research.u4.levels[level];
   const groups = research.u4.groups;
   const wide = research.band_gap_stage_b.intervals.find(
@@ -330,56 +346,56 @@ export default function UncertaintyLab() {
           ]}
           onChange={(value) => {
             setLevel(value);
-            if (live) run(live.label, value);
           }}
         />
-        <form
-          className="ulive-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            run();
-          }}
-        >
-          <input
-            aria-label="Composition for a live interval"
-            placeholder="Live interval, e.g. CdSe"
-            value={formula}
-            onChange={(e) => setFormula(e.target.value)}
+        {Query && (
+          <Query
+            level={level}
+            live={live}
+            setLive={setLive}
+            setPoint={setPoint}
           />
-          <button className="button secondary" type="submit">
-            Predict
-          </button>
-        </form>
+        )}
       </div>
-      {error && (
-        <p className="rerror" role="alert">
-          {error}
-        </p>
-      )}
-      <Geometry point={point} level={level} live={live} />
+      <Geometry point={point} level={level} live={Query ? live : null} />
       <div className="ugroups">
-        <div>
-          <span>Predicted below 0.1 eV</span>
-          <b>±{fmt(q.predicted_zero, 3)} eV</b>
-          <small>
-            {groups.predicted_zero.unique_compositions} calibration compositions
-          </small>
+        <dl className="ugroup-values">
+          <div>
+            <dt>Predicted below 0.1 eV</dt>
+            <dd>±{fmt(q.predicted_zero, 3)} eV</dd>
+            <dd className="ugroup-n">
+              {groups.predicted_zero.unique_compositions} calibration
+              compositions
+            </dd>
+          </div>
+          <div>
+            <dt>Predicted 0.1 eV or more</dt>
+            <dd>±{fmt(q.predicted_positive, 3)} eV</dd>
+            <dd className="ugroup-n">
+              {groups.predicted_positive.unique_compositions} calibration
+              compositions
+            </dd>
+          </div>
+        </dl>
+        <div className="ugroup-why">
+          <p className="d-lede">
+            Two groups are calibrated separately, each from its held-out
+            compositions’ largest errors.
+          </p>
+          <ul className="d-list">
+            <li>
+              <b>Near zero:</b> mostly reported zeros with small errors, so the
+              interval is tight.
+            </li>
+            <li>
+              <b>Everything else:</b> one shared, wider half-width.
+            </li>
+          </ul>
+          <p className="d-note">
+            Applies to the band-gap ensemble only. Tc has no calibrated
+            interval.
+          </p>
         </div>
-        <div>
-          <span>Predicted 0.1 eV or more</span>
-          <b>±{fmt(q.predicted_positive, 3)} eV</b>
-          <small>
-            {groups.predicted_positive.unique_compositions} calibration
-            compositions
-          </small>
-        </div>
-        <p>
-          Version 2 calibrates two groups separately, using each held-out
-          composition&apos;s largest error. Compositions predicted near zero are
-          mostly reported zeros, whose errors are small, so they receive tight
-          intervals; every other prediction shares one wider half-width. The
-          interval belongs to the E1a point only. Tc has no calibrated interval.
-        </p>
       </div>
       <div className="rcontrols">
         <label>
@@ -401,7 +417,7 @@ export default function UncertaintyLab() {
       {wide && (
         <p className="rnote">
           Where intervals still fail: for reported gaps above 3 eV, nominal 90%
-          Version 2 intervals contained {pct(wide.coverage, 0)} of compositions.
+          two-group intervals contained {pct(wide.coverage, 1)} of compositions.
           Wide gaps are systematically underpredicted, and no procedure
           evaluated here restores nominal coverage for them.
         </p>

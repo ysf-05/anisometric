@@ -1,6 +1,6 @@
 """Operator-only bundle configuration; startup never rebuilds or refits artifacts.
 
-``--generation v2`` (default) serves the trusted M10C.1 Version 2 bundle (schema 2.0.0) and needs
+``--generation v2`` (default) serves the trusted Version 2 bundle (schema 2.0.0) and needs
 its independently trusted manifest digest plus the identity-only application reference and its
 digest. ``--generation v1`` serves the preserved Version 1 bundle unchanged (schema 1.0.0), for
 historical regression only.
@@ -24,7 +24,7 @@ def main():
     parser.add_argument('--application-reference', help='Version 2 identity-only training/calibration reference (local, ignored)')
     parser.add_argument('--trusted-reference-sha256', help='Committed digest of the Version 2 application reference')
     parser.add_argument('--research-version1-bundle', help='Optional preserved Version 1 bundle for the labelled research comparison only')
-    parser.add_argument('--research-version1-sha256', help='Committed Version 1 manifest digest (results/milestone7/bundle_receipt.json)')
+    parser.add_argument('--research-version1-sha256', help='Committed Version 1 manifest digest (results/inference_v1/bundle_receipt.json)')
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--project-store', help='Private local SQLite project file, outside repository')
     args = parser.parse_args()

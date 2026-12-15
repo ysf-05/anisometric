@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEPS = ROOT / '.cache/structural-deps'
 if DEPS.exists():
     sys.path.insert(0, str(DEPS))
-pytest.importorskip('gemmi', reason='Install the optional pinned structural requirements into .cache/structural-deps for M8D.1 tests.')
+pytest.importorskip('gemmi', reason='Install the optional pinned structural requirements into .cache/structural-deps for structure tests.')
 
 from bandgap_engine.schemas import BANDGAP, TC  # noqa: E402
 from local_crystallography.cache import Cache  # noqa: E402
@@ -198,7 +198,7 @@ def test_cache_hashes_path_guards_eviction_and_failures(app, tmp_path):
     with pytest.raises(StructureError):
         app.cache.get_record('../../private')
     raw_path.unlink()
-    raw_path.symlink_to(ROOT / 'AGENTS.md')
+    raw_path.symlink_to(ROOT / 'LICENSE')
     with pytest.raises(StructureError) as error:
         app.cache.get_record(result['record_key'])
     assert error.value.code == 'cache_corrupt'

@@ -1,9 +1,0 @@
-{
-  "all_smoke_statistics_reproduced": true,
-  "classifier_training_boundaries_verified": true,
-  "historical_M4_development_predictions_matched": true,
-  "partition": "development_only",
-  "passed": true,
-  "protected_labels_used": false,
-  "smoke_commitment_sha256": "9f48d62af94aac2168b0339b18e41e59707bc3bbfb06ebf87ce865ee457fdd66"
-}

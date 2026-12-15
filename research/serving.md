@@ -1,0 +1,5 @@
+# From composition to estimate
+
+A reported zero is a dataset label, not proof of metallicity. No structural coordinates, phase or processing conditions enter the model. Substitution analogues are context, not a correction to the current prediction. The deployed procedure is distinct from the evaluation runs. Each band-gap ensemble member predicts a reported gap from composition descriptors. Clip each member at zero before averaging. A split-conformal correction uses separate calibration groups below and above the 0.1 eV prediction threshold. Coverage is marginal under exchangeability, not a probability for a given material or a guarantee under chemistry shift. The critical-temperature model is conditional on known superconductivity and has no supported prediction interval.
+
+See [construction settings](../configs/serving_v2.json), the [runtime](../src/bandgap_atlas/v2_runtime.py) and [supplement](../output/pdf/Anisometric_V2_Supplementary_Information.pdf). The service validates trusted bundle and reference digests before use. This repository does not contain either input.

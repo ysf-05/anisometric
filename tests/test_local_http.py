@@ -1,4 +1,4 @@
-"""M8B service/HTTP agreement and local transport protections; no refit."""
+"""api service/HTTP agreement and local transport protections; no refit."""
 
 import json
 import threading
@@ -20,7 +20,9 @@ ORIGIN = 'http://127.0.0.1:5173'
 
 @pytest.fixture(scope='module')
 def service():
-    digest = json.loads((ROOT / 'results/milestone7/bundle_receipt.json').read_text())['manifest_sha256']
+    if not (ROOT / 'artifacts/local/m7-reference-v1/manifest.json').is_file():
+        pytest.skip('Requires the restricted reference bundle')
+    digest = json.loads((ROOT / 'results/inference_v1/bundle_receipt.json').read_text())['manifest_sha256']
     return ScientificService(Engine(ROOT / 'artifacts/local/m7-reference-v1', expected_manifest_sha256=digest))
 
 
@@ -162,10 +164,12 @@ def test_missing_artifacts_service_failure_and_busy(service):
     ('missing-private-bundle', '0' * 64, 'artifact_or_runtime_unavailable', ['--generation', 'v1']),
     ('artifacts/local/m7-reference-v1', '0' * 64, 'untrusted_manifest', ['--generation', 'v1']),
     ('missing-private-bundle', '0' * 64, 'artifact_or_runtime_unavailable', ['--application-reference', 'missing-reference', '--trusted-reference-sha256', '0' * 64]),
-    ('results/milestone10c/local/v2_bundle', '0' * 64, 'untrusted_manifest', ['--application-reference', 'missing-reference', '--trusted-reference-sha256', '0' * 64]),
-    ('results/milestone10c/local/v2_bundle', '0' * 64, 'artifact_missing', []),
+    ('results/serving/local/v2_bundle', '0' * 64, 'untrusted_manifest', ['--application-reference', 'missing-reference', '--trusted-reference-sha256', '0' * 64]),
+    ('results/serving/local/v2_bundle', '0' * 64, 'artifact_missing', []),
 ])
 def test_operator_startup_fails_closed_without_reconstruction(bundle, digest, expected, generation):
+    if expected == 'untrusted_manifest' and not (ROOT / bundle / 'manifest.json').is_file():
+        pytest.skip('Requires a local manifest to exercise digest mismatch')
     import re
     import selectors
     import subprocess

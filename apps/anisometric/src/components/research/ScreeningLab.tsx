@@ -66,7 +66,13 @@ export default function ScreeningLab() {
   const [pool, setPool] = useState(POOL);
   const [range, setRange] = useState<[number, number]>([1.1, 1.8]);
   const [budget, setBudget] = useState(5);
-  const [result, setResult] = useState<ComparisonResponse | null>(null);
+  const [run, setRun] = useState<{
+    result: ComparisonResponse;
+    target: [number, number];
+    budget: number;
+  } | null>(null);
+  const result = run?.result;
+  const target = run?.target ?? range;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const gate = useRef(new RequestGate());
@@ -76,7 +82,10 @@ export default function ScreeningLab() {
       .map((f) => f.trim())
       .filter(Boolean)
       .slice(0, 64);
-    if (!formulas.length) return;
+    if (!formulas.length) {
+      setError("Enter at least one formula to screen.");
+      return;
+    }
     setBusy(true);
     setError("");
     void gate.current.run(
@@ -95,7 +104,7 @@ export default function ScreeningLab() {
           signal,
         ),
       (value) => {
-        setResult(value);
+        setRun({ result: value, target: range, budget });
         setBusy(false);
       },
       (e) => {
@@ -108,7 +117,15 @@ export default function ScreeningLab() {
   const randomRanking = result?.rankings.find((r) => r.strategy === "random");
   const ranked = (point?.rankings ?? []) as unknown as RankRow[];
   const maxX =
-    Math.max(4, ...ranked.map((r) => r.interval?.upper ?? r.prediction)) + 0.2;
+    Math.ceil(
+      Math.max(
+        0.1,
+        target[1],
+        ...ranked.map((r) => r.interval?.upper ?? r.prediction),
+      ) *
+        10 +
+        2,
+    ) / 10;
   const x = linear([0, maxX], [0, 100]);
   return (
     <div className="screening-lab">
@@ -136,17 +153,23 @@ export default function ScreeningLab() {
       </div>
       <DotRangeChart
         rows={chartRows}
-        domain={[0, 1]}
+        domain={[
+          Math.max(0, Math.min(random, ...chartRows.map((r) => r.lo)) - 0.04),
+          Math.min(1, Math.max(random, ...chartRows.map((r) => r.hi)) + 0.04),
+        ]}
         reference={random}
         units="precision"
         digits={2}
-        caption={`Retrospective screen of the confirmation pool: share of the top ${K} (ranked by closeness to the window centre) whose reported gap lies in ${WINDOWS[window][0]}–${WINDOWS[window][1]} eV. Whiskers span three repeats; the vertical line is the random-selection expectation (${pct(random)}). Descriptive: repeat ranges overlap and no paired screening test was specified.`}
+        caption={`Share of the top ${K} with reported gaps in ${WINDOWS[window][0]}–${WINDOWS[window][1]} eV, ranked by distance from the midpoint. Whiskers span three repeats. The dashed line shows expected random selection (${pct(random)}). Ranges overlap and no paired screening test was specified.`}
       />
       <div className="live-screen">
         <div className="live-screen-form">
           <label htmlFor="screen-pool">Your candidate pool (up to 64)</label>
           <textarea
             id="screen-pool"
+            name="pool"
+            autoComplete="off"
+            spellCheck={false}
             rows={7}
             value={pool}
             onChange={(e) => setPool(e.target.value)}
@@ -204,15 +227,16 @@ export default function ScreeningLab() {
         {point && (
           <figure className="screen-plot">
             <div className="screen-axis" aria-hidden="true">
-              <i
-                className="screen-window"
-                style={{
-                  left: `${x(range[0])}%`,
-                  width: `${x(range[1]) - x(range[0])}%`,
-                }}
-              />
+              <span>#</span>
+              <span>Formula</span>
+              <span className="screen-scale">
+                <span>0</span>
+                <span>{maxX.toFixed(1)} eV</span>
+              </span>
+              <span>Estimate</span>
+              <span>Random</span>
             </div>
-            <ol aria-label="Live Version 2 ranking by closeness to the target midpoint">
+            <ol aria-label="Ranking by closeness to the target midpoint">
               {ranked.map((r) => {
                 const randomRank = randomRanking?.rankings.find(
                   (v) => v.canonical_id === r.canonical_id,
@@ -236,8 +260,8 @@ export default function ScreeningLab() {
                       <i
                         className="screen-window"
                         style={{
-                          left: `${x(range[0])}%`,
-                          width: `${x(range[1]) - x(range[0])}%`,
+                          left: `${x(target[0])}%`,
+                          width: `${x(target[1]) - x(target[0])}%`,
                         }}
                       />
                       {r.interval && (
@@ -265,12 +289,24 @@ export default function ScreeningLab() {
               })}
             </ol>
             <figcaption>
-              Each track spans 0–{maxX.toFixed(1)} eV; the shaded band is your
-              target range. Ranked live by distance of the Version 2 point from
-              the target midpoint; the top {budget} are highlighted. Bars are
-              90% intervals, shown for context and never used in the score or
-              read as the chance of lying in the window. The right column is the
-              seeded random reference order. {point.warning}
+              <p className="d-lede">
+                Last run · {target[0]}–{target[1]} eV target · top {run?.budget}{" "}
+                highlighted
+              </p>
+              <ul className="d-list">
+                <li>
+                  Dots rank by distance from the shaded band’s midpoint. Random
+                  ranks use a fixed seed.
+                </li>
+                <li>
+                  Bars show 90% intervals for context. They don’t enter the
+                  score or give the chance of a hit.
+                </li>
+                <li>
+                  Rank cannot establish novelty, synthesis feasibility or
+                  success.
+                </li>
+              </ul>
             </figcaption>
           </figure>
         )}

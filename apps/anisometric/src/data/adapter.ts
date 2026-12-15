@@ -16,7 +16,7 @@ import type { PropertyId } from "../brand.ts";
 export type PredictionRowV1 = Omit<SchemaPredictionRow, "atomic_fractions"> & {
   atomic_fractions: Record<string, number> | null;
 };
-/** Version 2 (schema 2.0.0): current predictions from the trusted M10C.1 bundle. */
+/** Version 2 (schema 2.0.0): current predictions from the trusted serving bundle. */
 export type PredictionRowV2 = Omit<
   SchemaPredictionRowV2,
   "atomic_fractions"
@@ -68,7 +68,7 @@ export function lookupPreview(formula: string, property: PropertyId): Lookup {
     return {
       ok: false,
       code: "preview_unavailable",
-      message: `No saved ${property === "critical_temperature_K" ? "critical-temperature" : "band-gap"} preview for “${key}”. Try ${property === "critical_temperature_K" ? "MgB2" : "ZnO, GaAs, CdSe or TiO2"}. Live predictions arrive in Milestone 8B.`,
+      message: `No saved ${property === "critical_temperature_K" ? "critical-temperature" : "band-gap"} preview for “${key}”. Try ${property === "critical_temperature_K" ? "MgB2" : "ZnO, GaAs, CdSe or TiO2"}.`,
     };
   return { ok: true, response };
 }

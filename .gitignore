@@ -24,53 +24,15 @@ results/manifests/pytest.xml
 results/features/cache/
 results/baselines/local/
 results/baselines/smoke/
-results/milestone3/local/
-results/milestone3/smoke/
-results/milestone4/local/
-results/milestone4/smoke/
-results/milestone5/local/
-results/milestone5/smoke/
-results/superconductivity/local/
-results/superconductivity/smoke/
-artifacts/local/
-results/milestone7/local/
-# Anisometric local application
-apps/anisometric/node_modules/
-apps/anisometric/dist/
-apps/anisometric/.vite/
-results/milestone8a/local/
-results/milestone8b/local/
-results/milestone8c/local/
-results/milestone8c3/local/
-results/milestone8d1/local/
-results/milestone8d2/local/
-results/milestone8d2-review1/local/
-results/milestone8d4/local/
-# Shared private worktree prerequisites may be directory symlinks.
-.venv
-apps/anisometric/node_modules
+results/**/local
+results/**/smoke/
 artifacts/local
-data/raw
-data/processed
-results/features/cache
-results/baselines/local
-results/milestone3/local
-results/milestone4/local
-results/milestone5/local
-results/superconductivity/local
-results/milestone7/local
-
-# Final integration private verification outputs and rendered captures.
-results/milestone9b/local/
-# M9C local captures, logs and private outputs
-results/milestone9c/local/
-# M10A local captures, logs and private outputs
-results/milestone10a/local/
-results/milestone10b/local/
-.venv-m10b/
-.venv-v2/
 data/external/
-
-# M10C.1 Version 2 serving bundle and record-level construction state (local only)
-results/milestone10c/local/
-results/milestone10d/local/
+.venv-*
+*.sqlite*
+*.log
+apps/anisometric/node_modules
+apps/anisometric/dist*/
+apps/anisometric/.vite/
+apps/anisometric/test-results/
+apps/anisometric/playwright-report/

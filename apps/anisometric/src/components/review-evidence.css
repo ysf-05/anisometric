@@ -1,19 +1,22 @@
 .review-evidence {
-  margin: 28px 0;
-  padding: 24px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  margin: 0;
   min-width: 0;
   overflow-wrap: anywhere;
-  border-left: 2px solid var(--accent);
+}
+.review-evidence + .review-evidence {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.review-evidence b {
+  font-weight: 550;
+}
+:not(details) > .review-evidence:not(.interval-history) {
+  margin: 28px 0;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
   background: var(--surface);
-}
-.review-evidence p {
-  font-size: 0.875rem;
-  line-height: 1.65;
-}
-.review-evidence p + p {
-  margin-top: 14px;
 }
 .review-identity {
   font-size: 0.875rem;

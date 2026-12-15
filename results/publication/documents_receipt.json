@@ -1,0 +1,882 @@
+{
+  "contract": "anisometric-publication-documents-1",
+  "documents": {
+    "Anisometric_V2_Research_Paper.pdf": {
+      "pages": 11,
+      "sha256": "b286183b84a6eb51caaff83a8f79898d6404f3d4750bdf6a4d9f60963a3409bc",
+      "embedded_fonts": [
+        "AAAAAA+Geist-Regular",
+        "AAAAAA+GeistMono-Regular",
+        "AAAAAA+Newsreader16pt16pt-Regular",
+        "AAAAAA+STIXGeneral-Bold",
+        "AAAAAA+STIXGeneral-Italic",
+        "AAAAAA+STIXGeneral-Regular",
+        "BGUKZR+Newsreader16pt16pt-Regular",
+        "BMRKDE+Newsreader16pt16pt-Regular",
+        "CBKWNS+Geist-Regular",
+        "CWLRUL+Geist-Regular",
+        "CZNJKK+Geist-Regular",
+        "DIAFWB+Geist-Regular",
+        "DIVWDO+Geist-Regular",
+        "DKCTXU+GeistMono-Regular",
+        "DPXPTX+Geist-Regular",
+        "ENBKKT+Geist-Regular",
+        "EPBEPF+Geist-Regular",
+        "ETWNKP+GeistMono-Regular",
+        "EWNAQP+Geist-Regular",
+        "FIJRKX+Newsreader16pt16pt-Regular",
+        "FNGHEX+GeistMono-Regular",
+        "FVVJIQ+Geist-Regular",
+        "GEEPIB+GeistMono-Regular",
+        "GEWXYS+Geist-Regular",
+        "GFRTBQ+Geist-Regular",
+        "GHMAQF+Geist-Regular",
+        "GWGVSD+DejaVuSans",
+        "GZOILN+Newsreader16pt16pt-Regular",
+        "OSLCAA+Newsreader16pt16pt-Regular"
+      ]
+    },
+    "Anisometric_V2_Supplementary_Information.pdf": {
+      "pages": 8,
+      "sha256": "1140b4da35ff9a2c7baa9a137c981b3f1746139cfb6ee2f6f7243b125ae84a4e",
+      "embedded_fonts": [
+        "AAAAAA+GeistMono-Regular",
+        "AAAAAA+Newsreader16pt16pt-Regular",
+        "AAAAAA+STIXGeneral-Bold",
+        "AAAAAA+STIXGeneral-Regular"
+      ]
+    },
+    "Anisometric_Research_Brief.pdf": {
+      "pages": 2,
+      "sha256": "b62ad99d18582b79b49d3347b624e988edaca6416f782eec33534ab2c80d6f89",
+      "embedded_fonts": [
+        "AAAAAA+Geist-Regular",
+        "AAAAAA+GeistMono-Regular",
+        "AAAAAA+Newsreader16pt16pt-Regular",
+        "AAAAAA+STIXGeneral-Regular",
+        "CZNJKK+Geist-Regular",
+        "DIVWDO+Geist-Regular",
+        "DKCTXU+GeistMono-Regular",
+        "GFRTBQ+Geist-Regular",
+        "OSLCAA+Newsreader16pt16pt-Regular"
+      ]
+    }
+  },
+  "claims": {
+    "bg_records": {
+      "text": "4,604",
+      "source": "results/study/audit/population.csv",
+      "evidence": "dataset audit",
+      "population": "all band-gap records"
+    },
+    "bg_compositions": {
+      "text": "4,601",
+      "source": "results/study/audit/population.csv",
+      "evidence": "dataset audit",
+      "population": "canonical compositions"
+    },
+    "bg_systems": {
+      "text": "3,705",
+      "source": "results/study/audit/population.csv",
+      "evidence": "dataset audit",
+      "population": "chemical systems"
+    },
+    "tc_measurements": {
+      "text": "21,263",
+      "source": "research/critical_temperature.md",
+      "evidence": "dataset audit",
+      "population": "reported Tc measurements"
+    },
+    "tc_compositions": {
+      "text": "15,164",
+      "source": "research/critical_temperature.md",
+      "evidence": "dataset audit",
+      "population": "exact canonical compositions"
+    },
+    "tc_systems": {
+      "text": "3,365",
+      "source": "research/critical_temperature.md",
+      "evidence": "dataset audit",
+      "population": "chemical systems"
+    },
+    "total_records": {
+      "text": "25,867",
+      "source": "results/study/audit/population.csv",
+      "evidence": "dataset audit",
+      "population": "source records across both datasets (not deduplicated across datasets)"
+    },
+    "bg_all_o0": {
+      "text": "0.460",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "bg_all_e1a": {
+      "text": "0.368",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "bg_all_rel": {
+      "text": "20.0%",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "bg_all_n": {
+      "text": "1,674",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "bg_window_o0": {
+      "text": "0.708",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "O0_predicted_window_fixed"
+    },
+    "bg_window_e1a": {
+      "text": "0.561",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "O0_predicted_window_fixed"
+    },
+    "bg_window_rel": {
+      "text": "20.8%",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "O0_predicted_window_fixed"
+    },
+    "bg_window_n": {
+      "text": "610",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "O0_predicted_window_fixed"
+    },
+    "bg_oxide_o0": {
+      "text": "0.836",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "tag_oxide"
+    },
+    "bg_oxide_e1a": {
+      "text": "0.623",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "tag_oxide"
+    },
+    "bg_oxide_rel": {
+      "text": "25.5%",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "tag_oxide"
+    },
+    "bg_oxide_n": {
+      "text": "391",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "tag_oxide"
+    },
+    "bg_halide_o0": {
+      "text": "0.942",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "tag_halide"
+    },
+    "bg_halide_e1a": {
+      "text": "0.648",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "tag_halide"
+    },
+    "bg_halide_rel": {
+      "text": "31.2%",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "tag_halide"
+    },
+    "bg_halide_n": {
+      "text": "141",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "tag_halide"
+    },
+    "bg_gt3_o0": {
+      "text": "1.360",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_gt3"
+    },
+    "bg_gt3_e1a": {
+      "text": "0.946",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_gt3"
+    },
+    "bg_gt3_rel": {
+      "text": "30.5%",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_gt3"
+    },
+    "bg_gt3_n": {
+      "text": "148",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_gt3"
+    },
+    "bg_positive_o0": {
+      "text": "0.597",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_positive"
+    },
+    "bg_positive_e1a": {
+      "text": "0.505",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_positive"
+    },
+    "bg_positive_rel": {
+      "text": "15.4%",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_positive"
+    },
+    "bg_positive_n": {
+      "text": "800",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_positive"
+    },
+    "bg_zero_o0": {
+      "text": "0.335",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_zero"
+    },
+    "bg_zero_e1a": {
+      "text": "0.243",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_zero"
+    },
+    "bg_zero_rel": {
+      "text": "27.6%",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_zero"
+    },
+    "bg_zero_n": {
+      "text": "874",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_zero"
+    },
+    "bg_gt3_bias": {
+      "text": "-0.86",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_gt3"
+    },
+    "bg_far_e1a": {
+      "text": "0.259",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "farthest_distance_tertile"
+    },
+    "bg_near_e1a": {
+      "text": "0.428",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "nearest_distance_tertile"
+    },
+    "bg_a1_all": {
+      "text": "0.363",
+      "source": "results/study/stage_b/point_metrics.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "bg_delta": {
+      "text": "-0.092",
+      "source": "results/study/stage_b/promotion_point.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "bg_delta_ci": {
+      "text": "[-0.113, -0.071]",
+      "source": "results/study/stage_b/promotion_point.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "paired system bootstrap 95% CI"
+    },
+    "bg_units": {
+      "text": "15 of 15",
+      "source": "results/study/stage_b/stability_by_unit.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "fold × repeat units"
+    },
+    "bg_unit_range": {
+      "text": "-0.125 to -0.060",
+      "source": "results/study/stage_b/stability_by_unit.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "per-unit deltas (eV)"
+    },
+    "iv_v1_all_cov": {
+      "text": "90.3%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "iv_v1_all_width": {
+      "text": "1.971",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "iv_v1_O0_predicted_window_fixed_cov": {
+      "text": "82.7%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "O0_predicted_window_fixed"
+    },
+    "iv_v1_O0_predicted_window_fixed_width": {
+      "text": "2.521",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "O0_predicted_window_fixed"
+    },
+    "iv_v1_reported_positive_cov": {
+      "text": "88.8%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_positive"
+    },
+    "iv_v1_reported_positive_width": {
+      "text": "2.400",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_positive"
+    },
+    "iv_v1_reported_gt3_cov": {
+      "text": "58.3%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_gt3"
+    },
+    "iv_v1_reported_gt3_width": {
+      "text": "2.581",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_gt3"
+    },
+    "iv_u4_all_cov": {
+      "text": "90.7%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "iv_u4_all_width": {
+      "text": "1.512",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "iv_u4_O0_predicted_window_fixed_cov": {
+      "text": "89.3%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "O0_predicted_window_fixed"
+    },
+    "iv_u4_O0_predicted_window_fixed_width": {
+      "text": "2.403",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "O0_predicted_window_fixed"
+    },
+    "iv_u4_reported_positive_cov": {
+      "text": "91.2%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_positive"
+    },
+    "iv_u4_reported_positive_width": {
+      "text": "2.378",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_positive"
+    },
+    "iv_u4_reported_gt3_cov": {
+      "text": "75.5%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_gt3"
+    },
+    "iv_u4_reported_gt3_width": {
+      "text": "2.588",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_gt3"
+    },
+    "iv_u2_all_cov": {
+      "text": "89.8%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "iv_u2_all_width": {
+      "text": "1.400",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "iv_u2_O0_predicted_window_fixed_cov": {
+      "text": "85.8%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "O0_predicted_window_fixed"
+    },
+    "iv_u2_O0_predicted_window_fixed_width": {
+      "text": "1.989",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "O0_predicted_window_fixed"
+    },
+    "iv_u2_reported_positive_cov": {
+      "text": "86.4%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_positive"
+    },
+    "iv_u2_reported_positive_width": {
+      "text": "2.015",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_positive"
+    },
+    "iv_u2_reported_gt3_cov": {
+      "text": "84.0%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_gt3"
+    },
+    "iv_u2_reported_gt3_width": {
+      "text": "3.660",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_gt3"
+    },
+    "iv_u0_all_cov": {
+      "text": "90.1%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "iv_u0_all_width": {
+      "text": "1.542",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "iv_u0_O0_predicted_window_fixed_cov": {
+      "text": "84.1%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "O0_predicted_window_fixed"
+    },
+    "iv_u0_O0_predicted_window_fixed_width": {
+      "text": "1.928",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "O0_predicted_window_fixed"
+    },
+    "iv_u0_reported_positive_cov": {
+      "text": "86.9%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_positive"
+    },
+    "iv_u0_reported_positive_width": {
+      "text": "1.909",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_positive"
+    },
+    "iv_u0_reported_gt3_cov": {
+      "text": "63.7%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_gt3"
+    },
+    "iv_u0_reported_gt3_width": {
+      "text": "2.028",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "reported_gt3"
+    },
+    "iv_u4_all_cov_0.8": {
+      "text": "81.5%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "iv_u4_all_cov_0.95": {
+      "text": "95.5%",
+      "source": "results/study/stage_b/intervals.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "iv_width_delta": {
+      "text": "-0.459",
+      "source": "results/study/stage_b/promotion_interval.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "iv_width_ci": {
+      "text": "[-0.494, -0.424]",
+      "source": "results/study/stage_b/promotion_interval.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "all"
+    },
+    "iv_window_delta_ci": {
+      "text": "+0.066 [+0.043, +0.089]",
+      "source": "results/study/stage_b/promotion_interval.csv",
+      "evidence": "Stage B internal confirmation",
+      "population": "fixed window"
+    },
+    "screen_O0_p50": {
+      "text": "0.680",
+      "source": "results/study/stage_b/screening.csv",
+      "evidence": "Stage B retrospective screening (descriptive)",
+      "population": "primary window, K = 50"
+    },
+    "screen_O0_zeros": {
+      "text": "8.3",
+      "source": "results/study/stage_b/screening.csv",
+      "evidence": "Stage B retrospective screening (descriptive)",
+      "population": "primary window, K = 50"
+    },
+    "screen_E1a_mean_p50": {
+      "text": "0.767",
+      "source": "results/study/stage_b/screening.csv",
+      "evidence": "Stage B retrospective screening (descriptive)",
+      "population": "primary window, K = 50"
+    },
+    "screen_E1a_mean_zeros": {
+      "text": "6.3",
+      "source": "results/study/stage_b/screening.csv",
+      "evidence": "Stage B retrospective screening (descriptive)",
+      "population": "primary window, K = 50"
+    },
+    "screen_range": {
+      "text": "0.70–0.82",
+      "source": "results/study/stage_b/screening.csv",
+      "evidence": "Stage B retrospective screening (descriptive)",
+      "population": "repeat range"
+    },
+    "screen_random": {
+      "text": "0.254",
+      "source": "results/study/stage_b/screening.csv",
+      "evidence": "Stage B retrospective screening (descriptive)",
+      "population": "random expectation"
+    },
+    "stageA_O0": {
+      "text": "0.526",
+      "source": "results/study/stage_a/point_metrics.csv",
+      "evidence": "Stage A exploratory development",
+      "population": "design pool"
+    },
+    "stageA_lgbm_D0": {
+      "text": "0.501",
+      "source": "results/study/stage_a/point_metrics.csv",
+      "evidence": "Stage A exploratory development",
+      "population": "design pool"
+    },
+    "stageA_et_D1": {
+      "text": "0.510",
+      "source": "results/study/stage_a/point_metrics.csv",
+      "evidence": "Stage A exploratory development",
+      "population": "design pool"
+    },
+    "stageA_F1_lgbm_D2": {
+      "text": "0.429",
+      "source": "results/study/stage_a/point_metrics.csv",
+      "evidence": "Stage A exploratory development",
+      "population": "design pool"
+    },
+    "stageA_F1_lgbm_D3": {
+      "text": "0.428",
+      "source": "results/study/stage_a/point_metrics.csv",
+      "evidence": "Stage A exploratory development",
+      "population": "design pool"
+    },
+    "stageA_E1a_mean": {
+      "text": "0.424",
+      "source": "results/study/stage_a/point_metrics.csv",
+      "evidence": "Stage A exploratory development",
+      "population": "design pool"
+    },
+    "abl_compound": {
+      "text": "+0.026 eV [0.011, 0.040]",
+      "source": "results/study/stage_a/descriptor_ablation.csv",
+      "evidence": "Stage A exploratory development",
+      "population": "design pool"
+    },
+    "abl_gap": {
+      "text": "+0.009 eV [-0.002, 0.021]",
+      "source": "results/study/stage_a/descriptor_ablation.csv",
+      "evidence": "Stage A exploratory development",
+      "population": "design pool"
+    },
+    "tc_O0_Tc_mae": {
+      "text": "12.09",
+      "source": "results/study/tc/stage_b/point_metrics.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "all"
+    },
+    "tc_O0_Tc_wmae": {
+      "text": "11.51",
+      "source": "results/study/tc/stage_b/point_metrics.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "all"
+    },
+    "tc_O0_Tc_r2": {
+      "text": "0.71",
+      "source": "results/study/tc/stage_b/point_metrics.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "all"
+    },
+    "tc_T_lgbm_D3_mae": {
+      "text": "10.76",
+      "source": "results/study/tc/stage_b/point_metrics.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "all"
+    },
+    "tc_T_lgbm_D3_wmae": {
+      "text": "10.28",
+      "source": "results/study/tc/stage_b/point_metrics.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "all"
+    },
+    "tc_T_lgbm_D3_r2": {
+      "text": "0.77",
+      "source": "results/study/tc/stage_b/point_metrics.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "all"
+    },
+    "tc_FR_Tc_mae": {
+      "text": "10.72",
+      "source": "results/study/tc/stage_b/point_metrics.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "all"
+    },
+    "tc_FR_Tc_wmae": {
+      "text": "10.26",
+      "source": "results/study/tc/stage_b/point_metrics.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "all"
+    },
+    "tc_FR_Tc_r2": {
+      "text": "0.76",
+      "source": "results/study/tc/stage_b/point_metrics.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "all"
+    },
+    "tc_delta": {
+      "text": "-1.34",
+      "source": "results/study/tc/stage_b/promotion_point.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "all"
+    },
+    "tc_delta_ci": {
+      "text": "[-1.82, -0.82]",
+      "source": "results/study/tc/stage_b/promotion_point.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "paired system bootstrap 95% CI"
+    },
+    "tc_rel": {
+      "text": "11.1%",
+      "source": "results/study/tc/stage_b/promotion_point.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "all"
+    },
+    "tc_vs_fr": {
+      "text": "+0.03 K [-0.58, 0.64]",
+      "source": "results/study/tc/stage_b/posthoc_vs_FR.csv",
+      "evidence": "Tc Stage B post hoc (descriptive)",
+      "population": "all"
+    },
+    "tc_units": {
+      "text": "14 of 15",
+      "source": "results/study/tc/stage_b/stability_by_unit.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "fold × repeat units"
+    },
+    "tc_high_bias": {
+      "text": "-14.0",
+      "source": "results/study/tc/stage_b/high_tc_underprediction.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "Tc ≥ 77 K"
+    },
+    "tc_high_bias_o0": {
+      "text": "-17.8",
+      "source": "results/study/tc/stage_b/high_tc_underprediction.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "Tc ≥ 77 K"
+    },
+    "tc_high_gt20": {
+      "text": "32%",
+      "source": "results/study/tc/stage_b/high_tc_underprediction.csv",
+      "evidence": "Tc Stage B internal confirmation",
+      "population": "Tc ≥ 77 K"
+    },
+    "tcA_O0_Tc": {
+      "text": "9.06",
+      "source": "results/study/tc/stage_a/point_metrics.csv",
+      "evidence": "Tc Stage A exploratory development",
+      "population": "design pool"
+    },
+    "tcA_T_xgb_D0": {
+      "text": "8.78",
+      "source": "results/study/tc/stage_a/point_metrics.csv",
+      "evidence": "Tc Stage A exploratory development",
+      "population": "design pool"
+    },
+    "tcA_T_xgb_D1": {
+      "text": "8.10",
+      "source": "results/study/tc/stage_a/point_metrics.csv",
+      "evidence": "Tc Stage A exploratory development",
+      "population": "design pool"
+    },
+    "tcA_T_lgbm_D2": {
+      "text": "8.06",
+      "source": "results/study/tc/stage_a/point_metrics.csv",
+      "evidence": "Tc Stage A exploratory development",
+      "population": "design pool"
+    },
+    "tcA_T_lgbm_D3": {
+      "text": "8.13",
+      "source": "results/study/tc/stage_a/point_metrics.csv",
+      "evidence": "Tc Stage A exploratory development",
+      "population": "design pool"
+    },
+    "tcA_FR_Tc": {
+      "text": "8.75",
+      "source": "results/study/tc/stage_a/point_metrics.csv",
+      "evidence": "Tc Stage A exploratory development",
+      "population": "design pool"
+    },
+    "u4_q90": {
+      "text": "0.068 and 1.299 eV",
+      "source": "results/serving/receipt_build.json",
+      "evidence": "Model construction",
+      "population": "U4 90% half-widths"
+    },
+    "cal_n": {
+      "text": "920",
+      "source": "results/serving/receipt_build.json",
+      "evidence": "Model construction",
+      "population": "calibration compositions"
+    },
+    "cal_mae": {
+      "text": "0.340",
+      "source": "results/serving/receipt_build.json",
+      "evidence": "Model construction diagnostic",
+      "population": "single calibration split"
+    },
+    "cal_tc_mae": {
+      "text": "8.01",
+      "source": "results/serving/receipt_build.json",
+      "evidence": "Model construction diagnostic",
+      "population": "single calibration split"
+    },
+    "build_checks": {
+      "text": "22 of 22",
+      "source": "results/serving/receipt_check.json",
+      "evidence": "Model construction",
+      "population": "stop checks"
+    },
+    "parity_checks": {
+      "text": "22 of 22",
+      "source": "results/serving/integration_parity_receipt.json",
+      "evidence": "Application integration",
+      "population": "native/engine/HTTP"
+    },
+    "perf_single": {
+      "text": "117 ms",
+      "source": "results/serving/performance_receipt.json",
+      "evidence": "local timing (this hardware)",
+      "population": "single new composition"
+    },
+    "perf_repeat": {
+      "text": "5 ms",
+      "source": "results/serving/performance_receipt.json",
+      "evidence": "local timing (this hardware)",
+      "population": "repeated composition"
+    },
+    "perf_128": {
+      "text": "0.37 s",
+      "source": "results/serving/performance_receipt.json",
+      "evidence": "local timing (this hardware)",
+      "population": "128-row HTTP batch"
+    },
+    "perf_1000": {
+      "text": "1.77 s",
+      "source": "results/serving/performance_receipt.json",
+      "evidence": "local timing (this hardware)",
+      "population": "1,000-row in-process batch"
+    },
+    "train_bg": {
+      "text": "3,681",
+      "source": "results/serving/application_reference_receipt.json",
+      "evidence": "Model construction",
+      "population": "Version 2 band-gap training compositions"
+    },
+    "train_tc": {
+      "text": "12,132",
+      "source": "results/serving/application_reference_receipt.json",
+      "evidence": "Model construction",
+      "population": "Version 2 Tc training compositions"
+    },
+    "anchor_e1a": {
+      "text": "0.3875",
+      "source": "results/study/stage_b/secondary_results.csv",
+      "evidence": "Stage B secondary (consumed historical test, descriptive)",
+      "population": "Version 1 test set"
+    }
+  },
+  "figures_sha256": {
+    "fig1_design.pdf": "a3078cff3fe227dda66d607195f3be09b5144f19555bfef5b1eaf1c7f7956dce",
+    "fig1_design.png": "03777876cbff9c1e61d1cb5c0624afa94717d6532e0782f59c0dc0854ff8170c",
+    "fig2_landscape.pdf": "3b80fd5b8fcccde49014e2165af1bdadc07c5a69c137b74124b117125a1512f9",
+    "fig2_landscape.png": "6eb9e276d444b816d9d41e152f351a8448f93be5701f46a93e3faa3b60042465",
+    "fig3_representation.pdf": "ac40f6e4e76fb77c2c4064ee80d6ea056f7aa542565946125aadb0c6a69c3e15",
+    "fig3_representation.png": "7444e046b1f7e122c1f585158c0a499c651ad6778261125e9b6341aa42dcb4ad",
+    "fig4_band_gap.pdf": "56976637f5facece794c3964656688cd00d46f3e9056d864410388e2520f5259",
+    "fig4_band_gap.png": "1069e98bbed70ae22f0ae63ae1d3a70365b16288b0c2a57c95eda152ee088c5f",
+    "fig5_tc.pdf": "2a09f1fcc48eb46805076232e859a7231bc894b6a35a779210ad9c9961c235bd",
+    "fig5_tc.png": "1f65f83d6ed23985aa141489401f68ef6b9823b2967ca4b515b51b1775fd8fa1",
+    "fig6_intervals.pdf": "6ec9778bbe1707557fd2c2ee40eb631c344618780c97b871ea2a294f109375cd",
+    "fig6_intervals.png": "110bd110b23a8b5a1e7b8f9b1a8dad5fbb9708462f4b67ddd2c82d0f2cb79b8c",
+    "fig7_screening.pdf": "ac66d27a52b8090a23e5397989dd11ffdb9b38e4df7265b97beb405d3c2c73a5",
+    "fig7_screening.png": "e286facde15c90228d2e3920df69928da2929c03b6a42df2fb853053b0f5ee60",
+    "fig8_holdouts.pdf": "6fd761b6dea5457ad7d4f3863844439605a5dc26a127675a40c9b6111df2e024",
+    "fig8_holdouts.png": "11ae27c8276689a8a71afbec43e6a264e751b1770f590d98ac085f16b384caa6"
+  },
+  "references": [
+    "zhuo2018",
+    "dunn2020",
+    "ward2016",
+    "ward2018",
+    "meredig2018",
+    "hamidieh2018",
+    "hamidieh2018data",
+    "stanev2018",
+    "angelopoulos2023",
+    "ling2017",
+    "borg2023",
+    "chen2026",
+    "ke2017",
+    "chen2016",
+    "yang2013"
+  ]
+}

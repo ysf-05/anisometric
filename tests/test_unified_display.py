@@ -18,7 +18,7 @@ def module(name):
 
 
 def test_five_record_association_matches_frozen_python_identities_and_current_source_bytes():
-    verifier = module('verify_milestone8c3_catalogue')
+    verifier = module('verify_catalogue')
     assert json.loads(verifier.DEST.read_text()) == verifier.association()
     from bandgap_engine.formulas import validate_formula
     from bandgap_engine.schemas import BANDGAP, TC
@@ -37,8 +37,8 @@ def test_launcher_rejects_missing_scientific_runtime_without_creating_artifacts(
 def test_launcher_version2_uses_committed_trusted_digests_only(monkeypatch):
     launcher = module('run_anisometric')
     digest, reference = launcher.trusted_v2()
-    assert digest == json.loads((ROOT / 'results/milestone10c/receipt_build.json').read_text())['bundle_manifest_sha256']
-    assert reference == json.loads((ROOT / 'results/milestone10c/application_reference_receipt.json').read_text())['application_reference_sha256']
+    assert digest == json.loads((ROOT / 'results/serving/receipt_build.json').read_text())['bundle_manifest_sha256']
+    assert reference == json.loads((ROOT / 'results/serving/application_reference_receipt.json').read_text())['application_reference_sha256']
     monkeypatch.setattr(launcher, 'V2_BUNDLE', ROOT / 'missing-v2-bundle')
     if (ROOT / '.venv-v2/bin/python').is_file():
         with pytest.raises(ValueError, match='no automatic reconstruction'):

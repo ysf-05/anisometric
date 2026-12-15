@@ -89,114 +89,115 @@ export default function AnalogueCard({
 
   return (
     <section className="analogue-card" data-analogue-state={state}>
-      <h2>Chemical analogues</h2>
-      <div className="analogue-tier">
-        <h3>
-          {descriptive ? "Substitution relationships" : "Strict analogues"}
-          <InfoTip label="strict analogues">
-            Training compositions that differ from this one by swapping a single
-            element for another from the same periodic group (not f-block) at
-            the same proportions.{" "}
-            {descriptive
-              ? "They are shown for context and never change the prediction."
-              : "Only these are used for the related-material adjustment."}{" "}
-            They share a composition pattern, not necessarily a structure, phase
-            or mechanism.
-          </InfoTip>
-        </h3>
-        {state === "eligible" && (
-          <>
-            <ul className="analogue-list">
-              {strict.map((a) => (
-                <li key={a.formula} className={a.selected ? "selected" : ""}>
-                  <Formula value={a.formula} />
-                  <span>{a.swap}</span>
-                  {a.selected && (
-                    <b>{descriptive ? "closest" : "used for adjustment"}</b>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <p className="micro-copy">
-              {descriptive
-                ? `${analogue!.eligible_count} related training ${analogue!.eligible_count === 1 ? "composition" : "compositions"}. Shown for context; the prediction is not adjusted.`
-                : `${analogue!.eligible_count} eligible. The closest one adjusts the prediction by ${fmt(analogue!.applied_point_change ?? 0)}.`}
-            </p>
-          </>
-        )}
-        {state === "ineligible" && (
-          <p className="analogue-empty">
-            None. No training composition differs from{" "}
-            <Formula value={row.original_formula!} /> by one same-group element
-            swap at the same proportions
-            {descriptive ? "." : ", so the prediction is not adjusted."} This is
-            a property of the data, not an error.
+      <header className="analogue-head">
+        <h2>Chemical analogues</h2>
+        {typeof familiar === "boolean" && row.chemical_system && (
+          <p className="analogue-system">
+            <b>{row.chemical_system}</b>{" "}
+            {familiar
+              ? "is in the training data."
+              : "is not in the training data, so the model leans on related chemistry."}
           </p>
         )}
-        {state === "training" && (
-          <p className="analogue-empty">
-            {descriptive
-              ? "Not listed: this composition is itself in the training data."
-              : "Not applied: this composition is itself in the training data, so an analogue adjustment would be in-sample."}
-          </p>
-        )}
-        {state === "missing" && (
-          <p className="analogue-empty analogue-missing" role="status">
-            Analogue information was not returned for this result
-            {unavailableReason ? `: ${unavailableReason}` : "."} The prediction
-            itself is unaffected.
-          </p>
-        )}
-        {state === "tc" && (
-          <p className="analogue-empty">
-            Not available for critical temperature: substitution relationships
-            are offered for band gaps only.
-          </p>
-        )}
-      </div>
-      {typeof familiar === "boolean" && row.chemical_system && (
-        <p className="analogue-system">
-          <b>Chemical system {row.chemical_system}:</b>{" "}
-          {familiar
-            ? "the training data includes compositions from this system."
-            : "the training data has no compositions from this system, so the model relies on related chemistry elsewhere."}
-        </p>
-      )}
-      {(related.sameSystem.length > 0 || related.related.length > 0) && (
+      </header>
+      <div className="analogue-grid">
         <div className="analogue-tier">
           <h3>
-            Related familiar compounds
-            <InfoTip label="related familiar compounds">
-              Compounds from Anisometric’s suggestion list that share elements
-              with this one: the same chemical system, a single element swap
-              (same periodic group first), or all of its elements plus others.
-              They are not training data, carry no measured values and are never
-              used in the prediction. Selecting one runs a new prediction.
+            {descriptive ? "Substitution relationships" : "Strict analogues"}
+            <InfoTip label="strict analogues">
+              Training compositions that differ from this one by swapping a
+              single element for another from the same periodic group (not
+              f-block) at the same proportions.{" "}
+              {descriptive
+                ? "They are shown for context and never change the prediction."
+                : "Only these are used for the related-material adjustment."}{" "}
+              They share a composition pattern, not necessarily a structure,
+              phase or mechanism.
             </InfoTip>
           </h3>
-          <div className="analogue-chips">
-            {[...related.sameSystem, ...related.related].map((c) => (
-              <button
-                key={c.formula}
-                type="button"
-                onClick={() => onInvestigate?.(c.formula)}
-                disabled={!onInvestigate}
-                aria-label={`Investigate ${c.formula}`}
-                title={c.name}
-              >
-                <Formula value={c.formula} />
-                <small>
-                  {"swap" in c && c.swap
-                    ? (c as { swap: string }).swap
-                    : related.sameSystem.includes(c)
-                      ? "same system"
-                      : "contains all"}
-                </small>
-              </button>
-            ))}
-          </div>
+          {state === "eligible" && (
+            <>
+              <ul className="analogue-list">
+                {strict.map((a) => (
+                  <li key={a.formula} className={a.selected ? "selected" : ""}>
+                    <Formula value={a.formula} />
+                    <span>{a.swap}</span>
+                    {a.selected && (
+                      <b>{descriptive ? "closest" : "used for adjustment"}</b>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <p className="micro-copy">
+                {descriptive
+                  ? `${analogue!.eligible_count} in the training data. Context only: the prediction is not adjusted.`
+                  : `${analogue!.eligible_count} eligible. The closest one adjusts the prediction by ${fmt(analogue!.applied_point_change ?? 0)}.`}
+              </p>
+            </>
+          )}
+          {state === "ineligible" && (
+            <p className="analogue-empty">
+              None in the training data: nothing differs from{" "}
+              <Formula value={row.original_formula!} /> by one same-group swap
+              {descriptive ? "." : ", so the prediction is not adjusted."} A gap
+              in the data, not an error.
+            </p>
+          )}
+          {state === "training" && (
+            <p className="analogue-empty">
+              {descriptive
+                ? "Not listed: this composition is itself in the training data."
+                : "Not applied: this composition is itself in the training data, so an analogue adjustment would be in-sample."}
+            </p>
+          )}
+          {state === "missing" && (
+            <p className="analogue-empty analogue-missing" role="status">
+              Not returned for this result
+              {unavailableReason ? `: ${unavailableReason}` : "."} The
+              prediction itself is unaffected.
+            </p>
+          )}
+          {state === "tc" && (
+            <p className="analogue-empty">Offered for band gaps only.</p>
+          )}
         </div>
-      )}
+        {(related.sameSystem.length > 0 || related.related.length > 0) && (
+          <div className="analogue-tier">
+            <h3>
+              Related familiar compounds
+              <InfoTip label="related familiar compounds">
+                Compounds from Anisometric’s suggestion list that share elements
+                with this one: the same chemical system, a single element swap
+                (same periodic group first), or all of its elements plus others.
+                They are not training data, carry no measured values and are
+                never used in the prediction. Selecting one runs a new
+                prediction.
+              </InfoTip>
+            </h3>
+            <div className="analogue-chips">
+              {[...related.sameSystem, ...related.related].map((c) => (
+                <button
+                  key={c.formula}
+                  type="button"
+                  onClick={() => onInvestigate?.(c.formula)}
+                  disabled={!onInvestigate}
+                  aria-label={`Investigate ${c.formula}`}
+                  title={c.name}
+                >
+                  <Formula value={c.formula} />
+                  <small>
+                    {"swap" in c && c.swap
+                      ? (c as { swap: string }).swap
+                      : related.sameSystem.includes(c)
+                        ? "same system"
+                        : "contains all"}
+                  </small>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
       {onExplore && (
         <Button kind="ghost" onClick={onExplore}>
           Explore in chemical space

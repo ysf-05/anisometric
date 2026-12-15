@@ -1,9 +1,0 @@
-{
-  "archived_manifests_unchanged": true,
-  "calibration_or_test_labels_used": false,
-  "development_manifest_sha256": "5e109033ce75196053f87238394f368ee7991e0ff889d74cadbe106dbedcdadd",
-  "frozen_local_files_verified": 79,
-  "isolated_refit_compared": true,
-  "missing_files_restored": 0,
-  "script_sha256": "eac44cb2f75485a4168454453153bfcc60db7090b6cd9cb1087b50443dca0e8d"
-}

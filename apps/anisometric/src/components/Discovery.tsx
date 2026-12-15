@@ -72,7 +72,7 @@ export default function Discovery({
     if (!savedRanking(strategy, budget, unique, range)) {
       setPool(unique);
       setMessage(
-        "No scientific ranking has been calculated for this input. This design preview supports the fixed eight-composition example at 0.8–2.5 eV only. Your input is preserved; restore the example or wait for live inference in M8B.",
+        "No scientific ranking has been calculated for this input. This design preview supports the fixed eight-composition example at 0.8–2.5 eV only. Your input is preserved; restore the example or wait for live inference in api.",
       );
       return;
     }

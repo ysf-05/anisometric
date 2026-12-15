@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import fs from "node:fs/promises";
 import path from "node:path";
 const screenshots = path.resolve(
-  process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/milestone8b/local",
+  process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/api/local",
   "screenshots",
 );
 async function ready(page: Page) {

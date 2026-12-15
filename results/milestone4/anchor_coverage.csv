@@ -1,5 +1,0 @@
-regime,sensitivity,query_compositions,eligible_compositions,coverage,mean_anchors_eligible,maximum_anchors,train_compositions
-chemical_system,primary,568,122,0.2147887323943662,1.2377049180327868,4,2359
-chemical_system,exclude_conflicts,567,122,0.21516754850088182,1.2377049180327868,4,2358
-random_composition,primary,586,126,0.2150170648464164,1.3253968253968254,3,2341
-random_composition,exclude_conflicts,585,125,0.21367521367521367,1.328,3,2340

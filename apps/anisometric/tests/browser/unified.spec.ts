@@ -38,7 +38,7 @@ async function rendered(page: Page) {
 }
 async function capture(page: Page, name: string) {
   const directory = path.resolve(
-    process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/milestone8c3/local",
+    process.env.ANISOMETRIC_RESULTS_DIR ?? "../../results/catalogue/local",
     "unified",
   );
   await fs.mkdir(directory, { recursive: true });
@@ -73,7 +73,9 @@ for (const [formula, property, cod, sites] of [
       await expect(page.locator(".analysis")).toContainText(
         "It cannot tell whether this composition superconducts",
       );
-      await expect(page.locator(".analysis")).toContainText("None for Tc");
+      await expect(page.locator(".analysis")).toContainText(
+        "no calibrated interval exists",
+      );
     }
     await capture(page, `live-${cod}-desktop`);
   });
@@ -127,10 +129,13 @@ test("renderer is lazy and unmatched/invalid compositions never manufacture a st
   ).toBeEnabled();
   expect(requested.some((url) => url.includes("CrystalCanvas"))).toBe(false);
   await predict(page, "Mg7Te3");
-  // M9C: no bundled reference and offline-only (suite default) gives a
+  // No bundled reference and offline-only (suite default) gives a
   // compact explicit unavailable state — never a substituted structure.
   await expect(page.locator(".structure-unavailable")).toContainText(
-    "No structure shown",
+    "No verified structure to display.",
+  );
+  await expect(page.locator(".structure-unavailable")).toContainText(
+    "Offline only is on",
   );
   await expect(canvas(page)).toHaveCount(0);
   expect(requested.some((url) => url.includes("CrystalCanvas"))).toBe(false);
@@ -200,9 +205,7 @@ test("Discover and Explore investigation links retain original row/user identity
     .click();
   await rendered(page);
   await expect(page.locator(".viewer-source-tag")).toContainText("9008845");
-  await page
-    .getByText("Model, support & scientific boundaries", { exact: true })
-    .click();
+  await page.getByText("Data sources and limitations", { exact: true }).click();
   await expect(page.locator(".technical-grid")).toContainText(
     "Input row 1 / user ID: original-alias",
   );
@@ -225,9 +228,7 @@ test("Discover and Explore investigation links retain original row/user identity
   await expect(
     page.getByRole("button", { name: "In shortlist", exact: true }),
   ).toBeVisible();
-  await page
-    .getByText("Model, support & scientific boundaries", { exact: true })
-    .click();
+  await page.getByText("Data sources and limitations", { exact: true }).click();
   await expect(page.locator(".technical-grid")).toContainText(
     "Input row 0 / user ID: zinc",
   );
@@ -261,7 +262,7 @@ test("WebGL failure and context loss preserve genuine prediction/evidence and pr
   await expect(page.getByRole("alert")).toContainText("WebGL is unavailable");
   await expect(page.locator(".hero-number")).toBeVisible();
   await expect(
-    page.getByText("Model, support & scientific boundaries", { exact: true }),
+    page.getByText("Data sources and limitations", { exact: true }),
   ).toBeVisible();
   await expect(page.locator(".viewer-source-tag")).toContainText("9008845");
 });
@@ -297,7 +298,10 @@ test("a failed display module or failed API never removes valid scientific evide
   await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.getByRole("alert")).toContainText("service_failure");
   await expect(page.locator(".hero-number")).toHaveCount(0);
-  await expect(page.locator(".mode-indicator")).toContainText("Live local");
+  await expect(page.locator(".mode-indicator")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
 });
 test("navigation disposes owned WebGL contexts instead of accumulating renderers", async ({
   page,

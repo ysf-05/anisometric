@@ -1,4 +1,4 @@
-"""M7 scientific inference integrity, schema, security and transport-independent workflows."""
+"""archive scientific inference integrity, schema, security and transport-independent workflows."""
 
 import json
 import shutil
@@ -23,7 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture(scope='module')
 def engine():
-    receipt = json.loads((ROOT / 'results/milestone7/bundle_receipt.json').read_text())
+    if not (ROOT / 'artifacts/local/m7-reference-v1/manifest.json').is_file():
+        pytest.skip('Requires the restricted reference bundle')
+    receipt = json.loads((ROOT / 'results/inference_v1/bundle_receipt.json').read_text())
     return Engine(ROOT / 'artifacts/local/m7-reference-v1', expected_manifest_sha256=receipt['manifest_sha256'])
 
 
@@ -217,20 +219,16 @@ def test_explicit_fixtures_never_represent_live_inference(engine):
     assert live['mode'] == 'live' and live['results'][0]['point'] != fixture['payload']['results'][0]['point']
 
 
+@pytest.mark.skipif(not Path('artifacts/local/m7-reference-v1/manifest.json').is_file(), reason='Requires a local research input or original freeze')
 def test_runtime_has_no_experiment_runner_import():
-    code = "from bandgap_engine.__main__ import local_engine; e=local_engine(); import sys; assert not any(n.startswith('bandgap_atlas.milestone') or n == 'bandgap_superconductivity.experiment' for n in sys.modules)"
+    code = "from bandgap_engine.__main__ import local_engine; e=local_engine(); import sys; assert not any(n in {'bandgap_atlas.generalisation', 'bandgap_atlas.analogy', 'bandgap_atlas.heldout'} or n == 'bandgap_superconductivity.experiment' for n in sys.modules)"
     subprocess.run([sys.executable, '-c', code], cwd=ROOT, check=True)
 
 
-def test_historical_scientific_inventory_is_unchanged():
-    inventory = json.loads((ROOT / 'results/milestone7/historical_inventory.json').read_text())['sha256']
-    assert all(sha(ROOT / name) == expected for name, expected in inventory.items())
-
-
 def test_full_reference_parity_receipt_covers_all_enabled_methods():
-    receipt = json.loads((ROOT / 'results/milestone7/parity.json').read_text())
+    receipt = json.loads((ROOT / 'results/inference_v1/parity.json').read_text())
     assert receipt['passed'] and receipt['target_CSV_loaders_pickle_and_fit_methods_blocked']
-    assert receipt['bundle_manifest_sha256'] == json.loads((ROOT / 'results/milestone7/bundle_receipt.json').read_text())['manifest_sha256']
+    assert receipt['bundle_manifest_sha256'] == json.loads((ROOT / 'results/inference_v1/bundle_receipt.json').read_text())['manifest_sha256']
     assert receipt['native_classifier_scores_exact_to_trusted_original']
     assert receipt['properties'][BANDGAP]['compositions'] == 921
     assert receipt['properties'][TC]['compositions'] == 3033

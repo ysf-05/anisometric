@@ -36,7 +36,7 @@ import type { Dispatch, SetStateAction } from "react";
 import type { ExplorationMemory } from "../data/projects";
 import "./guidance.css";
 import { GenerationTag, SupportCaution } from "./VersionContext";
-import { compatibleInterval, isV2 } from "../data/version";
+import { compatibleInterval, isV2, identityText } from "../data/version";
 
 type Load<T> = {
   key: string;
@@ -137,7 +137,7 @@ export default function LiveExplore({
         key,
         status: "error",
         error:
-          "unavailable: A supported projection capability and registry are required. Retry the local registry connection or submit a supported property.",
+          "unavailable: Reconnect to the local service or choose a property with a chemical map.",
       });
       return;
     }
@@ -158,7 +158,7 @@ export default function LiveExplore({
         key,
         status: "error",
         error:
-          "historical_population: These materials were predicted by an earlier model version and no chemical-space view was saved with them. Predict them again with Version 2 to explore; projections from different versions are not comparable.",
+          "historical_population: This saved set has no chemical map. Predict the materials again to explore them.",
       });
       return;
     }
@@ -325,15 +325,18 @@ export default function LiveExplore({
           Screen these materials in Discover
         </Button>
         <Button kind="ghost" onClick={onDiscover}>
-          Open Discover (keep its current list)
+          Open Discover
         </Button>
       </div>
-      <p className="micro-copy">
-        {source.units === "K" ? "Conditional Tc" : "Band gap"} ·{" "}
-        {source.model_version} · {source.summary.input_rows} rows,{" "}
-        {source.summary.unique_valid_compositions} unique valid compositions.
-        Display filters change only what is shown, never your results or
-        rankings.
+      <p className="d-note explore-summary">
+        <b>{source.units === "K" ? "Conditional Tc" : "Band gap"}</b> ·{" "}
+        {source.summary.input_rows}{" "}
+        {source.summary.input_rows === 1 ? "row" : "rows"} ·{" "}
+        {source.summary.unique_valid_compositions} unique{" "}
+        {source.summary.unique_valid_compositions === 1
+          ? "composition"
+          : "compositions"}
+        . Filters change the view only.
       </p>
       <div
         className="view-tabs"
@@ -352,7 +355,7 @@ export default function LiveExplore({
       </div>
       <div className="explore-toolbar">
         <label>
-          Chemical-system display filter
+          Chemical system
           <select
             aria-label="Chemical-system display filter"
             value={system}
@@ -365,7 +368,7 @@ export default function LiveExplore({
           </select>
         </label>
         <label>
-          Element display filter
+          Element
           <select
             aria-label="Element display filter"
             value={element ?? ""}
@@ -389,16 +392,13 @@ export default function LiveExplore({
         </Button>
       </div>
       {packet?.status === "loading" && (
-        <p role="status">
-          Loading genuine projection and elemental summary for the complete
-          population…
-        </p>
+        <p role="status">Loading the map and element summary…</p>
       )}
       {packet?.status === "error" && (
         <div role="alert">
           <Notice>
-            {packet.error} A busy scientific worker is not forcibly cancelled;
-            retry after the earlier request completes.
+            {packet.error} If an earlier request is still running, retry once it
+            finishes.
           </Notice>
           <Button onClick={() => setRetry((value) => value + 1)}>
             Retry exploration data
@@ -437,9 +437,8 @@ export default function LiveExplore({
             {tab === "analogue" &&
               (!entry?.capabilities.includes("network") ? (
                 <Notice>
-                  Composition analogue networks and analogue correction are
-                  unavailable for conditional Tc. This model does not detect
-                  superconductivity and has no calibrated Tc intervals.
+                  Analogue networks are unavailable for Tc. The Tc model assumes
+                  superconductivity and has no calibrated interval.
                 </Notice>
               ) : !selected ? (
                 <Empty title="No valid query selected">
@@ -447,9 +446,7 @@ export default function LiveExplore({
                   network.
                 </Empty>
               ) : activeNetwork?.status === "loading" ? (
-                <p role="status">
-                  Loading genuine compositional analogue relationships…
-                </p>
+                <p role="status">Loading related compositions…</p>
               ) : activeNetwork?.status === "error" ? (
                 <div role="alert">
                   <Notice>{activeNetwork.error}</Notice>
@@ -475,44 +472,48 @@ export default function LiveExplore({
               <h2>
                 <Formula value={selected.original_formula!} />
               </h2>
-              <p>
-                Input row {selected.row_index} · user {selected.user_id}
-              </p>
-              <p className="micro-copy">{selected.canonical_id}</p>
               <div className="detail-number">
                 {selected.point!.base.toFixed(3)} <small>{source.units}</small>
               </div>
-              <p>
+              <p className="d-note">
                 Predicted from composition alone{" "}
                 <GenerationTag response={source} />
               </p>
-              {isV2(source) ? (
-                <>
-                  <p>
-                    {(() => {
-                      const i = compatibleInterval(source, selected);
-                      return i
-                        ? `Prediction interval ${i.lower.toFixed(2)}–${i.upper.toFixed(2)} ${source.units} (nominal ${Math.round(i.level * 100)}%).`
-                        : source.units === "K"
-                          ? "Conditional on superconductivity; no calibrated interval."
-                          : "No compatible interval returned.";
-                    })()}
-                  </p>
-                  <SupportCaution row={selected} />
-                </>
-              ) : (
-                <p>
-                  Model spread (ensemble SD):{" "}
-                  {selected.uncertainty?.ensemble_sd?.toFixed(3) ??
-                    "Unavailable"}{" "}
-                  {source.units} — variability, not a calibrated uncertainty.
-                </p>
-              )}
-              <p>{selected.chemical_system}</p>
+              <dl className="d-facts">
+                <div>
+                  <dt>Interval</dt>
+                  <dd>
+                    {isV2(source)
+                      ? (() => {
+                          const i = compatibleInterval(source, selected);
+                          return i
+                            ? `${i.lower.toFixed(2)}–${i.upper.toFixed(2)} ${source.units} (nominal ${Math.round(i.level * 100)}%)`
+                            : source.units === "K"
+                              ? "None; conditional on superconductivity"
+                              : "None returned";
+                        })()
+                      : `Model spread ${selected.uncertainty?.ensemble_sd?.toFixed(3) ?? "unavailable"} ${source.units}, not a calibrated uncertainty`}
+                  </dd>
+                </div>
+                <div>
+                  <dt>System</dt>
+                  <dd>{selected.chemical_system}</dd>
+                </div>
+                <div>
+                  <dt>Input</dt>
+                  <dd>
+                    Input row {selected.row_index} · user {selected.user_id}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Composition</dt>
+                  <dd className="mono">{selected.canonical_id}</dd>
+                </div>
+              </dl>
+              {isV2(source) && <SupportCaution row={selected} />}
               {!visibleIds.has(selected.canonical_id!) && (
                 <Notice compact>
-                  Selected candidate is hidden by display filters. Its identity
-                  and selection are preserved.
+                  This material is hidden by display filters. It stays selected.
                 </Notice>
               )}
               <div className="exploration-candidates">
@@ -525,36 +526,53 @@ export default function LiveExplore({
                     : "Add selected to shortlist"}
                 </Button>
               </div>
-              <p className="micro-copy">
-                Input rows with this same composition:
-              </p>
-              <ul>
-                {rowsById(selected.canonical_id!).map((row) => (
-                  <li key={row.row_index}>
-                    <button onClick={() => onSelect(row)}>
-                      Row {row.row_index} · {row.original_formula} ·{" "}
-                      {row.user_id}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              {selected.warnings
-                .filter(
+              {rowsById(selected.canonical_id!).length > 1 && (
+                <>
+                  <h3 className="d-heading">Rows with this composition</h3>
+                  <ul className="exploration-rows">
+                    {rowsById(selected.canonical_id!).map((row) => (
+                      <li key={row.row_index}>
+                        <button onClick={() => onSelect(row)}>
+                          Row {row.row_index} · {row.original_formula} ·{" "}
+                          {row.user_id}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {(() => {
+                const cautions = selected.warnings.filter(
                   (w) =>
                     !isV2(source) ||
                     !["unseen_elements", "missing_features_imputed"].includes(
                       w.code,
                     ),
-                )
-                .map((warning, i) => (
-                  <Notice
-                    compact
-                    dataCode={warning.code}
-                    key={`${warning.code}:${i}`}
-                  >
-                    {warning.message}
-                  </Notice>
-                ))}
+                );
+                return cautions.length ? (
+                  <>
+                    <h3 className="d-heading">Keep in mind</h3>
+                    <ul className="d-list limits">
+                      {cautions.map((warning, i) => (
+                        <li
+                          data-code={warning.code}
+                          key={`${warning.code}:${i}`}
+                        >
+                          {["known_training", "calibration_cohort"].includes(
+                            warning.code,
+                          )
+                            ? (identityText(selected, source)?.detail ??
+                              warning.message)
+                            : warning.code === "property_scope" &&
+                                source.units === "eV"
+                              ? "The formula alone can’t establish phase, structure or conductivity. A near-zero estimate reflects reported zeros and cannot confirm a metal."
+                              : warning.message}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null;
+              })()}
             </aside>
           )}
         </div>
@@ -564,40 +582,61 @@ export default function LiveExplore({
           <summary>
             Input validation: {source.summary.invalid_rows} invalid rows
           </summary>
-          {source.results
-            .filter((row) => row.error)
-            .map((row) => (
-              <p key={row.row_index}>
-                Row {row.row_index} · user {row.user_id} ·{" "}
-                {row.original_formula ?? "missing formula"}:{" "}
-                {friendlyError(row.error!.code, row.error!.message)} (
-                {row.error!.code})
-              </p>
-            ))}
+          <ul className="d-list limits d-flow">
+            {source.results
+              .filter((row) => row.error)
+              .map((row) => (
+                <li key={row.row_index}>
+                  Row {row.row_index} · user {row.user_id} ·{" "}
+                  {row.original_formula ?? "missing formula"}:{" "}
+                  {friendlyError(row.error!.code, row.error!.message)} (
+                  {row.error!.code})
+                </li>
+              ))}
+          </ul>
         </details>
       )}
       <details className="technical-details">
-        <summary>Exploration provenance and scientific limits</summary>
-        <p>
-          Model: {source.model_version}; DOI: {source.provenance.dataset_doi}
-        </p>
-        <p>
-          Serving manifest SHA-256: {source.provenance.serving_manifest_sha256}
-        </p>
-        <p>
-          Training identity SHA-256:{" "}
-          {source.provenance.training_identity_sha256}
-        </p>
-        <p>{source.provenance.licensing}</p>
-        <p>
-          {isV2(source)
-            ? "Version 2 coordinates come from a projection fitted on the Version 2 training compositions; they are not comparable with Version 1 coordinates. "
-            : "Version 1 historical coordinates; not comparable with Version 2. "}
-          Display-only PCA proximity and elemental frequencies are not
-          calibrated confidence, physical coordinates or importance scores.
-          Composition-only analogue relationships imply no structure, phase,
-          oxidation state or mechanism. No crystal viewer is implemented here.
-        </p>
+        <summary>Sources and limits</summary>
+        <div className="d-cols">
+          <dl className="d-facts">
+            <div>
+              <dt>Data source</dt>
+              <dd>
+                <a
+                  href={`https://doi.org/${source.provenance.dataset_doi}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  doi:{source.provenance.dataset_doi}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt>Use</dt>
+              <dd>Local only. Data and models have their own licences.</dd>
+            </div>
+            <div>
+              <dt>Map frame</dt>
+              <dd>
+                {isV2(source)
+                  ? "Training compositions"
+                  : "Historical map; positions cannot be compared across maps"}
+              </dd>
+            </div>
+          </dl>
+          <ul className="d-list limits">
+            <li>
+              Map distance is a display aid, not confidence or a physical
+              coordinate.
+            </li>
+            <li>Element counts show frequency, not importance.</li>
+            <li>
+              Analogues share a composition pattern only. No structure, phase,
+              oxidation state or mechanism follows.
+            </li>
+          </ul>
+        </div>
       </details>
     </div>
   );

@@ -7,7 +7,6 @@ import { structural, downloadCif } from "../data/structures";
 import type { StructureSelection } from "../data/projects";
 import type { RecordPacket } from "../data/structures";
 import type { LookupState } from "../data/structureLookup";
-import { policySummary } from "../data/structureSelection";
 import type { AutomaticSelection } from "../data/structureSelection";
 import { failureText, RequestGate } from "../data/live";
 import CrystalViewer from "../viewer/CrystalViewer";
@@ -232,7 +231,7 @@ export default function CuratedCrystal({
         : auto.status === "searching"
           ? "Searching the Crystallography Open Database…"
           : auto.status === "verifying"
-            ? `Verifying candidate CIF ${auto.attempt}. COD requests are spaced about 10 seconds apart.`
+            ? `Checking crystal record ${auto.attempt}…`
             : null
       : null;
 
@@ -266,7 +265,7 @@ export default function CuratedCrystal({
             ? "Offline only is on, and no structure for this composition is cached locally."
             : auto.reason === "no_records"
               ? `The Crystallography Open Database had no record with exactly this composition${auto.search.retrieved_at ? ` (searched ${new Date(auto.search.retrieved_at).toLocaleDateString()})` : ""}.`
-              : "COD has records for this composition, but none passed verification (for example, disordered or partially occupied sites)."
+              : "None of the COD records checked passed verification. Other records may exist; try choosing one manually or importing a CIF."
           : problem || "No crystal structure has been looked up yet.";
 
   return (
@@ -337,7 +336,12 @@ export default function CuratedCrystal({
       {unavailable && (
         <div className="structure-unavailable" role="status">
           <p>
-            <b>No structure shown.</b> {unavailableText}
+            <b>
+              {auto?.status === "failed"
+                ? "Structure lookup unavailable."
+                : "No verified structure to display."}
+            </b>{" "}
+            {unavailableText}
           </p>
           <div className="inline-actions">
             {onLookup && (
@@ -433,64 +437,98 @@ export default function CuratedCrystal({
       )}
       {state && (
         <details className="viewer-source-details structure-why">
-          <summary>
-            Why this structure? <span>+</span>
-          </summary>
+          <summary>Why this structure?</summary>
           <div>
-            {automatic ? (
-              <>
-                <ul>
-                  {automatic.reasons.map((r) => (
-                    <li key={r}>{r}</li>
-                  ))}
-                </ul>
-                <p>
-                  Ranked first of {automatic.considered} COD candidate
-                  {automatic.considered === 1 ? "" : "s"}; {automatic.attempted}{" "}
-                  verified.
-                </p>
-              </>
-            ) : (
-              <p>
-                {packet
+            <p className="d-lede">
+              {automatic
+                ? `Chosen automatically from ${automatic.considered} COD record${automatic.considered === 1 ? "" : "s"} with this exact composition, after verifying ${automatic.attempted}.`
+                : packet
                   ? packet.record.kind === "user"
                     ? "You imported this file."
                     : "You chose this record."
-                  : "An attributed reference bundled with Anisometric for this composition."}
-              </p>
+                  : "A bundled reference that matches the formula and has a documented source."}
+            </p>
+            {automatic && automatic.reasons.length > 0 && (
+              <ul className="d-list checks">
+                {automatic.reasons.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
             )}
-            <p className="micro-copy">Selection policy: {policySummary}</p>
+            <h3 className="d-heading">How records are ranked</h3>
+            <ul className="d-list">
+              <li>
+                <b>Must match.</b> Exact composition, in an ordered, fully
+                occupied CIF that passes local verification.
+              </li>
+              <li>
+                <b>Order.</b> Bundled references, then COD records measured at
+                273–313 K, then records with no reported temperature.
+              </li>
+              <li>
+                <b>Tie-breaks.</b> Named phases and dated references first, then
+                the lowest COD ID.
+              </li>
+              <li>
+                <b>Limits.</b> Up to 24 records ranked and 3 new CIFs downloaded
+                per lookup.
+              </li>
+            </ul>
+            <p className="d-note">
+              Ranking reflects how well a record is documented, not which phase
+              is stable.
+            </p>
           </div>
         </details>
       )}
       {!packet && record && (
         <details className="viewer-source-details">
-          <summary>
-            Structural source &amp; experimental details <span>↗</span>
-          </summary>
+          <summary>Structural source &amp; experimental details</summary>
           <div>
-            {record.crystalSystem && (
-              <p>Crystal system: {record.crystalSystem}.</p>
-            )}
-            <p>{record.occupancyNote}</p>
-            <p>{record.reference}</p>
-            <p>{record.state.source.localUsePermission}</p>
-            <p>
-              <a href={`/structures/cod/${record.id}.cif`} download>
-                Original COD CIF ↓
-              </a>
-              <span className="viewer-divider">/</span>
-              <a href={record.retrievedFrom} target="_blank" rel="noreferrer">
-                Retrieval mirror ↗
-              </a>
-            </p>
-            <p>
-              Source SHA-256: <code>{record.sourceSha256}</code>
-            </p>
-            <p>
-              The displayed record is not necessarily associated with the
-              original training measurement. It establishes no phase stability,
-              synthesis feasibility or structure-specific property.
+            <dl className="d-facts">
+              {record.crystalSystem && (
+                <div>
+                  <dt>Crystal system</dt>
+                  <dd>{record.crystalSystem}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Occupancy</dt>
+                <dd>{record.occupancyNote}</dd>
+              </div>
+              <div>
+                <dt>Reference</dt>
+                <dd>{record.reference}</dd>
+              </div>
+              <div>
+                <dt>Licence</dt>
+                <dd>{record.state.source.localUsePermission}</dd>
+              </div>
+              <div>
+                <dt>Files</dt>
+                <dd className="d-links">
+                  <a href={`/structures/cod/${record.id}.cif`} download>
+                    Original COD CIF ↓
+                  </a>
+                  <a
+                    href={record.retrievedFrom}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Retrieval mirror ↗
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt>SHA-256</dt>
+                <dd>
+                  <Hash value={record.sourceSha256} />
+                </dd>
+              </div>
+            </dl>
+            <p className="d-note">
+              The record shows no phase stability, synthesis feasibility or
+              structure-specific property.
             </p>
           </div>
         </details>
@@ -500,33 +538,59 @@ export default function CuratedCrystal({
           className="viewer-source-details"
           data-testid="dynamic-structure-provenance"
         >
-          <summary>
-            Structural source &amp; experimental details <span>↗</span>
-          </summary>
+          <summary>Structural source &amp; experimental details</summary>
           <div>
-            <p>
-              {packet.record.kind === "cod"
-                ? `COD record ${packet.record.provider_id}; destination ${packet.record.provider_destination}.`
-                : "User-supplied local CIF; it is not an independently documented database assignment."}
-            </p>
-            {packet.record.filename && (
-              <p>Local filename: {packet.record.filename}</p>
+            <dl className="d-facts">
+              <div>
+                <dt>Source</dt>
+                <dd>
+                  {packet.record.kind === "cod"
+                    ? `Crystallography Open Database · record ${packet.record.provider_id}`
+                    : "User-supplied local CIF; it is not an independently documented database assignment."}
+                </dd>
+              </div>
+              {packet.record.filename && (
+                <div>
+                  <dt>Local filename</dt>
+                  <dd>{packet.record.filename}</dd>
+                </div>
+              )}
+              {packet.record.metadata.reference && (
+                <div>
+                  <dt>Reference</dt>
+                  <dd>{packet.record.metadata.reference}</dd>
+                </div>
+              )}
+              {packet.record.metadata.licence && (
+                <div>
+                  <dt>Licence</dt>
+                  <dd>{packet.record.metadata.licence}</dd>
+                </div>
+              )}
+              <div>
+                <dt>
+                  {packet.record.kind === "cod" ? "Retrieved" : "Imported"}
+                </dt>
+                <dd>
+                  {new Intl.DateTimeFormat(undefined, {
+                    dateStyle: "medium",
+                  }).format(new Date(packet.record.retrieved_at))}
+                </dd>
+              </div>
+              <div>
+                <dt>SHA-256</dt>
+                <dd>
+                  <Hash value={packet.record.cif_sha256} />
+                </dd>
+              </div>
+            </dl>
+            {packet.record.metadata.qualifications.length > 0 && (
+              <ul className="d-list limits">
+                {packet.record.metadata.qualifications.map((text, index) => (
+                  <li key={index}>{text}</li>
+                ))}
+              </ul>
             )}
-            <p>{packet.record.metadata.reference}</p>
-            <p>{packet.record.metadata.licence}</p>
-            <p>
-              Retrieved/imported: {packet.record.retrieved_at}. Access status:{" "}
-              {packet.status}.
-            </p>
-            <p>Conversion: {packet.record.conversion_version}.</p>
-            <p>
-              Original CIF SHA-256: <code>{packet.record.cif_sha256}</code>
-            </p>
-            <ul>
-              {packet.record.metadata.qualifications.map((text, index) => (
-                <li key={index}>{text}</li>
-              ))}
-            </ul>
           </div>
         </details>
       )}
@@ -545,5 +609,14 @@ export default function CuratedCrystal({
         </label>
       </p>
     </section>
+  );
+}
+
+/** A digest shortened for reading; the full value stays selectable via title. */
+function Hash({ value }: { value: string }) {
+  return (
+    <code className="d-hash" title={value} translate="no">
+      {value.length > 20 ? `${value.slice(0, 12)}…${value.slice(-8)}` : value}
+    </code>
   );
 }

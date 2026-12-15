@@ -65,8 +65,8 @@ export default function Projects({
           <h1>Save and reopen your work.</h1>
           <p>
             A project keeps your investigations, structures, candidate runs,
-            shortlists and notes on this computer. Reopening shows results
-            exactly as saved — nothing is recalculated or re-fetched.
+            shortlists and notes on this computer. Reopening shows them exactly
+            as saved.
           </p>
         </div>
       </div>
@@ -173,11 +173,11 @@ export default function Projects({
       </section>
       <section className="project-backups">
         <h2>Backups and import</h2>
-        <p className="micro-copy">
-          Saved results are historical composition-only outputs. Imported
-          projects stay marked as unverified, even when their checksums match.
-          Exports are private and carry no new redistribution permission.
-        </p>
+        <ul className="d-list d-flow">
+          <li>Saved predictions keep their original values.</li>
+          <li>Imported projects stay marked as unverified.</li>
+          <li>Private exports grant no redistribution rights.</li>
+        </ul>
         <div className="inline-actions">
           <Button
             disabled={busy || !active}
@@ -225,8 +225,8 @@ export default function Projects({
             Export saved research summary
           </Button>
         </div>
-        <label>
-          Import project or recovery JSON (maximum 16 MB)
+        <label className="project-import">
+          <span>Import a project or recovery file (JSON, up to 16 MB)</span>
           <input
             aria-label="Import research project"
             type="file"
@@ -303,7 +303,7 @@ export default function Projects({
                   });
                 }}
               >
-                Open {p.name}
+                Open<span className="sr-only"> {p.name}</span>
               </Button>
               <Button
                 kind="ghost"

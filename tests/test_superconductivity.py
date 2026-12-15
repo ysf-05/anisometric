@@ -36,8 +36,8 @@ from bandgap_superconductivity.statistics import (
 
 from bandgap_atlas.data import sha256
 from bandgap_atlas.features import featurize_formulas
-from bandgap_atlas.m4_analogy import grouped_folds
-from bandgap_atlas.milestone5 import require_m5_freeze
+from bandgap_atlas.analogy_matching import grouped_folds
+from bandgap_atlas.heldout import require_heldout_freeze
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -56,6 +56,7 @@ def test_exact_fractional_doped_grouped_and_scaled_formulas():
             exact_parts(value)
 
 
+@pytest.mark.skipif(not Path('data/raw/superconductivity/unique_m.csv').is_file(), reason='Requires a local research input or original freeze')
 def test_official_superconductivity_schema_and_amount_alignment_audited():
     report = json.loads((ROOT / 'results/superconductivity/audit.json').read_text())
     assert report['records'] == report['valid_records'] == 21263
@@ -76,6 +77,7 @@ def test_secondary_source_hash_corruption_is_rejected(tmp_path):
         retrieve(tmp_path, config())
 
 
+@pytest.mark.skipif(not Path('results/superconductivity/local/measurement_lineage.csv').is_file(), reason='Requires a local research input or original freeze')
 def test_exact_system_roles_deterministic_label_independent_and_complete():
     units, _, saved = load_identities(ROOT)
     actual = assign_roles(units, config())
@@ -88,6 +90,7 @@ def test_exact_system_roles_deterministic_label_independent_and_complete():
         assign_roles(units.assign(Tc_K=999), config())
 
 
+@pytest.mark.skipif(not Path('results/superconductivity/local/measurement_lineage.csv').is_file(), reason='Requires a local research input or original freeze')
 def test_measurements_preserved_and_fitting_medians_differ_from_measurement_errors():
     measurements = labels(ROOT)
     units, _, roles = load_identities(ROOT)
@@ -101,6 +104,7 @@ def test_measurements_preserved_and_fitting_medians_differ_from_measurement_erro
     assert metric([1, 3], [0, 0])['median_AE_K'] == 2
 
 
+@pytest.mark.skipif(not Path('results/superconductivity/local/measurement_lineage.csv').is_file(), reason='Requires a local research input or original freeze')
 def test_protected_label_mutation_does_not_change_training_development_targets(monkeypatch):
     from bandgap_superconductivity import data
 
@@ -271,8 +275,9 @@ def test_secondary_commitment_tampering_is_rejected(monkeypatch, tmp_path):
         check_commitment(tmp_path, tmp_path)
 
 
+@pytest.mark.skipif(not Path('results/heldout/method_freeze.json').is_file(), reason='Requires a local research input or original freeze')
 def test_secondary_namespace_preserves_original_bandgap_freeze():
-    require_m5_freeze(ROOT)
+    require_heldout_freeze(ROOT)
     assert not (ROOT / 'src/bandgap_atlas/superconductivity').exists()
 
 

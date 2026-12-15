@@ -145,7 +145,7 @@ def baseline_figures(root: Path) -> None:
     fig.suptitle("E  Chemical representations — identical roles and search budgets", fontsize=13)
     save(fig, "E_representation_comparison")
     (out / "CAPTIONS.md").write_text(
-        "# Milestone 2 development figures\n\n"
+        "# baselines development figures\n\n"
         "All results use primary retained-record fits, nonnegative predictions, custom fold-0 development roles and development-selected parameters. "
         "They are exploratory; no test/calibration predictions exist. Magpie-safe excludes six GSbandgap statistics from the 132-feature preset. "
         "All figures are available at 300 dpi PNG and vector PDF/SVG. No confidence intervals or significance claims are made.\n\n"

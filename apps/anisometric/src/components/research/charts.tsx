@@ -1,6 +1,23 @@
 /** Minimal, accessible SVG chart primitives for the Research page (values supplied, never computed). */
-import { useState } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
 import type { ReactNode } from "react";
+
+/** Reflow the drawing at its actual width so a narrow column never scales down the type. */
+export function usePlotWidth(limit = 760) {
+  const plot = useRef<SVGSVGElement>(null);
+  const [width, setWidth] = useState(limit);
+  useLayoutEffect(() => {
+    const el = plot.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const w = Math.floor(entry.contentRect.width);
+      if (w > 0) setWidth(Math.min(limit, w));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [limit]);
+  return { plot, width };
+}
 
 export type DotRow = {
   key: string;
@@ -37,7 +54,7 @@ export function DotRangeChart({
   units,
   digits = 3,
   caption,
-  rowHeight = 34,
+  rowHeight = 46,
 }: {
   rows: DotRow[];
   domain: [number, number];
@@ -48,37 +65,42 @@ export function DotRangeChart({
   rowHeight?: number;
 }) {
   const [active, setActive] = useState<string | null>(null);
-  const width = 720,
-    left = 188,
-    right = 96,
-    top = 26;
+  const { plot, width } = usePlotWidth(1200);
+  const stacked = width < 580;
+  const left = stacked ? 20 : 230,
+    right = stacked ? 20 : 78,
+    top = 14;
+  if (stacked) rowHeight = 68;
   const height = top + rows.length * rowHeight + 30;
   const x = linear(domain, [left, width - right]);
   return (
     <figure className="rchart">
       <svg
+        ref={plot}
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label={`${typeof caption === "string" ? caption : "Chart"}: ${rows
           .map((r) => `${r.label} ${r.value.toFixed(digits)} ${units}`)
           .join("; ")}`}
       >
-        {ticks(domain).map((t) => (
+        {ticks(domain, stacked ? 4 : 6).map((t) => (
           <g key={t} className="rchart-grid">
-            <path d={`M${x(t)} ${top - 8}V${height - 26}`} />
+            {!stacked && <path d={`M${x(t)} ${top - 8}V${height - 26}`} />}
             <text x={x(t)} y={height - 8} textAnchor="middle">
               {t}
             </text>
           </g>
         ))}
-        {reference !== undefined && (
+        {!stacked && reference !== undefined && (
           <path
             className="rchart-reference"
             d={`M${x(reference)} ${top - 12}V${height - 26}`}
           />
         )}
         {rows.map((r, i) => {
-          const y = top + i * rowHeight + rowHeight / 2;
+          const start = top + i * rowHeight;
+          const y = start + (stacked ? 50 : rowHeight / 2);
+          const labelY = stacked ? start + 15 : y - 2;
           return (
             <g
               key={r.key}
@@ -88,18 +110,32 @@ export function DotRangeChart({
             >
               <rect
                 x={0}
-                y={y - rowHeight / 2}
+                y={start}
                 width={width}
                 height={rowHeight}
                 className="rchart-hit"
               />
-              <text x={0} y={y - 2} className="rchart-label">
+              <text x={0} y={labelY} className="rchart-label">
                 {r.label}
               </text>
               {r.note && (
-                <text x={0} y={y + 11} className="rchart-note">
+                <text x={0} y={labelY + 16} className="rchart-note">
                   {r.note}
                 </text>
+              )}
+              {stacked && (
+                <>
+                  <path
+                    className="strip-axis"
+                    d={`M${left} ${y}H${width - right}`}
+                  />
+                  {reference !== undefined && (
+                    <path
+                      className="rchart-reference"
+                      d={`M${x(reference)} ${y - 11}v22`}
+                    />
+                  )}
+                </>
               )}
               {r.lo !== undefined && r.hi !== undefined && (
                 <path
@@ -112,7 +148,12 @@ export function DotRangeChart({
                 cy={y}
                 r={r.emphasis === "current" ? 6.5 : 5}
               />
-              <text x={width - right + 14} y={y + 4} className="rchart-value">
+              <text
+                x={width - 4}
+                textAnchor="end"
+                y={stacked ? labelY : y + 4}
+                className="rchart-value"
+              >
                 {r.value.toFixed(digits)}
               </text>
             </g>
@@ -124,61 +165,111 @@ export function DotRangeChart({
   );
 }
 
-/** Per-unit paired differences: each dot one fold × repeat unit. */
+/** Show each repeat separately. Adjacent folds stack vertically without moving their x values. */
 export function UnitStrip({
   values,
   units,
-  label,
+  title,
+  subject,
 }: {
-  values: { key: string; value: number }[];
+  values: { repeat: number; fold: number; value: number }[];
   units: string;
-  label: string;
+  title: string;
+  subject: string;
 }) {
-  const width = 720,
-    height = 92;
-  const lo = Math.min(0, ...values.map((v) => v.value)) * 1.15,
-    hi = Math.max(0, ...values.map((v) => v.value)) * 1.15 || 0.01;
-  const x = linear([lo, hi], [24, width - 24]);
+  const { plot, width } = usePlotWidth(1200);
+  const compact = width < 500;
+  const repeats = [...new Set(values.map((d) => d.repeat))];
+  const low = Math.min(...values.map((d) => d.value)),
+    high = Math.max(...values.map((d) => d.value));
+  const pad = (high - low) * 0.06 || 0.01;
+  const domain: [number, number] = [low - pad, high + pad];
+  const left = compact ? 56 : 94,
+    right = width - (compact ? 22 : 32),
+    top = 12,
+    row = 50;
+  const bottom = top + repeats.length * row;
+  const x = linear(domain, [left, right]);
   const better = values.filter((v) => v.value < 0).length;
+  const showZero = domain[0] <= 0 && domain[1] >= 0;
+  const marks = ticks(domain, compact ? 4 : 8);
+  const dots = repeats.flatMap((repeat, i) => {
+    const lanes: number[] = [];
+    const group = values
+      .filter((v) => v.repeat === repeat)
+      .sort((a, b) => a.value - b.value);
+    return group.map((v) => {
+      const cx = x(v.value);
+      let lane = lanes.findIndex((last) => cx - last >= 13);
+      if (lane === -1) lane = lanes.length;
+      lanes[lane] = cx;
+      const offset =
+        lane === 0 ? 0 : Math.ceil(lane / 2) * (lane % 2 ? -13 : 13);
+      return { ...v, cx, cy: top + row * (i + 0.5) + offset };
+    });
+  });
   return (
     <figure className="rchart unit-strip">
+      <figcaption>
+        <span className="rchart-title">{title}</span>
+        <span>
+          <b>
+            {better} of {values.length}
+          </b>{" "}
+          splits gave {subject} a lower mean absolute error than the original
+          model.
+        </span>
+      </figcaption>
       <svg
-        viewBox={`0 0 ${width} ${height}`}
+        ref={plot}
+        viewBox={`0 0 ${width} ${bottom + 40}`}
         role="img"
-        aria-label={`${label}: ${better} of ${values.length} units lower error than the Version 1 method.`}
+        aria-label={`${title}. Updated minus original MAE in ${units}. ${dots.map((d) => `Repeat ${d.repeat + 1}, fold ${d.fold + 1}: ${d.value}`).join("; ")}`}
       >
-        <path className="rchart-reference" d={`M${x(0)} 8V${height - 24}`} />
-        {ticks([lo, hi], 6).map((t) => (
-          <text
-            key={t}
-            x={x(t)}
-            y={height - 6}
-            textAnchor="middle"
-            className="rchart-tick"
-          >
-            {t}
-          </text>
+        {marks.map((t) => (
+          <g key={t} className="rchart-grid">
+            <path d={`M${x(t)} ${top}V${bottom + 5}`} />
+            <text x={x(t)} y={bottom + 23} textAnchor="middle">
+              {String(t).replace("-", "−")}
+            </text>
+          </g>
         ))}
-        {values.map((v, i) => (
+        {repeats.map((r, i) => {
+          const y = top + row * (i + 0.5);
+          return (
+            <g key={r}>
+              <text className="rchart-label" x={0} y={y + 4}>
+                {compact ? "R" : "Repeat "}
+                {r + 1}
+              </text>
+              <path className="strip-axis" d={`M${left} ${y}H${right}`} />
+            </g>
+          );
+        })}
+        {showZero && (
+          <path className="rchart-reference" d={`M${x(0)} ${top}V${bottom}`} />
+        )}
+        {dots.map((d) => (
           <circle
-            key={v.key}
-            cx={x(v.value)}
-            cy={26 + (i % 5) * 9}
-            r="5"
-            className={v.value < 0 ? "better" : "worse"}
+            key={d.repeat + ":" + d.fold}
+            cx={d.cx}
+            cy={d.cy}
+            r={5.5}
+            className={d.value < 0 ? "better" : "worse"}
           >
             <title>
-              {v.key}: {v.value.toFixed(3)} {units}
+              Repeat {d.repeat + 1}, fold {d.fold + 1} ·{" "}
+              {d.value > 0 ? "+" : ""}
+              {d.value} {units}
             </title>
           </circle>
         ))}
       </svg>
-      <figcaption>
-        <b>
-          {better} of {values.length}
-        </b>{" "}
-        {label}
-      </figcaption>
+      <div className="strip-key">
+        <span>Each dot is one fold within a repeat.</span>
+        <b>MAE change ({units})</b>
+        <span>← Lower error{high > 0 ? " · Higher error →" : ""}</span>
+      </div>
     </figure>
   );
 }

@@ -2,7 +2,6 @@ import { OperationalEvidence } from "./ReviewEvidence";
 import evidence from "../data/evidence.json" with { type: "json" };
 import { Notice, SectionHeading, Icon } from "./ui";
 import paperUrl from "../../../../output/pdf/BandGapAtlas_Research_Paper.pdf?url";
-import supplementUrl from "../../../../output/pdf/BandGapAtlas_Supplementary_Information.pdf?url";
 import "./guidance.css";
 import "./version.css";
 const c = evidence.claims;
@@ -30,27 +29,16 @@ export default function Research() {
             rel="noreferrer"
           >
             <Icon name="book" size={17} />
-            Read the paper <span>{evidence.M7.pages[0]} pages</span>
-          </a>
-          <a
-            className="button secondary"
-            href={supplementUrl}
-            download="Anisometric_Supplementary_Information.pdf"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Supplementary information <span>{evidence.M7.pages[1]} pages</span>
+            Read the paper <span>{evidence.archive.pages[0]} pages</span>
           </a>
         </div>
       </div>
       <div className="historical-banner research-version-banner" role="note">
         <div>
-          <b>Version 1 results</b> · bandgap-m5-system-v1 and tc-m6-system-v1
+          <b>Original study</b>
           <p>
-            Everything in this section, including the paper, describes the
-            original Version 1 models. Current predictions come from the Version
-            2 models; their evidence appears with each prediction. These
-            historical figures are not the accuracy of current predictions.
+            These historical figures describe the original study. They cannot
+            establish accuracy for new predictions.
           </p>
         </div>
       </div>
@@ -63,18 +51,11 @@ export default function Research() {
           <b>{(c.bg_test_n.value + c.tc_test_n.value).toLocaleString()}</b>{" "}
           protected compositions
         </span>
-        <span>
-          <b>{evidence.M7.models}</b> native models
-        </span>
-        <span>
-          <b>{evidence.M7.tests}</b> reported passing tests
-        </span>
       </div>
       <Notice>
-        Verified aggregate results from the original study (conducted under the
-        working title BandGapAtlas, which the manuscript retains). The study is
-        AI-assisted and has not been peer reviewed or prospectively validated,
-        and no independent external predictive validation has been performed.
+        Verified aggregate results from the original study. This independent
+        study has had no independent external predictive validation, peer review
+        or prospective testing.
       </Notice>
       <section className="research-accuracy">
         <SectionHeading
@@ -202,8 +183,19 @@ export default function Research() {
             ] as const
           ).map((key) => (
             <div key={key}>
-              <b>{key}</b>
-              <code>{c[key].source}</code>
+              <b>
+                {
+                  {
+                    bg_base: "Band-gap error",
+                    tc_base: "Temperature error",
+                    bg_eligible_corrected: "Analogue correction",
+                    bg_coverage_pct: "Interval coverage",
+                    bg_hits_ensemble: "Screening",
+                    tc_primary_delta: "Temperature comparison",
+                  }[key]
+                }
+              </b>
+              <code>{c[key].source.split("/").at(-1)}</code>
               <p>
                 {c[key].population} · {c[key].status}
               </p>
@@ -212,14 +204,6 @@ export default function Research() {
           ))}
         </div>
       </details>
-      <p className="research-footnote">
-        The scientific title remains “Learning Beyond Familiar Chemistry:
-        Generalisation, Chemical Analogy and Predictive Reliability in Materials
-        Informatics”. Anisometric is a local application identity, not a claim
-        to predict anisotropic properties. Authorship metadata, public naming
-        clearance, data/model rights and deployment readiness remain subject to
-        review.
-      </p>
     </div>
   );
 }

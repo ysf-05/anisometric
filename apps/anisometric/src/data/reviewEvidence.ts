@@ -1,5 +1,5 @@
 /** Presentation lookup of published historical strata; no calibration or chemistry. */
-import evidence from "./review1Evidence.json" with { type: "json" };
+import evidence from "./heldoutEvidence.json" with { type: "json" };
 import type { PredictionResponse, PredictionRow } from "./live.ts";
 export { evidence as reviewEvidence };
 export function historicalIntervalContext(

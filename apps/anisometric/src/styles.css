@@ -2545,3 +2545,339 @@ thead,
 .mode-live .table-scroll table {
   min-width: 800px;
 }
+
+/* Native disclosures share a keyboard target and an open-state indicator.
+   Compact panels inherit the dimensions of their surrounding workspace. */
+:where(.app, .preview) details {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+:is(.app, .preview) details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  line-height: 1.45;
+  text-align: left;
+  font-weight: 550;
+  color: var(--accent-text);
+  padding: 11px 12px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+  transition: background-color var(--fast) var(--ease);
+}
+:is(.app, .preview) details > summary::-webkit-details-marker {
+  display: none;
+}
+:is(.app, .preview) details > summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin: 0 6px 4px auto;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--fast) var(--ease);
+}
+:is(.app, .preview) details[open] > summary::after {
+  transform: translateY(4px) rotate(225deg);
+}
+:is(.app, .preview) details > summary:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+:is(.app, .preview) details > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:is(.app, .preview) details[open] > summary {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+:is(.app, .preview) .technical-details > summary > svg {
+  display: none;
+}
+:is(.app, .preview)
+  :is(
+    .technical-details,
+    .stage-technical,
+    .rx-method,
+    .evidence-details,
+    .viewer-source-details,
+    .tour-answer,
+    .comparison-pairs,
+    .eligibility-review details,
+    .composition-fold,
+    .structure-fold,
+    .structural-matches
+  ) {
+  --inset: clamp(14px, 2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0;
+  background: var(--surface);
+  & > summary {
+    padding: 14px var(--inset);
+    margin: 0;
+    border-radius: 9px;
+  }
+  &[open] > summary {
+    border-radius: 9px 9px 0 0;
+    border-bottom: 1px solid var(--line);
+  }
+  &[open]:where(:not(.composition-fold, .structure-fold)) {
+    padding: 0 var(--inset) var(--inset);
+    & > summary {
+      margin: 0 calc(-1 * var(--inset)) var(--inset);
+    }
+  }
+}
+:is(.app, .preview)
+  :is(.rx-method, .evidence-details, .viewer-source-details, .tour-answer) {
+  --inset: 14px;
+}
+:is(.app, .preview) details :is(p, li) {
+  line-height: 1.65;
+}
+:is(.app, .preview) details > :is(p, div):last-child {
+  margin-bottom: 0;
+}
+:is(.app, .preview) details + details {
+  margin-top: 12px;
+}
+:is(.app, .preview) .technical-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  padding: 0;
+  gap: 22px;
+}
+.app .technical-grid.estimate-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  width: 100%;
+}
+.app .estimate-details > div:first-child {
+  padding-right: clamp(20px, 3vw, 44px);
+}
+.app .estimate-details > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: clamp(20px, 3vw, 44px);
+}
+.app .estimate-details h3 {
+  font: 500 clamp(1.35rem, 2vw, 1.65rem)/1.15 var(--wordmark-font);
+  margin: 0 0 10px;
+}
+.app .estimate-details p {
+  font-size: 0.9rem;
+  margin: 8px 0 14px;
+}
+.app .estimate-details small {
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.estimate-facts {
+  margin: 14px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+.estimate-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.estimate-facts dt {
+  color: var(--muted);
+}
+.estimate-facts dd {
+  margin: 0;
+  text-align: right;
+  color: var(--fg);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.app .estimate-details .estimate-source {
+  font-size: 0.84rem;
+  margin: 14px 0 4px;
+}
+.estimate-source a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .app .technical-grid.estimate-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .app .estimate-details > div:first-child {
+    padding-right: 0;
+  }
+  .app .estimate-details > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 20px 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.app, .preview) details > summary,
+  :is(.app, .preview) details > summary::after {
+    transition: none;
+  }
+}
+
+/* Disclosure content. One vocabulary for every panel body:
+   a lede sentence, a marked list, a facts grid and a footnote. */
+:is(.app, .preview) details {
+  --d-gap: 14px;
+}
+:is(.app, .preview) :is(.d-lede, .d-list, .d-facts, .d-note) {
+  margin: 0;
+  max-width: 72ch;
+}
+:is(.app, .preview) :is(.d-lede, .d-list, .d-facts, .d-note, .d-cols) + *,
+:is(.app, .preview) * + :is(.d-lede, .d-list, .d-facts, .d-note, .d-cols) {
+  margin-top: var(--d-gap, 14px);
+}
+.d-lede {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+.d-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.d-list > li {
+  position: relative;
+  padding-left: 22px;
+  text-wrap: pretty;
+}
+.d-list > li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.d-list > li b,
+.d-list > li strong {
+  color: var(--fg);
+  font-weight: 550;
+}
+/* Things that hold: a drawn check. */
+.d-list.checks > li::before {
+  left: 3px;
+  top: 0.38em;
+  width: 9px;
+  height: 5px;
+  border-radius: 0;
+  background: none;
+  border-left: 1.6px solid var(--accent-text);
+  border-bottom: 1.6px solid var(--accent-text);
+  transform: rotate(-45deg);
+}
+/* Limits and cautions: a short bar in the warning tone. */
+.d-list.limits > li::before {
+  left: 2px;
+  top: 0.72em;
+  width: 9px;
+  height: 1.6px;
+  border-radius: 0;
+  background: var(--warning);
+}
+.d-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 7px 20px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.d-facts > div {
+  display: contents;
+}
+.d-facts dt {
+  color: var(--muted);
+}
+.d-facts dd {
+  margin: 0;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.d-facts dd code,
+.d-facts dd.mono {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+.d-note {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.d-heading {
+  margin: 0;
+  font-family: inherit;
+  letter-spacing: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+.d-heading + * {
+  margin-top: 8px !important;
+}
+/* Two balanced columns of disclosure content; one below 760px. */
+.d-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px clamp(24px, 4vw, 48px);
+  max-width: none;
+}
+.d-cols > * {
+  min-width: 0;
+}
+.d-cols > * > :first-child {
+  margin-top: 0;
+}
+@media (max-width: 760px) {
+  .d-cols {
+    grid-template-columns: 1fr;
+  }
+  .d-facts {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .d-facts dd + dt,
+  .d-facts > div + div > dt {
+    margin-top: 8px;
+  }
+}
+
+/* A grid's gap replaces the spacing between paragraphs in running text. */
+:is(.app, .preview) .d-cols > * {
+  margin-block: 0;
+}
+:is(.app, .preview) .d-list.d-flow {
+  max-width: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px 32px;
+}
+:is(.app, .preview) .d-list.d-flow > li {
+  overflow-wrap: anywhere;
+}

@@ -10,7 +10,7 @@ import {
   procedures,
   research,
   tcPopulations,
-} from "../../data/research";
+} from "../../data/aggregates";
 import { DotRangeChart, Segmented, UnitStrip } from "./charts";
 
 type Metric = "mae" | "bias" | "rmse";
@@ -96,7 +96,8 @@ export default function ResultsExplorer({
   const units15 = (
     bg ? research.band_gap_stage_b.units : research.tc.units
   ).map((u) => ({
-    key: `repeat ${u.repeat} · fold ${u.fold}`,
+    repeat: u.repeat,
+    fold: u.fold,
     value: u.delta[bg ? "E1a_mean" : "T_lgbm_D3"],
   }));
   return (
@@ -116,32 +117,49 @@ export default function ResultsExplorer({
             ))}
           </select>
         </label>
-        <Segmented<Metric>
-          label="Metric"
-          value={metric}
-          options={
-            bg
-              ? [
-                  ["mae", "Mean absolute error"],
-                  ["rmse", "RMSE"],
-                  ["bias", "Bias"],
-                ]
-              : [
-                  ["mae", "Mean absolute error"],
-                  ["bias", "Bias"],
-                ]
-          }
-          onChange={setMetric}
-        />
+        <div className="metric-field">
+          <span>Metric</span>
+          <Segmented<Metric>
+            label="Metric"
+            value={metric}
+            options={
+              bg
+                ? [
+                    ["mae", "Mean absolute error"],
+                    ["rmse", "RMSE"],
+                    ["bias", "Bias"],
+                  ]
+                : [
+                    ["mae", "Mean absolute error"],
+                    ["bias", "Bias"],
+                  ]
+            }
+            onChange={setMetric}
+          />
+        </div>
       </div>
       <div className="results-headline" aria-live="polite">
         {ref && cur && (
           <>
+            <span className="results-label">Original model</span>
+            <span className="results-label current">Updated model</span>
             <span className="results-from">
               {ref.value.toFixed(bg ? 3 : 2)}
+              <small>{units}</small>
             </span>
             <span className="results-arrow" aria-hidden="true">
-              →
+              <svg
+                width="28"
+                height="24"
+                viewBox="0 0 28 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M2 12h23m-8-8 8 8-8 8" />
+              </svg>
             </span>
             <span className="results-to">
               {cur.value.toFixed(bg ? 3 : 2)}
@@ -161,8 +179,8 @@ export default function ResultsExplorer({
                 : metric === "rmse"
                   ? "Root mean squared error"
                   : "Mean absolute error"}
-              ,{" "}
-              {populations.find((p) => p[0] === population)?.[1].toLowerCase()}
+              {" · "}
+              {populations.find((p) => p[0] === population)?.[1]}
               {n
                 ? ` · ${Math.round(n).toLocaleString()} compositions per repeat`
                 : ""}
@@ -177,7 +195,7 @@ export default function ResultsExplorer({
           reference={ref?.value}
           units={units}
           digits={bg ? 3 : 2}
-          caption={`${bg ? "Band-gap" : "Tc"} Stage B confirmation, repeat-averaged ${metric === "bias" ? "bias" : metric.toUpperCase()} (${units}); whiskers span three repeats. Vertical line: Version 1 method refit on identical data.`}
+          caption={`${bg ? "Band-gap" : "Tc"} results, repeat-averaged ${metric === "bias" ? "bias" : metric.toUpperCase()} (${units}). ${metric === "mae" ? "Whiskers span three repeats. " : ""}The dashed line marks the reference on matching data.`}
         />
       ) : (
         <p className="rnote">This population is suppressed for small size.</p>
@@ -186,7 +204,8 @@ export default function ResultsExplorer({
         <UnitStrip
           values={units15}
           units={units}
-          label={`fold × repeat units: ${bg ? "E1a" : "LightGBM-D3"} minus Version 1 method, composition-balanced MAE (${units}). Left of the line is better.`}
+          title={`${bg ? "Band-gap" : "Critical-temperature"} error, split by split`}
+          subject={bg ? "the ensemble" : "the temperature model"}
         />
       )}
     </div>

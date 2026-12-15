@@ -1,61 +1,249 @@
-# Research protocol v0.2 — approved Milestone 2 amendments
+# Band-gap evaluation protocol
 
-28 November 2026. The researcher approved Milestone 1 subject to the amendments in the Milestone 2 request. This version and `configs/baselines.json` are frozen by hash before predictive evaluation. The public dataset was descriptively inspected in Milestone 1; this is not a blinded preregistration. Later changes require dated decisions and an explicit exploratory designation.
+Extract from the original study design and analysis notes. Section numbers follow the source.
 
-## Direction and questions
+## 1. Scope and information boundary
 
-**BandGapAtlas: Chemistry-Aware Machine Learning for Reliable Materials Property Prediction and Discovery.** Can chemical knowledge improve the accuracy, generalisability and reliability of ML-guided materials discovery using reported experimental band-gap data? Four connected pillars are chemical understanding, generalisation, analogy/substitution, and uncertainty-aware discovery. Applications follow evidence. No transistor-specific requirement determines conclusions.
+### 1.1 Question
 
-H1: chemically grouped evaluation may give greater error than random composition evaluation; measure actual chemical overlap rather than equating random splitting with interpolation. H2: established chemical descriptors may improve over elemental fractions. H3: valid training analogues may improve conventional predictions on identical eligible materials. H4: chemical distance/uncertainty may track error and calibration may degrade under shift. H5: these methods may improve fixed-budget screening. Null results remain valuable. Milestone 2 addresses exploratory development baselines only; analogy remains the leading candidate for a distinctive empirical extension, without a novelty claim.
+Can a different learner, representation, zero/positive decomposition, ensemble, uncertainty procedure or analogue treatment improve on the original pipeline? The comparison is made on identical populations with matched training data. The targets are point accuracy (overall and on positive gaps), operational screening error, behaviour on unseen chemical systems, interval informativeness at comparable coverage, and retrospective prioritisation. A null or negative result is a valid outcome. Superconducting Tc follows separately (§10), only after the band-gap work has been reviewed.
 
-## Data, conflicts and outcomes
+### 1.2 Data
 
-Use all 4,604 source records, unchanged source order/index and immutable official Matminer bytes; verify SHA-256 `783e7d1461eb83b00b2f2942da4b95fda5e58a0d1ae26b581c24cf8a82ca75b2`. Rational canonical fractions define equivalence. Retain zeros, six >10 eV review records and all conflicting labels. Targets are reported experimental dataset labels, not independently verified phase-specific ground truth. Sparse families remain descriptive (especially <30 evaluation records).
+* **Source:** the `matbench_expt_gap` v0.1 data used in Version 1: all 4,604 records, raw SHA-256 `783e7d14…ca75b2`, source order and index preserved. That is 4,601 rational canonical compositions in 3,705 chemical systems.
+* **Labels:** targets are reported experimental benchmark labels, not verified phase-specific ground truth. A zero is a reported label, not a confirmed metal.
+* **Training records:** all records are retained, including zeros, values above 10 eV and conflicting duplicates. Training weights each record equally.
+* **Metrics:** reported per record and composition-balanced.
+* **Extra data:** no additional labels, external measurements, computed labels or structures enter study (§8).
 
-Primary training fits every source row, including the three conflicting equivalent-composition pairs, with equal record weight. Equivalent compositions remain together. Regression reports original record metrics and composition-balanced metrics: each row has weight 1/(records for its canonical composition), normalised by the metric, so each composition has equal total weight. No preferred measurement or averaged regression target is chosen. Primary selection objective is record MAE; composition-balanced MAE is separately reported.
+### 1.3 Pools
 
-Predetermined sensitivity: exclude all three conflicting composition groups from training and evaluation, preserve assignments of remaining rows, refit with primary-selected parameters (no sensitivity retuning). This is not just removal of hard evaluation rows. Calibration/test conflicts will also be excluded if this sensitivity is later run there.
+The pools come from the original fold-0 chemical-system roles. They are system-disjoint, as verified in the audit.
 
-Future analogue matching and distances use composition only; select anchors before consulting training labels. A conflicting training anchor uses the median of its training records, with source IDs/range retained; exclude such anchors in sensitivity. Evaluate all eligible query source labels with composition balancing. No query labels determine eligibility or anchor selection. Future retrospective screening counts unique canonical compositions. At each inclusive window, labels that disagree on membership make a composition ambiguous: omit it from primary binary-outcome scoring and eligible primary candidate pool, report its count, and give optimistic/pessimistic inclusion sensitivity. Do not collapse conflicting outcomes into a definitive discovery. Classifier training excludes membership-ambiguous training groups; unambiguous groups receive equal composition weight. No screening implementation in this milestone.
+| Pool | Original roles | Records | Compositions | Systems | Use in study |
+| --- | --- | ---: | ---: | ---: | --- |
+| Design (D) | train + development | 2,929 | 2,927 | 2,372 | All exploratory development (Stage A) |
+| Evaluation (E) | calibration + test | 1,675 | 1,674 | 1,333 | Scored only in Stage B, once per frozen finalist |
 
-## Evaluation amendment and information boundaries
+**What the evaluation pool is not.** E is a re-partitioning of known benchmark data:
 
-The original five-fold role assignments remain immutable descriptive feasibility manifests. Pooling development outcomes across overlapping outer folds would expose labels used as other folds' final tests. Therefore **only original chemical-system outer fold 0 defines the common calibration/test lockbox**. Preserve its system-grouped train/development roles for `chemical_system`. For `random_composition`, resplit only the original train+development pool using GroupShuffleSplit by canonical ID, 20% development, seed 20261328. Calibration and test IDs are identical across the two workflows. These are development comparisons within a shared outer system lockbox, not a full random-vs-system outer-test benchmark. All four active roles are saved and hashed. No models are fitted on folds 1–4; their diagnostics are descriptive only. They cannot later be called independent untouched confirmation of this development process.
+* the researcher previously inspected its labels descriptively;
+* its calibration labels set the original conformal quantile;
+* the original model's test outcomes were revealed in the held-out study.
 
-Within each regime fit training only; select from frozen small grids on development only. Do not refit train+development. No calibration/test predictions, residuals, errors, tuning, ranking or screening outcomes are computed in Milestone 2. The modelling function receives physically restricted train/development tables and feature arrays and rejects protected IDs. Test/calibration target distributions may be generated by a separate descriptive diagnostic function: M1 already published such summaries. Thus outcomes are computationally withheld from model selection, not unknown to the researcher. Cross-regime train/development reuse is allowed; protected labels are absent from both. Development performance after parameter/model selection is optimistic exploratory evidence.
+E is therefore protected only in the sense that study design decisions cannot use it. It is **not** independent or external validation.
 
-Before subsequent confirmatory evaluation, freeze model/representation, ablations, analogue correction, uncertainty procedure and screening rules on train/development. Review any additional data-driven design as an amendment. Keep the common test untouched by predictive evaluation until that freeze. Calibration labels are reserved for uncertainty calibration, never base-model selection. The shared test permits a later comparison with identical test compositions and matched training sizes where feasible; no causal attribution to chemistry shift from current unmatched development populations. Official Matbench benchmarking is separate and requires its official folds/protocol.
+**Forbidden inputs to Stage A, design and any pre-Stage-B analysis:**
 
-For original prospective folds and active roles report records, compositions, systems, training-system overlap, unfamiliar elements, strict analogue availability, target distribution, zero/positive counts and primary-window prevalence. Distinguish (1) unseen compositions with seen systems, (2) unseen systems with familiar elements, (3) unseen elements. Development metrics stratify these levels and analogue availability. Small subgroups remain descriptive; shared metrics suppress numerical errors for n<10 while preserving counts and complete local results.
+* every E-pool label;
+* every record-level Version 1 calibration or test prediction, residual, score or interval, including `results/analogy/local/reserved_calibration_*.csv` and the heldout local outcome files.
 
-## Future element holdouts (no experiments in Milestone 2)
+study code receives only the identities and roles it is entitled to.
 
-Eligibility is predetermined >=100 source records and >=1,000 remaining records, using existing M1 population counts; retain the full eligible population in an aggregate table. Select O, S, Se, Cu, Ga before predictive evaluation: O versus S/Se contrasts oxygen and chalcogen chemistry; S/Se provide a same-group comparison relevant to strict substitution; Cu is a common d-block constituent; Ga is a common p-block constituent. These choices span chemically distinct environments with substantial support and are not ranked by performance or target values. Exclude all occurrences of a held element from training/development/calibration in later holdout designs. These full-data feasibility choices are descriptive, not a blinded selection, and must respect the common test lockbox in later development.
+### 1.4 Nested responsibilities
 
-## Representations and preprocessing
+Every outer training set is split by chemical system into three inner roles. Equivalent compositions and whole chemical systems stay together in every role. The split is about 65 / 15 / 20% of compositions:
 
-A: atomic fractions, fixed Z=1..118 vocabulary. B: Matminer 0.9.3 Magpie ElementProperty, `impute_nan=False`; verify/cache all 132 features. The six statistics of GSbandgap are excluded a priori from model inputs as target-adjacent external information, even though they describe elements rather than dataset compound labels. B is consequently labelled `magpie_safe`, 126 features; C is 118+126=244. No exact full-preset published-score comparison is implied. Remaining fixed properties do not query compound gaps. Elemental ground-state structural properties refer to elemental reference states, never inferred compound structures. Document source tables/checksums and all categories in a complete manifest. The preset contains no separate stoichiometric-norm descriptor block; elemental fractions encode stoichiometry. No extra descriptors are added.
+* **fit:** model fitting, preprocessing, feature selection, analogue anchors and OOF residuals;
+* **selection:** hyperparameters, thresholds, ensemble weights and correction strengths;
+* **calibration:** conformal quantiles only.
 
-Cache once per canonical composition and expand back in source-row order. Label-free full-data missingness/constant/redundancy audits are descriptive and do not drive statistical feature removal. No feature is removed for appearing uninformative across the whole dataset. Fixed target-adjacent exclusion is a methodological decision before results. Training-only SimpleImputer uses median, adds missingness indicators, and preserves all-empty columns with fixed zero fallback. StandardScaler is fitted on training only for Ridge and nearest neighbours; trees use imputed unscaled features. Upstream elemental-data imputation remains disabled. Synthetic missingness tests verify behaviour even if the actual dataset has no missing features.
+Outer test labels are used only for scoring.
 
-## Baselines and selection
+There is no refit on fit + selection after selection, matching the Version 1 responsibility separation. Inner seed: `repeat_seed + 1000 × (outer_fold + 1)`.
 
-Dummy median, Ridge, random forest, XGBoost and conventional Euclidean k-nearest-neighbour regression; all A/B/C, identical partitions and two configurations per tuned model. Dummy has one. Search uses direct development MAE and deterministic grid-order ties; no inner CV or test-label access. `configs/baselines.json` contains every grid, fixed parameter and seed. Ridge alpha 1/100 spans weak/strong regularisation; forests trade full features/single-row leaves against half features/two-row leaves; XGBoost depth 3/6 contrasts restrained/moderate interactions; k=5/15 contrasts local/smoother neighbourhoods. Forest 160 trees; XGBoost 200 trees, learning rate .05, full sampling, squared-error objective, CPU histogram method; two threads. No early stopping or exhaustive search. These limited settings are baselines, not maximal tuning.
+### 1.5 Stages
 
-Nearest neighbours use all training rows in standardised descriptor space, distance weighting and deterministic source order. This is conventional descriptor similarity, not a strict same-group substitution predictor. Fraction scaling amplifies rare element coordinates; this is an explicit baseline choice, not a chemical metric validated for unseen elements. Clip all point predictions at zero before selection/evaluation; retain unclipped predictions locally. No upper clipping or zero-threshold optimisation. Save selected models locally, candidate fit times, parameters, model sizes, seeds, exact software/code/configuration/raw/split/feature/output hashes. Small smoke runs precede full experiments.
+**Stage A, design.** Five chemical-system outer folds over D only (seed 20261206). Each fold's training set is the other four D folds, split into inner roles. E is absent from every Stage A role, and this is enforced in code. Stage A results are exploratory and optimistic after selection.
 
-## Metrics, inference and figures
+**Stage B, confirmation.** Five chemical-system outer folds over E, repeated with seeds 20261211, 20261212 and 20261213.
 
-Primary MAE; secondary RMSE, R², median absolute error and mean signed error (prediction minus reported label). Record and composition-balanced metrics are computed separately for all records, zeros, positives, inclusive primary window, overlap levels and analogue availability, with record/composition/system counts. Undefined R² (constant target) and empty subgroups are null. Record-level persisted development predictions include original lineage, canonical ID, formula/system, target/prediction, unclipped value, model/representation/regime/fold/partition, sensitivity, errors and chemistry metadata. Recompute aggregate metrics directly from saved predictions and verify consistency. Do not report unsupported significance. No CIs in Milestone 2; subsequent paired comparisons use chemical-system block bootstrap (2,000 fixed-seed replicates) with dependence limitations stated.
+* Each outer training set is D plus the other four E folds, split into inner roles.
+* Every E composition is predicted three times, each time by a model that never saw its system.
+* Training sizes match across all candidates within a fold.
 
-Use the existing accessible scientific palette. Export 300-dpi PNG and vector formats; identify every chart as development. Parity uses aggregated occupied bins with at least five records in shared figures; residual plots use aggregate bins. Record-level scatter outputs, if generated, remain local. Do not share record-level caches/models/predictions or tiny subgroup errors while redistribution conditions remain unresolved. Aggregate figures do not establish individual outcomes or final confirmation.
+Stage B runs once per frozen finalist. A run is repeated only after a documented technical failure, with the configuration unchanged.
 
-## Later analogy, uncertainty and screening
+**H, historical anchor (secondary).** Uses the original fold-0 roles (train → fit, development → selection, calibration → calibration, test → outer test):
 
-Strict same-group/non-f-block single substitutions with equal fractions remain the core analogue rule. No phase/structure equivalence follows. Report coverage, eligible matched-subset and full-population results with a training-median fallback; eligibility cannot depend on measured query gaps. Residual correction requires grouped training-only OOF residuals and development-only parameters, not fitted residuals. Delta learning remains conditional on fold support/diversity: >=200 pairs, >=250 endpoints, >=100 systems and >=100 graph components plus substitution/positive-label balance checks; counts alone do not establish power.
+* run once, after the Stage B freeze;
+* run only for promoted candidates and the original pipeline O0;
+* reported beside the historical values;
+* never used for promotion, selection or tuning;
+* labelled *consumed test, not independent*.
 
-Later split conformal uses separate calibration residuals, k=ceil((n+1)(1-alpha)), kth order statistic (infinity if k>n), levels 80/90/95%, nonnegative intervals. Exchangeability yields marginal coverage, not chemistry-shift/subgroup guarantees or individual window-membership probabilities. Adaptive scaling/applicability domains require development validation. Retrospective unique-composition screening retains inclusive primary .8–2.5 eV, narrow 1–2 eV, broad .5–3 eV and K=10/20/50 where feasible. Include direct window classification, analytic random expectation, midpoint-distance regression ranking, analogue fallback and uncertainty ranking; select all parameters on development. No external discovery, full screening, uncertainty or analogy models in Milestone 2.
+## 2. Original pipeline (O0) as reproducible baseline
 
-## Attribution, distribution and stop gate
+O0 is the Version 1 method, refit unchanged inside every fold and stage:
 
-This is replication/extension of established descriptor modelling and chemistry-shift/discovery evaluation (Zhuo 2018; Dunn 2020; Chen & Ye 2026; Borg 2023). Verify available methods and mark access limits; no initial-search novelty claim. No direct comparison of these custom development metrics with official Matbench values. Raw/data-level redistribution terms remain unresolved; original code/docs and appropriate aggregates only may be pushed to the authorised existing private repository. Stop at the Milestone 2 checkpoint for independent scientific review. No Milestone 3 experiments are authorised.
+* **Inputs:** Magpie-safe features (126; GSbandgap statistics excluded).
+* **Preprocessing:** median imputation with missingness indicators, fit on inner fit only.
+* **Model:** XGBoost, depth 6, 200 trees, learning rate 0.05, full sampling, squared error, hist, two threads. Predictions are clipped below at 0.
+* **Analogue correction (O0-S):** strict same-group correction with α fixed at 0.5. Anchors and five-fold system-grouped OOF residuals come from inner fit.
+* **Intervals:** constant-scale split conformal on inner calibration. Scores are the unique-composition maximum absolute error, with k = ⌈(n+1)(1−α)⌉, infinity if k > n, and lower bounds clipped at 0.
+* **Ensemble SD:** 12 system-bootstrap members, for diagnostics only.
+
+O0 has no hyperparameter reselection. O0's base prediction is the primary comparator and interval centre; O0-S is the secondary comparator (serving point).
+
+The frozen Version 1 fitted model cannot be scored on study folds, because it was trained on part of every Stage B outer test. Comparison with it is possible only in H.
+
+## 3. Populations and metrics
+
+**Unit.** Metrics are computed per repeat and reported as the mean and range over repeats. Paired inference uses each composition's absolute error averaged over the three repeats. Record and composition-balanced metrics are both reported. The primary weighting is composition-balanced.
+
+### 3.1 Point metrics
+
+MAE (primary), RMSE, mean signed error (prediction − label), R² (null if undefined) and median AE are reported on these populations:
+
+| Population | Definition | Fixed across candidates? |
+| --- | --- | --- |
+| All E | — | Yes |
+| Reported zero | Label = 0 | Yes |
+| Reported positive | Label > 0 | Yes |
+| Reported primary window | Label in 0.8–2.5 eV, inclusive | Yes |
+| **O0 predicted window** | O0 base prediction in 0.8–2.5 eV, per repeat and fold | Yes |
+| Own predicted window | Each candidate's own prediction in window | No; descriptive, never paired-tested as identical |
+
+Subgroups with n < 10 have their errors suppressed; counts are kept.
+
+### 3.2 Chemistry-shift diagnostics
+
+All E compositions are unseen systems by construction. Unseen elements are a different matter: the frozen Stage B partitions contain **zero** E compositions with an element absent from their inner fit set (`partition_summary.csv`). System-grouped folds therefore test new systems built from familiar elements, not element extrapolation. Element-level shift is examined only through the secondary element holdouts below.
+
+Diagnostics are reported by:
+
+* the presence of an element unseen in inner fit (counted, and empty in Stage B);
+* tertiles of nearest-training fraction-L1 distance (label-free);
+* strict-analogue availability;
+* number of elements;
+* overlapping chemistry tags (oxide, halide, chalcogenide, pnictide, no common anion, transition metal, f-block).
+
+**Secondary element holdouts** (repeat 0 only, promoted candidates and O0 only): O, S, Se, Cu and Ga are removed from all inner roles, and scoring is on E compositions containing the element. These are descriptive.
+
+### 3.3 Screening
+
+Screening counts unique compositions.
+
+* **Ranking:** per repeat, a pooled out-of-fold ranking of E by the absolute distance of the point prediction from the window midpoint, with a deterministic canonical-ID tie-break.
+* **Budgets:** K = 20, 50 and 100. P@50 in the primary window is the principal screening endpoint.
+* **Also reported:** hits, recall, enrichment over prevalence with the exact random expectation, and selected-system diversity.
+* **Operational error:** MAE in O0's fixed predicted window and in each model's own predicted window, plus the false-window fraction (reported zeros among predicted-window compositions).
+* **Other windows:** narrow (1–2 eV) and broad (0.5–3 eV) are secondary.
+
+### 3.4 Uncertainty
+
+At 80, 90 and 95% (90% primary), report:
+
+* marginal coverage, mean and median width, and the Winkler interval score;
+* coverage and width in O0's fixed predicted window, in the own predicted window, and for reported zeros, reported positives and the farthest distance tertile.
+
+These subgroup coverages are descriptive. Marginal coverage assumes exchangeability; there is no conditional, subgroup or chemistry-shift guarantee. Intervals are never converted into individual window-membership probabilities. Widths are never post-hoc rescaled.
+
+For zero-inflated prediction sets of the form {0} ∪ [a, b], report three things: the Lebesgue length of the set, the fraction of sets that include zero, and the length of the positive part. Comparisons with contiguous intervals report all three, never length alone.
+
+### 3.5 Inference
+
+**Paired effects** use a chemical-system block bootstrap: 2,000 replicates, seed 20261214, 95% intervals, applied to repeat-averaged per-composition quantities. These intervals are conditional on fitted models and folds; repeats are not independent, and retraining uncertainty is not included.
+
+**Multiplicity:** Holm adjustment across point finalists on the primary endpoint. Everything else is descriptive or secondary.
+
+## 4. Stage A → B progression (finalist freeze)
+
+A point pipeline becomes a Stage B finalist only if, on Stage A (D, all five folds, versus O0 refit on identical folds):
+
+1. its composition-balanced MAE improves by at least 0.010 eV; and
+2. the 90% paired system-bootstrap upper bound is below zero.
+
+**Caps:** at most 6 point finalists and at most 3 interval procedures. If more qualify, the largest Stage A improvements win, with simpler pipelines preferred on ties within 0.005 eV.
+
+**The finalist freeze** is written as a dated amendment, `research/finalists.md`, before any Stage B run. It must contain:
+
+* exact pipelines, search spaces, seeds and code hashes;
+* the Stage A evidence.
+
+It may not change §§1–3 or §5.
+
+## 5. Promotion criteria (Stage B, against O0 on identical populations)
+
+**Point model.** A candidate is promoted only if all of the following hold:
+
+* the repeat-averaged composition-balanced MAE on all of E, candidate minus O0, is ≤ −0.010 eV;
+* its Holm-adjusted 95% paired upper bound is below zero;
+* it is non-inferior, meaning the paired 95% upper bound is below +0.020 eV, on:
+  * reported positives;
+  * reported zeros;
+  * O0's fixed predicted window;
+  * the farthest tertile of nearest-inner-fit fraction-L1 distance (label-free; the most chemically shifted third of E).
+
+Claims of improvement on positive-gap MAE, operational error, P@K or chemistry shift each need their own paired interval excluding zero. Otherwise they are reported as *not demonstrated*.
+
+**Interval procedure.** At 90%, a procedure is promoted only if:
+
+* repeat-averaged coverage is ≥ 89.0% and within 1.5 percentage points of O0's;
+* mean width is lower than O0's, with the paired 95% interval below zero;
+* fixed O0-window coverage is no more than 2 points below O0's.
+
+Width gains at lower coverage are not improvements.
+
+**Materiality (descriptive, not a promotion requirement).** Beyond the promotion thresholds, an improvement is called **material** only if:
+
+* overall composition-balanced MAE falls by ≥ 5% relative to O0, and fixed O0-window MAE falls by ≥ 10% (point); or
+* mean width at matched coverage falls by ≥ 10%, or fixed O0-window coverage rises by ≥ 5 points without wider window intervals (intervals).
+
+Both require the paired interval to exclude zero.
+
+**Outcome.** If nothing is promoted, O0 remains the reference and the negative result is reported. Promotion here is a scientific recommendation only. Replacing the serving model, website or Research section needs separate researcher authorisation.
+
+## 6. Experiment matrix and fixed search spaces
+
+All candidates use the nested responsibilities. Search is seeded random sampling (seed 20261215) of 40 configurations per learner per outer fold from the spaces below, selected on inner-selection composition-balanced MAE with deterministic ties. Point predictions are clipped at 0. A grid may be expanded only as a dated Stage A amendment.
+
+| ID | Family | Specification |
+| --- | --- | --- |
+| R0 | References | Dummy median; O0; O0-S |
+| T1 | Optimised XGBoost | depth {3,4,6,8,10}; learning rate log-U[0.01,0.2]; trees {200,400,800,1600}; subsample U[0.6,1]; colsample U[0.4,1]; min_child_weight {1,2,5,10}; λ log-U[0.1,10]; α {0,0.01,0.1,1}; objective {squared, absolute, pseudo-Huber} |
+| T2 | LightGBM | leaves {15,31,63,127}; learning rate log-U[0.01,0.2]; trees {200,400,800,1600}; min_child_samples {5,10,20,40}; feature_fraction U[0.4,1]; bagging_fraction U[0.6,1] with bagging_freq 1; λ₂ log-U[0.1,10]; objective {l2, l1, huber} |
+| T3 | CatBoost | depth {4,6,8,10}; learning rate log-U[0.02,0.2]; iterations {500,1000,2000}; l2_leaf_reg log-U[1,10]; random_strength U[0,2]; loss {RMSE, MAE} |
+| T4 | ExtraTrees / RF | 600 trees; max_features {sqrt, 0.33, 0.5, 1.0}; min_samples_leaf {1,2,4}; squared error; 12 configurations |
+| F1 | Descriptors | D0 Magpie-safe (126); D1 fractions + Magpie-safe (244); D2 = D0 + Matminer Stoichiometry p-norms + ValenceOrbital + IonProperty + BandCenter + AtomicOrbitals + TMetalFraction (composition-only, label-free; heuristic gap-like quantities such as BandCenter and `gap_AO` are labelled and ablated); D3 = D2 with an inner-fit-only correlation filter (\|r\| > 0.98) or MODNet-style relevance–redundancy selection. T1–T3 on D0 and D1; D2/D3 only with the best Tier-1 learner |
+| P1 | Pretrained element embeddings | Composition-weighted mean, min, max and range of MEGNet16 (learned from computed formation energies) and CGCNN92 element embeddings, as files distributed with aviary (MIT; hashes recorded), appended to D1, with the best Tier-1 learner. Text-mined embeddings (matscholar200, mat2vec) only as a labelled sensitivity |
+| Z1 | Two-stage hurdle | Classifier P(label > 0) with the same learner family (logistic objective) plus a positive-only regressor (target raw or log1p). Combination: hard threshold τ ∈ {0.30, 0.35, …, 0.70} chosen on selection; and expectation p·μ. Classifier AUC/Brier reported in Stage A only |
+| N1 | MODNet | Isolated environment (§7); D2-equivalent features with target-adjacent statistics removed; package feature selection inside inner fit; at most 4 fixed architecture presets; 3 seeds |
+| N3 | Roost (aviary) | Isolated local environment, Python 3.11 with torch ≥ 2.3. Primary embedding `onehot112`; secondary `megnet16`; `matscholar200` only as a labelled sensitivity. At most 2 fixed configurations; 3 seeds. Preferred over N2 when the Tier-2 budget only covers one network |
+| N2 | Composition attention network (CrabNet-type) | Isolated environment, or a project-native PyTorch implementation cited as CrabNet-inspired, not a reproduction. Primary elemental embedding: Magpie elemental properties or one-hot. Text-mined embeddings (e.g. mat2vec) only as a labelled sensitivity. At most 2 fixed configurations; 3 seeds |
+| E1 | Ensembles | (a) Equal-weight mean of 2–3 Stage A finalists. (b) A cross-fitted, simplex-weighted stack of diverse families: tuned GBMs, ExtraTrees, kNN, kernel ridge and a scikit-learn MLP, plus Tier-2 members if they qualify. Weights are fitted on inner-fit five-fold system-grouped OOF predictions, never on selection or outer tests. Bootstrap replicates of one learner do not count as diversity |
+| U0–U4 | Uncertainty, on the best point model and on O0 | U0 constant split conformal; U1 normalised by floored ensemble SD (0.05 eV); U2 normalised by a learned \|residual\| scale (LightGBM on inner-fit OOF residuals, floor 0.05 eV); U3 conformalised quantile regression (LightGBM quantile models, conformal correction on calibration); U4 Mondrian split conformal by predicted zero (< 0.1 eV) versus positive. U5 zero-inflated prediction set: include 0 if the hurdle's conformal zero-membership score passes its calibration quantile at level α₀, plus a CQR interval on positives at level α₊, with α₀ + α₊ = α (fixed split α₀ = α₊ = α/2). All calibrated on inner calibration only |
+| T5 | TabPFN (optional) | Only after researcher approval of weights and licence terms and a local CPU feasibility check. Otherwise *not evaluated* |
+| A1 | Analogue correction | O0's strict residual correction on top of the best new base, with α re-selected on inner selection from {0, 0.25, 0.5, 0.75, 1}. Retained only if the Stage A strict-eligible effect passes §4 without full-pool harm |
+
+**Tiers.**
+
+* **Tier 1:** R0, T1–T4, F1, Z1, E1 restricted to tree models, U0–U4 and A1.
+* **Tier 1b:** P1 and E1(b), after the Tier-1 learners.
+* **Tier 2:** N3, then N1, then N2. These start only after Tier 1 is complete and a single-fold pilot finishes within 30 minutes wall time, with MAE within 0.02 eV of the best Tier-1 pipeline.
+* **Not run in study:** structure-aware and multi-fidelity models (no phase-linked structures or authorised computed-label corpus); LLM and text-trained predictors (§7).
+
+A more complex model is never presumed superior.
+
+## 7. Software, leakage and reproducibility controls
+
+**Software and environments.**
+
+* New dependencies are installed only into project-local environments, never globally, with versions pinned and recorded.
+* LightGBM and CatBoost are installed into `.venv`, provided they resolve without upgrading the pinned scientific stack. Otherwise they go into a separate local environment.
+* MODNet 0.4.5 pins pandas ≤ 1.5, TensorFlow 2.10–2.15 and scikit-learn ~1.3, so it needs a separate local environment.
+* CrabNet 2.0.8 requires Python < 3.11.
+* aviary (Roost) requires Python ≥ 3.10 and torch ≥ 2.3.
+* About 11 GiB of disk is free; the TensorFlow and torch environments must fit within it, and are removed afterwards if the researcher wishes.
+
+**Leakage controls.**
+
+* Every new descriptor block passes a source audit before use. Statistics of elemental or compound computed gaps, Materials Project or other compound-level computed properties, and embeddings trained on text corpora are excluded from primary inputs.
+* All preprocessing, scaling, feature selection, thresholds and weights are fitted on inner fit or selection only.
+* Validation code asserts that design and evaluation pools are disjoint, that outer folds partition E, that systems and compositions stay grouped, and that no forbidden input is opened.
+
+**Location and records.**
+
+* Training is local only. No record-level data or labels go to external or cloud services.
+* Every run records environment, configuration, code revision, input and output hashes, timings and seeds.
+* Record-level predictions and models stay local and ignored. Aggregates are shared with the n < 10 suppression rule.

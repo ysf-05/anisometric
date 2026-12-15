@@ -1,4 +1,4 @@
-"""Separated M6 research phases: smoke/preflight -> fit -> freeze -> commit -> evaluate."""
+"""Separated superconductivity research phases: smoke/preflight -> fit -> freeze -> commit -> evaluate."""
 
 import argparse
 import hashlib
@@ -21,9 +21,9 @@ from bandgap_atlas.analogues import graph_summary
 from bandgap_atlas.baselines import make_model, nonnegative
 from bandgap_atlas.data import environment, sha256, write_json
 from bandgap_atlas.domains import SupportScaler
-from bandgap_atlas.m4_analogy import grouped_folds
-from bandgap_atlas.m4_statistics import dependence_blocks
-from bandgap_atlas.milestone5 import require_m5_freeze
+from bandgap_atlas.analogy_matching import grouped_folds
+from bandgap_atlas.analogy_statistics import dependence_blocks
+from bandgap_atlas.heldout import require_heldout_freeze
 
 from .data import OUT, audit, exact_parts, labels, load_identities, retrieve, select_features
 from .statistics import (
@@ -49,22 +49,22 @@ def ids_hash(values):
 
 def historical_hashes(root):
     names = subprocess.check_output(['git', 'ls-files'], cwd=root, text=True).splitlines()
-    return {name: sha256(root / name) for name in names if name.startswith(('src/', 'results/features/', 'results/baselines/', 'results/milestone3/', 'results/milestone4/', 'results/milestone5/')) or
-        (name.startswith('configs/') and name != 'configs/superconductivity.json') or name in ['research/protocol.md', 'research/protocol_milestone3.md', 'research/protocol_milestone4.md', 'research/protocol_milestone5.md'] or
-        (name.startswith('research/MILESTONE_') and name.endswith('_CHECKPOINT.md') and 'MILESTONE_6_' not in name)}
+    return {name: sha256(root / name) for name in names if name.startswith(('src/', 'results/features/', 'results/baselines/', 'results/generalisation/', 'results/analogy/', 'results/heldout/')) or
+        (name.startswith('configs/') and name != 'configs/superconductivity.json') or name in ['research/protocol.md', 'research/protocol_generalisation.md', 'research/protocol_analogy.md', 'research/protocol_heldout.md'] or
+        (name.startswith('research/study_') and name.endswith('_CHECKPOINT.md') and 'superconductivity_' not in name)}
 
 
 def design_specification(root):
     out = root / OUT
     config = json.loads((root / 'configs/superconductivity.json').read_text())
     retrieve(root, config)
-    require_m5_freeze(root)
+    require_heldout_freeze(root)
     feature_manifest = json.loads((out / 'feature_manifest.json').read_text())
     for name, value in feature_manifest['cache_sha256'].items():
         if sha256(out / 'local/features' / name) != value:
             raise ValueError('Secondary feature bytes changed')
     return {'configuration': config, 'configuration_sha256': sha256(root / 'configs/superconductivity.json'),
-        'protocol_sha256': sha256(root / 'research/protocol_milestone6.md'), 'history_sha256': historical_hashes(root),
+        'protocol_sha256': sha256(root / 'research/protocol_superconductivity.md'), 'history_sha256': historical_hashes(root),
         'scientific_code_sha256': {name: sha256(Path(__file__).parent / name) for name in SCIENCE_FILES},
         'dataset_sha256': config['raw_sha256'], 'roles_sha256': sha256(out / 'local/roles.csv'), 'identities_sha256': sha256(out / 'local/identities.csv'),
         'lineage_sha256': sha256(out / 'local/measurement_lineage.csv'), 'feature_manifest_sha256': sha256(out / 'feature_manifest.json'),
