@@ -1,0 +1,58 @@
+# Inert template. Only install in .github/workflows after the release review.
+name: Publish approved aggregate research
+on:
+  workflow_dispatch:
+    inputs:
+      approved_commit:
+        description: Full SHA of the approved release on main
+        required: true
+        type: string
+      include_papers:
+        description: Include the three original PDFs cleared for distribution
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  site:
+    if: github.ref == 'refs/heads/main' && github.sha == inputs.approved_commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/anisometric
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: python3 scripts/research_evidence.py
+      - run: npm test
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run build:research && npm run test:research
+      - if: inputs.include_papers
+        run: ANISOMETRIC_PAPER_REVIEW=1 npm run build:research && node scripts/check-review.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ inputs.include_papers && 'apps/anisometric/dist-review' || 'apps/anisometric/dist-research' }}
+  publish:
+    needs: site
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: deployment
+        uses: actions/deploy-pages@v4
