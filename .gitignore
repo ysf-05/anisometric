@@ -38,3 +38,4 @@ apps/anisometric/test-results/
 apps/anisometric/playwright-report/
 
 .venv
+results/manifests/openmp.json

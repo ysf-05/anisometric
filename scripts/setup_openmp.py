@@ -1,9 +1,11 @@
 """Extract a checksum-pinned OpenMP bottle locally; never install a global formula."""
 
+import json
 import platform
 import subprocess
 import tarfile
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from bandgap_atlas.data import sha256, write_json
 
@@ -13,13 +15,23 @@ expected_runtime = "e2c9898f711b7c046d5e0773940114d76ba4b991c98db374a98de6bd0edb
 target = root / ".cache/openmp/libomp/23.1.6/lib/libomp.dylib"
 if platform.system() == "Darwin" and platform.machine() == "arm64":
     if not target.exists():
-        subprocess.run(["brew", "fetch", "--bottle-tag=arm64_tahoe", "libomp"], check=True)
-        path = subprocess.check_output(["brew", "--cache", "libomp"], text=True).strip()
-        bottle = Path(path)
-        if sha256(bottle) != expected:
-            raise ValueError("OpenMP bottle differs from approved pinned version; investigate")
-        with tarfile.open(bottle) as archive:
-            archive.extractall(root / ".cache/openmp", filter="data")
+        # The moving Homebrew formula may no longer match the approved bottle.
+        # Fetch that immutable digest with an anonymous, pull-only registry token.
+        curl = ["curl", "--fail", "--silent", "--show-error", "--max-time", "90"]
+        auth = "https://ghcr.io/token?service=ghcr.io&scope=repository:homebrew/core/libomp:pull"
+        token = json.loads(subprocess.check_output([*curl, auth]))["token"]
+        with TemporaryDirectory() as tmp:
+            bottle = Path(tmp) / "libomp.tar.gz"
+            subprocess.run(
+                [*curl, "--location", "--proto", "=https", "--header", "@-",
+                 "--output", str(bottle),
+                 "https://ghcr.io/v2/homebrew/core/libomp/blobs/sha256:" + expected],
+                input=f"Authorization: Bearer {token}\n", text=True, check=True,
+            )
+            if sha256(bottle) != expected:
+                raise ValueError("OpenMP bottle differs from approved pinned version")
+            with tarfile.open(bottle) as archive:
+                archive.extractall(root / ".cache/openmp", filter="data")
     if sha256(target) != expected_runtime:
         raise ValueError("Local OpenMP runtime checksum mismatch; investigate")
     write_json(root / "results/manifests/openmp.json", {
