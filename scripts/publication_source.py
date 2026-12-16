@@ -1,8 +1,8 @@
 """Read the two editable texts, checking their frozen evidence before rendering."""
-from pathlib import Path
 import hashlib
 import json
 import re
+from pathlib import Path
 
 import paper_evidence
 

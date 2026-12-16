@@ -1,8 +1,8 @@
 """Create new Word working copies without modifying existing documents."""
+import re
 from argparse import ArgumentParser
 from html import unescape
 from pathlib import Path
-import re
 
 from docx import Document
 from docx.oxml import OxmlElement as el
@@ -69,14 +69,14 @@ def equation(p, text):
 def table(doc, data, widths):
     tbl = doc.add_table(rows=0, cols=len(widths))
     tbl.autofit = False
-    for col, w in zip(tbl.columns, widths):
+    for col, w in zip(tbl.columns, widths, strict=True):
         col.width = Mm(168*w/sum(widths))
     for i, values in enumerate(data):
         row = tbl.add_row()
         if not i:
             row._tr.get_or_add_trPr().append(el('w:tblHeader'))
         row._tr.get_or_add_trPr().append(el('w:cantSplit'))
-        for cell, v, w in zip(row.cells, values, widths):
+        for cell, v, w in zip(row.cells, values, widths, strict=True):
             cell.width = Mm(168*w/sum(widths))
             shade = el('w:shd')
             shade.set(qn('w:fill'), 'DFEAF6' if not i else 'F1F5FA' if i % 2 else 'FFFFFF')

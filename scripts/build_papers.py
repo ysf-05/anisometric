@@ -15,8 +15,8 @@ import json
 import re
 from pathlib import Path
 
-import pymupdf
 import paper_evidence as ev
+import pymupdf
 from publication_source import blocks, rows
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT
@@ -28,8 +28,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
     CondPageBreak,
     Flowable,
-    PageBreak,
     KeepTogether,
+    PageBreak,
     Paragraph,
     SimpleDocTemplate,
     Spacer,

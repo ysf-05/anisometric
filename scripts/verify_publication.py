@@ -1,13 +1,13 @@
 """Check editable document structure and (optionally) full parity to the preserved edition."""
+import json
 from argparse import ArgumentParser
 from pathlib import Path
-import json
 from zipfile import ZipFile
 
 import pymupdf
 from docx import Document
 from lxml import etree
-from publication_source import ROOT, RECEIPT, blocks, digest
+from publication_source import RECEIPT, ROOT, blocks, digest
 
 parser = ArgumentParser()
 parser.add_argument('--word', type=Path, default=ROOT / 'paper/editable')
