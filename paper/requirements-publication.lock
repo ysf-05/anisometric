@@ -1,5 +1,9 @@
-# M10D figure and brand-font pipeline, installed in .cache/paper-venv in addition to paper/requirements.lock
-# (matplotlib figures; fonttools + brotli convert the application's OFL woff2 fonts to TTF).
+# Isolated Python 3.11 publication environment.
+reportlab==5.1.2
+pymupdf==2.2
+numpy==2.4.6
+pillow==13.0.0
+python-docx==1.2.0
 brotli==1.2.1
 contourpy==1.3.3
 cycler==0.12.1

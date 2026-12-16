@@ -8,16 +8,6 @@ These independent research documents have not been peer reviewed. No algorithmic
 
 This release includes the analysis library, inference code and aggregate evidence. Private experiment inputs, record-level data, trained model bundles and prediction logs stay local. Historical experiment routines that require original freeze files cannot be used to replay those runs from this distribution. See [data provenance](../data/README.md).
 
-## Rebuild the paper from published aggregates
+## Edit or reproduce the documents
 
-After installing the web dependencies, from the repository root:
-
-```sh
-uv venv --python 3.11 .cache/paper-venv
-uv pip install --python .cache/paper-venv/bin/python -r paper/requirements-publication.lock
-.cache/paper-venv/bin/python scripts/paper_evidence.py --markdown
-.cache/paper-venv/bin/python scripts/build_paper_figures.py
-.cache/paper-venv/bin/python scripts/build_papers.py
-```
-
-No model fitting or data retrieval is involved. PDF hashes are specific to the build. The browser aggregate builder is separate and requires private inputs.
+Follow the [publication guide](../paper/README.md) for the editable sources, local toolchain and evidence checks. PDF drafts are separate from the preserved edition. The browser aggregate builder requires private inputs and is outside this workflow.

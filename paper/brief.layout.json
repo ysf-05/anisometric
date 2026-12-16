@@ -1,0 +1,555 @@
+[
+ {
+  "kind": "h1",
+  "claims": [],
+  "args": [
+   1
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "text",
+  "claims": [],
+  "args": [
+   45,
+   105,
+   40,
+   "Newsreader",
+   "0x172b3e",
+   "left"
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "text",
+  "claims": [],
+  "args": [
+   45,
+   147,
+   40,
+   "Newsreader",
+   "0x275e9d",
+   "left"
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "text",
+  "claims": [
+   "bg_all_rel"
+  ],
+  "args": [
+   550.2755905511812,
+   113,
+   34,
+   "Newsreader",
+   "0x172b3e",
+   "right"
+  ],
+  "numbers": [
+   "20.0%"
+  ]
+ },
+ {
+  "kind": "text",
+  "claims": [],
+  "args": [
+   550.2755905511812,
+   132,
+   8.4,
+   "GeistMono",
+   "0x586774",
+   "right"
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "text",
+  "claims": [],
+  "args": [
+   550.2755905511812,
+   146,
+   8.4,
+   "GeistMono",
+   "0x586774",
+   "right"
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "paragraph",
+  "claims": [],
+  "args": [
+   45,
+   168,
+   505.27559055118115,
+   224,
+   11.3,
+   16,
+   "0x172b3e"
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "rule",
+  "claims": [],
+  "args": [
+   232
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "text",
+  "claims": [],
+  "args": [
+   45,
+   254,
+   8.5,
+   "GeistMono",
+   "0x275e9d",
+   "left"
+  ],
+  "numbers": [
+   "01"
+  ]
+ },
+ {
+  "kind": "text",
+  "claims": [
+   "bg_all_n"
+  ],
+  "args": [
+   550.2755905511812,
+   254,
+   8,
+   "GeistMono",
+   "0x586774",
+   "right"
+  ],
+  "numbers": [
+   "1,674",
+   "5",
+   "3"
+  ]
+ },
+ {
+  "kind": "plate",
+  "claims": [],
+  "args": [
+   "fig4_band_gap",
+   271,
+   525
+  ],
+  "numbers": [
+   "4",
+   "2",
+   "4"
+  ],
+  "hash": "0d68fef754be42ae2934547d3b48f428746733a58ee09bdab6c148b343bdab02"
+ },
+ {
+  "kind": "paragraph",
+  "claims": [],
+  "args": [
+   45,
+   531,
+   505.27559055118115,
+   574,
+   8.7,
+   12,
+   "0x586774"
+  ],
+  "numbers": [
+   "1"
+  ]
+ },
+ {
+  "kind": "rule",
+  "claims": [],
+  "args": [
+   583
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "text",
+  "claims": [],
+  "args": [
+   45.0,
+   612,
+   16,
+   "Newsreader",
+   "0x172b3e",
+   "left"
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "paragraph",
+  "claims": [
+   "bg_all_o0",
+   "bg_all_e1a",
+   "bg_delta",
+   "bg_delta_ci"
+  ],
+  "args": [
+   45.0,
+   624,
+   241.63779527559058,
+   733,
+   10,
+   14,
+   "0x172b3e"
+  ],
+  "numbers": [
+   "0.460",
+   "1",
+   "0.368",
+   "−0.092",
+   "95%",
+   "−0.113",
+   "−0.071"
+  ]
+ },
+ {
+  "kind": "text",
+  "claims": [],
+  "args": [
+   308.6377952755906,
+   612,
+   16,
+   "Newsreader",
+   "0x172b3e",
+   "left"
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "paragraph",
+  "claims": [],
+  "args": [
+   308.6377952755906,
+   624,
+   241.63779527559058,
+   733,
+   10,
+   14,
+   "0x172b3e"
+  ],
+  "numbers": [
+   "3",
+   "0.86",
+   "1"
+  ]
+ },
+ {
+  "kind": "paragraph",
+  "claims": [
+   "bg_records"
+  ],
+  "args": [
+   45,
+   742,
+   505.27559055118115,
+   787,
+   8.8,
+   12,
+   "0x586774"
+  ],
+  "numbers": [
+   "2018",
+   "4,604"
+  ]
+ },
+ {
+  "kind": "h1",
+  "claims": [],
+  "args": [
+   2
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "text",
+  "claims": [],
+  "args": [
+   45,
+   104,
+   29,
+   "Newsreader",
+   "0x172b3e",
+   "left"
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "paragraph",
+  "claims": [
+   "iv_v1_all_width",
+   "iv_u4_all_width"
+  ],
+  "args": [
+   45,
+   124,
+   505.27559055118115,
+   190,
+   11.2,
+   16,
+   "0x172b3e"
+  ],
+  "numbers": [
+   "90%",
+   "1.971",
+   "1.512"
+  ]
+ },
+ {
+  "kind": "rule",
+  "claims": [],
+  "args": [
+   197
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "text",
+  "claims": [],
+  "args": [
+   45,
+   220,
+   8.5,
+   "GeistMono",
+   "0x275e9d",
+   "left"
+  ],
+  "numbers": [
+   "02"
+  ]
+ },
+ {
+  "kind": "text",
+  "claims": [],
+  "args": [
+   550.2755905511812,
+   220,
+   8,
+   "GeistMono",
+   "0x586774",
+   "right"
+  ],
+  "numbers": [
+   "90%"
+  ]
+ },
+ {
+  "kind": "plate",
+  "claims": [],
+  "args": [
+   "fig6_intervals",
+   236,
+   424
+  ],
+  "numbers": [
+   "6",
+   "2",
+   "6"
+  ],
+  "hash": "1d891f7a21a5a5685e46184c6047066aab7485b7a0540094d1ee90e11f89ff01"
+ },
+ {
+  "kind": "paragraph",
+  "claims": [
+   "iv_v1_O0_predicted_window_fixed_cov",
+   "iv_u4_O0_predicted_window_fixed_cov",
+   "iv_u4_reported_gt3_cov"
+  ],
+  "args": [
+   45,
+   434,
+   505.27559055118115,
+   492,
+   9.7,
+   14,
+   "0x172b3e"
+  ],
+  "numbers": [
+   "0.8",
+   "2.5",
+   "82.7%",
+   "89.3%",
+   "3",
+   "75.5%"
+  ]
+ },
+ {
+  "kind": "rule",
+  "claims": [],
+  "args": [
+   502
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "text",
+  "claims": [],
+  "args": [
+   45,
+   526,
+   8.5,
+   "GeistMono",
+   "0x275e9d",
+   "left"
+  ],
+  "numbers": [
+   "03"
+  ]
+ },
+ {
+  "kind": "text",
+  "claims": [
+   "tc_O0_Tc_mae"
+  ],
+  "args": [
+   45.0,
+   567,
+   26,
+   "Newsreader",
+   "0x172b3e",
+   "left"
+  ],
+  "numbers": [
+   "12.09"
+  ]
+ },
+ {
+  "kind": "text",
+  "claims": [],
+  "args": [
+   45.0,
+   586,
+   9.2,
+   "Geist",
+   "0x586774",
+   "left"
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "text",
+  "claims": [
+   "tc_T_lgbm_D3_mae"
+  ],
+  "args": [
+   213.42519685039372,
+   567,
+   26,
+   "Newsreader",
+   "0x172b3e",
+   "left"
+  ],
+  "numbers": [
+   "10.76"
+  ]
+ },
+ {
+  "kind": "text",
+  "claims": [],
+  "args": [
+   213.42519685039372,
+   586,
+   9.2,
+   "Geist",
+   "0x586774",
+   "left"
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "text",
+  "claims": [
+   "tc_FR_Tc_mae"
+  ],
+  "args": [
+   381.85039370078744,
+   567,
+   26,
+   "Newsreader",
+   "0x172b3e",
+   "left"
+  ],
+  "numbers": [
+   "10.72"
+  ]
+ },
+ {
+  "kind": "text",
+  "claims": [],
+  "args": [
+   381.85039370078744,
+   586,
+   9.2,
+   "Geist",
+   "0x586774",
+   "left"
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "paragraph",
+  "claims": [
+   "tc_vs_fr"
+  ],
+  "args": [
+   45,
+   603,
+   505.27559055118115,
+   684,
+   10,
+   14,
+   "0x172b3e"
+  ],
+  "numbers": [
+   "3,033",
+   "2018",
+   "+0.03",
+   "−0.58",
+   "0.64",
+   "95%"
+  ]
+ },
+ {
+  "kind": "rule",
+  "claims": [],
+  "args": [
+   698
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "text",
+  "claims": [],
+  "args": [
+   45,
+   724,
+   15.5,
+   "Newsreader",
+   "0x172b3e",
+   "left"
+  ],
+  "numbers": []
+ },
+ {
+  "kind": "paragraph",
+  "claims": [],
+  "args": [
+   45,
+   736,
+   505.27559055118115,
+   786,
+   9,
+   12.5,
+   "0x586774"
+  ],
+  "numbers": []
+ }
+]

@@ -36,3 +36,5 @@ apps/anisometric/dist*/
 apps/anisometric/.vite/
 apps/anisometric/test-results/
 apps/anisometric/playwright-report/
+
+.venv
