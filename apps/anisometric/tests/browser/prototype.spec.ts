@@ -91,7 +91,7 @@ test("formula lookup, unsupported inputs, keyboard submission and interval disti
   await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".hero-number")).toHaveText("1.25eV");
   await expect(page.locator(".fixture-banner")).toContainText(
-    "invented fixtures",
+    "All material values and rankings here are invented",
   );
   await expect(page.locator(".interval-explanation")).toContainText(
     "Attached to the conventional base point",
@@ -567,7 +567,7 @@ test("serif identity stays fixed with blue and purple accents and unchanged scie
   await page.getByRole("button", { name: "ZnO", exact: true }).click();
   await expect(page.locator(".hero-number")).toHaveText("1.25eV");
   await expect(page.locator(".fixture-banner")).toContainText(
-    "invented fixtures",
+    "All material values and rankings here are invented",
   );
   await expect(page.locator(".app-footer")).toBeVisible();
 });

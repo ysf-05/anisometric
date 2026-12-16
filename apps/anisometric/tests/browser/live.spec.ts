@@ -10,7 +10,7 @@ test("default mode uses genuine single predictions and conditional Tc; editing c
     page.getByRole("button", { name: "Investigate formula" }),
   ).toBeEnabled();
   await expect(page.locator(".landing-disclosure")).toContainText(
-    "not experimental measurements",
+    "Actual measurements may differ",
   );
   const input = page.getByRole("combobox", { name: "Chemical formula" });
   await input.fill("ZnO");
@@ -59,7 +59,7 @@ test("unavailable registry is visible and never activates synthetic mode", async
   ).toBeDisabled();
   await expect(page.locator(".hero-number")).toHaveCount(0);
   await expect(page.locator(".landing-disclosure")).toContainText(
-    "not experimental measurements",
+    "Actual measurements may differ",
   );
 });
 
@@ -176,7 +176,7 @@ test("live rankings compare the same complete validated pool and keep unsupporte
       .getByRole("option", { name: "Direct window classifier" }),
   ).toHaveCount(0);
   await expect(page.locator(".discovery")).toContainText(
-    "a seeded random order is shown alongside",
+    "a seeded random order",
   );
   await page.getByLabel("Ranking population mode").selectOption("research");
   await page
@@ -199,7 +199,7 @@ test("live rankings compare the same complete validated pool and keep unsupporte
     page.getByRole("button", { name: "Compare supported strategies" }),
   ).toHaveCount(0);
   await expect(page.locator(".discovery")).toContainText(
-    "Tc discovery ranking is unavailable",
+    "Ranking is unavailable for Tc",
   );
 });
 
@@ -333,9 +333,7 @@ test("live desktop and small-screen views retain readable results and bounded ta
     animations: "disabled",
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page
-    .getByText("Model, support & scientific boundaries", { exact: true })
-    .click();
+  await page.getByText("Data sources and limitations", { exact: true }).click();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth + 1,
@@ -392,9 +390,7 @@ test("opening a batch material keeps its service row identity and user ID", asyn
     .getByRole("button", { name: "Inspect material", exact: true })
     .click();
   await expect(page.locator(".analysis h1")).toHaveText("ZnO");
-  await page
-    .getByText("Model, support & scientific boundaries", { exact: true })
-    .click();
+  await page.getByText("Data sources and limitations", { exact: true }).click();
   await expect(page.locator(".technical-grid")).toContainText(
     "Input row 1 / user ID: second-ID",
   );

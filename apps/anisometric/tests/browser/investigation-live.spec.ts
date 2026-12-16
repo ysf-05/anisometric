@@ -31,12 +31,14 @@ test("reviewed presentation uses genuine compatible intervals and natural eviden
   await expect(page.locator(".hero-number")).toHaveText(
     `${row.point.base.toFixed(2)}eV`,
   );
+  await page.locator(".structure-fold > summary").click();
+  await expect(page.locator(".crystal-camera button").first()).toBeVisible();
   const geometry = await page.evaluate(() => {
     const evidence = document.querySelector(
         ".investigation-grid > .viewer-prediction",
       )!,
       structure = document.querySelector(
-        ".investigation-grid > .viewer-structure",
+        ".investigation-grid > .structure-fold",
       )!,
       button = document.querySelector(".crystal-camera button")!;
     return {

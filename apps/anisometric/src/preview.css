@@ -97,3 +97,140 @@
     font-size: 0.78rem;
   }
 }
+.preview #research {
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  min-height: min(790px, 88svh);
+  display: grid;
+  align-items: center;
+}
+.preview #research .backdrop {
+  inset: 0;
+  overflow: clip;
+  z-index: -1;
+}
+.preview #research .coordinate-mesh {
+  opacity: 0.43;
+}
+.review-intro {
+  max-width: min(570px, 100%);
+  margin-inline: auto;
+  pointer-events: none;
+}
+.review-intro :is(button, a) {
+  pointer-events: auto;
+}
+.review-intro h1 {
+  margin: 20px auto 14px;
+  letter-spacing: -0.045em;
+  font-size: clamp(2.75rem, 5vw, 4.45rem);
+}
+.review-intro p {
+  margin-inline: auto;
+  max-width: 45ch;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.review-intro .rx-docs,
+.review-files,
+.study-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.review-intro .opening-chart {
+  margin: 18px auto 12px;
+  text-align: left;
+  max-width: 460px;
+}
+.review-intro .opening-chart div {
+  grid-template-columns: 5.4em 1fr 5.6em;
+  font-size: 0.9rem;
+  min-height: 28px;
+}
+.opening-chart b {
+  text-align: right;
+}
+.review-intro .opening-chart i {
+  border-radius: 0;
+  height: 9px;
+  transition: width 0.3s;
+}
+.study-toggle button {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  background: none;
+  color: var(--muted);
+}
+.study-toggle button[aria-pressed="true"] {
+  color: var(--accent-text);
+  border-color: currentColor;
+}
+.review-files {
+  font-size: 0.92rem;
+}
+.review-files a {
+  padding: 10px 2px;
+}
+.review-notes {
+  margin-block: 24px;
+}
+.review-notes summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  padding-block: 10px;
+}
+.review-notes textarea {
+  display: block;
+  width: 100%;
+  margin-block: 8px 16px;
+}
+@media (max-width: 1050px) {
+  .preview #research .coordinate-mesh {
+    opacity: 0.14;
+  }
+}
+@media (max-width: 630px) {
+  .preview #research .coordinate-mesh {
+    opacity: 0.09;
+  }
+  .review-intro .opening-chart div {
+    font-size: 0.8rem;
+  }
+  .review-intro .rx-docs {
+    display: grid;
+  }
+  .review-intro h1 {
+    font-size: clamp(2rem, 9vw, 3.3rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .review-intro .opening-chart i {
+    transition: none;
+  }
+}
+.rx.preview {
+  max-width: none;
+  padding-inline: 0;
+}
+.rx.preview > :is(header, nav, section:not(#research)) {
+  width: min(90%, 1000px);
+  margin-inline: auto;
+}
+.preview #research {
+  padding-inline: 5%;
+  grid-template-columns: minmax(0, 1fr);
+}
+.preview .review-intro .eyebrow {
+  margin-inline: auto;
+}
+.preview .review-intro .opening-chart {
+  padding: 14px 18px;
+  background: var(--surface);
+  border-block: 1px solid var(--line);
+}

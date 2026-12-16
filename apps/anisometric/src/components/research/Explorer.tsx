@@ -48,7 +48,11 @@ export default function Explorer({
             ["bg", "Band gaps"],
             ["tc", "Superconductors"],
           ]}
-          onChange={setProperty}
+          onChange={(next) => {
+            setOverlay([]);
+            setFocusCell(null);
+            setProperty(next);
+          }}
         />
         <Segmented
           label="Surface colour"
@@ -235,6 +239,45 @@ export default function Explorer({
               : "Use arrow keys to explore. Pale cells are absent. Hatched cells occur in fewer than five compositions and their values are withheld."}
         </p>
       </div>
+      {element && (
+        <div
+          className="element-studies"
+          aria-label="Training representation by property"
+        >
+          {(
+            [
+              ["Band gap", research.aggregates.band_gap],
+              ["Critical temperature", research.aggregates.tc],
+            ] as const
+          ).map(([label, study]) => {
+            const entry = study.elements[element];
+            const share = entry?.n
+              ? entry.n / study.training_compositions
+              : null;
+            return (
+              <div key={label}>
+                <span>
+                  {label} · {element}
+                </span>
+                <span className="share-track">
+                  {share !== null && <i style={{ width: 100 * share + "%" }} />}
+                </span>
+                <b>
+                  {share !== null
+                    ? pct(share, 1)
+                    : entry
+                      ? "Withheld"
+                      : "Absent"}
+                </b>
+              </div>
+            );
+          })}
+          <small>
+            Share of each training set containing {element}. Elements can occur
+            together.
+          </small>
+        </div>
+      )}
       <p className="rfoot">
         Aggregate view: each surface cell summarises at least {research.k_min}{" "}
         compositions ({agg.landscape.withheld_in_small_cells} in sparser cells

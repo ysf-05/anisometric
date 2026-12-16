@@ -1,10 +1,14 @@
+import Backdrop from "./components/Backdrop";
+import { ReviewNotebook } from "./ReviewNotebook";
+import data from "./data/reviewed.json";
+declare const __REVIEW_DOCUMENTS__: Record<string, string>;
 import WindowComparison from "./components/research/WindowComparison";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 import "./components/research/research.css";
 import "./preview.css";
-import { useSectionRoute } from "./components/research/routes";
+import { useSectionRoute, focusSection } from "./components/research/routes";
 import Explorer from "./components/research/Explorer";
 import UncertaintyLab from "./components/research/UncertaintyLab";
 import ResultsExplorer from "./components/research/ResultsExplorer";
@@ -24,6 +28,9 @@ const sections = [
   ["rx-limitations", "Limits"],
 ];
 function Preview() {
+  const [tc, choose] = useState(false);
+  const metric = tc ? data.tc : gap;
+  const digits = tc ? 2 : 3;
   const [dark, setDark] = useState(
     () => matchMedia("(prefers-color-scheme: dark)").matches,
   );
@@ -38,12 +45,37 @@ function Preview() {
     return () => window.removeEventListener("hashchange", change);
   }, []);
   const go = useSectionRoute(false);
+  // Firefox can restore focus to the document after fragment navigation on reload.
+  // Repair that case once, without moving focus away from a reader's selection.
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (!sections.some(([key]) => key === id)) return;
+    let timer = 0;
+    const restore = () => {
+      timer = window.setTimeout(() => {
+        if (
+          location.hash === "#" + id &&
+          document.activeElement === document.body
+        )
+          focusSection(id, false);
+      }, 150);
+    };
+    if (document.readyState === "complete") restore();
+    else window.addEventListener("load", restore, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("load", restore);
+    };
+  }, []);
   const index = Math.max(
     0,
     sections.findIndex(([key]) => key === hash),
   );
   return (
     <main className="rx preview">
+      <a className="skip-link" href="#rx-problem">
+        Skip to chemical space
+      </a>
       <header>
         <a href="#research">anisometric.</a>
         <button className="text-link" onClick={() => setDark(!dark)}>
@@ -93,48 +125,74 @@ function Preview() {
         )}
       </nav>
       <section id="research">
-        <p className="eyebrow">Experimental band gaps</p>
-        <h1>
-          Can a formula predict a material’s <em>band gap?</em>
-        </h1>
-        <p>
-          How far off were the estimates when we held out whole chemical
-          systems? The average miss fell by{" "}
-          {Math.round(100 * (1 - gap.selected / gap.reference))}% overall. It
-          fell in all 15 fold and repeat comparisons, by different amounts.
-        </p>
-        <figure className="opening-chart">
-          <figcaption>Mean absolute error · smaller is better</figcaption>
-          {[gap.reference, gap.selected].map((v, i) => (
-            <div key={i}>
-              <span>{i ? "Ensemble" : "Reference"}</span>
-              <i style={{ width: v * 200 + "%" }} />
-              <b>{v.toFixed(3)} eV</b>
-            </div>
-          ))}
-        </figure>
-        <p className="rnote">
-          Internal confirmation on previously examined data. All results here
-          were computed in advance.
-        </p>
-        <div className="rx-docs">
-          <button
-            className="button primary"
-            onClick={() => {
-              setTour(true);
-              go("rx-problem");
-            }}
+        <Backdrop motion={false} />
+        <div className="review-intro">
+          <p className="eyebrow">Computational materials research</p>
+          <h1>
+            Learning beyond
+            <br />
+            <em>familiar chemistry.</em>
+          </h1>
+          <p>
+            How well can composition predict a property when the combination of
+            elements is unfamiliar?
+          </p>
+          <div
+            className="study-toggle"
+            role="group"
+            aria-label="Choose case study"
           >
-            Take a tour
-          </button>
-          <button
-            className="button secondary"
-            onClick={() => go("rx-generalisation")}
-          >
-            Inspect the evidence
-          </button>
+            <button aria-pressed={!tc} onClick={() => choose(false)}>
+              Band gap
+            </button>
+            <button aria-pressed={tc} onClick={() => choose(true)}>
+              Critical temperature
+            </button>
+          </div>
+          <figure className="opening-chart" aria-live="polite">
+            <figcaption>
+              Mean absolute error · {metric.n.toLocaleString("en")}{" "}
+              {tc ? "known superconducting " : ""}compositions
+            </figcaption>
+            {[metric.reference, metric.selected].map((v, i) => (
+              <div key={i}>
+                <span>{i ? "Selected" : "Reference"}</span>
+                <i style={{ width: (100 * v) / (tc ? 14 : 0.5) + "%" }} />
+                <b>
+                  {v.toFixed(digits)} {tc ? "K" : "eV"}
+                </b>
+              </div>
+            ))}
+          </figure>
+          <p className="rnote">
+            Matched internal evaluation across held-out chemical systems. Live
+            prediction is unavailable in this edition.
+          </p>
+          <div className="rx-docs">
+            <button
+              className="button primary"
+              onClick={() => {
+                setTour(true);
+                go("rx-problem");
+              }}
+            >
+              Take a tour
+            </button>
+            <button
+              className="button secondary"
+              onClick={() => go(tc ? "rx-properties" : "rx-generalisation")}
+            >
+              Inspect the evidence
+            </button>
+          </div>
+          <div className="review-files">
+            {Object.entries(__REVIEW_DOCUMENTS__).map(([label, url]) => (
+              <a key={label} href={url} target="_blank" rel="noreferrer">
+                {label} ↗
+              </a>
+            ))}
+          </div>
         </div>
-        <Evidence kind="gap" />
       </section>
       <section id="rx-problem">
         <h2>Which chemistry did the models see?</h2>
@@ -149,8 +207,8 @@ function Preview() {
         <h2>Testing unfamiliar chemical systems</h2>
         <p>
           Each test held out entire chemical systems. Both methods faced the
-          same cases, so we could compare their errors directly. These
-          comparisons cannot isolate the effect of any one descriptor.
+          same cases, so the errors are directly comparable. These comparisons
+          cannot isolate the effect of any one descriptor.
         </p>
         <Evidence kind="gap" />
         <WindowComparison />
@@ -159,9 +217,9 @@ function Preview() {
       <section id="rx-properties">
         <h2>Do more descriptors help for superconductors?</h2>
         <p>
-          We estimated median critical temperatures for known superconductors.
-          This cannot detect superconductivity or provide a calibrated Tc
-          interval.
+          The model estimates median critical temperatures for known
+          superconductors. This cannot detect superconductivity or provide a
+          calibrated Tc interval.
         </p>
         <TcFinding />
         <ResultsExplorer property="tc" />
@@ -188,6 +246,7 @@ function Preview() {
           Tehrani and Brgoch) and UCI Superconductivity (Hamidieh). This
           independent study has not been peer reviewed.
         </p>
+        <ReviewNotebook />
         <a href="#research">Return to overview</a>
       </section>
     </main>

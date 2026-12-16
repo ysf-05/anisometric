@@ -63,7 +63,13 @@ async function transport<T>(
       method: body === undefined ? "GET" : "POST",
       headers: body === undefined ? {} : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: body === undefined ? signal : AbortSignal.timeout(60000),
+      signal:
+        body === undefined
+          ? AbortSignal.any([
+              ...(signal ? [signal] : []),
+              AbortSignal.timeout(12000),
+            ])
+          : AbortSignal.timeout(60000),
       cache: "no-store",
       credentials: "omit",
     });

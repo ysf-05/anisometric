@@ -120,7 +120,18 @@ export default function AnalogueCard({
               <ul className="analogue-list">
                 {strict.map((a) => (
                   <li key={a.formula} className={a.selected ? "selected" : ""}>
-                    <Formula value={a.formula} />
+                    {onInvestigate ? (
+                      <button
+                        type="button"
+                        className="text-link"
+                        onClick={() => onInvestigate(a.formula)}
+                        aria-label={"Investigate analogue " + a.formula}
+                      >
+                        <Formula value={a.formula} /> ↗
+                      </button>
+                    ) : (
+                      <Formula value={a.formula} />
+                    )}
                     <span>{a.swap}</span>
                     {a.selected && (
                       <b>{descriptive ? "closest" : "used for adjustment"}</b>

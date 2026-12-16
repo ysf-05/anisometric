@@ -46,8 +46,8 @@ def main():
     signal.signal(signal.SIGTERM, stop)
     with tempfile.TemporaryDirectory(prefix='anisometric-structural-fixture-') as tmp:
         # Only the isolated, network-free test server accepts the release preview.
-        preview = 'http://127.0.0.1:4195'
-        if os.environ.get('ANISOMETRIC_BASE_URL') == preview:
+        preview = os.environ.get('ANISOMETRIC_BASE_URL')
+        if preview in {'http://127.0.0.1:4195', 'http://127.0.0.1:5273'}:
             fixture_server.ORIGINS = fixture_server.ORIGINS | {preview}
         server = fixture_server.StructureServer(args.port, Structures(Cache(Path(tmp) / 'cache'), FixtureProvider()))
         print(json.dumps({'fixture_port': server.server_port, 'network': False}), flush=True)

@@ -1,3 +1,4 @@
+import { CompositionDial } from "./CompositionViews";
 import {
   OperationalEvidence,
   IntervalHistoricalContext,
@@ -269,6 +270,7 @@ export default function LiveAnalysis({
             )}
           </p>
         </div>
+        <CompositionDial row={row} key={row.canonical_id} />{" "}
       </header>
       {tc && !v2 && (
         <Notice>
@@ -688,6 +690,20 @@ export default function LiveAnalysis({
                 </li>
               </ul>
               <dl className="d-facts input-provenance">
+                <div>
+                  <dt>Model fingerprint · SHA-256</dt>
+                  <dd>
+                    <code style={{ overflowWrap: "anywhere" }}>
+                      {response.provenance.serving_manifest_sha256}
+                    </code>
+                  </dd>
+                </div>
+                {chip && (
+                  <div>
+                    <dt>Reference membership</dt>
+                    <dd>{chip.text}</dd>
+                  </div>
+                )}
                 <div>
                   <dt>Composition ID</dt>
                   <dd>

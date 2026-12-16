@@ -63,6 +63,8 @@ function Placement({ property, setOverlay }: PlacementProps) {
   const gate = useRef(new RequestGate());
   const [view, visible] = useInView<HTMLDivElement>();
   function drop(text = draft, prop = property) {
+    gate.current.invalidate();
+    setOverlay([]);
     const formulas = text
       .split(/[,\n]/)
       .map((f) => f.trim())
@@ -113,7 +115,12 @@ function Placement({ property, setOverlay }: PlacementProps) {
         <input
           aria-label="Compositions to place on the landscape"
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => {
+            gate.current.invalidate();
+            setOverlay([]);
+            setError("");
+            setDraft(e.target.value);
+          }}
         />
         <button className="button secondary" type="submit">
           Place

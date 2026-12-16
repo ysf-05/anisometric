@@ -117,6 +117,34 @@ export default function PredictionInterval({
         </g>
         {interval && (
           <>
+            <text
+              className="interval-context-label"
+              aria-hidden="true"
+              x={Math.max(25, Math.min(375, x(point)))}
+              y="11"
+              textAnchor={
+                x(point) > 335 ? "end" : x(point) < 65 ? "start" : "middle"
+              }
+              fill="currentColor"
+              fontSize="11"
+            >
+              {point.toFixed(2)} {units}
+            </text>
+            {x(interval.upper) - x(interval.lower) > 65 &&
+              [interval.lower, interval.upper].map((end, i) => (
+                <text
+                  className="interval-context-label"
+                  aria-hidden="true"
+                  key={i}
+                  x={x(end)}
+                  y="65"
+                  textAnchor="middle"
+                  fill="var(--muted)"
+                  fontSize="11"
+                >
+                  {end.toFixed(2)}
+                </text>
+              ))}
             <rect
               className="interval-fill"
               x={x(interval.lower)}

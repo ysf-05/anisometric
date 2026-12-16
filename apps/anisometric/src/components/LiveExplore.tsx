@@ -1,3 +1,4 @@
+import { ElementAtlas } from "./CompositionViews";
 import { useEffect, useRef, useState } from "react";
 import type {
   RegistryResponse,
@@ -298,6 +299,12 @@ export default function LiveExplore({
   const systems = [...new Set(valid.map((row) => row.chemical_system!))].sort();
   return (
     <div className="live-explore page-enter">
+      <ElementAtlas
+        rows={valid}
+        element={element}
+        onChange={setElement}
+        focus={selected}
+      />
       <div className="explore-toolbar">
         <label>
           Focus material

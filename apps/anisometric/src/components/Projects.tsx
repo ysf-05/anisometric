@@ -1,3 +1,4 @@
+import "./instruments.css";
 import { useEffect, useState } from "react";
 import { Button } from "./ui";
 import { ApiError, failureText } from "../data/live";
@@ -72,6 +73,19 @@ export default function Projects({
       </div>
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
+      <dl className="session-ledger">
+        {Object.entries({
+          Investigations: state.investigations.length,
+          Screenings: state.screenings?.length ?? 0,
+          Structures: Object.keys(state.structures).length,
+          Shortlisted: Object.keys(state.shortlist).length,
+        }).map(([label, n]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{n.toString().padStart(2, "0")}</dd>
+          </div>
+        ))}
+      </dl>
       <section className="project-session">
         <p className="project-session-status">
           <b>{active?.name ?? "Unsaved session"}</b> ·{" "}

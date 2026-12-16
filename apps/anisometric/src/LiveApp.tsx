@@ -1452,7 +1452,7 @@ export default function LiveApp() {
                 shortlist={shortlist}
                 onShortlist={toggleMaterial}
                 onAnalyse={openMaterial}
-                onExplore={openChemicalSpace}
+                onExplore={() => navigate("explore")}
               />
             )}
             {view === "explore" && (

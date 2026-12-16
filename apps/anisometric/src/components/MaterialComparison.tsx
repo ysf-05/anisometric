@@ -1,3 +1,4 @@
+import { ChemicalDifference } from "./CompositionViews";
 import { useRef, useState } from "react";
 import type { PropertyId } from "../brand";
 import FormulaSearch from "./FormulaSearch";
@@ -406,7 +407,7 @@ export default function MaterialComparison({
           {new Set(selected.map((c) => c.material.response.schema_version))
             .size > 1
             ? "Historical results can only be compared with each other. Predict those formulas again to compare them with new estimates."
-            : "Choose compatible estimates for the same property to compare these materials."}
+            : "These estimates cannot be compared. Choose the same property and model for all materials."}
         </p>
       )}
       {choices.length > 0 && selected.length < 2 && (
@@ -541,6 +542,7 @@ export default function MaterialComparison({
               </span>
             </figcaption>
           </figure>
+          <ChemicalDifference materials={shown.map((c) => c.material)} />{" "}
           <ul className="d-list limits d-flow comparison-note">
             <li>
               Intervals apply to individual estimates. Overlap alone can’t

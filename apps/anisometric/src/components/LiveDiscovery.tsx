@@ -1,3 +1,4 @@
+import { PopulationPlot } from "./PopulationPlot";
 import type { SourceRecipe } from "../data/projects";
 import { OperationalEvidence, IdentityDisclosure } from "./ReviewEvidence";
 import { reviewed } from "../data/eligibility";
@@ -464,12 +465,25 @@ export default function LiveDiscovery({
           <p className="eyebrow">DISCOVER</p>
           <h1>Screen materials against a target.</h1>
           <p>
-            Set a target range, add a list of materials, and rank them to decide
-            what to test first. Rankings are estimates for prioritising, not
-            proof that a material works.
+            Choose a range and score the starter list or supply formulas. Review
+            eligibility before ranking. A shortlist cannot establish stability
+            or device performance.
           </p>
         </div>
       </div>
+      <PopulationPlot
+        session={session}
+        select={(row) => {
+          setSession((current) => ({
+            ...current,
+            selected: row.canonical_id,
+            selectedRowIndex: row.row_index,
+          }));
+          requestAnimationFrame(() =>
+            document.querySelector<HTMLElement>(".candidate-detail")?.focus(),
+          );
+        }}
+      />
       <nav className="stage-nav" aria-label="Discovery steps">
         {[
           ["discover-objective", "Objective"],
@@ -844,7 +858,7 @@ export default function LiveDiscovery({
                           <tr
                             key={row.row_index}
                             className={
-                              row.canonical_id === session.selected
+                              row.row_index === session.selectedRowIndex
                                 ? "active"
                                 : ""
                             }
@@ -868,6 +882,9 @@ export default function LiveDiscovery({
                               )}
                               <small className="row-id">
                                 Candidate {row.row_index + 1}
+                                {session.format === "csv" && row.user_id != null
+                                  ? " · " + row.user_id
+                                  : ""}
                               </small>
                             </td>
                             <td data-label="Predicted">
@@ -882,7 +899,9 @@ export default function LiveDiscovery({
                                   ? "In training data (in-sample)"
                                   : isV2(response) &&
                                       row.identity_status?.previously_evaluated
-                                    ? "In calibration set"
+                                    ? response.units === "K"
+                                      ? "Serving construction holdout"
+                                      : "In calibration set"
                                     : isV2(response) &&
                                         row.chemical_support &&
                                         "cautions" in row.chemical_support &&
@@ -910,7 +929,11 @@ export default function LiveDiscovery({
                   </div>
                 </section>
                 {detail?.point && (
-                  <aside className="candidate-detail" aria-live="polite">
+                  <aside
+                    tabIndex={-1}
+                    className="candidate-detail"
+                    aria-live="polite"
+                  >
                     <p className="eyebrow">SELECTED</p>
                     <h2>
                       <Formula value={detail.original_formula!} />
@@ -947,7 +970,10 @@ export default function LiveDiscovery({
                       origin={originForRow(session.population, detail)}
                     />
                     <details className="candidate-identifiers">
-                      <summary>Input identifiers</summary>
+                      <summary>
+                        Input row {detail.row_index} · user{" "}
+                        {detail.user_id ?? "not supplied"}
+                      </summary>
                       <dl className="d-facts">
                         <div>
                           <dt>Input row</dt>
@@ -1226,10 +1252,16 @@ export default function LiveDiscovery({
                 {session.rankingMode === "research"
                   ? session.candidates?.length
                   : session.eligibility?.summary.eligible_rows}{" "}
-                rows ({session.eligibility?.summary.eligible_compositions}{" "}
+                rows ({session.comparison.rankings[0]?.candidate_compositions}{" "}
                 unique, {session.rankingMode} mode). Results on earlier lists
                 don’t predict success here.
               </p>
+              <details className="stage-technical">
+                <summary>Ranked population fingerprint</summary>
+                <code style={{ overflowWrap: "anywhere" }}>
+                  {session.comparison.comparison.candidate_pool_sha256}
+                </code>
+              </details>
               <div className="strategy-rows">
                 {session.comparison.rankings.map((result) => (
                   <div key={result.strategy}>

@@ -2,6 +2,11 @@ import { test, expect } from "@playwright/test";
 
 const bandGap = "experimental_bandgap_eV";
 const temperature = "critical_temperature_K";
+const identity = (original_formula: string, row_index = 0) => ({
+  original_formula,
+  row_index,
+  user_id: String(row_index),
+});
 const packet = { schema_version: "2.0.0", mode: "live" };
 const estimate = (base: number, known_training = false) => ({
   point: { base },
@@ -46,7 +51,12 @@ test("mobile references, explicit overrides, restoration and failed reruns", asy
       json: {
         ...packet,
         property_id,
-        results: candidates.map(() => estimate(1)),
+        results: candidates.map(
+          ({ formula }: { formula: string }, i: number) => ({
+            ...identity(formula, i),
+            ...estimate(1),
+          }),
+        ),
       },
     });
   });
@@ -78,6 +88,11 @@ test("model comparisons share a population, excluding either training set", asyn
   page,
 }) => {
   const lab = page.locator(".prediction-lab");
+  let corrupt = false;
+  const identified = (r: object, i: number) => ({
+    ...identity(["Si", "GaAs", "ZnO", "CdTe"][i], i),
+    ...r,
+  });
   await page.route("**/v1/research/version-comparison", (route) =>
     route.fulfill({
       json: {
@@ -85,15 +100,19 @@ test("model comparisons share a population, excluding either training set", asyn
         property_id: bandGap,
         version1_status: "available",
         version2: {
-          results: [estimate(1), estimate(3), estimate(8), estimate(9)],
+          property_id: bandGap,
+          results: [estimate(1), estimate(3), estimate(8), estimate(9)].map(
+            identified,
+          ),
         },
         version1: {
+          property_id: bandGap,
           results: [
-            estimate(2),
+            { ...estimate(2), ...(corrupt ? { user_id: "1" } : {}) },
             estimate(4),
             estimate(6, true),
             { point: null },
-          ],
+          ].map(identified),
         },
       },
     }),
@@ -107,6 +126,10 @@ test("model comparisons share a population, excluding either training set", asyn
   await expect(values.nth(2)).toHaveText("2.00 eV");
   await lab.getByRole("checkbox").check();
   await expect(values.nth(0)).toHaveText("3");
+  corrupt = true;
+  await lab.getByText("Run live prediction").click();
+  await expect(lab.getByRole("alert")).toContainText("unmatched_rows");
+  await expect(lab.locator(".lab-results")).toHaveCount(0);
 });
 
 test("switching properties preserves drafts but discards late results", async ({
@@ -125,7 +148,12 @@ test("switching properties preserves drafts but discards late results", async ({
       json: {
         ...packet,
         property_id,
-        results: [estimate(property_id === temperature ? 37 : 1)],
+        results: [
+          {
+            ...identity(property_id === temperature ? "MgB2" : "Si"),
+            ...estimate(property_id === temperature ? 37 : 1),
+          },
+        ],
       },
     });
   });
@@ -143,4 +171,41 @@ test("switching properties preserves drafts but discards late results", async ({
   await lab.getByRole("button", { name: "Band gap" }).click();
   await expect(input).toHaveValue("Si, 1.1");
   await expect(lab.locator(".lab-results")).toHaveCount(0);
+});
+
+test("changing mode discards an in-flight example and a single reference has no MAE", async ({
+  page,
+}) => {
+  const lab = page.locator(".prediction-lab");
+  let release!: () => void;
+  const pending = new Promise<void>((r) => (release = r));
+  await page.route("**/v1/predictions", async (route) => {
+    await pending;
+    await route.fulfill({
+      json: {
+        ...packet,
+        property_id: bandGap,
+        results: [{ ...identity("Si"), ...estimate(7) }],
+      },
+    });
+  });
+  const request = page.waitForRequest((r) =>
+    r.url().endsWith("/v1/predictions"),
+  );
+  await lab.locator("textarea").fill("Si,1");
+  await lab.getByText("Run live prediction").click();
+  await request;
+  await lab.getByText(/Compare with baseline/).click();
+  const response = page.waitForResponse((r) =>
+    r.url().endsWith("/v1/predictions"),
+  );
+  release();
+  await response;
+  await expect(lab.locator(".lab-results")).toHaveCount(0);
+  await lab.getByText(/Evaluate a set/).click();
+  await lab.getByText("Run live prediction").click();
+  await expect(lab.locator("[data-label='Absolute error']")).toHaveText(
+    "6.00 eV",
+  );
+  await expect(lab.getByText("MAE", { exact: true })).toHaveCount(0);
 });
