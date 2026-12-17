@@ -362,10 +362,10 @@ test("search-first landing has clear spacing, fixed serif and motion preferences
     };
   });
   expect(spacing).toEqual({
-    descriptor: "16px",
+    descriptor: "14px",
     search: "40px",
     disclosure: "24px",
-    actions: "24px",
+    actions: "16px",
   });
   await page.getByRole("textbox", { name: "Chemical formula" }).focus();
   await expect(page.locator(".backdrop")).toHaveAttribute("data-motion", "off");
