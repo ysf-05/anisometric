@@ -5,16 +5,16 @@ const forms = [
     side: "left",
     height: 360,
     radius: 160,
-    twist: 0.9,
-    slices: 13,
+    twist: 1.24,
+    slices: 17,
     vertices: 8,
   },
   {
     side: "right",
     height: 410,
     radius: 150,
-    twist: -1.1,
-    slices: 15,
+    twist: -1.34,
+    slices: 19,
     vertices: 6,
   },
 ].map((form) => ({
@@ -36,7 +36,13 @@ const points = (ring: number[][]) =>
   ring.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
 const origin = () => ({ pitch: 0, yaw: 0 });
 
-export default function Backdrop({ motion = true }: { motion?: boolean }) {
+export default function Backdrop({
+  motion = true,
+  landing = false,
+}: {
+  motion?: boolean;
+  landing?: boolean;
+}) {
   const container = useRef<HTMLDivElement>(null);
   const drag = useRef<{
     index: number;
@@ -63,13 +69,23 @@ export default function Backdrop({ motion = true }: { motion?: boolean }) {
     observer.observe(container.current!);
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updateMotion = () => setReduced(media.matches);
-    const updateVisibility = () => setVisible(!document.hidden);
+    let onScreen = true;
+    const updateVisibility = () => setVisible(onScreen && !document.hidden);
+    const visibility =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(([entry]) => {
+            onScreen = entry.isIntersecting;
+            updateVisibility();
+          });
+    visibility?.observe(container.current!);
     updateMotion();
     updateVisibility();
     media.addEventListener("change", updateMotion);
     document.addEventListener("visibilitychange", updateVisibility);
     return () => {
       observer.disconnect();
+      visibility?.disconnect();
       media.removeEventListener("change", updateMotion);
       document.removeEventListener("visibilitychange", updateVisibility);
     };
@@ -99,15 +115,22 @@ export default function Backdrop({ motion = true }: { motion?: boolean }) {
     return () => cancelAnimationFrame(frame);
   }, [motion, reduced, visible]);
 
+  const ribbon = landing && size.height <= 230;
   const compact = size.width <= 760;
-  const scale = compact
-    ? Math.min(0.48, size.width / 800)
-    : Math.min(1.1, size.width / 1440);
+  const scale = ribbon
+    ? Math.min(size.height / 480, size.width / 1010)
+    : compact
+      ? Math.min(0.48, size.width / 800)
+      : Math.min(1.08, size.width / 1580);
   const projected = forms.map((form, index) => {
-    const x = size.width * (index === 0 ? 0.14 : 0.86);
-    const y = compact
-      ? size.height - 170 + index * 8
-      : size.height * (index === 0 ? 0.43 : 0.38);
+    const x =
+      size.width *
+      (ribbon ? (index === 0 ? 0.24 : 0.76) : index === 0 ? 0.14 : 0.86);
+    const y = ribbon
+      ? size.height / 2
+      : compact
+        ? size.height - 150 + index * 8
+        : size.height * (index === 0 ? 0.43 : 0.38);
     const pitch =
       -0.2 +
       rotations[index].pitch -
@@ -155,6 +178,12 @@ export default function Backdrop({ motion = true }: { motion?: boolean }) {
         role="group"
       >
         <defs>
+          <linearGradient id="facetLines" x1="0" x2="1" y1="0" y2=".7">
+            <stop stopColor="var(--wire-edge)" />
+            <stop offset=".36" stopColor="var(--accent)" />
+            <stop offset=".68" stopColor="var(--wire-glint)" />
+            <stop offset="1" stopColor="var(--wire-edge)" />
+          </linearGradient>
           <radialGradient id="coordinateOpening">
             <stop offset=".25" stopColor="black" />
             <stop offset="1" stopColor="white" />
@@ -329,6 +358,21 @@ export default function Backdrop({ motion = true }: { motion?: boolean }) {
               rx={24 * scale}
             />
             <g className="coordinate-form" aria-hidden="true">
+              {/* Near and far vertices pick up different amounts of incident light. */}
+              {form.rings.flatMap((ring, i) =>
+                i % 3 === 0
+                  ? ring.map(([cx, cy, z], j) => (
+                      <circle
+                        className="facet-node"
+                        key={i + "-" + j}
+                        cx={cx}
+                        cy={cy}
+                        r={(z < 0 ? 2.2 : 1.3) * scale}
+                        opacity={z < 0 ? 0.94 : 0.55}
+                      />
+                    ))
+                  : [],
+              )}
               {form.rings.map((ring, i) => (
                 <polygon key={i} points={points(ring)} />
               ))}

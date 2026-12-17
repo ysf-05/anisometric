@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, PointerEvent } from "react";
 import type { ProjectionResponse } from "../../data/exploration";
 import type { Landscape } from "../../data/research";
 import { Button } from "../ui";
@@ -105,6 +105,51 @@ export default function ProjectionView({
     }));
   const pan = (dx: number, dy: number) =>
     setCamera((c) => ({ ...c, x: c.x + dx, y: c.y + dy }));
+  // The lens is a display-space selection. Keep it outside the PCA transform
+  // and test point centres against exactly the same camera used by the SVG.
+  const [lens, setLens] = useState<{ x: number; y: number } | null>(null);
+  const [radius, setRadius] = useState(82);
+  const plot = useRef<SVGSVGElement>(null);
+  const screen = (point: Point) => ({
+    x: camera.x + 450 + (x(point.coordinates[0]) - 450) * camera.zoom,
+    y: camera.y + 255 + (y(point.coordinates[1]) - 255) * camera.zoom,
+  });
+  const inside = lens
+    ? visible.filter((point) => {
+        const p = screen(point);
+        return (
+          p.x >= 40 &&
+          p.x <= 860 &&
+          p.y >= 35 &&
+          p.y <= 465 &&
+          Math.hypot(p.x - lens.x, p.y - lens.y) <= radius
+        );
+      })
+    : [];
+  const position = (x: number, y: number) =>
+    setLens({
+      x: Math.max(40, Math.min(860, x)),
+      y: Math.max(35, Math.min(465, y)),
+    });
+  function pointLens(e: PointerEvent<SVGSVGElement>) {
+    const matrix = e.currentTarget.getScreenCTM();
+    if (!matrix) return;
+    const loc = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+      matrix.inverse(),
+    );
+    position(loc.x, loc.y);
+  }
+  function toggleLens() {
+    if (lens) {
+      setLens(null);
+      return;
+    }
+    const point =
+      visible.find((p) => p.canonical_id === selected) ?? visible[0];
+    const start = point ? screen(point) : { x: 450, y: 255 };
+    position(start.x, start.y);
+    plot.current?.focus({ preventScroll: true });
+  }
   if (!all.length)
     return <p role="status">No valid projection points were returned.</p>;
   return (
@@ -124,6 +169,14 @@ export default function ProjectionView({
             {spread && <option value="sd">Model spread (ensemble SD)</option>}
           </select>
         </label>
+        <button
+          type="button"
+          className="button secondary region-toggle"
+          aria-pressed={!!lens}
+          onClick={toggleLens}
+        >
+          Inspect region
+        </button>
         <Button onClick={() => zoom(1.3)} label="Zoom projection in">
           Zoom in
         </Button>
@@ -194,12 +247,37 @@ export default function ProjectionView({
         {spread && "Ensemble SD shows model variability only. "}A solid outline
         marks the selection. A dashed ring marks shortlisted materials.
       </p>
+      {lens && (
+        <div className="lens-panel">
+          <label>
+            Lens size{" "}
+            <input
+              type="range"
+              min="24"
+              max="210"
+              value={radius}
+              onChange={(e) => setRadius(e.currentTarget.valueAsNumber)}
+            />
+          </label>
+          <span id="lens-help">
+            Tap or drag on the plot, or move the lens with arrow keys. Escape
+            closes it. The circle measures screen distance only.
+          </span>
+        </div>
+      )}
       <div className="projection-scroll">
         <svg
+          ref={plot}
+          data-inspecting={!!lens}
+          aria-describedby={lens ? "lens-help" : undefined}
           viewBox="0 0 900 510"
           tabIndex={0}
           role="group"
-          aria-label="Display-only PCA candidate plot. Arrow keys pan; plus/minus zoom; Home resets. Projection proximity is not confidence."
+          aria-label={
+            lens
+              ? "Display-only PCA candidate plot. Inspect region with arrow keys."
+              : "Display-only PCA candidate plot. Arrow keys pan; plus/minus zoom; Home resets. Projection proximity is not confidence."
+          }
           onKeyDown={(event) => {
             const shifts: Record<string, [number, number]> = {
               ArrowRight: [35, 0],
@@ -207,7 +285,17 @@ export default function ProjectionView({
               ArrowUp: [0, -35],
               ArrowDown: [0, 35],
             };
+            if (lens && event.key === "Escape") {
+              setLens(null);
+              return;
+            }
             if (event.target !== event.currentTarget) return;
+            if (lens && shifts[event.key]) {
+              event.preventDefault();
+              const [dx, dy] = shifts[event.key];
+              position(lens.x + dx / 3, lens.y + dy / 3);
+              return;
+            }
             if (shifts[event.key]) {
               event.preventDefault();
               pan(...shifts[event.key]);
@@ -218,6 +306,11 @@ export default function ProjectionView({
           }}
           onPointerDown={(event) => {
             if ((event.target as Element).closest("[data-candidate]")) return;
+            if (lens) {
+              event.currentTarget.setPointerCapture(event.pointerId);
+              pointLens(event);
+              return;
+            }
             drag.current = {
               id: event.pointerId,
               x: event.clientX,
@@ -228,6 +321,13 @@ export default function ProjectionView({
             event.currentTarget.setPointerCapture(event.pointerId);
           }}
           onPointerMove={(event) => {
+            if (
+              lens &&
+              event.currentTarget.hasPointerCapture(event.pointerId)
+            ) {
+              pointLens(event);
+              return;
+            }
             const start = drag.current;
             if (!start || start.id !== event.pointerId) return;
             const rect = event.currentTarget.getBoundingClientRect();
@@ -378,14 +478,7 @@ export default function ProjectionView({
             {visible.length <= 12 && (
               <g aria-hidden="true">
                 {visible.map((point) => {
-                  const px =
-                    camera.x +
-                    450 +
-                    (x(point.coordinates[0]) - 450) * camera.zoom;
-                  const py =
-                    camera.y +
-                    255 +
-                    (y(point.coordinates[1]) - 255) * camera.zoom;
+                  const { x: px, y: py } = screen(point);
                   return (
                     <text
                       key={point.canonical_id}
@@ -397,6 +490,18 @@ export default function ProjectionView({
                     </text>
                   );
                 })}
+              </g>
+            )}
+            {lens && (
+              <g
+                className="region-ring"
+                pointerEvents="none"
+                aria-hidden="true"
+              >
+                <circle cx={lens.x} cy={lens.y} r={radius} />
+                <path
+                  d={`M${lens.x - 7},${lens.y}h14M${lens.x},${lens.y - 7}v14`}
+                />
               </g>
             )}
           </g>
@@ -417,6 +522,26 @@ export default function ProjectionView({
           </text>
         </svg>
       </div>
+      {lens && (
+        <div className="lens-results">
+          <strong role="status">
+            {inside.length} of {visible.length} visible candidates inside the
+            lens
+          </strong>
+          <div>
+            {inside.map((point) => (
+              <button
+                key={point.canonical_id}
+                onClick={() => onSelect(point)}
+                aria-pressed={selected === point.canonical_id}
+              >
+                {label(point)} · {point.base_prediction.toFixed(3)}{" "}
+                {projection.units}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {hover && (
         <p className="exploration-hover" role="tooltip">
           {label(hover)} · {hover.chemical_system} · user {hover.user_id} ·

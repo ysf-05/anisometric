@@ -1,4 +1,3 @@
-import { preview } from "../studio/preview";
 import { CompositionDial } from "./CompositionViews";
 import {
   OperationalEvidence,
@@ -21,7 +20,7 @@ import {
   isV2,
 } from "../data/version";
 import type { RegistryEntry } from "../data/live";
-import type { Theme, Accent } from "../brand";
+import type { Theme } from "../brand";
 import { properties } from "../brand";
 import { Component, lazy, Suspense } from "react";
 import type { ReactNode } from "react";
@@ -156,7 +155,6 @@ export default function LiveAnalysis({
   inComparison = false,
   onInvestigate,
   theme,
-  accent,
   structuralSelection,
   onStructureSelection,
   lookup,
@@ -191,7 +189,6 @@ export default function LiveAnalysis({
   /** Start a new live investigation of another formula. */
   onInvestigate?: (formula: string) => void;
   theme: Theme;
-  accent: Accent;
   lookup?: LookupState;
   offline?: boolean;
   onOffline?: (value: boolean) => void;
@@ -271,7 +268,7 @@ export default function LiveAnalysis({
             )}
           </p>
         </div>
-        {import.meta.env?.DEV && preview && !tc && (
+        {!tc && (
           <button
             className="skip-estimate"
             onClick={() => {
@@ -309,7 +306,7 @@ export default function LiveAnalysis({
         <aside
           className={`viewer-prediction prediction-card ${weak ? "weak-support" : ""}`}
           aria-label="Live composition prediction"
-          tabIndex={preview ? -1 : undefined}
+          tabIndex={-1}
         >
           <p className="eyebrow">
             PREDICTED {(spec?.short ?? propertyName).toUpperCase()}
@@ -538,15 +535,9 @@ export default function LiveAnalysis({
             )}
           </div>
         </aside>
-        <details
-          className="structure-fold"
-          key={row.canonical_id}
-          open={!!preview || !window.matchMedia("(max-width: 760px)").matches}
-        >
+        <details className="structure-fold" key={row.canonical_id} open>
           <summary>Independent crystal structure and source</summary>
-          {import.meta.env?.DEV && preview && (
-            <small className="art-note">Illustrative backdrop</small>
-          )}
+          <small className="art-note">Backdrop illustration</small>
           <StructureBoundary
             key={`${response.property_id}:${row.canonical_id}`}
           >
@@ -563,7 +554,6 @@ export default function LiveAnalysis({
                 response={response}
                 row={row}
                 theme={theme}
-                accent={accent}
                 lookup={lookup}
                 offline={offline}
                 onOffline={onOffline}

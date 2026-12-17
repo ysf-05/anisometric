@@ -1,7 +1,9 @@
+import { useTheme } from "./theme";
+import Appearance from "./components/Appearance";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { brand, properties } from "./brand";
-import type { Accent, PropertyId, Theme, View } from "./brand";
+import type { PropertyId, View } from "./brand";
 import {
   exportShortlist,
   fixtures,
@@ -41,18 +43,9 @@ function initialView(): View {
   const hash = location.hash.slice(1) as View;
   return views.includes(hash) ? hash : "home";
 }
-function initialTheme(): Theme {
-  const value = localStorage.getItem("anisometric.theme");
-  return value === "dark" || value === "light"
-    ? value
-    : window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-}
 export default function App() {
+  const [theme, setTheme] = useTheme();
   const [view, setView] = useState<View>(initialView),
-    [theme, setTheme] = useState<Theme>(initialTheme),
-    [accent, setAccent] = useState<Accent>("blue"),
     [design, setDesign] = useState(false);
   const [motion, setMotion] = useState(true),
     [searchFocused, setSearchFocused] = useState(false);
@@ -79,11 +72,7 @@ export default function App() {
   const shortlistRows = allRows.filter((r) =>
     shortlist.includes(r.canonical_id!),
   );
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.accent = accent;
-    localStorage.setItem("anisometric.theme", theme);
-  }, [theme, accent]);
+
   useEffect(() => {
     const change = () => {
       setView(initialView());
@@ -266,6 +255,19 @@ export default function App() {
         </nav>
         <div className="header-actions">
           <button
+            type="button"
+            className="icon-button theme-toggle"
+            aria-label={
+              theme === "light"
+                ? "Switch to Optical Depth"
+                : "Switch to Mineral Dawn"
+            }
+            title={theme === "light" ? "Optical Depth" : "Mineral Dawn"}
+            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+          >
+            <Icon name={theme === "light" ? "moon" : "sun"} />
+          </button>
+          <button
             className={`icon-button ${view === "planner" ? "active" : ""}`}
             aria-label={`Experimental shortlist, ${shortlist.length} compositions`}
             onClick={() => navigate("planner")}
@@ -302,44 +304,7 @@ export default function App() {
               <Icon name="close" size={16} />
             </button>
           </div>
-          <p>Choose an appearance and accent colour.</p>
-          <fieldset>
-            <legend>Appearance</legend>
-            <div className="segmented">
-              {(["light", "dark"] as const).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setTheme(t)}
-                  aria-label={`${t === "light" ? "Light" : "Dark"} appearance`}
-                  aria-pressed={theme === t}
-                >
-                  <Icon name={t === "light" ? "sun" : "moon"} />
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>Accent colour</legend>
-            <div className="accent-options">
-              {(
-                [
-                  ["blue", "Blue"],
-                  ["violet", "Purple"],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  data-colour={value}
-                  aria-label={`${label.toLowerCase()} accent palette`}
-                  aria-pressed={accent === value}
-                  onClick={() => setAccent(value)}
-                >
-                  <i />
-                  {label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          <Appearance theme={theme} choose={setTheme} />
         </aside>
       )}
       {view !== "home" && (

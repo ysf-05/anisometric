@@ -19,7 +19,6 @@ export type CanvasProps = {
   autoRotate: boolean;
   reducedMotion: boolean;
   theme: "light" | "dark";
-  accent: "blue" | "violet";
   command: { type: CameraAction; sequence: number } | null;
   onSelect: (index: number | null) => void;
   onFailure: (reason: string) => void;
@@ -132,7 +131,7 @@ export default function CrystalCanvas(props: CanvasProps) {
     const fill = new THREE.DirectionalLight(0xacc8eb, 1.6);
     fill.position.set(-8, 1, -3);
     scene.add(ambient, key, fill);
-    if (import.meta.env?.DEV && node.closest("[data-look]")) {
+    if (node.closest(".live-investigation")) {
       const edge = new THREE.DirectionalLight(0xffdfbe, 1.05);
       edge.position.set(0, 3, -6);
       scene.add(edge);
@@ -356,14 +355,7 @@ export default function CrystalCanvas(props: CanvasProps) {
         );
         material.emissiveIntensity = 0.1;
       });
-      const accent =
-        settings.accent === "blue"
-          ? settings.theme === "dark"
-            ? "#93bcd6"
-            : "#416c8b"
-          : settings.theme === "dark"
-            ? "#b4a0d2"
-            : "#786292";
+      const accent = settings.theme === "dark" ? "#a5dcea" : "#84502c";
       cellMaterial.color.set(accent);
       markerMaterial.color.set(accent);
       cell.visible = settings.cellVisible;
@@ -382,10 +374,9 @@ export default function CrystalCanvas(props: CanvasProps) {
     };
     // A single, composited highlight follows the pointer on the rim only.
     // It never modifies the renderer, lighting, camera or site positions.
-    const rim =
-      import.meta.env?.DEV && node.closest("[data-look]")
-        ? document.createElement("i")
-        : null;
+    const rim = node.closest(".live-investigation")
+      ? document.createElement("i")
+      : null;
     const highlight = (event: PointerEvent) => {
       if (
         !rim ||
@@ -456,7 +447,6 @@ export default function CrystalCanvas(props: CanvasProps) {
     props.autoRotate,
     props.reducedMotion,
     props.theme,
-    props.accent,
   ]);
   useEffect(() => {
     if (props.command) cameraCommand.current?.(props.command.type);

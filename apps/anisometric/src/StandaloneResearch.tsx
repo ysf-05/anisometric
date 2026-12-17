@@ -1,8 +1,9 @@
+import { useTheme } from "./theme";
 import ResearchOpening from "./components/research/ResearchOpening";
 import { ReviewNotebook } from "./ReviewNotebook";
 declare const __REVIEW_DOCUMENTS__: Record<string, string>;
 import WindowComparison from "./components/research/WindowComparison";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 import "./components/research/research.css";
@@ -26,12 +27,8 @@ const sections = [
   ["rx-limitations", "Limits"],
 ];
 function Preview() {
-  const [dark, setDark] = useState(
-    () => matchMedia("(prefers-color-scheme: dark)").matches,
-  );
-  useEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-  }, [dark]);
+  const [theme, setTheme] = useTheme();
+  const dark = theme === "dark";
   const go = useSectionRoute(false);
   // Firefox can restore focus to the document after fragment navigation on reload.
   // Repair that case once, without moving focus away from a reader's selection.
@@ -62,7 +59,10 @@ function Preview() {
       </a>
       <header>
         <a href="#research">anisometric.</a>
-        <button className="text-link" onClick={() => setDark(!dark)}>
+        <button
+          className="text-link"
+          onClick={() => setTheme(dark ? "light" : "dark")}
+        >
           {dark ? "Light" : "Dark"} mode
         </button>
       </header>

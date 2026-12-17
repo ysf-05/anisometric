@@ -390,7 +390,7 @@ test("unified investigation retains themes, manual camera under reduced motion, 
   await rendered(page);
   await page.getByRole("button", { name: "Personalise", exact: true }).click();
   await page.getByRole("button", { name: "Dark appearance" }).click();
-  await page.getByRole("button", { name: "purple accent palette" }).click();
+  await expect(page.locator(".accent-options")).toHaveCount(0);
   await page.getByRole("button", { name: "Close personalisation" }).click();
   await expect(canvas(page)).toHaveAttribute("data-renderer", "ready");
   await capture(page, "unified-dark-desktop");

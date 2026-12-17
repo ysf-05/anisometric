@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, lazy, Suspense } from "react";
-import type { Theme, Accent } from "../brand";
+import type { Theme } from "../brand";
 import { curatedRecords } from "../integration/curatedCatalogue";
 import type { RegistryResponse, PredictionResponse } from "../data/live";
 import { compatibleInterval } from "../data/version";
@@ -50,12 +50,10 @@ function Ordering({ response }: { response: PredictionResponse }) {
 export default function GuidedInvestigation({
   registry,
   theme,
-  accent,
   exit,
 }: {
   registry: RegistryResponse;
   theme: Theme;
-  accent: Accent;
   exit: (where: "home" | "research") => void;
 }) {
   const [step, setStep] = useState(0),
@@ -236,11 +234,7 @@ export default function GuidedInvestigation({
                       </a>
                     </p>
                     <Suspense fallback={<p>Loading the optional viewer…</p>}>
-                      <Viewer
-                        state={crystal.state}
-                        theme={theme}
-                        accent={accent}
-                      />
+                      <Viewer state={crystal.state} theme={theme} />
                     </Suspense>
                   </>
                 ) : (

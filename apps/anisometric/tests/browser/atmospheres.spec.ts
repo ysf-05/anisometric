@@ -1,21 +1,24 @@
 import { expect, test } from "@playwright/test";
 
-// These studies only exist on the Vite development server.
-test.beforeEach(async ({ page, baseURL }) => {
-  test.skip(baseURL?.endsWith(":4173") === true, "Development preview only");
+// Exercise the ordinary interface on development and production builds.
+test.beforeEach(async ({ page }) => {
   await page.addInitScript(() =>
     localStorage.setItem("anisometric.structuresOffline", "1"),
   );
 });
 
-test("switching studies preserves the exact scored row and does not issue another prediction", async ({
+test("switching themes preserves the exact scored row and does not issue another prediction", async ({
   page,
 }) => {
   let calls = 0;
   page.on("request", (request) => {
     if (request.url().endsWith("/predictions")) calls++;
   });
-  await page.goto("/?studio=optical&sample=pool#discover");
+  await page.goto("/#discover");
+  await page
+    .getByLabel("Candidate formulas or CSV")
+    .fill("ZnO\nGaAs\nTiO2\nSi\nCdTe\nGaN\nAlN\nMgO\nInP\nZnS\nCdS\nGe");
+  await page.getByRole("button", { name: "Predict candidate pool" }).click();
   const lens = page.locator(".distribution-readout");
   await expect(lens).toBeVisible();
   const original = (await lens.textContent())!;
@@ -28,15 +31,28 @@ test("switching studies preserves the exact scored row and does not issue anothe
   await expect(active).toHaveCount(1);
   const formula = await lens.locator(".formula").innerText();
   await expect(active.locator(".formula")).toHaveText(formula);
-  for (const name of [
-    "Mineral Dawn",
-    "Crystalline Atmospheres",
-    "Optical Depth",
-  ]) {
+  const bounds = () =>
+    page
+      .locator(
+        ".distribution,.distribution-graph,.distribution-readout,.workspace-intro",
+      )
+      .evaluateAll((els) =>
+        els.map((el) => el.getBoundingClientRect().toJSON()),
+      );
+  await page.evaluate(() => document.fonts.ready);
+  // Compare the same document position after returning to the header.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  const geometry = await bounds();
+  for (const name of ["Light appearance", "Dark appearance"]) {
+    await page
+      .getByRole("button", { name: "Personalise", exact: true })
+      .click();
     const button = page.getByRole("button", { name, exact: true });
     await button.click();
     await expect(button).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Close personalisation" }).click();
     await expect(lens).toHaveText(chosen);
+    expect(await bounds()).toEqual(geometry);
   }
   await lens.getByRole("button", { name: "Investigate" }).click();
   await expect(page.locator(".material-head h1")).toHaveText(formula);
@@ -47,11 +63,12 @@ test("switching studies preserves the exact scored row and does not issue anothe
   await expect(lens).toHaveCount(0);
 });
 
-test("the bundled specimen survives a direction change, rotation and a narrow viewport", async ({
+test("the bundled specimen survives a theme change, rotation and a narrow viewport", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/?studio=crystal&sample=zno#analysis");
+  await page.goto("/");
+  await page.getByRole("button", { name: "ZnO", exact: true }).click();
   const canvas = page.locator(".crystal-stage canvas");
   await expect(canvas).toHaveAttribute("data-sites", "32");
   await expect(
@@ -61,8 +78,11 @@ test("the bundled specimen survives a direction change, rotation and a narrow vi
   await page.getByRole("button", { name: "Rotate left" }).click();
   await expect(canvas).not.toHaveAttribute("data-camera", before!);
   const estimate = await page.locator(".hero-number").innerText();
-  await page.getByRole("button", { name: "Mineral Dawn" }).press("Enter");
-  await expect(page.locator(".app")).toHaveAttribute("data-look", "dawn");
+  await page.getByRole("button", { name: "Personalise", exact: true }).click();
+  await page.getByRole("button", { name: "Dark appearance" }).press("Enter");
+  await page.getByRole("button", { name: "Light appearance" }).press("Enter");
+  await page.getByRole("button", { name: "Close personalisation" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(canvas).toHaveAttribute("data-sites", "32");
   await page.setViewportSize({ width: 320, height: 760 });
   await page.locator(".skip-estimate").click();
@@ -76,7 +96,7 @@ test("the bundled specimen survives a direction change, rotation and a narrow vi
 test("a tied estimate has one step and keeps both input identities", async ({
   page,
 }) => {
-  await page.goto("/?studio=dawn#discover");
+  await page.goto("/#discover");
   await page.getByLabel("Candidate input format").selectOption("csv");
   await page
     .getByLabel("Candidate formulas or CSV")
@@ -92,4 +112,87 @@ test("a tied estimate has one step and keeps both input identities", async ({
     "Input row 2",
   );
   await expect(page.locator(".candidate-detail")).toContainText("user second");
+});
+
+test("the projection lens inspects only the displayed points without recomputing the projection", async ({
+  page,
+}) => {
+  await page.goto("/#discover");
+  await page
+    .getByLabel("Candidate formulas or CSV")
+    .fill("ZnO\nGaAs\nTiO2\nSi\nCdTe\nGaN\nAlN\nMgO\nInP\nZnS\nCdS\nGe");
+  await page.getByRole("button", { name: "Predict candidate pool" }).click();
+  await expect(page.locator(".distribution")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Explore candidate pool", exact: true })
+    .click();
+  const plot = page.locator(".live-projection svg[tabindex]");
+  await expect(plot).toBeVisible();
+  let requests = 0;
+  page.on("request", (r) => {
+    if (/\/v1\/(projections|predictions)$/.test(r.url())) requests++;
+  });
+  const points = () =>
+    plot
+      .locator(".exploration-data-point")
+      .evaluateAll((items) =>
+        items.map((p) => [p.getAttribute("cx"), p.getAttribute("cy")]),
+      );
+  const before = await points();
+  await page.getByRole("button", { name: "Inspect region" }).click();
+  await expect(page.locator(".lens-results button").first()).toBeVisible();
+  const ring = page.locator(".region-ring circle");
+  const x = await ring.getAttribute("cx");
+  await plot.press("ArrowRight");
+  await expect(ring).not.toHaveAttribute("cx", x!);
+  await plot.click({ position: { x: 120, y: 120 } });
+  await plot.press("Escape");
+  await expect(ring).toHaveCount(0);
+  expect(await points()).toEqual(before);
+  expect(requests).toBe(0);
+});
+
+test("theme and comparison highlight survive each other without a new estimate", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/");
+  const toggle = page.locator(".theme-toggle");
+  await toggle.press("Enter");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  for (const formula of ["ZnO", "GaAs"]) {
+    await page
+      .getByRole("button", { name: "Investigate", exact: true })
+      .first()
+      .click();
+    const search = page.getByRole("combobox", { name: "Chemical formula" });
+    await search.fill(formula);
+    await search.press("Enter");
+    await page
+      .getByRole("button", { name: "Add to comparison", exact: true })
+      .first()
+      .click();
+  }
+  await page
+    .getByRole("button", { name: "Compare", exact: true })
+    .first()
+    .click();
+  const rows = page.locator(".comparison-chart-row");
+  await expect(rows).toHaveCount(2);
+  const values = await rows.allTextContents();
+  let calls = 0;
+  page.on("request", (r) => {
+    if (r.url().endsWith("/predictions")) calls++;
+  });
+  await rows.first().press("Enter");
+  const column = page.locator('th[data-highlight="true"]').first();
+  await expect(column).toHaveText("ZnO");
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(column).toHaveText("ZnO");
+  await rows.last().press("Space");
+  await expect(column).toHaveText("GaAs");
+  expect(await rows.allTextContents()).toEqual(values);
+  expect(calls).toBe(0);
 });

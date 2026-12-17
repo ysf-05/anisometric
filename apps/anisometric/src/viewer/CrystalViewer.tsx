@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { StructureDisplayState } from "../integration/structureDisplay";
 import { displaySites, elementPalette, validateStructure } from "./model";
 import type { CameraAction, Representation } from "./model";
-import type { Accent, Theme } from "../brand";
+import type { Theme } from "../brand";
 const CrystalCanvas = lazy(() => import("./CrystalCanvas"));
 
 class RendererBoundary extends Component<
@@ -40,11 +40,9 @@ function useReducedMotion() {
 export default function CrystalViewer({
   state,
   theme,
-  accent,
 }: {
   state: StructureDisplayState;
   theme: Theme;
-  accent: Accent;
 }) {
   const error = validateStructure(state);
   if (error)
@@ -73,7 +71,6 @@ export default function CrystalViewer({
       key={JSON.stringify(state)}
       structure={state}
       theme={theme}
-      accent={accent}
     />
   );
 }
@@ -81,11 +78,9 @@ export default function CrystalViewer({
 function AvailableViewer({
   structure,
   theme,
-  accent,
 }: {
   structure: Extract<StructureDisplayState, { status: "available" }>;
   theme: Theme;
-  accent: Accent;
 }) {
   const id = useId();
   const reducedMotion = useReducedMotion();
@@ -211,7 +206,6 @@ function AvailableViewer({
                 autoRotate={autoRotate}
                 reducedMotion={reducedMotion}
                 theme={theme}
-                accent={accent}
                 command={command}
                 onSelect={setSelected}
                 onFailure={setFailure}

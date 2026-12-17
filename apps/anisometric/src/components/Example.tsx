@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Theme, Accent } from "../brand";
+import type { Theme } from "../brand";
 import { defaultRecipe } from "../data/projects";
 import { live, outputs, materialKey, failureText } from "../data/live";
 import type {
@@ -101,12 +101,10 @@ export default function Example({
   kind,
   registry,
   theme,
-  accent,
 }: {
   kind: "example-solar" | "example-compare";
   registry: RegistryResponse;
   theme: Theme;
-  accent: Accent;
 }) {
   const [session, setSession] = useState(() => ({
     ...createLiveSession(),
@@ -159,7 +157,6 @@ export default function Example({
           </button>
           <LiveAnalysis
             theme={theme}
-            accent={accent}
             response={inspect.response}
             row={inspect.row}
             offline

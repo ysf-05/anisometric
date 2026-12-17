@@ -15,7 +15,7 @@ import { useStructureLookup } from "../../data/structureLookup";
 import { BG, procedures, research } from "../../data/research";
 import evidence from "../../data/evidence.json" with { type: "json" };
 import { useInView } from "./useInView";
-import type { Accent, Theme } from "../../brand";
+import type { Theme } from "../../brand";
 
 const CuratedCrystal = lazy(() => import("../CuratedCrystal"));
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -39,14 +39,12 @@ const EXAMPLES = ["GaN", "ZnSe", "MgO", "CdTe", "SrTiO3"];
 
 export default function AnalogueLab({
   theme,
-  accent,
   offline,
   onOffline,
 }: {
   offline: boolean;
   onOffline: (next: boolean) => void;
   theme: Theme;
-  accent: Accent;
 }) {
   const [formula, setFormula] = useState("GaN");
   const [draft, setDraft] = useState("GaN");
@@ -341,7 +339,6 @@ export default function AnalogueLab({
                   response={predictions}
                   row={selectedRow}
                   theme={theme}
-                  accent={accent}
                   lookup={lookupState}
                   offline={offline}
                   onOffline={onOffline}

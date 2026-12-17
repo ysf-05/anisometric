@@ -1,8 +1,5 @@
-import {
-  preview,
-  transition,
-  candidates as previewCandidates,
-} from "../studio/preview";
+import { transition } from "../studio/transition";
+import { candidates as previewCandidates } from "../studio/example";
 import { lazy, Suspense } from "react";
 import { PopulationPlot } from "./PopulationPlot";
 import type { SourceRecipe } from "../data/projects";
@@ -77,9 +74,7 @@ export const createLiveSession = (): LiveSession => ({
   comparison: null,
 });
 
-const Distribution = import.meta.env?.DEV
-  ? lazy(() => import("../studio/Distribution"))
-  : null;
+const Distribution = lazy(() => import("../studio/Distribution"));
 export default function LiveDiscovery({
   sampleRequested,
   consumeSample,
@@ -493,33 +488,29 @@ export default function LiveDiscovery({
           <p className="eyebrow">DISCOVER</p>
           <h1>Screen materials against a target.</h1>
           <p>
-            {import.meta.env?.DEV && preview && response
+            {response
               ? "Select an estimate or change the screening range."
               : "Choose a range and score the starter list or supply formulas."}{" "}
             Review eligibility before ranking. A shortlist cannot establish
             stability or device performance.
           </p>
-          {import.meta.env?.DEV && preview && (
-            <button
-              className="objective-link"
-              onClick={() => {
-                document
-                  .querySelector<HTMLElement>("#discover-objective select")
-                  ?.focus({ preventScroll: true });
-                document
-                  .getElementById("discover-objective")
-                  ?.scrollIntoView({ block: "start" });
-              }}
-            >
-              Edit objective <span aria-hidden="true">↓</span>
-            </button>
-          )}
+          <button
+            className="objective-link"
+            onClick={() => {
+              document
+                .querySelector<HTMLElement>("#discover-objective select")
+                ?.focus({ preventScroll: true });
+              document
+                .getElementById("discover-objective")
+                ?.scrollIntoView({ block: "start" });
+            }}
+          >
+            Edit objective <span aria-hidden="true">↓</span>
+          </button>
         </div>
       </div>
-      {import.meta.env?.DEV && preview && (
-        <small className="art-note">Illustrative mineral artwork</small>
-      )}
-      {preview && Distribution && response && (
+      <small className="art-note">Illustrative mineral artwork</small>
+      {response && (
         <Suspense fallback={null}>
           <Distribution
             response={response}
@@ -563,9 +554,13 @@ export default function LiveDiscovery({
             href={`#${id}`}
             onClick={(e) => {
               e.preventDefault();
-              document
-                .getElementById(id)
-                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              document.getElementById(id)?.scrollIntoView({
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                  .matches
+                  ? "instant"
+                  : "smooth",
+                block: "start",
+              });
             }}
           >
             <span>{i + 1}</span>

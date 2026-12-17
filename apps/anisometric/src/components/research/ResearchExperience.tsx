@@ -11,7 +11,7 @@ import { useInView } from "./useInView";
 import type { ReactNode } from "react";
 import { RequestGate, failureText, live } from "../../data/live";
 import { BG, TC, pct, research } from "../../data/research";
-import type { Accent, Theme } from "../../brand";
+import type { Theme } from "../../brand";
 import ResearchOpening from "./ResearchOpening";
 import { ReviewNotebook } from "../../ReviewNotebook";
 import Explorer, { type PlacementProps } from "./Explorer";
@@ -137,14 +137,12 @@ function Placement({ property, setOverlay }: PlacementProps) {
 }
 export default function ResearchExperience({
   theme,
-  accent,
   offline,
   onOffline,
   ready = true,
   motion = true,
 }: {
   theme: Theme;
-  accent: Accent;
   offline: boolean;
   onOffline: (next: boolean) => void;
   ready?: boolean;
@@ -362,12 +360,7 @@ export default function ResearchExperience({
           context without changing the estimate.
         </p>
         {ready && (
-          <AnalogueLab
-            offline={offline}
-            onOffline={onOffline}
-            theme={theme}
-            accent={accent}
-          />
+          <AnalogueLab offline={offline} onOffline={onOffline} theme={theme} />
         )}
       </Act>
 

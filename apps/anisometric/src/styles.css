@@ -26,24 +26,29 @@
   font-synthesis: none;
   font-optical-sizing: auto;
   color-scheme: light;
-  --bg: #f4f3ef;
-  --surface: #fdfcf9;
-  --surface-2: #ebece8;
-  --fg: #172b3e;
-  --muted: #586774;
-  --line: #d4dadd;
-  --line-strong: #9eafb9;
-  --accent: #275e9d;
-  --accent-text: #275e9d;
-  --accent-wash: #e2ebf5;
-  --on-accent: #fff;
-  --chart: #275e9d;
-  --warning: #755621;
-  --warning-bg: #f1ecdf;
+  /* Mineral Dawn. Semantic accents serve controls, charts, links and focus. */
+  --bg: #f3efe3;
+  --surface: #fffaf1;
+  --surface-2: #ece3d3;
+  --fg: #221e27;
+  --muted: #554c46;
+  --line: #d4c5b1;
+  --line-strong: #a28f7a;
+  --accent: #80431e;
+  --accent-wash: #f1debf;
+  --on-accent: #fffaf2;
+  --warning: #714315;
+  --warning-bg: #f6e6c8;
+  --wire-edge: #965325;
+  --wire-glint: #b3875d;
+  --rim: #fffdf4cc;
+  --shadow: #53300c14;
+  --window: #bc701b;
+  --radius: 9px;
   --font-mono: "Geist Mono Variable", monospace;
   --wordmark-font: "Newsreader Variable", Georgia, serif;
   --wordmark-tracking: -0.055em;
-  --radius: 5px;
+
   --fast: 160ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   background: var(--bg);
@@ -53,46 +58,30 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0c1522;
-  --surface: #111e2e;
-  --surface-2: #172638;
-  --fg: #e7edf3;
-  --muted: #a0afc0;
-  --line: #293b4d;
-  --line-strong: #526981;
-  --accent: #a4caff;
-  --accent-text: #a4caff;
-  --accent-wash: #1d3552;
-  --on-accent: #102743;
-  --chart: #a4caff;
-  --warning: #dac599;
-  --warning-bg: #28291f;
+  /* Optical Depth */
+  --bg: #0b1420;
+  --surface: #122234;
+  --surface-2: #1b3043;
+  --fg: #f3f6f6;
+  --muted: #c1d1de;
+  --line: #30485d;
+  --line-strong: #648299;
+  --accent: #a1dff4;
+  --accent-wash: #193c52;
+  --on-accent: #081f2d;
+  --warning: #f1cea1;
+  --warning-bg: #34291f;
+  --wire-edge: #a1c2ec;
+  --wire-glint: #c4f7ff;
+  --rim: #def7ff50;
+  --shadow: #020a183b;
+  --window: #efbf81;
 }
-:root[data-accent="blue"] {
-  --accent: #275e9d;
-  --accent-text: #275e9d;
-  --accent-wash: #e2ebf5;
-  --chart: #275e9d;
-}
-:root[data-theme="dark"][data-accent="blue"] {
-  --accent: #a4caff;
-  --accent-text: #a4caff;
-  --accent-wash: #1d3552;
-  --on-accent: #102743;
-  --chart: #a4caff;
-}
-:root[data-accent="violet"] {
-  --accent: #635389;
-  --accent-text: #635389;
-  --accent-wash: #eae6f3;
-  --chart: #78649f;
-}
-:root[data-theme="dark"][data-accent="violet"] {
-  --accent: #c8b7e9;
-  --accent-text: #c8b7e9;
-  --accent-wash: #30263f;
-  --on-accent: #21162e;
-  --chart: #c8b7e9;
+:root {
+  --accent-text: var(--accent);
+  --chart: var(--accent);
+  --glass: color-mix(in srgb, var(--surface) 81%, transparent);
+  accent-color: var(--accent);
 }
 * {
   box-sizing: border-box;
@@ -445,36 +434,6 @@ textarea::placeholder {
 .segmented button[aria-pressed="true"] {
   background: var(--surface-2);
   color: var(--accent-text);
-}
-.accent-options {
-  display: flex;
-  gap: 5px;
-}
-.accent-options button {
-  flex: 1;
-  padding: 8px;
-  font-size: 0.8125rem;
-  text-transform: capitalize;
-  border: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 4px;
-}
-.accent-options button[aria-pressed="true"] {
-  border-color: var(--accent);
-}
-.accent-options i {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #5484aa;
-}
-.accent-options [data-colour="blue"] i {
-  background: #5484aa;
-}
-.accent-options [data-colour="violet"] i {
-  background: #8b75aa;
 }
 .design-controls .segmented button {
   display: flex;
@@ -2880,4 +2839,67 @@ thead,
 }
 :is(.app, .preview) .d-list.d-flow > li {
   overflow-wrap: anywhere;
+}
+
+/* Shared appearance settings, including the standalone crystal viewer. */
+.appearance {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.appearance .segmented {
+  gap: 3px;
+  background: var(--bg);
+  border-radius: 14px;
+}
+.appearance .segmented button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.3;
+  font-size: 0.8125rem;
+  text-transform: none;
+  border-radius: 11px;
+  min-height: 66px;
+}
+.appearance .segmented button[aria-pressed="true"] {
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.appearance .segmented button:hover {
+  color: var(--accent-text);
+}
+.app .design-controls {
+  border-radius: 22px;
+  box-shadow: 0 18px 80px var(--shadow);
+}
+.facet-node {
+  fill: var(--wire-edge);
+  stroke: none;
+  pointer-events: none;
+}
+.coordinate-form {
+  stroke: url(#facetLines);
+  stroke-width: 1.08;
+}
+.coordinate-plane .form-spine {
+  stroke-width: 1.25;
+}
+.coordinate-plane .form-diagonal {
+  stroke-width: 0.7;
+  opacity: 0.3;
+}
+.coordinate-form .form-current {
+  stroke-width: 2.1;
+}
+.coordinate-plane[data-active="true"] .facet-node {
+  fill: var(--accent);
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root {
+    --glass: var(--surface);
+  }
 }

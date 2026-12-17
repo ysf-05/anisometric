@@ -149,7 +149,7 @@ test("switching verified polymorphs never changes the composition prediction", a
   });
 });
 
-test("both appearances and accents preserve the camera and scientific boundaries", async ({
+test("both appearances preserve the camera and scientific boundaries", async ({
   page,
 }) => {
   await ready(page);
@@ -164,10 +164,9 @@ test("both appearances and accents preserve the camera and scientific boundaries
     );
     await expect(canvas(page)).toHaveAttribute("data-camera", view!);
   }
-  await page.getByRole("button", { name: "Purple", exact: true }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-accent", "violet");
-  await expect(canvas(page)).toHaveAttribute("data-camera", view!);
-  await page.getByRole("button", { name: "Blue", exact: true }).click();
+  await expect(page.getByRole("group", { name: "Accent colour" })).toHaveCount(
+    0,
+  );
   await page.getByRole("button", { name: "Personalise", exact: true }).click();
   await page.screenshot({
     path: path.join(captures, "zno-light-desktop.png"),

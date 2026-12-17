@@ -83,6 +83,7 @@ export default function MaterialComparison({
       material,
       label: material.row.original_formula! + " · shortlist",
     });
+  const [highlight, setHighlight] = useState<string | null>(null);
   const selected = choices.filter((c) => selections.includes(c.id));
   const [draft, setDraft] = useState(""),
     [adding, setAdding] = useState(false),
@@ -475,7 +476,14 @@ export default function MaterialComparison({
               const m = c.material,
                 i = interval(m);
               return (
-                <div key={c.id} className="comparison-chart-row">
+                <button
+                  type="button"
+                  key={c.id}
+                  className="comparison-chart-row"
+                  aria-label={"Highlight " + c.label + " in comparison tables"}
+                  aria-pressed={highlight === c.id}
+                  onClick={() => setHighlight(highlight === c.id ? null : c.id)}
+                >
                   <span className="comparison-chart-label">
                     <Formula value={m.row.original_formula!} />
                   </span>
@@ -497,7 +505,7 @@ export default function MaterialComparison({
                   <span className="comparison-chart-value">
                     {m.row.point!.base.toFixed(2)} {m.response.units}
                   </span>
-                </div>
+                </button>
               );
             })}
             <div
@@ -521,6 +529,7 @@ export default function MaterialComparison({
               <span aria-hidden="true" />
             </div>
             <figcaption>
+              <span>Select a row to highlight its table column.</span>
               <span>
                 {domainText(scale.min)}–{domainText(scale.max)}{" "}
                 {shown[0].material.response.units}
@@ -563,7 +572,7 @@ export default function MaterialComparison({
                 <tr>
                   <th>Evidence</th>
                   {selected.map((c) => (
-                    <th key={c.id}>
+                    <th data-highlight={highlight === c.id} key={c.id}>
                       <Formula value={c.material.row.original_formula!} />
                     </th>
                   ))}
@@ -574,7 +583,9 @@ export default function MaterialComparison({
                   <tr key={label}>
                     <th>{label}</th>
                     {selected.map((c) => (
-                      <td key={c.id}>{render(c.material)}</td>
+                      <td key={c.id} data-highlight={highlight === c.id}>
+                        {render(c.material)}
+                      </td>
                     ))}
                   </tr>
                 ))}
@@ -582,7 +593,7 @@ export default function MaterialComparison({
                   <tr>
                     <th>Actions</th>
                     {selected.map((c) => (
-                      <td key={c.id}>
+                      <td key={c.id} data-highlight={highlight === c.id}>
                         <div className="comparison-actions">
                           <Button
                             onClick={() =>
@@ -635,7 +646,11 @@ export default function MaterialComparison({
                   <tr>
                     <th scope="col">Evidence</th>
                     {selected.map((c) => (
-                      <th key={c.id} scope="col">
+                      <th
+                        data-highlight={highlight === c.id}
+                        key={c.id}
+                        scope="col"
+                      >
                         <Formula value={c.material.row.original_formula!} />
                       </th>
                     ))}
@@ -646,7 +661,9 @@ export default function MaterialComparison({
                     <tr key={label}>
                       <th>{label}</th>
                       {selected.map((c) => (
-                        <td key={c.id}>{render(c.material)}</td>
+                        <td key={c.id} data-highlight={highlight === c.id}>
+                          {render(c.material)}
+                        </td>
                       ))}
                     </tr>
                   ))}

@@ -35,4 +35,3 @@ export type View =
   | "projects"
   | "compare";
 export type Theme = "light" | "dark";
-export type Accent = "blue" | "violet";
