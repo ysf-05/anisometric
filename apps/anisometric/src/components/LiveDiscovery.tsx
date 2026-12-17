@@ -1,3 +1,9 @@
+import {
+  preview,
+  transition,
+  candidates as previewCandidates,
+} from "../studio/preview";
+import { lazy, Suspense } from "react";
 import { PopulationPlot } from "./PopulationPlot";
 import type { SourceRecipe } from "../data/projects";
 import { OperationalEvidence, IdentityDisclosure } from "./ReviewEvidence";
@@ -71,7 +77,12 @@ export const createLiveSession = (): LiveSession => ({
   comparison: null,
 });
 
+const Distribution = import.meta.env?.DEV
+  ? lazy(() => import("../studio/Distribution"))
+  : null;
 export default function LiveDiscovery({
+  sampleRequested,
+  consumeSample,
   onSaveRun,
   onSnapshotCsv,
   recipe,
@@ -84,6 +95,8 @@ export default function LiveDiscovery({
   onAnalyse,
   onExplore,
 }: {
+  sampleRequested?: boolean;
+  consumeSample?: () => void;
   onSaveRun?: () => void;
   onSnapshotCsv?: (kind: string, selection: string) => void;
   recipe: SourceRecipe;
@@ -165,6 +178,21 @@ export default function LiveDiscovery({
       comparison: null,
     }));
   }
+  useEffect(() => {
+    if (
+      !sampleRequested ||
+      !entry ||
+      session.response ||
+      session.population ||
+      session.text !== previewCandidates
+    )
+      return;
+    const timer = window.setTimeout(() => {
+      consumeSample?.();
+      run();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [sampleRequested, entry]);
   function run() {
     if (!entry) return;
     reviewGate.current.invalidate();
@@ -465,12 +493,51 @@ export default function LiveDiscovery({
           <p className="eyebrow">DISCOVER</p>
           <h1>Screen materials against a target.</h1>
           <p>
-            Choose a range and score the starter list or supply formulas. Review
-            eligibility before ranking. A shortlist cannot establish stability
-            or device performance.
+            {import.meta.env?.DEV && preview && response
+              ? "Select an estimate or change the screening range."
+              : "Choose a range and score the starter list or supply formulas."}{" "}
+            Review eligibility before ranking. A shortlist cannot establish
+            stability or device performance.
           </p>
+          {import.meta.env?.DEV && preview && (
+            <button
+              className="objective-link"
+              onClick={() => {
+                document
+                  .querySelector<HTMLElement>("#discover-objective select")
+                  ?.focus({ preventScroll: true });
+                document
+                  .getElementById("discover-objective")
+                  ?.scrollIntoView({ block: "start" });
+              }}
+            >
+              Edit objective <span aria-hidden="true">↓</span>
+            </button>
+          )}
         </div>
       </div>
+      {import.meta.env?.DEV && preview && (
+        <small className="art-note">Illustrative mineral artwork</small>
+      )}
+      {preview && Distribution && response && (
+        <Suspense fallback={null}>
+          <Distribution
+            response={response}
+            range={session.range}
+            detail={detail}
+            select={(row) =>
+              setSession((current) => ({
+                ...current,
+                selected: row.canonical_id,
+                selectedRowIndex: row.row_index,
+              }))
+            }
+            inspect={(row, pointer) =>
+              transition(pointer, () => onAnalyse(response, row))
+            }
+          />
+        </Suspense>
+      )}
       <PopulationPlot
         session={session}
         select={(row) => {

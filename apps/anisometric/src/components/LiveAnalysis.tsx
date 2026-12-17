@@ -1,3 +1,4 @@
+import { preview } from "../studio/preview";
 import { CompositionDial } from "./CompositionViews";
 import {
   OperationalEvidence,
@@ -270,7 +271,23 @@ export default function LiveAnalysis({
             )}
           </p>
         </div>
-        <CompositionDial row={row} key={row.canonical_id} />{" "}
+        {import.meta.env?.DEV && preview && !tc && (
+          <button
+            className="skip-estimate"
+            onClick={() => {
+              const result =
+                document.querySelector<HTMLElement>(".viewer-prediction");
+              result?.focus({ preventScroll: true });
+              result?.scrollIntoView({ block: "start" });
+            }}
+          >
+            Prediction{" "}
+            <strong>
+              {point.toFixed(2)} {response.units} ↓
+            </strong>
+          </button>
+        )}
+        <CompositionDial row={row} key={row.canonical_id} />
       </header>
       {tc && !v2 && (
         <Notice>
@@ -292,6 +309,7 @@ export default function LiveAnalysis({
         <aside
           className={`viewer-prediction prediction-card ${weak ? "weak-support" : ""}`}
           aria-label="Live composition prediction"
+          tabIndex={preview ? -1 : undefined}
         >
           <p className="eyebrow">
             PREDICTED {(spec?.short ?? propertyName).toUpperCase()}
@@ -523,9 +541,12 @@ export default function LiveAnalysis({
         <details
           className="structure-fold"
           key={row.canonical_id}
-          open={!window.matchMedia("(max-width: 760px)").matches}
+          open={!!preview || !window.matchMedia("(max-width: 760px)").matches}
         >
           <summary>Independent crystal structure and source</summary>
+          {import.meta.env?.DEV && preview && (
+            <small className="art-note">Illustrative backdrop</small>
+          )}
           <StructureBoundary
             key={`${response.property_id}:${row.canonical_id}`}
           >

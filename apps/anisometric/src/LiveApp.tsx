@@ -1,3 +1,11 @@
+import {
+  preview,
+  looks,
+  sample,
+  candidates,
+  transition,
+  type Look,
+} from "./studio/preview";
 import GuidedInvestigation from "./components/GuidedInvestigation";
 import Example from "./components/Example";
 import { isResearchSection } from "./components/research/routes";
@@ -118,10 +126,22 @@ function initialTheme(): Theme {
       : "light";
 }
 export default function LiveApp() {
+  const [look, setLook] = useState(preview);
   const [view, setView] = useState<Route>(initialView),
-    [theme, setTheme] = useState<Theme>(initialTheme),
+    [theme, setTheme] = useState<Theme>(() =>
+      preview ? (preview === "dawn" ? "light" : "dark") : initialTheme(),
+    ),
     [accent, setAccent] = useState<Accent>("blue"),
     [design, setDesign] = useState(false);
+  function changeLook(key: Look, pointer: boolean) {
+    const url = new URL(location.href);
+    url.searchParams.set("studio", key);
+    history.replaceState(history.state, "", url);
+    transition(pointer, () => {
+      setLook(key);
+      setTheme(key === "dawn" ? "light" : "dark");
+    });
+  }
   const [motion, setMotion] = useState(true),
     [searchFocused, setSearchFocused] = useState(false);
   function leaveTour(where: "home" | "research") {
@@ -148,7 +168,10 @@ export default function LiveApp() {
     heading = useRef<HTMLElement>(null),
     gate = useRef(new RequestGate()),
     exportGate = useRef(new RequestGate());
-  const [discoverySession, setDiscoverySession] = useState(createLiveSession);
+  const [discoverySession, setDiscoverySession] = useState(() => ({
+    ...createLiveSession(),
+    ...(sample === "pool" ? { text: candidates } : {}),
+  }));
   const sourcePopulations = useRef(new Map<string, Population>());
   if (discoverySession.response && discoverySession.population)
     sourcePopulations.current.set(
@@ -182,8 +205,8 @@ export default function LiveApp() {
     [projectNotice, setProjectNotice] = useState("");
   const [openedSnapshot, setOpenedSnapshot] = useState(false);
   // Display preferences only; never part of scientific state.
-  const [offline, setOffline] = useState(() =>
-      preference("anisometric.structuresOffline"),
+  const [offline, setOffline] = useState(
+      () => !!preview || preference("anisometric.structuresOffline"),
     ),
     [detailed, setDetailed] = useState(() =>
       preference("anisometric.technicalDetail"),
@@ -541,7 +564,7 @@ export default function LiveApp() {
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.accent = accent;
     try {
-      localStorage.setItem("anisometric.theme", theme);
+      if (!preview) localStorage.setItem("anisometric.theme", theme);
     } catch {
       /* Optional preference storage. */
     }
@@ -676,6 +699,13 @@ export default function LiveApp() {
   function compareJourney() {
     navigate("example-compare");
   }
+  const poolPending = useRef(sample === "pool" && view === "discover");
+  const samplePending = useRef(sample === "zno" && view === "analysis");
+  useEffect(() => {
+    if (!registry || !samplePending.current || view !== "analysis") return;
+    samplePending.current = false;
+    analyse("ZnO", "experimental_bandgap_eV");
+  }, [registry, view]);
   function submit(event: FormEvent) {
     event.preventDefault();
     if (entry) analyse(formula);
@@ -951,7 +981,12 @@ export default function LiveApp() {
     </form>
   );
   return (
-    <div className={`app mode-live view-${view}`}>
+    <div
+      data-look={
+        look && (view === "analysis" || view === "discover") ? look : undefined
+      }
+      className={`app mode-live view-${view}`}
+    >
       <a
         href="#main"
         className="skip-link"
@@ -1007,6 +1042,29 @@ export default function LiveApp() {
             Research
           </button>
         </nav>
+        {import.meta.env?.DEV &&
+          look &&
+          (view === "analysis" || view === "discover") && (
+            <div
+              className="look-picker"
+              role="group"
+              aria-label="Preview direction"
+            >
+              {(Object.keys(looks) as Look[]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  title={looks[key]}
+                  aria-label={looks[key]}
+                  aria-pressed={key === look}
+                  data-swatch={key}
+                  onClick={(event) => {
+                    changeLook(key, event.detail > 0);
+                  }}
+                />
+              ))}
+            </div>
+          )}
         <div className="header-actions">
           <span
             className="mode-indicator"
@@ -1080,6 +1138,25 @@ export default function LiveApp() {
               <Icon name="close" size={16} />
             </button>
           </div>
+          {import.meta.env?.DEV &&
+            look &&
+            (view === "analysis" || view === "discover") && (
+              <label className="mobile-look">
+                Preview direction
+                <select
+                  value={look}
+                  onChange={(event) =>
+                    changeLook(event.target.value as Look, false)
+                  }
+                >
+                  {Object.entries(looks).map(([key, title]) => (
+                    <option key={key} value={key}>
+                      {title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           <p>Choose an appearance and accent colour.</p>
           <fieldset>
             <legend>Appearance</legend>
@@ -1440,6 +1517,10 @@ export default function LiveApp() {
             )}
             {view === "discover" && (
               <LiveDiscovery
+                sampleRequested={poolPending.current}
+                consumeSample={() => {
+                  poolPending.current = false;
+                }}
                 onSaveRun={saveScreening}
                 onSnapshotCsv={(kind, selection) =>
                   void savedCsv(kind, selection)
