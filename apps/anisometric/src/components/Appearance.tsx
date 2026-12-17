@@ -21,7 +21,7 @@ export default function Appearance({
             aria-pressed={theme === t}
           >
             <Icon name={t === "light" ? "sun" : "moon"} />
-            <span>{t === "light" ? "Mineral Dawn" : "Optical Depth"}</span>
+            <span>{t === "light" ? "Light" : "Dark"}</span>
           </button>
         ))}
       </div>

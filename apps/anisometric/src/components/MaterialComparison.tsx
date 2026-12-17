@@ -154,7 +154,11 @@ export default function MaterialComparison({
           : (addMessage?.text ??
             (selected.length >= 4
               ? "Four materials selected — untick one to add another."
-              : "A new live prediction with the same property and model as the materials above."))}
+              : selected.length
+                ? "Uses the same property and model as your selection."
+                : addProperty === "experimental_bandgap_eV"
+                  ? "Predict the electronic band gap in eV to start a comparison."
+                  : "Predict the conditional critical temperature in K to start a comparison."))}
       </p>
     </form>
   );
@@ -383,7 +387,9 @@ export default function MaterialComparison({
                       )
                     }
                   />
-                  {c.label} · {c.material.response.units}{" "}
+                  <span>
+                    {c.label} · {c.material.response.units}
+                  </span>{" "}
                   <GenerationTag response={c.material.response} />
                 </label>
               ))
@@ -472,6 +478,10 @@ export default function MaterialComparison({
             className="comparison-chart"
             aria-label="Predicted values and prediction intervals on a shared axis"
           >
+            <div className="instrument-cap">
+              <span>Predicted values</span>
+              <span>{shown[0].material.response.units}</span>
+            </div>
             {shown.map((c) => {
               const m = c.material,
                 i = interval(m);

@@ -40,10 +40,10 @@ test("light and dark appearances remain one application", async ({ page }) => {
   await page.getByRole("button", { name: "Personalise", exact: true }).click();
   const panel = page.getByRole("complementary", { name: "Personalise" });
   await expect(panel.getByRole("heading")).toHaveText("Personalise");
-  await expect(panel).toContainText("Mineral Dawn");
-  await expect(panel).toContainText("Optical Depth");
+  await expect(panel).toContainText("Light");
+  await expect(panel).toContainText("Dark");
   await expect(panel).not.toContainText(
-    /RESEARCHER|Make it your space|remembered locally|serif wordmark|Light|Dark/,
+    /RESEARCHER|Make it your space|remembered locally|serif wordmark|Mineral Dawn|Optical Depth/,
   );
   for (const mode of ["Light", "Dark"]) {
     await expect(

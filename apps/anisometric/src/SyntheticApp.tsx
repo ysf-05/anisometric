@@ -258,11 +258,9 @@ export default function App() {
             type="button"
             className="icon-button theme-toggle"
             aria-label={
-              theme === "light"
-                ? "Switch to Optical Depth"
-                : "Switch to Mineral Dawn"
+              theme === "light" ? "Switch to Dark" : "Switch to Light"
             }
-            title={theme === "light" ? "Optical Depth" : "Mineral Dawn"}
+            title={theme === "light" ? "Dark" : "Light"}
             onClick={() => setTheme(theme === "light" ? "dark" : "light")}
           >
             <Icon name={theme === "light" ? "moon" : "sun"} />

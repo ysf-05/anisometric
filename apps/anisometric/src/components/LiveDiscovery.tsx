@@ -1,3 +1,4 @@
+import { DiscoverySteps } from "./DiscoverySteps";
 import { transition } from "../studio/transition";
 import { candidates as previewCandidates } from "../studio/example";
 import { lazy, Suspense } from "react";
@@ -542,32 +543,7 @@ export default function LiveDiscovery({
           );
         }}
       />
-      <nav className="stage-nav" aria-label="Discovery steps">
-        {[
-          ["discover-objective", "Objective"],
-          ["discover-materials", "Materials"],
-          ["discover-screen", "Screen"],
-          ["discover-shortlist", "Shortlist"],
-        ].map(([id, label], i) => (
-          <a
-            key={id}
-            href={`#${id}`}
-            onClick={(e) => {
-              e.preventDefault();
-              document.getElementById(id)?.scrollIntoView({
-                behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-                  .matches
-                  ? "instant"
-                  : "smooth",
-                block: "start",
-              });
-            }}
-          >
-            <span>{i + 1}</span>
-            {label}
-          </a>
-        ))}
-      </nav>
+      <DiscoverySteps />
 
       <section className="discover-stage" id="discover-objective">
         {stage(

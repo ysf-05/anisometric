@@ -1,6 +1,6 @@
 # Material Atmospheres
 
-On 17 December 2026 the researcher chose Mineral Dawn for light mode and Optical Depth for dark mode after reviewing three studies. Both share a layout, Newsreader headings, Geist controls and Geist Mono readouts. The header switches appearance. Personalise names both choices and remains available at narrow widths. A saved preference takes priority over system appearance. The former blue and purple accent choices are retired.
+On 17 December 2026 the researcher chose Mineral Dawn for light mode and Optical Depth for dark mode after reviewing three studies. Both share a layout, Newsreader headings, Geist controls and Geist Mono readouts. The controls call these appearances Light and Dark. Personalise remains available at narrow widths. Both use the original light investigation layout with a large specimen on the left, camera controls underneath and an open evidence column on the right. Narrow screens stack these regions with a shortcut to the estimate. A saved preference takes priority over system appearance. The former blue and purple accent choices are retired.
 
 ## Reviewing the workspaces
 
@@ -8,8 +8,8 @@ On 17 December 2026 the researcher chose Mineral Dawn for light mode and Optical
 | --- | --- | --- |
 | Home | Turn the two linked wire forms with a pointer or keyboard. On small screens they sit above the formula field. | morning and night |
 | Investigate | Compare the interval with its source, rotate the independent reference structure and inspect an atomic site. The ring around the specimen is decorative. | frost and chamber |
-| Discover | Select a step with the pointer or keyboard, open the corresponding input row and return. | dawn and optical |
-| Explore | Choose Inspect region. Drag, tap or use arrow keys. Change the radius and select a candidate from the list. Escape closes the lens from the plot. | crystal and opal |
+| Discover | Jump between stages with the keyboard and check the active stage follows scrolling. Select an estimate, open the corresponding input row and return. | dawn and optical |
+| Explore | Element bars show row counts on a shared scale from zero to the highest count. Choose Inspect region. Drag, tap or use arrow keys. Change the radius and select a candidate from the list. Escape closes the lens from the plot. | crystal and night |
 | Compare | Select a row on the shared axis and trace the highlighted column through the evidence tables. | dawn and metal |
 | Research | Switch the opening experiment between properties. The standalone release has the same paired artwork and keeps the existing sequence of experiments. | crystal and opal |
 | Shortlist, Projects and tour | Verify that saved work can be read against the quieter background. | crystal and optical for the shortlist, frost and metal elsewhere |

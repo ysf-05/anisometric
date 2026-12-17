@@ -78,6 +78,21 @@ test("the bundled specimen survives a theme change, rotation and a narrow viewpo
   await page.getByRole("button", { name: "Rotate left" }).click();
   await expect(canvas).not.toHaveAttribute("data-camera", before!);
   const estimate = await page.locator(".hero-number").innerText();
+  await page.evaluate(() => document.fonts.ready);
+  const layout = async () => {
+    const [stage, controls, result] = await Promise.all(
+      [".crystal-stage", ".crystal-camera", ".hero-number"].map((selector) =>
+        page.locator(selector).first().boundingBox(),
+      ),
+    );
+    expect(stage!.x + stage!.width).toBeLessThan(result!.x);
+    expect(controls!.y).toBeGreaterThanOrEqual(stage!.y + stage!.height);
+    return [stage, controls, result];
+  };
+  const initial = await layout();
+  await page.locator(".theme-toggle").click();
+  expect(await layout()).toEqual(initial);
+  await page.locator(".theme-toggle").click();
   await page.getByRole("button", { name: "Personalise", exact: true }).click();
   await page.getByRole("button", { name: "Dark appearance" }).press("Enter");
   await page.getByRole("button", { name: "Light appearance" }).press("Enter");
@@ -195,4 +210,27 @@ test("theme and comparison highlight survive each other without a new estimate",
   await expect(column).toHaveText("GaAs");
   expect(await rows.allTextContents()).toEqual(values);
   expect(calls).toBe(0);
+});
+
+test("screening steps follow keyboard navigation below the site header", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#discover");
+  for (const width of [1440, 820, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const step of ["materials", "objective"]) {
+      const link = page.locator('.stage-nav a[href="#discover-' + step + '"]');
+      await link.press("Enter");
+      await expect(link).toHaveAttribute("aria-current", "location");
+      const stage = page.locator("#discover-" + step);
+      await expect(stage).toBeFocused();
+      const bar = (await page.locator(".stage-nav").boundingBox())!;
+      const header = (await page.locator(".app-header").boundingBox())!;
+      expect(bar.y).toBeGreaterThanOrEqual(header.y + header.height);
+      expect((await stage.boundingBox())!.y).toBeGreaterThanOrEqual(
+        bar.y + bar.height,
+      );
+    }
+  }
 });

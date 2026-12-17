@@ -109,13 +109,16 @@ export function ElementAtlas({
             key={symbol}
             aria-pressed={symbol === element}
             onClick={() => onChange(element === symbol ? null : symbol)}
+            title={symbol + " in " + n + " of " + rows.length + " valid rows"}
             aria-label={"Filter by " + symbol + ", " + n + " rows"}
           >
             <b>
               {symbol}
               {!!focus?.atomic_fractions?.[symbol] && <sup>●</sup>}
             </b>
-            <i style={{ height: Math.max(1, (34 * n) / rows.length) }} />
+            <span className="frequency-track" aria-hidden="true">
+              <i style={{ height: (100 * n) / counts[0].n + "%" }} />
+            </span>
             <span>{n}</span>
           </button>
         ))}

@@ -999,11 +999,9 @@ export default function LiveApp() {
             type="button"
             className="icon-button theme-toggle"
             aria-label={
-              theme === "light"
-                ? "Switch to Optical Depth"
-                : "Switch to Mineral Dawn"
+              theme === "light" ? "Switch to Dark" : "Switch to Light"
             }
-            title={theme === "light" ? "Optical Depth" : "Mineral Dawn"}
+            title={theme === "light" ? "Dark" : "Light"}
             onClick={() => setTheme(theme === "light" ? "dark" : "light")}
           >
             <Icon name={theme === "light" ? "moon" : "sun"} />
@@ -1427,49 +1425,53 @@ export default function LiveApp() {
                       materials. Display filters never change your results.
                     </p>
                   </div>
-                  <div className="source-controls">
-                    <label className="live-explore-source">
-                      Materials shown
-                      <select
-                        aria-label="Exploration population"
-                        value={exploreSource}
-                        onChange={(event) =>
-                          setExploreSource(
-                            event.target.value as typeof exploreSource,
-                          )
-                        }
-                      >
-                        <option value="investigate" disabled={!response}>
-                          Latest investigation (
-                          {response?.summary.input_rows ?? 0})
-                        </option>
-                        <option
-                          value="discover"
-                          disabled={!discoverySession.response}
+                  {(response || discoverySession.response) && (
+                    <div className="source-controls">
+                      <label className="live-explore-source">
+                        Materials shown
+                        <select
+                          aria-label="Exploration population"
+                          value={exploreSource}
+                          onChange={(event) =>
+                            setExploreSource(
+                              event.target.value as typeof exploreSource,
+                            )
+                          }
                         >
-                          Discover candidates (
-                          {discoverySession.response?.summary.input_rows ?? 0})
-                        </option>
-                      </select>
-                    </label>
-                    {exploreResponse && (
-                      <button
-                        type="button"
-                        className="objective-link"
-                        onClick={() => {
-                          const target = document.querySelector<HTMLElement>(
-                            ".live-explore .view-tabs button[aria-pressed=true]",
-                          );
-                          target?.focus({ preventScroll: true });
-                          target?.scrollIntoView({ block: "start" });
-                        }}
-                      >
-                        Jump to atlas <span aria-hidden="true">↓</span>
-                      </button>
-                    )}
-                  </div>
+                          <option value="investigate" disabled={!response}>
+                            Latest investigation (
+                            {response?.summary.input_rows ?? 0})
+                          </option>
+                          <option
+                            value="discover"
+                            disabled={!discoverySession.response}
+                          >
+                            Discover candidates (
+                            {discoverySession.response?.summary.input_rows ?? 0}
+                            )
+                          </option>
+                        </select>
+                      </label>
+                      {exploreResponse && (
+                        <button
+                          type="button"
+                          className="objective-link"
+                          onClick={() => {
+                            const target = document.querySelector<HTMLElement>(
+                              ".live-explore .view-tabs button[aria-pressed=true]",
+                            );
+                            target?.focus({ preventScroll: true });
+                            target?.scrollIntoView({ block: "start" });
+                          }}
+                        >
+                          Jump to atlas <span aria-hidden="true">↓</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <LiveExplore
+                  onInvestigate={() => navigate("analysis")}
                   memory={exploration}
                   setMemory={setExploration}
                   source={exploreResponse}
@@ -1543,6 +1545,15 @@ export default function LiveApp() {
                       Note why each material is worth testing. Save a project to
                       keep your shortlist.
                     </p>
+                  </div>
+                  <div className="shortlist-count">
+                    <strong>{Object.keys(shortlist).length}</strong>
+                    <span>
+                      {Object.keys(shortlist).length === 1
+                        ? "material"
+                        : "materials"}{" "}
+                      in {shortlistName}
+                    </span>
                   </div>
                 </div>
                 <div className="inline-actions shortlist-toolbar">

@@ -60,6 +60,7 @@ export default function LiveExplore({
   onInspect,
   onShortlist,
   onDiscover,
+  onInvestigate,
   onUseInDiscover,
 }: {
   memory: ExplorationMemory;
@@ -72,6 +73,7 @@ export default function LiveExplore({
   onInspect: (row: PredictionRow) => void;
   onShortlist: (response: PredictionResponse, row: PredictionRow) => void;
   onDiscover: () => void;
+  onInvestigate: () => void;
   onUseInDiscover: () => void;
 }) {
   const { tab, element, system } = memory;
@@ -269,12 +271,17 @@ export default function LiveExplore({
   );
   if (!source)
     return (
-      <div className="live-explore">
+      <div className="live-explore atlas-start">
         <Empty title="Nothing to explore yet">
-          Investigate a material or predict a list of candidates in Discover,
-          then come back here to see how they relate to known chemistry.
+          Screen a list in Discover to map candidates together, or investigate
+          one formula to trace its chemical neighbours.
         </Empty>
-        <Button onClick={onDiscover}>Open Discover</Button>
+        <div className="inline-actions">
+          <Button kind="primary" onClick={onDiscover}>
+            Open Discover
+          </Button>
+          <Button onClick={onInvestigate}>Investigate a material</Button>
+        </div>
       </div>
     );
   const rowsById = (id: string) =>

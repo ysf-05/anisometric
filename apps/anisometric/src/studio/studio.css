@@ -59,16 +59,19 @@
 .app .investigation-grid {
   background: none;
   border: none;
-  gap: 4vw;
-  grid-template-columns: minmax(360px, 38%) minmax(0, 1fr);
+  gap: 5vw;
+  grid-template-columns: minmax(0, 1fr) minmax(350px, 34%);
+}
+.app .investigation-grid > .structure-fold {
+  grid-area: 1/1;
 }
 .app .live-investigation .prediction-card {
-  padding: clamp(16px, 1.8vw, 30px);
-  border-radius: 24px;
-  border: 1px solid var(--rim);
-  background: var(--glass);
-  backdrop-filter: blur(24px);
-  gap: 10px;
+  padding: 18px 0;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  background: transparent;
+  gap: 12px;
   top: 96px;
 }
 .app .live-investigation .prediction-card .hero-number {
@@ -137,14 +140,10 @@
   opacity: 0.9;
 }
 .live-investigation .crystal-stage::after {
-  height: 93%;
-  border: 0;
-  background: repeating-conic-gradient(
-    var(--muted) 0 0.32deg,
-    transparent 0.32deg 3deg
-  );
-  mask-image: radial-gradient(closest-side, transparent 97%, #000 97%);
-  opacity: 0.48;
+  height: 88%;
+  opacity: 0.68;
+  background: none;
+  mask: none;
 }
 .app .crystal-viewer:not(.is-expanded) :is(.crystal-toolbar, .crystal-camera) {
   background: var(--glass);
@@ -628,27 +627,6 @@
   .app .structure-head-actions {
     flex-shrink: 0;
   }
-  .live-investigation .crystal-viewer:not(.is-expanded) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 10px;
-    align-items: center;
-  }
-  .live-investigation .crystal-viewer:not(.is-expanded) > * {
-    grid-column: 1/-1;
-  }
-  .live-investigation .crystal-viewer:not(.is-expanded) > .crystal-stage {
-    grid-area: 1/1;
-  }
-  .live-investigation .crystal-viewer:not(.is-expanded) > .crystal-camera {
-    grid-area: 1/2;
-    flex-direction: column;
-    gap: 8px;
-    padding: 10px 6px;
-  }
-  .live-investigation .crystal-camera > div {
-    flex-direction: column;
-  }
 }
 @media (max-width: 760px) {
   .app .app-header .mode-indicator {
@@ -858,23 +836,20 @@
 [data-theme="dark"] .view-discover {
   --art: url(./optical.webp);
 }
+/* The illustrated plate opens onto an untextured evidence column. */
 .app.view-analysis {
   --art: url(./frost.webp);
-  --depth: clamp(760px, 62vw, 1040px);
-  --veil: linear-gradient(
-    90deg,
-    var(--bg) 2%,
-    color-mix(in srgb, var(--bg) 80%, transparent) 33%,
-    transparent 95%
-  );
-  --fade: linear-gradient(#000 14%, #000a 54%, transparent 96%);
+  --depth: clamp(800px, 62.5vw, 1060px);
+  --veil: linear-gradient(90deg, var(--bg) 30%, transparent 84%);
+  --fade: linear-gradient(#0004, black 37%, transparent 96%);
+}
+.app.view-analysis::before {
+  transform: scaleX(-1);
 }
 [data-theme="dark"] .app.view-analysis {
   --art: url(./chamber.webp);
-  --veil:
-    linear-gradient(90deg, #08111dc9 0%, #0a1522c2 32%, #0b14201a 73%),
-    linear-gradient(180deg, transparent 15%, #0b142045 42%, transparent 80%);
-  --fade: linear-gradient(black 32%, #000d 65%, transparent 100%);
+  --veil: linear-gradient(90deg, var(--bg) 32%, #0b142055 71%, transparent);
+  --fade: linear-gradient(#0006, black 36%, transparent 100%);
 }
 .app.view-analysis .structure-panel .structure-head > div:first-child {
   background: var(--glass);
@@ -895,16 +870,26 @@
 .live-investigation .crystal-stage-label {
   gap: 6px;
 }
-.app.view-analysis .material-head {
-  background: var(--glass);
-  border: 1px solid var(--rim);
-  border-radius: 24px;
-  backdrop-filter: blur(18px);
-  padding: 14px 22px;
-}
-.app.view-analysis
-  .workspace:has(.live-investigation > .material-head:first-child) {
-  grid-template-columns: minmax(0, 1fr) min(42%, 570px);
+@media (min-width: 1040px) {
+  .app.view-analysis .material-head {
+    background: radial-gradient(
+      ellipse at 36% center,
+      color-mix(in srgb, var(--bg) 88%, transparent),
+      transparent 78%
+    );
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    backdrop-filter: none;
+  }
+  .app.view-analysis
+    .workspace:has(.live-investigation > .material-head:first-child) {
+    grid-template-columns: minmax(0, 1fr) min(44%, 570px);
+    gap: 24px;
+  }
+  .app.view-analysis .workspace-search .compact-search {
+    max-width: 100%;
+  }
 }
 .app.view-analysis .workspace-search .compact-search {
   box-shadow: 0 5px 28px var(--shadow);
@@ -962,7 +947,9 @@
   --depth: 460px;
 }
 [data-theme="dark"] .app.view-explore {
-  --art: url(./opal.webp);
+  --art: url(./night.webp);
+  --position: center 84%;
+  --veil: linear-gradient(98deg, var(--bg) 9%, #0b1420e6 37%, #0b14200a 85%);
 }
 .app.view-explore .live-explore-source {
   background: var(--glass);
@@ -1075,7 +1062,7 @@
 }
 .app.view-home .landing-content {
   width: min(742px, 89%);
-  margin: clamp(42px, 8.6svh, 116px) auto 60px;
+  margin: clamp(38px, 7.6svh, 108px) auto 52px;
 }
 .app.view-home .landing-content h1 {
   font-size: clamp(5rem, 8.6vw, 8.2rem);
@@ -1291,9 +1278,7 @@
 .app.view-analysis .crystal-stage {
   position: relative;
 }
-.app.view-analysis .material-head {
-  padding: 12px 16px;
-}
+
 .app.view-analysis .material-head .dial {
   max-width: 330px;
 }
@@ -1309,7 +1294,7 @@
     .live-investigation
     .crystal-viewer:not(.is-expanded)
     .crystal-stage {
-    height: clamp(406px, 31vw, 548px);
+    height: clamp(390px, 33vw, 570px);
   }
   .app.view-analysis .structure-panel .structure-head {
     flex-wrap: nowrap;
@@ -1318,7 +1303,7 @@
     .live-investigation
     .crystal-viewer:not(.is-expanded)
     .crystal-camera {
-    margin-block: 0;
+    margin-block: 6px;
   }
 }
 @media (max-width: 760px) {
@@ -1594,5 +1579,463 @@
   }
   .mode-live.view-home .landing-main {
     padding-bottom: 48px;
+  }
+}
+
+/* Keep the four screening anchors below the floating site navigation. */
+.app.view-discover {
+  --step-top: 86px;
+  --step-space: 158px;
+}
+.app.view-discover .stage-nav {
+  top: var(--step-top);
+  z-index: 9;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 5px;
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.app.view-discover .stage-nav a {
+  min-height: 42px;
+  justify-content: center;
+  font-weight: 500;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+.app.view-discover .stage-nav a[aria-current] {
+  background: var(--accent-wash);
+  color: var(--accent-text);
+}
+.app.view-discover .stage-nav a[aria-current] span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.app.view-discover .discover-stage,
+.app.view-discover #discover-objective,
+.app.view-discover .discover-stage :focus {
+  scroll-margin-top: var(--step-space);
+}
+.app.view-discover .stage-head h2 {
+  letter-spacing: -0.025em;
+}
+.app .discover-stage:focus-visible {
+  outline-offset: 3px;
+}
+.app.view-discover .stage-head {
+  align-items: center;
+}
+@media (max-width: 1039px) {
+  .app.view-discover {
+    --step-top: 116px;
+    --step-space: 186px;
+  }
+}
+@media (max-width: 760px) {
+  .app.view-discover {
+    --step-top: 130px;
+    --step-space: 202px;
+  }
+}
+@media (max-width: 520px) {
+  .app.view-discover {
+    --step-space: 246px;
+  }
+  .app.view-discover .stage-nav {
+    grid-template-columns: 1fr 1fr;
+  }
+  .app.view-discover .stage-nav a {
+    justify-content: flex-start;
+    padding-left: 12px;
+  }
+}
+@media (max-height: 640px) {
+  .app.view-discover .stage-nav {
+    position: static;
+  }
+  .app.view-discover {
+    --step-space: 140px;
+  }
+}
+
+/* Element frequencies share one baseline and one linear scale. */
+.app.view-explore {
+  --depth: clamp(480px, 41vw, 760px);
+}
+[data-theme="dark"] .app.view-explore {
+  --fade: linear-gradient(black 58%, transparent 99%);
+  --position: center bottom;
+}
+[data-theme="dark"] .app.view-explore::before {
+  filter: hue-rotate(12deg) saturate(1.25);
+}
+.app.view-explore .workspace-intro {
+  align-items: end;
+}
+.app.view-explore .source-controls {
+  padding: 20px 24px;
+  box-shadow: 0 10px 36px var(--shadow);
+}
+.app .live-explore .element-strip {
+  margin: 4px 0 16px;
+}
+.app .element-scroll {
+  padding: 3px;
+  gap: 6px;
+  align-items: stretch;
+}
+.app .element-scroll button {
+  flex: 1 0 48px;
+  max-width: 100px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 6px 4px;
+  height: 106px;
+  justify-content: space-between;
+}
+.app .element-scroll b {
+  font-weight: 520;
+  font-size: 1.03rem;
+  position: relative;
+}
+.app .element-scroll sup {
+  position: absolute;
+  left: calc(100% + 2px);
+  top: 0;
+}
+.app .element-scroll .frequency-track {
+  display: flex;
+  align-items: end;
+  height: 42px;
+  width: min(60%, 32px);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.app .element-scroll .frequency-track i {
+  width: 100%;
+  margin: 0;
+  background: linear-gradient(
+    var(--accent),
+    color-mix(in srgb, var(--accent) 62%, var(--surface))
+  );
+}
+.app .element-scroll button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--line-strong);
+  background: var(--accent-wash);
+}
+.app .element-scroll button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.app .live-explore .view-tabs {
+  gap: 4px;
+  border: 0;
+  background: var(--surface-2);
+  padding: 5px;
+  border-radius: 20px;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.app .live-explore .view-tabs button {
+  border: 0;
+  border-radius: 16px;
+  padding: 10px 16px;
+  min-height: 42px;
+}
+.app .live-explore .view-tabs button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 2px 9px var(--shadow);
+}
+.app .live-explore .view-tabs button:hover {
+  color: var(--accent);
+}
+.app .live-explore .exploration-detail {
+  border-top: 2px solid var(--accent);
+}
+.app .live-explore .projection-scroll {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-2) 40%, var(--surface));
+}
+
+/* Follow the same composition through the shared scale and evidence. */
+.app.view-compare .comparison-chart .instrument-cap {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.app.view-compare .comparison-chart-row {
+  min-height: 44px;
+}
+.app.view-compare .comparison-chart-label {
+  font-size: 1.1rem;
+}
+.app.view-compare .comparison-choices {
+  margin: 12px 0 4px;
+  gap: 10px;
+}
+.app.view-compare .comparison-choices label {
+  align-items: center;
+  padding: 14px 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app.view-compare .comparison-choices input {
+  margin: 0;
+}
+.app.view-compare .comparison-add {
+  border-radius: 18px;
+  padding: 18px 22px;
+  max-width: 100%;
+}
+.app.view-compare .comparison-add-row {
+  gap: 10px;
+}
+.app.view-compare .differences {
+  padding: 24px 0;
+}
+.app.view-compare .differences .instrument-cap {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.app.view-compare .differences .instrument-cap > span:first-child {
+  font: 1.85rem var(--wordmark-font);
+  letter-spacing: -0.03em;
+  color: var(--fg);
+}
+.app.view-compare .delta-grid {
+  gap: 20px;
+}
+.app.view-compare .fraction-row {
+  align-items: center;
+}
+.app :is(.material-comparison, .planner) .table-scroll {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.app :is(.material-comparison, .planner) tbody tr:hover {
+  background: color-mix(in srgb, var(--accent-wash) 32%, transparent);
+}
+
+/* Session overview and shortlist */
+.app.view-planner .shortlist-count {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  max-width: min(100%, 320px);
+  border-radius: 22px;
+  padding: 20px 30px;
+  background: var(--glass);
+  border: 1px solid var(--rim);
+  box-shadow: 0 12px 32px var(--shadow);
+  overflow-wrap: anywhere;
+}
+.app.view-planner .shortlist-count strong {
+  font: clamp(3rem, 5vw, 5.6rem)/1 var(--wordmark-font);
+  color: var(--accent);
+}
+.app.view-planner .shortlist-count span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.app .planner .shortlist-toolbar {
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+  gap: 12px;
+}
+.app .planner .shortlist-exports {
+  margin: 12px 0;
+  gap: 12px;
+}
+.app .planner .shortlist-actions {
+  align-items: center;
+  gap: 14px;
+}
+.app .planner .shortlist-actions label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+}
+.app .planner .table-scroll tbody td:first-child > .formula {
+  font-size: 1.3rem;
+}
+.app .planner .saved-investigations {
+  margin-block: 44px;
+}
+.app .planner .saved-investigations h2,
+.app .research-projects > h2 {
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+}
+.app .planner .saved-investigations article {
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  padding: 20px 0;
+}
+.app .planner .saved-investigations article .inline-actions {
+  margin-top: 12px;
+}
+.app.view-projects .research-projects {
+  row-gap: 16px;
+}
+.app.view-projects .session-ledger {
+  margin: 0 0 10px;
+}
+.app.view-projects .session-ledger > div:first-child {
+  border: 0;
+}
+.app.view-projects .session-ledger dd {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.app.view-projects .project-session {
+  padding: clamp(16px, 2.2vw, 34px);
+  gap: 18px 32px;
+}
+.app.view-projects .project-session-status {
+  font-size: 1rem;
+}
+.app.view-projects .project-session-status b {
+  font: 1.65rem var(--wordmark-font);
+  letter-spacing: -0.025em;
+}
+.app.view-projects .project-session :is(input, textarea) {
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.app.view-projects .project-session textarea {
+  line-height: 1.65;
+}
+.app.view-home .landing-secondary {
+  margin-top: 16px;
+}
+@media (min-width: 1121px) {
+  .app.view-home .landing-description {
+    margin: 14px auto 0;
+    line-height: 1.5;
+  }
+  .app.view-home .landing-journeys button {
+    padding-block: 19px;
+  }
+}
+@media (max-width: 760px) {
+  .app.view-planner .workspace-intro {
+    flex-wrap: wrap;
+  }
+  .app.view-planner .shortlist-count {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+  }
+  .app.view-planner .shortlist-count strong {
+    font-size: 2rem;
+  }
+  .app.view-explore .source-controls {
+    padding: 12px 16px;
+  }
+  [data-theme="dark"] .app.view-explore::before {
+    --veil: linear-gradient(
+      110deg,
+      var(--bg) 15%,
+      #0b142085 53%,
+      transparent 85%
+    );
+    --position: 84% bottom;
+    height: 570px;
+  }
+  .app .live-explore .view-tabs {
+    width: 100%;
+    justify-content: center;
+  }
+  .app .live-explore .view-tabs button {
+    font-size: 0.82rem;
+    padding: 8px;
+  }
+  .app .live-explore .instrument-cap {
+    gap: 6px;
+  }
+  .app.view-compare .comparison-add {
+    padding: 12px;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .app.view-planner .shortlist-count {
+    background: var(--surface);
+  }
+}
+
+/* Entry points before the first calculation. */
+.app.view-explore:has(.atlas-start) {
+  --depth: clamp(580px, 57vw, 870px);
+}
+.app.view-explore .atlas-start {
+  width: min(100%, 550px);
+  border-top: 1px solid var(--line-strong);
+  padding: 26px 0;
+  margin-top: 30px;
+}
+.app.view-explore .atlas-start .empty-state {
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+.app.view-explore .atlas-start .empty-state > svg {
+  display: none;
+}
+.app.view-explore .atlas-start h2 {
+  font-size: 1.85rem;
+  letter-spacing: -0.025em;
+}
+.app.view-explore .atlas-start p {
+  margin: 10px 0 22px;
+  line-height: 1.65;
+}
+.app.view-explore .atlas-start .button {
+  border-radius: 24px;
+  min-height: 44px;
+}
+@media (min-width: 1040px) {
+  .app.view-compare .material-comparison:has(.comparison-empty) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .app.view-compare .material-comparison:has(.comparison-empty) > * {
+    grid-column: 1/-1;
+  }
+  .app.view-compare
+    .material-comparison
+    .comparison-choices:has(.comparison-empty) {
+    grid-column: 1;
+    margin: 0;
+    height: 100%;
+    padding: 20px 24px;
+    grid-template-columns: 1fr;
+  }
+  .app.view-compare
+    .material-comparison
+    .comparison-choices:has(.comparison-empty)
+    + .comparison-add {
+    grid-column: 2;
+    margin: 0;
+    align-self: end;
+    padding: 24px;
+  }
+  .app.view-compare .comparison-empty {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    justify-content: center;
+  }
+  .app.view-compare .comparison-empty p {
+    margin: 0;
   }
 }

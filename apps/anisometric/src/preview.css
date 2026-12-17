@@ -125,7 +125,7 @@
   pointer-events: auto;
 }
 .review-intro h1 {
-  margin: 20px auto 14px;
+  margin: 24px auto 16px;
   letter-spacing: -0.045em;
   font-size: clamp(2.75rem, 5vw, 4.45rem);
 }
@@ -145,7 +145,7 @@
   flex-wrap: wrap;
 }
 .review-intro .opening-chart {
-  margin: 18px auto 12px;
+  margin: 22px auto 16px;
   text-align: left;
   max-width: 460px;
 }
