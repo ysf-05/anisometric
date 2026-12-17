@@ -372,12 +372,7 @@
 .hist-bars i {
   flex: 1;
   background: color-mix(in srgb, var(--chart) 55%, var(--bg));
-  min-height: 1px;
-}
-.hist-bars .hist-zero {
-  flex: 1.6;
-  background: var(--warning);
-  margin-right: 4px;
+  min-height: 0;
 }
 .hist-axis {
   display: flex;
@@ -1737,22 +1732,6 @@
 }
 .rx-nav {
   top: 84px;
-}
-.hist-bars .hist-zero {
-  position: relative;
-  background: color-mix(in srgb, var(--warning) 70%, var(--bg));
-}
-.hist-zero span {
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  transform: translateX(-50%) rotate(-90deg);
-  transform-origin: center;
-  font-family: var(--font-mono);
-  font-size: 0.5625rem;
-  color: var(--bg);
-  font-style: normal;
-  margin-top: 12px;
 }
 @media (max-width: 760px) {
   .rx-nav {

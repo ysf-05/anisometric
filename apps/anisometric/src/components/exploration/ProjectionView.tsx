@@ -525,9 +525,18 @@ export default function ProjectionView({
       {lens && (
         <div className="lens-results">
           <strong role="status">
-            {inside.length} of {visible.length} visible candidates inside the
+            {inside.length} of {visible.length} filtered candidates inside the
             lens
           </strong>
+          {inside.length > 0 && (
+            <span>
+              Predicted range ·{" "}
+              {Math.min(...inside.map((p) => p.base_prediction)).toFixed(3)}–
+              {Math.max(...inside.map((p) => p.base_prediction)).toFixed(3)}{" "}
+              {projection.units}
+              {projection.units === "K" ? " · conditional" : ""}
+            </span>
+          )}
           <div>
             {inside.map((point) => (
               <button

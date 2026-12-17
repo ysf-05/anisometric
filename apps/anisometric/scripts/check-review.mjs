@@ -28,7 +28,7 @@ for (const path of readdirSync("dist-review", {
     );
   files.set(base + key.slice(1), bytes);
 }
-assert.equal(files.size, 12);
+assert.equal(files.size, 14);
 const server = createServer((req, res) => {
   const key = req.url === base ? base + "index.html" : req.url;
   if (!files.has(key)) {
@@ -42,6 +42,7 @@ const server = createServer((req, res) => {
       css: "text/css",
       html: "text/html",
       woff2: "font/woff2",
+      webp: "image/webp",
       txt: "text/plain",
       pdf: "application/pdf",
     }[key.split(".").at(-1)],

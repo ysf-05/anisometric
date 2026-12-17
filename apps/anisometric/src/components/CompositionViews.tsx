@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { ElementFocus } from "./Specimen";
+import { useContext, useState } from "react";
 import type { PredictionRow, SavedMaterial } from "../data/live";
 import { Formula } from "./ui";
 import { periodicCells } from "./research/periodic";
@@ -12,9 +13,9 @@ function elements(rows: PredictionRow[]) {
 const pct = (n: number) => (100 * n).toFixed(1) + "%";
 export function CompositionDial({ row }: { row: PredictionRow }) {
   const entries = Object.entries(row.atomic_fractions ?? {});
-  const [focus, setFocus] = useState(0);
+  const { symbol: focus, choose } = useContext(ElementFocus);
   if (!entries.length) return null;
-  const [symbol, fraction] = entries[focus] ?? entries[0];
+  const [symbol, fraction] = entries.find(([s]) => s === focus) ?? entries[0];
   const cell = periodicCells.find((c) => c.symbol === symbol);
   let offset = 0;
   return (
@@ -56,12 +57,17 @@ export function CompositionDial({ row }: { row: PredictionRow }) {
       <div>
         <div className="eyebrow">Atomic fractions</div>
         <div className="dial-controls">
-          {entries.map(([s, f], i) => (
+          {entries.map(([s, f]) => (
             <button
               key={s}
               type="button"
-              aria-pressed={symbol === s}
-              onClick={() => setFocus(i)}
+              aria-pressed={focus === s}
+              title={
+                focus === s
+                  ? "Clear site highlight"
+                  : "Highlight " + s + " in the reference structure"
+              }
+              onClick={() => choose(focus === s ? null : s)}
             >
               {s} <small>{pct(f)}</small>
             </button>
@@ -129,7 +135,9 @@ export function ElementAtlas({
 
 export function ChemicalDifference({
   materials,
+  highlight,
 }: {
+  highlight?: number;
   materials: SavedMaterial[];
 }) {
   const [index, choose] = useState(0);
@@ -158,7 +166,7 @@ export function ChemicalDifference({
         {materials.map(({ row, response }, i) => {
           const diff = row.point!.base - reference.row.point!.base;
           return (
-            <div key={i}>
+            <div key={i} data-highlight={highlight === i}>
               <strong>
                 <Formula value={row.original_formula!} />
               </strong>{" "}

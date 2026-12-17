@@ -105,7 +105,9 @@ export default function ResearchOpening({
       <section className="research-opening" id={full ? undefined : "research"}>
         <Backdrop motion={motion} />
         <div className="review-intro">
-          <p className="eyebrow">Computational materials research</p>
+          <p className="eyebrow">
+            Computational materials research · 25,867 source records
+          </p>
           <h1>
             Learning beyond
             <br />
@@ -141,6 +143,20 @@ export default function ResearchOpening({
                 </b>
               </div>
             ))}
+            <small className="opening-finding">
+              {tc ? (
+                <>
+                  Fractions alone · {data.tc.fractions.toFixed(2)} K. No clear
+                  advantage from adding descriptors.
+                </>
+              ) : (
+                <>
+                  Mean error fell{" "}
+                  {((1 - metric.selected / metric.reference) * 100).toFixed(1)}
+                  %. Large gaps still tend to be underestimated.
+                </>
+              )}
+            </small>
           </figure>
           <p className="rnote">
             Matched internal evaluation across held-out chemical systems.{" "}

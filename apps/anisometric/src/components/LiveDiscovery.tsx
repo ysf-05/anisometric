@@ -517,6 +517,19 @@ export default function LiveDiscovery({
             response={response}
             range={session.range}
             detail={detail}
+            eligibility={session.eligibility}
+            rankFor={(row) =>
+              ranked?.rankings.find(
+                (item) => item.canonical_id === row.canonical_id,
+              )?.rank
+            }
+            saved={(row) => !!shortlist[materialKey(response, row)]}
+            review={() => {
+              const panel =
+                document.querySelector<HTMLElement>(".candidate-detail");
+              panel?.focus({ preventScroll: true });
+              panel?.scrollIntoView({ block: "start" });
+            }}
             select={(row) =>
               setSession((current) => ({
                 ...current,

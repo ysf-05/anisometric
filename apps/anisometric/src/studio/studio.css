@@ -655,14 +655,7 @@
   .app .live-investigation:has(.skip-estimate) .investigation-grid ~ * {
     order: 3;
   }
-  .app .skip-estimate {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    color: var(--accent-text);
-    min-height: 44px;
-    font-size: 14px;
-  }
+
   .app .skip-estimate strong {
     font-size: 17px;
     font-weight: 500;
@@ -2037,5 +2030,150 @@
   }
   .app.view-compare .comparison-empty p {
     margin: 0;
+  }
+}
+
+/* Cross-view evidence, with one stable control order. */
+.app .site-link,
+.app .atlas-fractions,
+.app .trace-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+.app .site-link {
+  justify-content: center;
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 4px 12px;
+  margin: 4px auto;
+}
+.app :is(.site-link, .trace-row) button {
+  font-weight: 550;
+  color: var(--accent);
+  min-height: 36px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.app .descriptor-readout {
+  border-top: 1px solid var(--line);
+  font-size: 0.87rem;
+  line-height: 1.55;
+}
+.app .descriptor-readout summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 520;
+}
+.app .descriptor-readout summary span {
+  color: var(--accent);
+  float: right;
+  font-size: 0.81rem;
+}
+.app .descriptor-readout dl {
+  margin: 14px 0 0;
+}
+.app .descriptor-readout dl div {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.app .descriptor-readout dd {
+  font: var(--readout);
+  margin: 0;
+}
+.app .descriptor-readout meter {
+  width: 100%;
+}
+.app .descriptor-readout p {
+  color: var(--muted);
+  margin: 6px 0;
+}
+.app .atlas-fractions {
+  margin: 12px 0;
+  gap: 6px;
+}
+.app .atlas-fractions button {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-weight: 550;
+}
+.app .atlas-fractions button span {
+  font: var(--readout);
+  color: var(--muted);
+}
+.app .atlas-fractions button:is([aria-pressed="true"], :hover) {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+}
+.app .distribution-readout {
+  gap: 10px;
+}
+.app .trace-row {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  justify-content: space-between;
+  color: var(--muted);
+}
+.app .candidate-detail {
+  scroll-margin-top: var(--step-space);
+}
+.app .delta-grid > div {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.app .delta-grid > div[data-highlight="true"] {
+  border: 1px solid var(--accent);
+}
+.app .fraction-row {
+  grid-template-columns: 2em minmax(26px, 1fr) 4.6em 4.6em;
+}
+.app .lens-results span {
+  font: var(--readout);
+  color: var(--muted);
+}
+@media (max-width: 1039px) {
+  .app .distribution-readout .trace-row {
+    order: 3;
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  .app .skip-estimate {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    min-height: 44px;
+    color: var(--accent);
+  }
+  .app .material-head {
+    flex-wrap: wrap;
+  }
+  .app .material-head .skip-estimate {
+    background: var(--surface);
+    padding: 6px 14px;
+    border-radius: 18px;
+    border: 1px solid var(--optic-edge);
+    width: fit-content;
+  }
+}
+@media (max-width: 480px) {
+  .app .distribution-readout .inspect-estimate {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  .app .distribution-readout > [aria-live] {
+    grid-column: 1/-1;
+  }
+  .app .descriptor-readout summary span {
+    float: none;
+    display: block;
   }
 }

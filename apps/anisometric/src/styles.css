@@ -2903,3 +2903,50 @@ thead,
     --glass: var(--surface);
   }
 }
+
+/* One light direction across the moving controls. Never applied to plots. */
+:root {
+  --optic-edge: color-mix(in srgb, var(--accent) 28%, var(--rim));
+  --optic-sheen: linear-gradient(
+    116deg,
+    #fff3,
+    transparent 23%,
+    transparent 73%,
+    #fff1
+  );
+  --optic-depth:
+    inset 0 1px var(--rim), inset 0 -1px var(--shadow),
+    0 10px 34px var(--shadow);
+  --readout: 500 0.8rem/1.5 var(--font-mono);
+}
+:root[data-theme="dark"] {
+  --optic-sheen: linear-gradient(
+    115deg,
+    #b4ddff14,
+    transparent 34%,
+    transparent 68%,
+    #ccdfff09
+  );
+}
+@media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+  .app .app-header,
+  .app.view-home .landing-search,
+  .rx .study-nav,
+  .app
+    .crystal-viewer:not(.is-expanded)
+    :is(.crystal-camera, .crystal-toolbar) {
+    background-image: var(--optic-sheen);
+    border-color: var(--optic-edge);
+    box-shadow: var(--optic-depth);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) and (prefers-reduced-transparency: no-preference) {
+  .app:not(:has(main[data-motion="off"])) .app-header nav button:hover {
+    background-image: radial-gradient(
+      ellipse at 50% 110%,
+      color-mix(in srgb, var(--accent) 19%, transparent),
+      transparent 72%
+    );
+    box-shadow: inset 0 -1px var(--optic-edge);
+  }
+}

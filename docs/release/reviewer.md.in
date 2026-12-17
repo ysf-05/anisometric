@@ -1,0 +1,28 @@
+# Anisometric
+
+**How well can we predict material properties when the combination of elements is unfamiliar?**
+
+This interactive Research edition explores chemical representation, generalisation and uncertainty across 25,867 source records. It uses frozen aggregates and contains no prediction service. The full scientific workspace remains private.
+
+![Matched band-gap comparison across 1,674 compositions](preview.webp)
+
+## Reading the study
+
+Start with **Take a tour** to explore the training populations. Select oxygen and compare its frequency across the two datasets. Then use **Inspect the evidence** from the opening to compare procedures on matched populations.
+
+| Mean absolute error | Reference | Selected |
+|---|---:|---:|
+| Band gap | 0.460 eV | 0.368 eV |
+| Oxides | 0.836 eV | 0.623 eV |
+| Fixed baseline-predicted window | 0.708 eV | 0.561 eV |
+| Critical temperature in known superconductors | 12.09 K | 10.76 K |
+
+Mean nominal 90% band-gap interval width fell from 1.971 to 1.512 eV. Coverage rose from 90.3% to 90.7% overall but reached only 75.5% above 3 eV. Elemental fractions alone achieved 10.72 K. The comparisons provide internal confirmation. They cannot establish external validity, superconductivity or synthesis feasibility.
+
+## Sources and scope
+
+The [experimental compilation](https://doi.org/10.1021/acs.jpclett.8b00124) was accessed through [Matbench](https://doi.org/10.1038/s41524-020-00406-3). Critical temperatures derive from [K. Hamidieh, Superconductivty Data, UCI (2018)](https://doi.org/10.24432/C53P47), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Processing includes canonical composition grouping, median aggregation, partitioning and aggregate summaries. Mineral backdrops are generated illustrations. Scientific figures use study aggregates.
+
+Yusuf Sami, *Learning beyond familiar chemistry* (2026), independent research pending author review. The researcher defined the questions, scope, safeguards and interpretation goals and approved the study decisions. Codex assisted with the original implementation, interface and verification, with ChatGPT-assisted reviews. Claude Code carried out the Version 2 investigation, serving construction, application integration and manuscript preparation under the researcher's direction.
+
+This distribution contains a compiled website in `site/`. Serve that directory over HTTP. It needs no account, API or model files. See the [software notices](site/SOFTWARE_NOTICES.txt), [Geist licences](site/FONT_LICENSES.txt) and [Newsreader licence](site/fonts/NEWSREADER-LICENSE.txt).

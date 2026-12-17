@@ -14,6 +14,7 @@ export type CanvasProps = {
   repeats: 1 | 2;
   representation: Representation;
   visible: string[];
+  highlight?: string | null;
   selected: number | null;
   cellVisible: boolean;
   autoRotate: boolean;
@@ -346,14 +347,20 @@ export default function CrystalCanvas(props: CanvasProps) {
       ambient.intensity = settings.theme === "light" ? 1.3 : 1.8;
       key.intensity = settings.theme === "light" ? 2 : 3;
       fill.intensity = settings.theme === "light" ? 1 : 1.6;
+      canvas.dataset.highlight = settings.highlight ?? "";
       meshes.forEach((mesh) => {
         mesh.visible = settings.visible.includes(mesh.userData.element);
         const material = mesh.material as THREE.MeshStandardMaterial;
         material.wireframe = settings.representation === "wireframe";
+        const linked = settings.highlight === mesh.userData.element;
+        material.color.set(palette[mesh.userData.element]);
+        if (settings.highlight && !linked) material.color.multiplyScalar(0.48);
         material.emissive.set(
-          settings.theme === "dark" ? palette[mesh.userData.element] : 0x000000,
+          linked || settings.theme === "dark"
+            ? palette[mesh.userData.element]
+            : 0x000000,
         );
-        material.emissiveIntensity = 0.1;
+        material.emissiveIntensity = linked ? 0.36 : 0.1;
       });
       const accent = settings.theme === "dark" ? "#a5dcea" : "#84502c";
       cellMaterial.color.set(accent);
@@ -443,6 +450,7 @@ export default function CrystalCanvas(props: CanvasProps) {
     props.representation,
     props.visible,
     props.selected,
+    props.highlight,
     props.cellVisible,
     props.autoRotate,
     props.reducedMotion,

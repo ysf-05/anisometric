@@ -493,6 +493,27 @@ export default function LiveExplore({
                 Predicted from composition alone{" "}
                 <GenerationTag response={source} />
               </p>
+              {selected.atomic_fractions && (
+                <div
+                  className="atlas-fractions"
+                  aria-label="Filter by element in this composition"
+                >
+                  {Object.entries(selected.atomic_fractions).map(
+                    ([symbol, fraction]) => (
+                      <button
+                        key={symbol}
+                        aria-pressed={element === symbol}
+                        title={"Filter by " + symbol}
+                        onClick={() =>
+                          setElement(element === symbol ? null : symbol)
+                        }
+                      >
+                        {symbol} <span>{(100 * fraction).toFixed(1)}%</span>
+                      </button>
+                    ),
+                  )}
+                </div>
+              )}
               <dl className="d-facts">
                 <div>
                   <dt>Interval</dt>

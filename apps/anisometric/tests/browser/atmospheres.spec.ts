@@ -124,7 +124,7 @@ test("a tied estimate has one step and keeps both input identities", async ({
   await expect(field.locator(".probe")).toBeVisible();
   await page.getByRole("button", { name: "Next estimate" }).click();
   await expect(page.locator(".distribution-readout")).toContainText(
-    "Input row 2",
+    "Candidate 2",
   );
   await expect(page.locator(".candidate-detail")).toContainText("user second");
 });
@@ -233,4 +233,48 @@ test("screening steps follow keyboard navigation below the site header", async (
       );
     }
   }
+});
+
+test("element focus lights only corresponding reference sites and preserves the camera and outputs", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "ZnO", exact: true }).click();
+  const canvas = page.locator(".crystal-stage canvas");
+  await expect(canvas).toHaveAttribute("data-sites", "32");
+  const before = await page.locator(".hero-number").innerText();
+  const camera = await canvas.getAttribute("data-camera");
+  let requests = 0;
+  page.on("request", (r) => {
+    if (r.url().endsWith("/predictions")) requests++;
+  });
+  await page.locator(".dial-controls button").filter({ hasText: "Zn" }).click();
+  await expect(canvas).toHaveAttribute("data-highlight", "Zn");
+  await expect(page.locator(".site-link")).toContainText(
+    "16 Zn sites highlighted",
+  );
+  await expect(canvas).toHaveAttribute("data-camera", camera!);
+  await page.getByRole("button", { name: "Show Zn sites" }).click();
+  await expect(canvas).toHaveAttribute("data-highlight", "");
+  await expect(page.locator(".site-link")).toContainText("Zn sites hidden");
+  await page.getByRole("button", { name: "Clear highlight" }).click();
+  await page.locator(".descriptor-readout summary").click();
+  await expect(page.locator(".descriptor-readout")).toContainText(
+    "Descriptors · RMS",
+  );
+  await expect(page.locator(".hero-number")).toHaveText(before);
+  expect(requests).toBe(0);
+});
+
+test("aggregate histogram separates zero and tail counts and supports keyboard reading", async ({
+  page,
+}) => {
+  await page.goto("/#rx-problem");
+  const hist = page.locator(".explorer-hist");
+  await expect(hist).toContainText("1,944 reported zeros");
+  await expect(hist.locator(".hist-bars i")).toHaveCount(24);
+  await hist.getByRole("slider").press("End");
+  await expect(hist.locator("output")).toContainText("6 to 13 eV · 38");
+  await hist.getByRole("slider").press("ArrowLeft");
+  await expect(hist.locator("output")).toContainText("fewer than 5");
 });

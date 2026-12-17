@@ -6,7 +6,11 @@
 
 The study draws on **25,867 source records** across two datasets. Holding out whole chemical systems reduced the opportunity to learn from other ratios of the same elements. On matched internal evaluations, mean band-gap error fell **20.0%** and nominal 90% intervals became narrower. Coverage still dropped to **75.5%** for measured gaps above 3 eV.
 
-![Research overview with the two case studies and matched band-gap errors](docs/assets/review.png)
+![Formula search and interactive wireframes against the light and dark mineral illustrations](docs/assets/appearances.webp)
+
+[Review the latest changes and verification](docs/release/definitive.md) · [Local application launcher](scripts/run_anisometric.py)
+
+The full instrument runs locally with authorised models. The separate Research edition below uses frozen aggregate evidence and works independently of the prediction service. Public access is pending review.
 
 ## What changed on unfamiliar chemistry?
 
@@ -14,6 +18,7 @@ The study draws on **25,867 source records** across two datasets. Holding out wh
 |---|---:|---:|
 | Band-gap mean absolute error, 1,674 compositions | 0.460 eV | **0.368 eV** |
 | Oxide mean absolute error, 391 compositions | 0.836 eV | **0.623 eV** |
+| Fixed baseline-predicted screening window, 610 compositions | 0.708 eV | **0.561 eV** |
 | Critical-temperature mean absolute error, 3,033 known superconducting compositions | 12.09 K | **10.76 K** |
 | Mean width of nominal 90% band-gap intervals | 1.971 eV | **1.512 eV** |
 | Overall band-gap interval coverage | 90.3% | **90.7%** |
@@ -28,7 +33,14 @@ These figures compare research procedures on matched, previously examined data. 
 
 Start with **Landscape**. Switch between the two datasets and select an element to compare its representation. The surface summarises groups of chemically similar compositions. Distance in this projection is descriptive. Open **Intervals** to see which groups the overall coverage figure obscures.
 
-![Interactive landscape with a composition density surface, band-gap histogram, element counts and periodic table](docs/assets/atlas.png)
+![Matched comparison of two band-gap procedures on 1,674 compositions](docs/assets/evidence.webp)
+
+<details>
+<summary>Inspect oxygen across the two training populations</summary>
+
+![Oxygen highlighted in the aggregate landscape with separate reported zero and tail counts](docs/assets/elements.webp)
+
+</details>
 
 The full research workspace connects four kinds of work.
 
@@ -47,7 +59,7 @@ npm --prefix apps/anisometric run build:research
 npm --prefix apps/anisometric run preview:research
 ```
 
-Open [the local explorer](http://127.0.0.1:4190/). It works without an account, API key, Python service or model files. The default build omits PDFs. The screenshot above shows the private [paper review configuration](docs/release/hosting.md). This candidate has no verified public deployment.
+Open [the local explorer](http://127.0.0.1:4190/). It works without an account, API key, Python service or model files. The default build omits PDFs. The Research images show this aggregate build. [Paper review](docs/release/hosting.md) is a separate private option. The decorative mineral scenes are generated illustrations, independent of the scientific data.
 
 Genuine prediction requires separately authorised bundles and application references. The full app reports unavailability if services fail. An explicit [synthetic interface](http://127.0.0.1:5173/?mode=synthetic) is available after `npm --prefix apps/anisometric run dev`. Its invented examples are for interface testing only.
 

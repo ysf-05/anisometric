@@ -35,8 +35,13 @@ export default function Explorer({
     property === "bg"
       ? research.aggregates.band_gap.labels.positive
       : research.aggregates.tc.labels.histogram;
-  // Reported zeros get their own labelled bar so the positive distribution stays readable.
-  const histMax = Math.max(...hist.map((h) => h.n ?? 0));
+  const [bin, inspect] = useState(0);
+  const regular = hist.slice(0, -1);
+  const tail = hist[hist.length - 1];
+  const active = hist[Math.min(bin, hist.length - 1)];
+  const binLabel = (h: typeof active) =>
+    `${h.lo === 0 && property === "bg" ? "above " : ""}${h.lo} to ${h === tail ? "" : "under "}${h.hi} ${units} · ${h.n ?? "fewer than 5"} compositions`;
+  const histMax = Math.max(...regular.map((h) => h.n ?? 0));
   const selected = element ? agg.elements[element] : null;
   return (
     <div className="explorer">
@@ -49,6 +54,7 @@ export default function Explorer({
             ["tc", "Superconductors"],
           ]}
           onChange={(next) => {
+            inspect(0);
             setOverlay([]);
             setFocusCell(null);
             setProperty(next);
@@ -96,42 +102,57 @@ export default function Explorer({
                 ? "Reported band gap"
                 : "Reported Tc (median per composition)"}
             </span>
-            <div className="hist-bars">
+            <p className="bin-note">
               {property === "bg" && (
-                <i
-                  className="hist-zero"
-                  style={{ height: "100%" }}
-                  title={`${research.aggregates.band_gap.labels.reported_zero} compositions reported as zero (separate scale)`}
-                >
-                  <span>
-                    {research.aggregates.band_gap.labels.reported_zero.toLocaleString()}
-                  </span>
-                </i>
+                <>
+                  <b>
+                    {research.aggregates.band_gap.labels.reported_zero.toLocaleString(
+                      "en",
+                    )}{" "}
+                    reported zeros
+                  </b>{" "}
+                  · separate count
+                  <br />
+                </>
               )}
-              {hist.map((h) => (
+              Bar heights show 0–{histMax.toLocaleString("en")} compositions.
+            </p>
+            <div className="hist-bars" aria-hidden="true">
+              {regular.map((h, i) => (
                 <i
                   key={h.lo}
-                  style={{ height: `${((h.n ?? 0) / histMax) * 100}%` }}
-                  title={`${h.lo}–${h.hi} ${units}: ${h.n ?? "fewer than 5"}`}
+                  onPointerEnter={() => inspect(i)}
+                  onClick={() => inspect(i)}
+                  data-active={bin === i}
+                  data-withheld={h.n === null}
+                  title={binLabel(h)}
+                  style={{
+                    height: h.n === null ? "100%" : (100 * h.n) / histMax + "%",
+                  }}
                 />
               ))}
             </div>
             <span className="hist-axis">
-              {property === "bg" ? (
-                <>
-                  <em>zero</em>
-                  <em>0</em>
-                  <em>3</em>
-                  <em>6+ eV</em>
-                </>
-              ) : (
-                <>
-                  <em>0</em>
-                  <em>70</em>
-                  <em>140+ K</em>
-                </>
-              )}
+              <em>0</em>
+              <em>{tail.lo / 2}</em>
+              <em>
+                {tail.lo} {units}
+              </em>
             </span>
+            <p className="bin-note">
+              Hatching marks withheld counts. Separate tail · {binLabel(tail)}
+            </p>
+            <input
+              className="bin-slider"
+              type="range"
+              min="0"
+              max={hist.length - 1}
+              value={bin}
+              aria-label="Inspect a reported value bin"
+              aria-valuetext={binLabel(active)}
+              onChange={(e) => inspect(e.currentTarget.valueAsNumber)}
+            />
+            <output className="bin-reading">{binLabel(active)}</output>
           </div>
           <div className="explorer-complexity">
             <span className="eyebrow">Elements per composition</span>
@@ -281,9 +302,10 @@ export default function Explorer({
       <p className="rfoot">
         Aggregate view: each surface cell summarises at least {research.k_min}{" "}
         compositions ({agg.landscape.withheld_in_small_cells} in sparser cells
-        are withheld); height is log density, lightly smoothed for display. Axes
-        are the first two principal components of 126 elemental descriptors (
-        {pct(agg.landscape.variance_ratio[0])} and{" "}
+        are withheld); height is log density, smoothed over a 3 × 3
+        neighbourhood for display. Withheld cells contribute zero to this
+        smoothing. Axes are the first two principal components of 126 elemental
+        descriptors ({pct(agg.landscape.variance_ratio[0])} and{" "}
         {pct(agg.landscape.variance_ratio[1])} of variance). Proximity here is a
         display aid, not a confidence score.
       </p>

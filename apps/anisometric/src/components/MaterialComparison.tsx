@@ -561,7 +561,10 @@ export default function MaterialComparison({
               </span>
             </figcaption>
           </figure>
-          <ChemicalDifference materials={shown.map((c) => c.material)} />{" "}
+          <ChemicalDifference
+            materials={shown.map((c) => c.material)}
+            highlight={shown.findIndex((c) => c.id === highlight)}
+          />{" "}
           <ul className="d-list limits d-flow comparison-note">
             <li>
               Intervals apply to individual estimates. Overlap alone can’t

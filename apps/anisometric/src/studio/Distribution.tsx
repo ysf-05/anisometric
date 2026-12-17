@@ -7,12 +7,20 @@ export default function Distribution({
   response,
   range,
   detail,
+  eligibility,
+  rankFor,
+  saved,
+  review,
   select,
   inspect,
 }: {
   response: PredictionResponse;
   range: [number, number];
   detail?: PredictionRow;
+  eligibility: import("../data/eligibility").EligibilityReport | null;
+  rankFor: (row: PredictionRow) => number | undefined;
+  saved: (row: PredictionRow) => boolean;
+  review: () => void;
   select: (row: PredictionRow) => void;
   inspect: (row: PredictionRow, pointer: boolean) => void;
 }) {
@@ -70,6 +78,15 @@ export default function Distribution({
   const row = rows[i],
     interval = compatibleInterval(response, row);
   const units = response.units;
+  const identity = eligibility?.rows.find(
+    (x) =>
+      x.row_index === row.row_index &&
+      x.canonical_id === row.canonical_id &&
+      x.user_id === row.user_id,
+  );
+  const rank = rankFor(row);
+  const inRange =
+    target && row.point!.base >= target[0] && row.point!.base <= target[1];
   function pick(index: number) {
     setProbe(null);
     select(rows[(index + rows.length) % rows.length]);
@@ -233,7 +250,7 @@ export default function Distribution({
       </div>
       <div className="distribution-readout">
         <div className="distribution-key">
-          <span>Input row {row.row_index + 1}</span>
+          <span>Candidate {row.row_index + 1}</span>
           <div>
             <button aria-label="Previous estimate" onClick={() => pick(i - 1)}>
               ←
@@ -252,7 +269,8 @@ export default function Distribution({
           </p>
           <small>
             {interval
-              ? "Interval " +
+              ? Math.round(interval.level * 100) +
+                "% interval " +
                 interval.lower.toFixed(2) +
                 "–" +
                 interval.upper.toFixed(2) +
@@ -260,6 +278,21 @@ export default function Distribution({
                 units
               : "No compatible interval"}
           </small>
+        </div>
+        <div className="trace-row">
+          <span>
+            {target && (inRange ? "In target · " : "Outside target · ")}
+            {band
+              ? identity
+                ? (identity.eligible ? "Eligible" : "Excluded") +
+                  " · " +
+                  eligibility!.mode
+                : "Eligibility unavailable"
+              : "Conditional Tc"}
+            {rank !== undefined && " · Composition rank " + rank}
+            {saved(row) && " · Shortlisted"}
+          </span>
+          <button onClick={review}>Review input row {row.row_index} ↓</button>
         </div>
         <button
           className="inspect-estimate"

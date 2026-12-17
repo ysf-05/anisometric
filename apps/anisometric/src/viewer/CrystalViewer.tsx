@@ -75,6 +75,8 @@ export default function CrystalViewer({
   );
 }
 
+import { ElementFocus } from "../components/Specimen";
+import { useContext } from "react";
 function AvailableViewer({
   structure,
   theme,
@@ -100,6 +102,11 @@ function AvailableViewer({
     sequence: number;
   } | null>(null);
   const sites = displaySites(structure, repeats);
+  const { symbol, choose } = useContext(ElementFocus);
+  const highlight =
+    symbol && elements.includes(symbol) && visible.includes(symbol)
+      ? symbol
+      : null;
   const picked = selected === null ? undefined : sites[selected];
   const act = (type: CameraAction) =>
     setCommand((previous) => ({
@@ -201,6 +208,7 @@ function AvailableViewer({
                 repeats={repeats}
                 representation={representation}
                 visible={visible}
+                highlight={highlight}
                 selected={selected}
                 cellVisible={cellVisible}
                 autoRotate={autoRotate}
@@ -296,6 +304,25 @@ function AvailableViewer({
               ⟳
             </button>
           </div>
+        </div>
+      )}
+      {symbol && (
+        <div className="site-link">
+          <span role="status">
+            {!elements.includes(symbol)
+              ? "No matching " + symbol + " sites"
+              : !highlight
+                ? symbol + " sites hidden"
+                : failure
+                  ? symbol + " selected"
+                  : sites.filter((s) => s.elementLabel === symbol).length +
+                    " " +
+                    symbol +
+                    " sites highlighted"}
+          </span>
+          <button type="button" onClick={() => choose(null)}>
+            Clear highlight
+          </button>
         </div>
       )}
       <div
