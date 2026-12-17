@@ -45,49 +45,6 @@
   border-bottom: 1px solid var(--line);
   scrollbar-width: none;
 }
-.rx-nav a {
-  display: inline-flex;
-  gap: 8px;
-  align-items: baseline;
-  white-space: nowrap;
-  padding: 6px 12px;
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  text-decoration: none;
-  transition:
-    color var(--fast) var(--ease),
-    background var(--fast) var(--ease);
-}
-.rx-nav a span {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  color: var(--line-strong);
-}
-.rx-nav a[aria-current="true"] {
-  color: var(--fg);
-  background: var(--surface-2);
-}
-.rx-nav a[aria-current="true"] span {
-  color: var(--accent-text);
-}
-
-/* Opening */
-.rx-hero {
-  padding: 72px 0 56px;
-  border-bottom: 1px solid var(--line);
-}
-.rx-hero h1 {
-  font-size: clamp(3rem, 7.4vw, 6.4rem);
-  line-height: 0.98;
-  margin: 18px 0 28px;
-}
-.rx-thesis {
-  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
-  line-height: 1.6;
-  max-width: 62ch;
-  color: var(--fg);
-}
 .rx-figures {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1641,9 +1598,6 @@
   .rx {
     padding: 0 18px 80px;
   }
-  .rx-hero {
-    padding-top: 40px;
-  }
   .rx-figures,
   .ladders,
   .stage-descriptors,
@@ -1698,30 +1652,6 @@
 }
 
 /* Review refinements */
-.rx-hero-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 24px;
-  align-items: center;
-}
-.rx-hero-art {
-  display: grid;
-  gap: 4px;
-  padding: 0;
-  text-align: left;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-family: var(--font-mono);
-}
-.rx-hero-art .landscape svg {
-  pointer-events: none;
-}
-.rx-hero-art .landscape-tip {
-  display: none;
-}
-.rx-hero-art span {
-  margin-left: 12%;
-}
 .rx-act > :not(.rx-act-head) {
   margin-left: 120px;
 }
@@ -1783,12 +1713,6 @@
   border-color: var(--accent);
 }
 @media (max-width: 1100px) {
-  .rx-hero-top {
-    grid-template-columns: 1fr;
-  }
-  .rx-hero-art {
-    max-width: 640px;
-  }
   .rx-act > :not(.rx-act-head) {
     margin-left: 0;
   }
@@ -1810,15 +1734,9 @@
   .stage-descriptors {
     grid-template-columns: 1fr;
   }
-  .rx-hero-art {
-    display: none;
-  }
 }
 .rx-nav {
   top: 84px;
-}
-.rx-hero-top h1 {
-  font-size: clamp(3rem, 6vw, 5.4rem);
 }
 .hist-bars .hist-zero {
   position: relative;
@@ -2069,27 +1987,6 @@
 }
 .view-research .rx [id^="rx-"] {
   scroll-margin-top: 165px;
-}
-.rx-contents {
-  display: none;
-}
-@media (max-width: 760px) {
-  .view-research .rx-nav a {
-    display: none;
-  }
-  .rx-contents {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    max-width: 100%;
-  }
-  .rx-contents select {
-    min-width: 0;
-    color: var(--fg);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    padding: 6px;
-  }
 }
 .rx .source-scroll table {
   min-width: 32rem;

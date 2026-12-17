@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 export const ACTS: [string, string][] = [
-  ["rx-problem", "Problem"],
+  ["rx-problem", "Landscape"],
   ["rx-representation", "Representation"],
   ["rx-generalisation", "Generalisation"],
   ["rx-properties", "Two properties"],

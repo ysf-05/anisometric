@@ -16,6 +16,7 @@ const allowed = new Set([
   "data/researchV2.json",
   ...[
     "Explorer.tsx",
+    "ResearchOpening.tsx",
     "routes.ts",
     "research.css",
     "periodic.ts",

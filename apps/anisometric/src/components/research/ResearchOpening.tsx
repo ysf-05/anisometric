@@ -1,0 +1,189 @@
+import { useState, useEffect } from "react";
+import Backdrop from "../Backdrop";
+import data from "../../data/reviewed.json";
+import { gap } from "./Evidence";
+import "../../preview.css";
+
+export default function ResearchOpening({
+  sections,
+  go,
+  documents,
+  full = false,
+  live = false,
+  motion = false,
+}: {
+  sections: string[][];
+  go: (id: string) => void;
+  documents: Record<string, string>;
+  full?: boolean;
+  live?: boolean;
+  motion?: boolean;
+}) {
+  const [tc, choose] = useState(false);
+  const metric = tc ? data.tc : gap;
+  const digits = tc ? 2 : 3;
+  const [tour, setTour] = useState(false);
+  const [hash, setHash] = useState(location.hash.slice(1) || "research");
+  useEffect(() => {
+    const change = () => {
+      const id = location.hash.slice(1) || "research";
+      setHash(id);
+      setVisible(id);
+    };
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  const [visible, setVisible] = useState(hash);
+  useEffect(() => {
+    if (tour) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) setVisible(entry.target.id || "research");
+      },
+      { rootMargin: "-35% 0px -60% 0px" },
+    );
+    document
+      .querySelectorAll(".research-opening, .rx > section[id]")
+      .forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [tour]);
+  const index = Math.max(
+    0,
+    sections.findIndex(([key]) => key === (tour ? hash : visible)),
+  );
+  return (
+    <>
+      <nav className="rx-nav study-nav" aria-label="Research contents">
+        {tour ? (
+          <>
+            <span>
+              {index + 1} / {sections.length}
+            </span>
+            <button
+              disabled={!index}
+              onClick={() => go(sections[index - 1][0])}
+            >
+              Back
+            </button>
+            <button
+              onClick={() =>
+                index === sections.length - 1
+                  ? setTour(false)
+                  : go(sections[index + 1][0])
+              }
+            >
+              {index === sections.length - 1 ? "Finish" : "Next"}
+            </button>
+            <button onClick={() => setTour(false)}>Exit tour</button>
+          </>
+        ) : (
+          <>
+            <label className="rx-contents">
+              Contents{" "}
+              <select
+                value={sections[index][0]}
+                onChange={(e) => go(e.target.value)}
+              >
+                {sections.map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {live ? (
+              <a className="study-lab" href="#rx-laboratory">
+                Prediction lab ↗
+              </a>
+            ) : (
+              <span>Precomputed results</span>
+            )}
+          </>
+        )}
+      </nav>
+      <section className="research-opening" id={full ? undefined : "research"}>
+        <Backdrop motion={motion} />
+        <div className="review-intro">
+          <p className="eyebrow">Computational materials research</p>
+          <h1>
+            Learning beyond
+            <br />
+            <em>familiar chemistry.</em>
+          </h1>
+          <p>
+            How well can composition predict a property when the combination of
+            elements is unfamiliar?
+          </p>
+          <div
+            className="study-toggle"
+            role="group"
+            aria-label="Choose case study"
+          >
+            <button aria-pressed={!tc} onClick={() => choose(false)}>
+              Band gap
+            </button>
+            <button aria-pressed={tc} onClick={() => choose(true)}>
+              Critical temperature
+            </button>
+          </div>
+          <figure className="opening-chart" aria-live="polite">
+            <figcaption>
+              Mean absolute error · {metric.n.toLocaleString("en")}{" "}
+              {tc ? "known superconducting " : ""}compositions
+            </figcaption>
+            {[metric.reference, metric.selected].map((v, i) => (
+              <div key={i}>
+                <span>{i ? "Selected" : "Reference"}</span>
+                <i style={{ width: (100 * v) / (tc ? 14 : 0.5) + "%" }} />
+                <b>
+                  {v.toFixed(digits)} {tc ? "K" : "eV"}
+                </b>
+              </div>
+            ))}
+          </figure>
+          <p className="rnote">
+            Matched internal evaluation across held-out chemical systems.{" "}
+            {full
+              ? "These results are precomputed."
+              : "Live prediction is unavailable in this edition."}
+          </p>
+          <div className="rx-docs">
+            <button
+              className="button primary"
+              onClick={() => {
+                setTour(true);
+                go("rx-problem");
+              }}
+            >
+              Take a tour
+            </button>
+            <button
+              className="button secondary"
+              onClick={() => go(tc ? "rx-properties" : "rx-generalisation")}
+            >
+              Inspect the evidence
+            </button>
+          </div>
+          <div className="review-files">
+            {Object.entries(documents).map(([label, url]) => (
+              <a
+                key={label}
+                aria-label={
+                  label === "Manuscript"
+                    ? "Manuscript · Read the paper"
+                    : undefined
+                }
+                href={url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {label} ↗
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

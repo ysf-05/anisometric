@@ -12,7 +12,8 @@ import type { ReactNode } from "react";
 import { RequestGate, failureText, live } from "../../data/live";
 import { BG, TC, pct, research } from "../../data/research";
 import type { Accent, Theme } from "../../brand";
-import Landscape from "./Landscape";
+import ResearchOpening from "./ResearchOpening";
+import { ReviewNotebook } from "../../ReviewNotebook";
 import Explorer, { type PlacementProps } from "./Explorer";
 
 import RepresentationLab from "./RepresentationLab";
@@ -149,26 +150,11 @@ export default function ResearchExperience({
   ready?: boolean;
   motion?: boolean;
 }) {
-  const [current, setCurrent] = useState(ACTS[0][0]);
   const go = useSectionRoute(motion);
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const shown = entries
-          .filter((e) => e.isIntersecting)
-          .sort(
-            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
-          )[0];
-        if (shown) setCurrent(shown.target.id);
-      },
-      { rootMargin: "-30% 0px -60% 0px" },
-    );
-    for (const [id] of ACTS) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
-  }, []);
+  const sections = [
+    ["research", "Overview"],
+    ...ACTS.filter(([id]) => ready || id !== "rx-laboratory"),
+  ];
   const d = research.dataset;
   const bgAll = research.band_gap_stage_b.points.filter(
     (p) => p.population === "all",
@@ -199,180 +185,32 @@ export default function ResearchExperience({
   ).length;
   return (
     <div id="research" className="rx page-enter">
-      <nav className="rx-nav" aria-label="Research sections">
-        <label className="rx-contents">
-          Contents
-          <select value={current} onChange={(e) => go(e.target.value)}>
-            {ACTS.map(([id, label]) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        {ACTS.map(([id, label], i) => (
-          <a
-            key={id}
-            href={`#${id}`}
-            aria-current={current === id ? "true" : undefined}
-            onClick={(e) => {
-              e.preventDefault();
-              go(id);
-            }}
-          >
-            <span>{String(i + 1).padStart(2, "0")}</span>
-            {label}
-          </a>
-        ))}
-      </nav>
-      <header className="rx-hero">
-        <div className="rx-hero-top">
-          <div>
-            <p className="eyebrow">
-              RESEARCH · AN INDEPENDENT COMPUTATIONAL MATERIALS INVESTIGATION
-            </p>
-            <h1>
-              Learning beyond
-              <br />
-              <em>familiar chemistry.</em>
-            </h1>
-            <p className="rx-thesis">
-              Can a model that has only ever seen a material&apos;s composition
-              predict its properties for combinations of elements it has never
-              encountered, and say honestly how wrong it might be? Anisometric
-              studies this for experimental band gaps and superconducting
-              critical temperatures, with chemical-system-grouped evaluation
-              throughout.
-            </p>
-          </div>
-          <button
-            type="button"
-            className="rx-hero-art"
-            onClick={() => go("rx-problem")}
-            aria-label="Open the chemical-space explorer"
-          >
-            <Landscape
-              data={research.aggregates.band_gap.landscape}
-              mode="density"
-              units="eV"
-              motion={motion}
-              valueMax={4}
-              decorative
-              label="The chemistry the band-gap model learned from"
-            />
-            <span>
-              {research.aggregates.band_gap.training_compositions.toLocaleString()}{" "}
-              compositions the band-gap model learned from · explore ↓
-            </span>
-          </button>
-        </div>
-        <dl className="rx-figures">
-          <div>
-            <dt>Source records</dt>
-            <dd>{d.total_source_records.toLocaleString()}</dd>
-            <small>
-              {d.band_gap.records.toLocaleString()} band gaps ·{" "}
-              {d.tc.measurements.toLocaleString()} Tc measurements
-            </small>
-          </div>
-          <div>
-            <dt>Band-gap error, unseen chemical systems</dt>
-            <dd>
-              {o0.mae.toFixed(3)} <span>→</span> {e1a.mae.toFixed(3)}
-              <em>eV</em>
-            </dd>
-            <small>
-              −{(((o0.mae - e1a.mae) / o0.mae) * 100).toFixed(0)}% vs the
-              reference, with lower error in {unitsBetter} of{" "}
-              {research.band_gap_stage_b.units.length} fold and repeat
-              comparisons
-            </small>
-            <a className="research-link" href="#rx-generalisation">
-              How was this measured?
-            </a>
-          </div>
-          <div>
-            <dt>90% interval width at similar coverage</dt>
-            <dd>
-              {v1i.mean_width.toFixed(2)} <span>→</span>{" "}
-              {v2i.mean_width.toFixed(2)}
-              <em>eV</em>
-            </dd>
-            <small>
-              coverage {pct(v1i.coverage, 1)} → {pct(v2i.coverage, 1)}
-            </small>
-            <a className="research-link" href="#rx-reliability">
-              How was this measured?
-            </a>
-          </div>
-          <div>
-            <dt>Critical-temperature error</dt>
-            <dd>
-              {t0.mae.toFixed(2)} <span>→</span> {t3.mae.toFixed(2)}
-              <em>K</em>
-            </dd>
-            <small>
-              R² {t0.r2?.toFixed(2)} → {t3.r2?.toFixed(2)}, improved in{" "}
-              {tcBetter} of {research.tc.units.length} fold and repeat
-              comparisons
-            </small>
-            <a className="research-link" href="#rx-properties">
-              How was this measured?
-            </a>
-          </div>
-        </dl>
-        <p className="rx-qualifier">
-          The study used previously examined data. Independent validation and
-          prospective discovery remain open questions.
-        </p>
-        <div className="rx-docs">
-          <a
-            className="button primary"
-            href={paperUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Read the paper
-          </a>
-          <a
-            className="button secondary"
-            href={briefUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Two-page brief
-          </a>
-          <button
-            type="button"
-            className="button ghost"
-            disabled={!ready}
-            onClick={() => go("rx-laboratory")}
-          >
-            Try a formula
-          </button>
-        </div>
-      </header>
-
+      <ResearchOpening
+        full
+        live={ready}
+        motion={motion}
+        sections={sections}
+        go={go}
+        documents={{
+          "Research brief": briefUrl,
+          Manuscript: paperUrl,
+          Supplement: supplementUrl,
+        }}
+      />
       <Act
         id="rx-problem"
         index="01"
         kicker="THE PROBLEM"
-        title={
-          <>
-            New materials live where the data is <em>thin.</em>
-          </>
-        }
+        title={<>Which chemistry did the models see?</>}
         lede={
           <p>
-            A model is easiest to trust inside the chemistry it was trained on.
-            The landscape groups training compositions by descriptor similarity.
-            Cells with fewer than five compositions are withheld.
+            Switch datasets to see where training examples cluster. Nearby cells
+            have similar composition descriptors. Distance cannot tell you
+            whether a prediction is reliable. Cells with fewer than five
+            compositions are withheld.
           </p>
         }
       >
-        <a className="research-link" href="#rx-generalisation">
-          Follow the evidence from chemistry to errors →
-        </a>
         <Explorer motion={motion} placement={ready ? Placement : undefined} />
       </Act>
 
@@ -568,6 +406,65 @@ export default function ResearchExperience({
           </>
         }
       >
+        <dl className="rx-figures">
+          <div>
+            <dt>Source records</dt>
+            <dd>{d.total_source_records.toLocaleString()}</dd>
+            <small>
+              {d.band_gap.records.toLocaleString()} band gaps ·{" "}
+              {d.tc.measurements.toLocaleString()} Tc measurements
+            </small>
+          </div>
+          <div>
+            <dt>Band-gap error, unseen chemical systems</dt>
+            <dd>
+              {o0.mae.toFixed(3)} <span>→</span> {e1a.mae.toFixed(3)}
+              <em>eV</em>
+            </dd>
+            <small>
+              −{(((o0.mae - e1a.mae) / o0.mae) * 100).toFixed(0)}% vs the
+              reference, with lower error in {unitsBetter} of{" "}
+              {research.band_gap_stage_b.units.length} fold and repeat
+              comparisons
+            </small>
+            <a className="research-link" href="#rx-generalisation">
+              How was this measured?
+            </a>
+          </div>
+          <div>
+            <dt>90% interval width at similar coverage</dt>
+            <dd>
+              {v1i.mean_width.toFixed(2)} <span>→</span>{" "}
+              {v2i.mean_width.toFixed(2)}
+              <em>eV</em>
+            </dd>
+            <small>
+              coverage {pct(v1i.coverage, 1)} → {pct(v2i.coverage, 1)}
+            </small>
+            <a className="research-link" href="#rx-reliability">
+              How was this measured?
+            </a>
+          </div>
+          <div>
+            <dt>Critical-temperature error</dt>
+            <dd>
+              {t0.mae.toFixed(2)} <span>→</span> {t3.mae.toFixed(2)}
+              <em>K</em>
+            </dd>
+            <small>
+              R² {t0.r2?.toFixed(2)} → {t3.r2?.toFixed(2)}, improved in{" "}
+              {tcBetter} of {research.tc.units.length} fold and repeat
+              comparisons
+            </small>
+            <a className="research-link" href="#rx-properties">
+              How was this measured?
+            </a>
+          </div>
+        </dl>
+        <p className="rx-qualifier">
+          The study used previously examined data. Independent validation and
+          prospective discovery remain open questions.
+        </p>
         <div className="rx-conclusions">
           <ol className="rx-contributions">
             <li>
@@ -681,6 +578,10 @@ export default function ResearchExperience({
             </li>
           </ul>
         </div>
+        <ReviewNotebook />
+        <a className="research-link" href="#research">
+          Return to overview
+        </a>
         <p className="rx-disclosure">
           Independent research. No peer review or institutional endorsement.
           Sources include matbench_expt_gap (Zhuo, Mansouri Tehrani and Brgoch,

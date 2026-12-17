@@ -1,6 +1,5 @@
-import Backdrop from "./components/Backdrop";
+import ResearchOpening from "./components/research/ResearchOpening";
 import { ReviewNotebook } from "./ReviewNotebook";
-import data from "./data/reviewed.json";
 declare const __REVIEW_DOCUMENTS__: Record<string, string>;
 import WindowComparison from "./components/research/WindowComparison";
 import { useState, useEffect } from "react";
@@ -13,7 +12,6 @@ import Explorer from "./components/research/Explorer";
 import UncertaintyLab from "./components/research/UncertaintyLab";
 import ResultsExplorer from "./components/research/ResultsExplorer";
 import {
-  gap,
   Evidence,
   TcFinding,
   CoverageFinding,
@@ -28,22 +26,12 @@ const sections = [
   ["rx-limitations", "Limits"],
 ];
 function Preview() {
-  const [tc, choose] = useState(false);
-  const metric = tc ? data.tc : gap;
-  const digits = tc ? 2 : 3;
   const [dark, setDark] = useState(
     () => matchMedia("(prefers-color-scheme: dark)").matches,
   );
-  const [tour, setTour] = useState(false);
-  const [hash, setHash] = useState(location.hash.slice(1) || "research");
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   }, [dark]);
-  useEffect(() => {
-    const change = () => setHash(location.hash.slice(1) || "research");
-    window.addEventListener("hashchange", change);
-    return () => window.removeEventListener("hashchange", change);
-  }, []);
   const go = useSectionRoute(false);
   // Firefox can restore focus to the document after fragment navigation on reload.
   // Repair that case once, without moving focus away from a reader's selection.
@@ -67,10 +55,6 @@ function Preview() {
       window.removeEventListener("load", restore);
     };
   }, []);
-  const index = Math.max(
-    0,
-    sections.findIndex(([key]) => key === hash),
-  );
   return (
     <main className="rx preview">
       <a className="skip-link" href="#rx-problem">
@@ -82,118 +66,11 @@ function Preview() {
           {dark ? "Light" : "Dark"} mode
         </button>
       </header>
-      <nav className="rx-nav" aria-label="Research contents">
-        {tour ? (
-          <>
-            <span>
-              {index + 1} / {sections.length}
-            </span>
-            <button
-              disabled={!index}
-              onClick={() => go(sections[index - 1][0])}
-            >
-              Back
-            </button>
-            <button
-              onClick={() =>
-                index === sections.length - 1
-                  ? setTour(false)
-                  : go(sections[index + 1][0])
-              }
-            >
-              {index === sections.length - 1 ? "Finish" : "Next"}
-            </button>
-            <button onClick={() => setTour(false)}>Exit tour</button>
-          </>
-        ) : (
-          <>
-            <label>
-              Contents{" "}
-              <select
-                value={sections[index][0]}
-                onChange={(e) => go(e.target.value)}
-              >
-                {sections.map(([key, label]) => (
-                  <option key={key} value={key}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <span>Precomputed results</span>
-          </>
-        )}
-      </nav>
-      <section id="research">
-        <Backdrop motion={false} />
-        <div className="review-intro">
-          <p className="eyebrow">Computational materials research</p>
-          <h1>
-            Learning beyond
-            <br />
-            <em>familiar chemistry.</em>
-          </h1>
-          <p>
-            How well can composition predict a property when the combination of
-            elements is unfamiliar?
-          </p>
-          <div
-            className="study-toggle"
-            role="group"
-            aria-label="Choose case study"
-          >
-            <button aria-pressed={!tc} onClick={() => choose(false)}>
-              Band gap
-            </button>
-            <button aria-pressed={tc} onClick={() => choose(true)}>
-              Critical temperature
-            </button>
-          </div>
-          <figure className="opening-chart" aria-live="polite">
-            <figcaption>
-              Mean absolute error · {metric.n.toLocaleString("en")}{" "}
-              {tc ? "known superconducting " : ""}compositions
-            </figcaption>
-            {[metric.reference, metric.selected].map((v, i) => (
-              <div key={i}>
-                <span>{i ? "Selected" : "Reference"}</span>
-                <i style={{ width: (100 * v) / (tc ? 14 : 0.5) + "%" }} />
-                <b>
-                  {v.toFixed(digits)} {tc ? "K" : "eV"}
-                </b>
-              </div>
-            ))}
-          </figure>
-          <p className="rnote">
-            Matched internal evaluation across held-out chemical systems. Live
-            prediction is unavailable in this edition.
-          </p>
-          <div className="rx-docs">
-            <button
-              className="button primary"
-              onClick={() => {
-                setTour(true);
-                go("rx-problem");
-              }}
-            >
-              Take a tour
-            </button>
-            <button
-              className="button secondary"
-              onClick={() => go(tc ? "rx-properties" : "rx-generalisation")}
-            >
-              Inspect the evidence
-            </button>
-          </div>
-          <div className="review-files">
-            {Object.entries(__REVIEW_DOCUMENTS__).map(([label, url]) => (
-              <a key={label} href={url} target="_blank" rel="noreferrer">
-                {label} ↗
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ResearchOpening
+        sections={sections}
+        go={go}
+        documents={__REVIEW_DOCUMENTS__}
+      />
       <section id="rx-problem">
         <h2>Which chemistry did the models see?</h2>
         <p>
