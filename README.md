@@ -8,7 +8,7 @@ The study draws on **25,867 source records** across two datasets. Holding out wh
 
 ![Formula search and interactive wireframes against the light and dark mineral illustrations](docs/assets/appearances.webp)
 
-[Review the latest changes and verification](docs/release/definitive.md) · [Local application launcher](scripts/run_anisometric.py)
+[Review the latest changes and verification](docs/release/experience.md) · [Local application launcher](scripts/run_anisometric.py)
 
 The full instrument runs locally with authorised models. The separate Research edition below uses frozen aggregate evidence and works independently of the prediction service. Public access is pending review.
 
@@ -31,9 +31,9 @@ These figures compare research procedures on matched, previously examined data. 
 
 ## Explore the evidence
 
-Start with **Landscape**. Switch between the two datasets and select an element to compare its representation. The surface summarises groups of chemically similar compositions. Distance in this projection is descriptive. Open **Intervals** to see which groups the overall coverage figure obscures.
+Switch between band gap and critical temperature in the opening. Rotate the training landscape and use the arrows to inspect the reported median in a published cell. Choose **Take a tour** and select an element to compare its representation. The surface summarises groups of chemically similar compositions. Distance in this projection is descriptive. Open **Intervals** to see which groups the overall coverage figure obscures.
 
-![Matched comparison of two band-gap procedures on 1,674 compositions](docs/assets/evidence.webp)
+![Training landscape and matched band-gap comparison on 1,674 compositions](docs/assets/evidence.webp)
 
 <details>
 <summary>Inspect oxygen across the two training populations</summary>

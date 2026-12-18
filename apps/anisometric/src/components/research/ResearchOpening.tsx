@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import Backdrop from "../Backdrop";
+import Landscape from "./Landscape";
+import { research } from "../../data/aggregates";
 import data from "../../data/reviewed.json";
 import { gap } from "./Evidence";
 import "../../preview.css";
@@ -10,7 +11,6 @@ export default function ResearchOpening({
   documents,
   full = false,
   live = false,
-  motion = false,
 }: {
   sections: string[][];
   go: (id: string) => void;
@@ -20,6 +20,7 @@ export default function ResearchOpening({
   motion?: boolean;
 }) {
   const [tc, choose] = useState(false);
+  const atlas = tc ? research.aggregates.tc : research.aggregates.band_gap;
   const metric = tc ? data.tc : gap;
   const digits = tc ? 2 : 3;
   const [tour, setTour] = useState(false);
@@ -102,20 +103,20 @@ export default function ResearchOpening({
           </>
         )}
       </nav>
-      <section className="research-opening" id={full ? undefined : "research"}>
-        <Backdrop motion={motion} />
+      <section
+        className="research-opening exhibition"
+        id={full ? undefined : "research"}
+      >
         <div className="review-intro">
-          <p className="eyebrow">
-            Computational materials research · 25,867 source records
-          </p>
+          <p className="eyebrow">25,867 source records · Two case studies</p>
           <h1>
             Learning beyond
             <br />
             <em>familiar chemistry.</em>
           </h1>
           <p>
-            How well can composition predict a property when the combination of
-            elements is unfamiliar?
+            Can a formula predict a material’s properties when the model has
+            never seen that combination of elements?
           </p>
           <div
             className="study-toggle"
@@ -198,6 +199,34 @@ export default function ResearchOpening({
               </a>
             ))}
           </div>
+        </div>
+        <div className="terrain">
+          <div className="terrain-title">
+            <span className="eyebrow">Training landscape</span>
+            <span>
+              {tc ? "Superconductors" : "Band gaps"} ·{" "}
+              {atlas.training_compositions.toLocaleString("en")}
+            </span>
+          </div>
+          <Landscape
+            key={tc ? "tc" : "bg"}
+            featured
+            data={atlas.landscape}
+            mode="density"
+            motion={false}
+            label={
+              tc
+                ? "Superconductor training landscape"
+                : "Band-gap training landscape"
+            }
+            units={tc ? "K" : "eV"}
+            valueMax={tc ? 90 : 4}
+          />
+          <p>
+            Height shows smoothed log density in a composition projection. The
+            marker reads a cell’s reported values. Cells with fewer than five
+            compositions are withheld.
+          </p>
         </div>
       </section>
     </>

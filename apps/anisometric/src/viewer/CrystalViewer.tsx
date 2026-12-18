@@ -222,7 +222,9 @@ function AvailableViewer({
           </RendererBoundary>
         )}
         <div className="crystal-stage-label" aria-hidden="true">
-          <span>CRYSTALLOGRAPHY</span>
+          <span>
+            {failure ? "CRYSTALLOGRAPHY" : "Drag to rotate · Select a site"}
+          </span>
           <span>
             {repeats} × {repeats} × {repeats} / {sites.length} sites
           </span>

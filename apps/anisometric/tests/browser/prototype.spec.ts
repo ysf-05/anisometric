@@ -349,7 +349,7 @@ test("search-first landing has clear spacing, fixed serif and motion preferences
   await expect.poll(geometry).not.toBe(paused);
   await expect(page.locator(".landing-content > .eyebrow")).toHaveCount(0);
   await expect(page.locator(".landing-description")).toHaveText(
-    "Explore material properties and discover promising compositions.",
+    "Predict material properties from a chemical formula.",
   );
   const spacing = await page.locator(".landing-content").evaluate((element) => {
     const style = (selector: string) =>

@@ -121,6 +121,14 @@ export default function LiveDiscovery({
   const rankGate = useRef(new RequestGate()),
     reviewGate = useRef(new RequestGate());
   const [reviewLoading, setReviewLoading] = useState(false);
+  const revealScreen = useRef(false);
+  const screen = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!session.response || !revealScreen.current) return;
+    revealScreen.current = false;
+    screen.current?.focus({ preventScroll: true });
+    screen.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [session.response]);
   const showResults = useRef(false);
   const shortlistPanel = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -250,6 +258,7 @@ export default function LiveDiscovery({
         return { candidates, response, eligibility, eligibilityFailure };
       },
       ({ candidates, response, eligibility, eligibilityFailure }) => {
+        revealScreen.current = true;
         setSession((current) => ({
           ...current,
           candidates,
@@ -483,15 +492,22 @@ export default function LiveDiscovery({
     </header>
   );
   return (
-    <div className="discovery page-enter staged-discovery">
+    <div
+      className="discovery page-enter staged-discovery"
+      data-scored={!!response}
+    >
       <div className="workspace-intro">
         <div>
           <p className="eyebrow">DISCOVER</p>
-          <h1>Screen materials against a target.</h1>
+          <h1>
+            {response
+              ? "Inspect your candidate pool."
+              : "Screen materials against a target."}
+          </h1>
           <p>
             {response
-              ? "Select an estimate or change the screening range."
-              : "Choose a range and score the starter list or supply formulas."}{" "}
+              ? "Move along the curve to inspect a candidate."
+              : "Set a goal, then predict the starter list or enter your own formulas."}{" "}
             Review eligibility before ranking. A shortlist cannot establish
             stability or device performance.
           </p>
@@ -511,51 +527,6 @@ export default function LiveDiscovery({
         </div>
       </div>
       <small className="art-note">Illustrative mineral artwork</small>
-      {response && (
-        <Suspense fallback={null}>
-          <Distribution
-            response={response}
-            range={session.range}
-            detail={detail}
-            eligibility={session.eligibility}
-            rankFor={(row) =>
-              ranked?.rankings.find(
-                (item) => item.canonical_id === row.canonical_id,
-              )?.rank
-            }
-            saved={(row) => !!shortlist[materialKey(response, row)]}
-            review={() => {
-              const panel =
-                document.querySelector<HTMLElement>(".candidate-detail");
-              panel?.focus({ preventScroll: true });
-              panel?.scrollIntoView({ block: "start" });
-            }}
-            select={(row) =>
-              setSession((current) => ({
-                ...current,
-                selected: row.canonical_id,
-                selectedRowIndex: row.row_index,
-              }))
-            }
-            inspect={(row, pointer) =>
-              transition(pointer, () => onAnalyse(response, row))
-            }
-          />
-        </Suspense>
-      )}
-      <PopulationPlot
-        session={session}
-        select={(row) => {
-          setSession((current) => ({
-            ...current,
-            selected: row.canonical_id,
-            selectedRowIndex: row.row_index,
-          }));
-          requestAnimationFrame(() =>
-            document.querySelector<HTMLElement>(".candidate-detail")?.focus(),
-          );
-        }}
-      />
       <DiscoverySteps />
 
       <section className="discover-stage" id="discover-objective">
@@ -685,6 +656,9 @@ export default function LiveDiscovery({
         )}
       </section>
 
+      {!response && rankable && (
+        <PopulationPlot session={session} select={() => {}} />
+      )}
       <section className="discover-stage" id="discover-materials">
         {stage(
           2,
@@ -824,7 +798,12 @@ export default function LiveDiscovery({
         </div>
       </section>
 
-      <section className="discover-stage" id="discover-screen">
+      <section
+        ref={screen}
+        tabIndex={-1}
+        className="discover-stage"
+        id="discover-screen"
+      >
         {stage(
           3,
           "Screen and inspect results",
@@ -839,6 +818,85 @@ export default function LiveDiscovery({
           )}
           {response && (
             <>
+              <div className="screen-guide">
+                <button
+                  onClick={() =>
+                    document
+                      .querySelector<HTMLElement>("#discover-objective select")
+                      ?.focus()
+                  }
+                >
+                  {entry?.display_name}{" "}
+                  {rankable && <b>{session.range.join(" – ")} eV</b>} · Edit
+                  goal
+                </button>
+                <span>
+                  {response.summary.input_rows} input rows ·{" "}
+                  {response.summary.unique_valid_compositions} distinct valid
+                  compositions
+                </span>
+                {session.eligibility && (
+                  <button
+                    onClick={() =>
+                      document
+                        .querySelector<HTMLElement>(".next-ranking button")
+                        ?.focus()
+                    }
+                  >
+                    {session.eligibility.summary.eligible_compositions} eligible
+                    · Review ranking ↓
+                  </button>
+                )}
+              </div>
+              {response && (
+                <Suspense fallback={null}>
+                  <Distribution
+                    response={response}
+                    range={session.range}
+                    detail={detail}
+                    eligibility={session.eligibility}
+                    rankFor={(row) =>
+                      ranked?.rankings.find(
+                        (item) => item.canonical_id === row.canonical_id,
+                      )?.rank
+                    }
+                    saved={(row) => !!shortlist[materialKey(response, row)]}
+                    review={() => {
+                      const panel =
+                        document.querySelector<HTMLElement>(
+                          ".candidate-detail",
+                        );
+                      panel?.focus({ preventScroll: true });
+                      panel?.scrollIntoView({ block: "start" });
+                    }}
+                    select={(row) =>
+                      setSession((current) => ({
+                        ...current,
+                        selected: row.canonical_id,
+                        selectedRowIndex: row.row_index,
+                      }))
+                    }
+                    inspect={(row, pointer) =>
+                      transition(pointer, () => onAnalyse(response, row))
+                    }
+                  />
+                </Suspense>
+              )}
+              <PopulationPlot
+                session={session}
+                select={(row) => {
+                  setSession((current) => ({
+                    ...current,
+                    selected: row.canonical_id,
+                    selectedRowIndex: row.row_index,
+                  }));
+                  requestAnimationFrame(() =>
+                    document
+                      .querySelector<HTMLElement>(".candidate-detail")
+                      ?.focus(),
+                  );
+                }}
+              />
               <div className="discovery-overview">
                 <div>
                   <span className="eyebrow">INPUT ROWS</span>

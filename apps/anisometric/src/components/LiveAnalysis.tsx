@@ -1,4 +1,4 @@
-import { ElementFocus, DescriptorReadout } from "./Specimen";
+import { ElementFocus, DescriptorReadout, FractionPlate } from "./Specimen";
 import { CompositionDial } from "./CompositionViews";
 import {
   OperationalEvidence,
@@ -197,6 +197,10 @@ export default function LiveAnalysis({
   historical?: boolean;
   detailed?: boolean;
 }) {
+  const [plate, setPlate] = useState<{
+    row: PredictionRow;
+    view: string;
+  } | null>(null);
   const [focus, setFocus] = useState<{
     row: PredictionRow;
     symbol: string | null;
@@ -252,6 +256,7 @@ export default function LiveAnalysis({
   const unavailable = Object.entries(row.unavailable).filter(
     ([key]) => !(v2 && tc && key === "intervals"),
   );
+  const view = plate?.row === row ? plate.view : "Structure";
   const fractions = Object.entries(row.atomic_fractions ?? {});
   const total = fractions.reduce((a, [, f]) => a + f, 0) || 1;
   return (
@@ -556,32 +561,97 @@ export default function LiveAnalysis({
             {v2 && <DescriptorReadout row={row} />}
           </aside>
           <details className="structure-fold" key={row.canonical_id} open>
-            <summary>Independent crystal structure and source</summary>
-            <small className="art-note">Backdrop illustration</small>
-            <StructureBoundary
-              key={`${response.property_id}:${row.canonical_id}`}
+            <summary>Material views</summary>
+            <small className="art-note">
+              Independent structure · Illustrated backdrop
+            </small>
+            <div
+              className="specimen-modes"
+              role="group"
+              aria-label="Specimen view"
             >
-              <Suspense
-                fallback={
-                  <section className="structure-progress" role="status">
-                    <p>Loading the structure viewer…</p>
-                  </section>
-                }
+              {[
+                "Structure",
+                ...(fractions.length ? ["Composition"] : []),
+                ...(v2 &&
+                row.chemical_support &&
+                "cautions" in row.chemical_support
+                  ? ["Support"]
+                  : []),
+              ].map((name) => (
+                <button
+                  key={name}
+                  aria-pressed={view === name}
+                  onClick={() => setPlate({ row, view: name })}
+                >
+                  {name}
+                </button>
+              ))}
+              <button
+                onClick={() => {
+                  const target =
+                    document.querySelector<HTMLDetailsElement>(
+                      ".composition-fold",
+                    );
+                  if (!target) return;
+                  target.open = true;
+                  const card =
+                    target.querySelector<HTMLElement>(".analogue-card");
+                  if (card) {
+                    card.tabIndex = -1;
+                    card.focus({ preventScroll: true });
+                    card.scrollIntoView({ block: "center" });
+                  }
+                }}
               >
-                <CuratedCrystal
-                  savedSelection={structuralSelection}
-                  onSelection={onStructureSelection}
-                  response={response}
-                  row={row}
-                  theme={theme}
-                  lookup={lookup}
-                  offline={offline}
-                  onOffline={onOffline}
-                  onLookup={onLookup}
-                  historical={historical}
-                />
-              </Suspense>
-            </StructureBoundary>
+                Related ↓
+              </button>
+            </div>
+            {view === "Composition" && (
+              <FractionPlate
+                row={row}
+                showStructure={() => {
+                  setPlate(null);
+                  document
+                    .querySelector<HTMLButtonElement>(".specimen-modes button")
+                    ?.focus();
+                }}
+              />
+            )}
+            {view === "Support" && (
+              <section className="support-plate">
+                <p className="eyebrow">{row.chemical_system}</p>
+                <h2>How familiar is this chemistry?</h2>
+                <DescriptorReadout row={row} expanded />
+                <SupportCaution row={row} />
+              </section>
+            )}
+            <div hidden={view !== "Structure"} className="specimen-crystal">
+              <StructureBoundary
+                key={`${response.property_id}:${row.canonical_id}`}
+              >
+                <Suspense
+                  fallback={
+                    <section className="structure-progress" role="status">
+                      <p>Loading the structure viewer…</p>
+                    </section>
+                  }
+                >
+                  <CuratedCrystal
+                    savedSelection={structuralSelection}
+                    onSelection={onStructureSelection}
+                    response={response}
+                    row={row}
+                    theme={theme}
+                    lookup={lookup}
+                    offline={offline}
+                    onOffline={onOffline}
+                    onLookup={onLookup}
+                    historical={historical}
+                  />
+                </Suspense>
+              </StructureBoundary>
+            </div>
           </details>
         </div>
         <details

@@ -521,3 +521,161 @@
     opacity: 0.21;
   }
 }
+/* Shared editorial opening in the standalone and integrated editions. */
+.rx .research-opening.exhibition {
+  text-align: left;
+  padding: clamp(30px, 5vh, 64px) max(5%, (100% - 1250px)/2);
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.18fr);
+  gap: 4%;
+}
+.rx .exhibition::before {
+  background:
+    linear-gradient(
+      100deg,
+      var(--bg) 7%,
+      color-mix(in srgb, var(--bg) 92%, transparent) 38%,
+      color-mix(in srgb, var(--bg) 37%, transparent)
+    ),
+    var(--chapter-art) 70% 55% / cover;
+  mask-image: linear-gradient(transparent, #000 25%, #000 74%, transparent);
+}
+.exhibition .review-intro {
+  margin: 0;
+  pointer-events: auto;
+  min-width: 0;
+}
+.rx .exhibition .review-intro :is(p, .opening-chart, h1) {
+  margin-inline: 0;
+}
+.rx .exhibition .review-intro h1 {
+  font-size: clamp(3rem, 5.15vw, 4.8rem);
+  line-height: 0.98;
+  letter-spacing: -0.052em;
+}
+.rx .exhibition .opening-chart {
+  border-radius: 0;
+  border-inline: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  background: transparent;
+  padding-inline: 0;
+  margin-block: 18px 10px;
+}
+.exhibition :is(.rx-docs, .review-files) {
+  justify-content: flex-start;
+}
+.terrain {
+  min-width: 0;
+  text-align: center;
+}
+.terrain-title,
+.terrain-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.terrain-title {
+  border-bottom: 1px solid var(--line);
+  padding-block: 12px;
+  font-size: 0.9rem;
+}
+.terrain .landscape svg {
+  filter: drop-shadow(
+    0 9px 14px color-mix(in srgb, var(--accent) 24%, transparent)
+  );
+}
+.terrain-control {
+  width: fit-content;
+  margin: 0 auto 12px;
+  padding: 5px;
+  border-radius: 32px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px #ffffff4d,
+    0 8px 28px var(--shadow);
+  font-size: 0.91rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.terrain-control button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--accent-wash);
+  color: var(--accent-text);
+  border: 1px solid var(--line);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.terrain-control button:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.terrain-caption,
+.terrain p {
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.terrain p {
+  max-width: 56ch;
+  margin: 14px auto;
+}
+.rx .explorer-body > .landscape {
+  align-self: center;
+}
+@media (max-width: 980px) {
+  .rx .research-opening.exhibition {
+    grid-template-columns: 100%;
+    gap: 20px;
+  }
+  .exhibition .review-intro,
+  .exhibition .terrain {
+    width: min(100%, 620px);
+    margin: auto;
+  }
+  .rx .exhibition .review-intro h1 {
+    font-size: clamp(2.48rem, 8.3vw, 4.4rem);
+  }
+  .rx .exhibition::before {
+    mask-image: linear-gradient(transparent, #0003 46%, #000 77%, transparent);
+  }
+  .terrain-control {
+    flex-wrap: nowrap;
+    font-size: 0.8rem;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .rx .exhibition::before {
+    display: none;
+  }
+  .terrain-control {
+    background: var(--surface);
+  }
+}
+.rx .exhibition .review-intro .eyebrow {
+  max-width: none;
+}
+.rx .exhibition .terrain {
+  background: radial-gradient(
+    ellipse closest-side,
+    var(--bg),
+    color-mix(in srgb, var(--bg) 58%, transparent) 68%,
+    transparent 100%
+  );
+}
+.rx .exhibition::before {
+  mask-image: linear-gradient(
+    transparent,
+    #000 33%,
+    #000a 58%,
+    #0002 81%,
+    transparent
+  );
+}
+.terrain .landscape-surface path {
+  stroke-linejoin: round;
+}

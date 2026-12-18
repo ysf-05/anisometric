@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent } from "react";
 import type { ProjectionResponse } from "../../data/exploration";
 import type { Landscape } from "../../data/research";
@@ -110,10 +110,90 @@ export default function ProjectionView({
   const [lens, setLens] = useState<{ x: number; y: number } | null>(null);
   const [radius, setRadius] = useState(82);
   const plot = useRef<SVGSVGElement>(null);
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 680px)");
+    const update = () => setCompact(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   const screen = (point: Point) => ({
     x: camera.x + 450 + (x(point.coordinates[0]) - 450) * camera.zoom,
     y: camera.y + 255 + (y(point.coordinates[1]) - 255) * camera.zoom,
   });
+  function fitVisible() {
+    if (!visible.length) return;
+    const xs = visible.map((p) => x(p.coordinates[0]) - 450);
+    const ys = visible.map((p) => y(p.coordinates[1]) - 255);
+    const l = Math.min(...xs),
+      r = Math.max(...xs),
+      t = Math.min(...ys),
+      b = Math.max(...ys);
+    const factor = Math.min(8, 690 / (r - l || 1), 330 / (b - t || 1));
+    setCamera({
+      zoom: factor,
+      x: (-(r + l) * factor) / 2,
+      y: (-(t + b) * factor) / 2,
+    });
+  }
+  // Only move labels, never the projected points. Suppress collisions at
+  // dense locations. Every formula remains available in the row picker.
+  const labels: { point: Point; x: number; y: number; width: number }[] = [];
+  if (visible.length <= 12) {
+    const points = visible.map((point) => ({ point, ...screen(point) }));
+    points.sort(
+      (a, b) =>
+        Number(b.point.canonical_id === selected) -
+        Number(a.point.canonical_id === selected),
+    );
+    const margin = compact ? 24 : 13;
+    for (const item of points) {
+      const width = label(item.point).length * (compact ? 19 : 10) + 4;
+      for (const [dx, dy] of [
+        [margin, 4],
+        [-width - margin, 4],
+        [margin, -margin],
+        [margin, margin + 10],
+        [-width - margin, -15],
+        [-width - margin, 23],
+      ]) {
+        const x = item.x + dx,
+          y = item.y + dy;
+        if (
+          item.x < 40 ||
+          item.x > 860 ||
+          item.y < 35 ||
+          item.y > 465 ||
+          x < 45 ||
+          x + width > 855 ||
+          y < 50 ||
+          y > 458
+        )
+          continue;
+        if (
+          labels.some(
+            (v) =>
+              Math.abs(v.y - y) < (compact ? 36 : 21) &&
+              x < v.x + v.width &&
+              x + width > v.x,
+          )
+        )
+          continue;
+        if (
+          points.some(
+            (v) =>
+              v.x > x - margin &&
+              v.x < x + width + margin &&
+              Math.abs(v.y - y + 5) < (compact ? 30 : 18),
+          )
+        )
+          continue;
+        labels.push({ point: item.point, x, y, width });
+        break;
+      }
+    }
+  }
   const inside = lens
     ? visible.filter((point) => {
         const p = screen(point);
@@ -158,7 +238,7 @@ export default function ProjectionView({
       aria-label="Live chemical-space projection"
     >
       <div className="explore-toolbar">
-        <label>
+        <label hidden={!spread}>
           Colour by
           <select
             aria-label="Projection colour"
@@ -177,11 +257,14 @@ export default function ProjectionView({
         >
           Inspect region
         </button>
+        <Button onClick={fitVisible} disabled={!visible.length}>
+          Fit candidates
+        </Button>
         <Button onClick={() => zoom(1.3)} label="Zoom projection in">
-          Zoom in
+          +
         </Button>
         <Button onClick={() => zoom(1 / 1.3)} label="Zoom projection out">
-          Zoom out
+          −
         </Button>
         <Button onClick={() => setCamera({ x: 0, y: 0, zoom: 1 })}>
           Reset projection
@@ -421,6 +504,9 @@ export default function ProjectionView({
                   <g
                     key={point.canonical_id}
                     data-candidate={point.canonical_id}
+                    // Cancel the camera scale around the data centre. The axis position
+                    // still follows the camera while marks and hit targets keep their size.
+                    transform={`translate(${x(point.coordinates[0])} ${y(point.coordinates[1])}) scale(${1 / camera.zoom}) translate(${-x(point.coordinates[0])} ${-y(point.coordinates[1])})`}
                     className={`exploration-point ${selected === point.canonical_id ? "selected" : ""} ${shortlisted.has(point.canonical_id) ? "shortlisted" : ""}`}
                     role="button"
                     tabIndex={0}
@@ -477,14 +563,13 @@ export default function ProjectionView({
             </g>
             {visible.length <= 12 && (
               <g aria-hidden="true">
-                {visible.map((point) => {
-                  const { x: px, y: py } = screen(point);
+                {labels.map(({ point, x: px, y: py }) => {
                   return (
                     <text
                       key={point.canonical_id}
                       className="exploration-point-label"
-                      x={px + 10}
-                      y={py + 4}
+                      x={px}
+                      y={py}
                     >
                       {label(point)}
                     </text>

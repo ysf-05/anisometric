@@ -1418,11 +1418,15 @@ export default function LiveApp() {
                 <div className="workspace-intro">
                   <div>
                     <p className="eyebrow">EXPLORE</p>
-                    <h1>See where your materials sit.</h1>
+                    <h1>
+                      {exploreResponse
+                        ? "Chemical atlas"
+                        : "See where your materials sit."}
+                    </h1>
                     <p>
-                      Place your predicted materials in chemical space, on the
-                      periodic table, and among their closest related training
-                      materials. Display filters never change your results.
+                      {exploreResponse
+                        ? "Select a material to follow it across views."
+                        : "Map a candidate pool or trace a formula’s chemical neighbours."}
                     </p>
                   </div>
                   {(response || discoverySession.response) && (
@@ -1540,7 +1544,7 @@ export default function LiveApp() {
                 <div className="workspace-intro">
                   <div>
                     <p className="eyebrow">SHORTLIST</p>
-                    <h1>Your promising candidates.</h1>
+                    <h1>Your experimental shortlist.</h1>
                     <p>
                       Note why each material is worth testing. Save a project to
                       keep your shortlist.

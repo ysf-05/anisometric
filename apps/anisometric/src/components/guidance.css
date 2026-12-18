@@ -1030,27 +1030,6 @@
   }
 }
 @media (max-width: 620px) {
-  .live-explore .live-projection .explore-toolbar {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 8px;
-    align-items: end;
-  }
-  .live-explore .live-projection .explore-toolbar > button {
-    grid-column: span 3;
-  }
-  .live-explore .live-projection .explore-toolbar > button:nth-of-type(-n + 3) {
-    grid-column: span 4;
-  }
-  .live-explore .live-projection .explore-toolbar > label {
-    grid-column: 1 / -1;
-  }
-  .live-explore .live-projection .explore-toolbar > .button {
-    min-width: 0;
-    padding-left: 6px;
-    padding-right: 6px;
-    font-size: 0.8125rem;
-  }
   .live-explore .explore-toolbar > .button.ghost {
     justify-content: flex-start;
   }

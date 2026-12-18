@@ -347,6 +347,8 @@ export default function MaterialComparison({
   );
   const axisLow = Math.min(0, ...lows);
   const axisHigh = Math.max(1, ...highs);
+  const values = shown.map((c) => c.material.row.point!.base);
+  const separation = Math.max(...values) - Math.min(...values);
   const scale = niceScale(axisLow, axisHigh);
   const pct = (v: number) =>
     `${((v - scale.min) / (scale.max - scale.min)) * 100}%`;
@@ -361,7 +363,24 @@ export default function MaterialComparison({
           <div className="workspace-intro">
             <div>
               <p className="eyebrow">COMPARE</p>
-              <h1>Compare materials side by side.</h1>
+              <h1>
+                {shown.length > 1
+                  ? "Compare predictions."
+                  : "Compare materials side by side."}
+              </h1>
+              {shown.length > 1 && (
+                <div className="estimate-spread">
+                  <strong>
+                    {separation.toFixed(3)}{" "}
+                    <small>{shown[0].material.response.units}</small>
+                  </strong>
+                  <span>
+                    Difference between{" "}
+                    {shown.length === 2 ? "the two" : "highest and lowest"}{" "}
+                    estimates
+                  </span>
+                </div>
+              )}
               <p>
                 Choose two to four saved materials. You see exactly what was
                 predicted; nothing is recalculated.

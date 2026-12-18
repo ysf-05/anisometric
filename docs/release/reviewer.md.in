@@ -8,7 +8,7 @@ This interactive Research edition explores chemical representation, generalisati
 
 ## Reading the study
 
-Start with **Take a tour** to explore the training populations. Select oxygen and compare its frequency across the two datasets. Then use **Inspect the evidence** from the opening to compare procedures on matched populations.
+Switch case studies to see how the error comparison and training landscape change together. Drag to rotate the surface, or step through the published cells using the arrow buttons. Each median describes a group of training compositions. Choose **Take a tour** to explore the training populations. Select oxygen and compare its frequency across the two datasets. Then use **Inspect the evidence** from the opening to compare procedures on matched populations.
 
 | Mean absolute error | Reference | Selected |
 |---|---:|---:|
