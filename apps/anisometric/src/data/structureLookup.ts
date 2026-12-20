@@ -113,9 +113,9 @@ async function whenIdle<T>(task: () => Promise<T>, signal: AbortSignal) {
 export function lookupMessage(error: unknown) {
   if (error instanceof ApiError) {
     if (error.code === "busy")
-      return "The local structure service stayed busy with an earlier request.";
+      return "The structure service stayed busy with an earlier request.";
     if (error.code === "structural_transport_unavailable")
-      return "The local structure service is not running.";
+      return "The structure service could not be reached.";
     if (error.code === "provider_rate_limit")
       return "The crystal database is busy. Try again later.";
     if (error.code === "provider_timeout")

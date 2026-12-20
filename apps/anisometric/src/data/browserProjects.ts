@@ -69,6 +69,7 @@ function snapshotCSV(s: ResearchState, kind: string, selection: string) {
     );
     ensure(rank);
     for (const row of rank.rankings) {
+      const interval = "interval" in row ? row.interval : null;
       output.push({
         user_id: row.user_id,
         formula: row.formula,
@@ -76,6 +77,11 @@ function snapshotCSV(s: ResearchState, kind: string, selection: string) {
         rank: row.rank,
         selected: row.selected,
         prediction: row.prediction,
+        interval_level: interval?.level,
+        interval_lower: interval?.lower,
+        interval_upper: interval?.upper,
+        scientific_status: rank.scientific_status,
+        support_cautions: "cautions" in row ? row.cautions.join(";") : "",
         score: row.score,
         strategy: rank.strategy,
         model_version: rank.model_version,
@@ -116,6 +122,22 @@ function snapshotCSV(s: ResearchState, kind: string, selection: string) {
         interval_level: interval?.level,
         interval_lower: interval?.lower,
         interval_upper: interval?.upper,
+        interval_group: interval && "group" in interval ? interval.group : "",
+        identity_cohorts: row.identity_status?.cohorts.join(";"),
+        warnings_json: JSON.stringify(row.warnings),
+        support_cautions:
+          row.chemical_support && "cautions" in row.chemical_support
+            ? row.chemical_support.cautions.join(";")
+            : "",
+        imputed_descriptor_count:
+          row.chemical_support &&
+          "imputed_descriptor_count" in row.chemical_support
+            ? row.chemical_support.imputed_descriptor_count
+            : "",
+        application_reference_sha256:
+          "application_reference_sha256" in r.provenance
+            ? r.provenance.application_reference_sha256
+            : "",
         error_code: row.error?.code,
         schema_version: r.schema_version,
         model_version: r.model_version,

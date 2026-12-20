@@ -168,7 +168,9 @@ export default function DynamicStructures({
           {offline ? "Show cached COD records" : "Search COD"}
         </Button>
         <Button onClick={localCache} disabled={!!loading}>
-          Show verified session cache
+          {import.meta.env.VITE_HOSTED
+            ? "Show verified session cache"
+            : "Show verified local cache"}
         </Button>
       </div>
       <label className="structural-import">

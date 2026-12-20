@@ -407,11 +407,17 @@ export default function CandidateSources({
           <label className="candidate-offline">
             <input
               type="checkbox"
-              aria-label="Offline candidate sourcing"
+              aria-label={
+                import.meta.env.VITE_HOSTED
+                  ? "Use cached COD metadata only"
+                  : "Offline candidate sourcing"
+              }
               checked={offline}
               onChange={(e) => change(() => setOffline(e.target.checked))}
             />{" "}
-            Offline metadata only
+            {import.meta.env.VITE_HOSTED
+              ? "Use cached COD metadata only"
+              : "Offline metadata only"}
           </label>
         </>
       )}

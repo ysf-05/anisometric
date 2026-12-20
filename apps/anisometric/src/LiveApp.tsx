@@ -1104,7 +1104,9 @@ export default function LiveApp() {
             <p className="d-note">{registryError}</p>
           </details>
           <Button onClick={() => setRegistryAttempt((n) => n + 1)}>
-            Retry connection
+            {import.meta.env.VITE_HOSTED
+              ? "Retry connection"
+              : "Retry local connection"}
           </Button>
         </div>
       )}

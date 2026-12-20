@@ -260,7 +260,9 @@ export default function CuratedCrystal({
         ? `${auto.message} Your prediction is unaffected.`
         : auto?.status === "none"
           ? auto.reason === "offline_no_cache"
-            ? "Offline only is on, and no structure for this composition is cached."
+            ? import.meta.env.VITE_HOSTED
+              ? "COD search is off and there is no cached structure for this composition."
+              : "Offline only is on, and no structure for this composition is cached locally."
             : auto.reason === "no_records"
               ? `The Crystallography Open Database had no record with exactly this composition${auto.search.retrieved_at ? ` (searched ${new Date(auto.search.retrieved_at).toLocaleDateString()})` : ""}.`
               : "None of the COD records checked passed verification. Other records may exist; try choosing one manually or importing a CIF."
@@ -603,7 +605,9 @@ export default function CuratedCrystal({
             checked={offline}
             onChange={(e) => onOffline?.(e.target.checked)}
           />{" "}
-          Offline only
+          {import.meta.env.VITE_HOSTED
+            ? "Skip external COD searches"
+            : "Offline only"}
         </label>
       </p>
     </section>

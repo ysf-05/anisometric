@@ -225,19 +225,26 @@ export default function PredictionLab() {
               setProperty(value);
             }}
           />
-          <Segmented<Mode>
-            label="Mode"
-            value={mode}
-            options={[
-              ["versions", "Compare with baseline (≤ 8)"],
-              ["set", "Evaluate a set (≤ 64)"],
-            ]}
-            onChange={(value) => {
-              if (value === mode) return;
-              setMode(value);
-              resetResults();
-            }}
-          />
+          {import.meta.env.VITE_HOSTED ? (
+            <p className="rnote">
+              Version 2 · Up to 64 formulas. The original baseline is available
+              in the published study.
+            </p>
+          ) : (
+            <Segmented<Mode>
+              label="Mode"
+              value={mode}
+              options={[
+                ["versions", "Compare with baseline (≤ 8)"],
+                ["set", "Evaluate a set (≤ 64)"],
+              ]}
+              onChange={(value) => {
+                if (value === mode) return;
+                setMode(value);
+                resetResults();
+              }}
+            />
+          )}
         </div>
         <div className="lab-entry">
           <div className="lab-editor">
@@ -266,9 +273,11 @@ export default function PredictionLab() {
               you add a comma and a measured value in {units}.
             </p>
             <p className="d-note">
-              Only formulas reach the model. References stay in your browser.
-              Phase, pressure and measurement criteria may differ between
-              sources.
+              {import.meta.env.VITE_HOSTED
+                ? "Only submit public formulas. Cloudflare and Modal process them."
+                : "Only formulas reach the local model."}{" "}
+              References stay in your browser. Phase, pressure and measurement
+              criteria may differ between sources.
             </p>
             <details className="lab-sources">
               <summary>Published values ({units})</summary>
