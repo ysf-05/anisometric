@@ -53,8 +53,8 @@
 .app .investigation-grid {
   background: none;
   border: none;
-  gap: 5vw;
-  grid-template-columns: minmax(0, 1fr) minmax(350px, 34%);
+  gap: 24px clamp(28px, 4vw, 64px);
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 35%);
 }
 .app .investigation-grid > .structure-fold {
   grid-area: 1/1;
@@ -66,7 +66,7 @@
   border-top: 1px solid var(--line-strong);
   background: transparent;
   gap: 12px;
-  top: 96px;
+  position: static;
 }
 .app .live-investigation .prediction-card .hero-number {
   font-size: clamp(3.2rem, 5.9vw, 6rem);
@@ -99,9 +99,6 @@
   gap: 6px 18px;
   align-items: center;
 }
-.app .structure-head .eyebrow {
-  width: 100%;
-}
 .app .structure-head :is(h2, .structure-meta) {
   margin: 0;
 }
@@ -113,7 +110,7 @@
 .live-investigation .crystal-viewer:not(.is-expanded) .crystal-stage {
   order: -1;
   isolation: isolate;
-  height: clamp(385px, 33vw, 570px);
+  height: clamp(420px, min(58vw, 60svh), 540px);
   background: radial-gradient(
     closest-side,
     var(--surface-2),
@@ -488,7 +485,7 @@
     font-size: 13px;
   }
   .live-investigation .crystal-viewer:not(.is-expanded) .crystal-stage {
-    height: 326px;
+    height: clamp(316px, 92vw, 445px);
   }
   .live-investigation .crystal-stage::before,
   .live-investigation .crystal-stage::after {
@@ -504,9 +501,6 @@
     border-radius: 18px;
     flex-wrap: wrap;
     padding: 5px;
-  }
-  .app .structure-head .eyebrow {
-    display: none;
   }
   .app .material-head {
     gap: 10px;
@@ -616,6 +610,7 @@
     display: contents;
   }
   .app .live-investigation:has(.skip-estimate) .structure-fold {
+    grid-row: auto;
     order: 0;
   }
   .app .live-investigation:has(.skip-estimate) .dial {
@@ -624,6 +619,7 @@
   .app .live-investigation:has(.skip-estimate) .viewer-prediction {
     order: 2;
   }
+  .app .live-investigation:has(.skip-estimate) .composition-fold,
   .app .live-investigation:has(.skip-estimate) .investigation-grid ~ * {
     order: 3;
   }
@@ -632,7 +628,8 @@
     font-size: 17px;
     font-weight: 500;
   }
-  .app .live-investigation .material-head h1 {
+  .app.view-analysis .workspace .live-investigation .material-head h1 {
+    font-size: clamp(2rem, 11vw, 3rem);
     margin: 4px 0;
   }
   .app .material-subtitle {
@@ -1246,11 +1243,9 @@
     .live-investigation
     .crystal-viewer:not(.is-expanded)
     .crystal-stage {
-    height: clamp(390px, 33vw, 570px);
+    height: clamp(454px, 40vw, 680px);
   }
-  .app.view-analysis .structure-panel .structure-head {
-    flex-wrap: nowrap;
-  }
+
   .app.view-analysis
     .live-investigation
     .crystal-viewer:not(.is-expanded)
@@ -2529,5 +2524,173 @@
   }
   .app .screen-guide {
     font-size: 0.82rem;
+  }
+}
+
+/* Investigate: the estimate expands into the stage when the specimen is folded. */
+.live-investigation :is(.prediction-plot, .prediction-context) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 12px;
+}
+.app.view-analysis .live-investigation .structure-panel .structure-head {
+  padding-block: 0;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.app.view-analysis .structure-panel .structure-head > div:first-child {
+  min-width: 0;
+  flex-basis: 270px;
+  overflow-wrap: anywhere;
+  padding: 10px 16px;
+  border-radius: 16px;
+}
+.app.view-analysis .structure-head-actions .button {
+  min-height: 40px;
+}
+.app.view-analysis .structure-head .structure-meta {
+  gap: 4px 10px;
+}
+.app.view-analysis .structure-head h2 {
+  font-size: clamp(1.4rem, 2vw, 1.75rem);
+}
+.app.view-analysis .live-investigation .structure-fold {
+  container: specimen / inline-size;
+}
+.app.view-analysis .specimen-modes {
+  margin-block: 10px 14px;
+}
+@container specimen (min-width: 556px) {
+  .app.view-analysis .structure-fold[open] > summary {
+    float: inline-start;
+    margin-inline-end: 12px;
+    min-height: 50px;
+  }
+  .app.view-analysis .specimen-modes {
+    margin-top: 0;
+  }
+  .app.view-analysis .specimen-crystal {
+    clear: both;
+  }
+}
+@media (min-width: 761px) {
+  .app.view-analysis .investigation-grid:has(> .structure-fold:not([open])) {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    & > .structure-fold {
+      order: -1;
+    }
+    & > .prediction-card {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(24px, 4vw, 56px);
+      align-items: start;
+      padding: clamp(20px, 2.4vw, 34px);
+      background: var(--glass);
+      border: 1px solid var(--rim);
+      border-radius: 24px;
+    }
+    & .prediction-context {
+      gap: 18px;
+    }
+    & .prediction-facts {
+      border-top: 0;
+    }
+  }
+}
+@media (min-width: 761px) and (max-width: 1039px) {
+  .app.view-analysis .material-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(270px, 43%);
+    gap: 10px 20px;
+    padding: 14px 18px;
+    & > div:first-child {
+      overflow-wrap: anywhere;
+    }
+    & .dial {
+      grid-column: 3;
+      grid-row: 1;
+      justify-self: end;
+    }
+    & .skip-estimate {
+      flex-direction: column;
+      gap: 6px;
+      padding-block: 10px;
+    }
+  }
+  .app.view-analysis .live-investigation {
+    gap: 16px;
+  }
+  .app.view-analysis .live-investigation .prediction-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 26px;
+  }
+}
+@media (max-width: 760px) {
+  .app.view-analysis .live-investigation:has(.skip-estimate) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px 10px;
+    & > *,
+    & .dial,
+    & .structure-fold,
+    & .composition-fold,
+    & .prediction-card {
+      grid-column: 1 / -1;
+      min-width: 0;
+    }
+    & .material-head > div:first-child {
+      overflow-wrap: anywhere;
+    }
+    & .skip-estimate {
+      flex-direction: column;
+      justify-self: end;
+      gap: 4px;
+      font-size: 0.8rem;
+      padding: 10px;
+    }
+  }
+  .app.view-analysis .specimen-modes {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+}
+
+/* Keep the two columns balanced for a verified structure. Without a
+   crystal, the secondary section has the full width below the result. */
+.app .investigation-grid > .composition-fold {
+  grid-column: 1 / -1;
+  align-self: start;
+  min-width: 0;
+  width: 100%;
+  margin-top: 0;
+}
+@media (min-width: 1040px) {
+  .investigation-grid:has(
+    > .structure-fold[open] .specimen-crystal:not([hidden]) .crystal-stage
+  ) {
+    grid-template-rows: auto 1fr;
+    row-gap: 4px;
+    & > .structure-fold {
+      grid-row: 1 / span 2;
+    }
+    & > .composition-fold {
+      grid-column: 2;
+      & .analysis-secondary {
+        padding: 18px;
+      }
+      & :is(.composition-card, .composition-body, .analogue-grid) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      & .analogue-card {
+        margin-top: 16px;
+        padding-top: 16px;
+      }
+    }
   }
 }

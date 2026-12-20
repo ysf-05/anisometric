@@ -286,7 +286,6 @@ export default function CuratedCrystal({
     >
       <header className="structure-head">
         <div>
-          <p className="eyebrow">CRYSTAL STRUCTURE</p>
           <h2>{state ? title : "Crystal structure"}</h2>
           {state && (
             <p className="structure-meta">

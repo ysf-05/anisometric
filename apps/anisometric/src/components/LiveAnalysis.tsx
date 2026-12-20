@@ -315,256 +315,260 @@ export default function LiveAnalysis({
             ranking.
           </Notice>
         )}
-        {tc && v2 && (
-          <Notice>
-            This is the critical temperature expected{" "}
-            <b>if the material is a known superconductor</b>. It cannot tell
-            whether this composition superconducts, and no calibrated interval
-            exists for this model.
-          </Notice>
-        )}
         <div className="investigation-grid">
           <aside
             className={`viewer-prediction prediction-card ${weak ? "weak-support" : ""}`}
             aria-label="Live composition prediction"
             tabIndex={-1}
           >
-            <p className="eyebrow">
-              PREDICTED {(spec?.short ?? propertyName).toUpperCase()}
-              {v2 && (
-                <InfoTip label="what is predicted">
-                  {qualification(entry, "estimand") ?? response.target_estimand}
-                </InfoTip>
+            <div className="prediction-plot">
+              <p className="eyebrow">
+                PREDICTED {(spec?.short ?? propertyName).toUpperCase()}
+                {v2 && (
+                  <InfoTip label="what is predicted">
+                    {qualification(entry, "estimand") ??
+                      response.target_estimand}
+                  </InfoTip>
+                )}
+                {weak && (
+                  <span className="weak-support-tag">Limited support</span>
+                )}
+              </p>
+              <div className="hero-number">
+                {point.toFixed(2)}
+                <span>{response.units}</span>
+              </div>
+              {tc && v2 && (
+                <p className="context-line">
+                  Assumes the material is a known superconductor.
+                </p>
               )}
-              {weak && (
-                <span className="weak-support-tag">Limited support</span>
-              )}
-            </p>
-            <div className="hero-number">
-              {point.toFixed(2)}
-              <span>{response.units}</span>
+              {v2 && <SupportCaution row={row} />}
+              <PredictionInterval
+                point={point}
+                corrected={disagrees ? corrected : null}
+                interval={interval}
+                units={response.units}
+                description="Composition-only prediction."
+              />
             </div>
-            {v2 && <SupportCaution row={row} />}
-            <PredictionInterval
-              point={point}
-              corrected={disagrees ? corrected : null}
-              interval={interval}
-              units={response.units}
-              description="Composition-only prediction."
-            />
-            {v2 ? (
-              <dl className="prediction-facts">
-                <div className="interval-fact">
-                  <dt>
-                    Prediction interval
-                    <InfoTip label="the prediction interval">
-                      {tc
-                        ? qualification(entry, "no_interval")
-                        : qualification(entry, "interval")}
-                    </InfoTip>
-                  </dt>
-                  <dd>
-                    {interval ? (
-                      <>
-                        {interval.lower.toFixed(2)}–{interval.upper.toFixed(2)}{" "}
-                        {response.units}
-                        <small>
-                          nominal {Math.round(interval.level * 100)}%
-                        </small>
-                      </>
-                    ) : (
-                      <small>{tc ? "None for Tc" : "Not available"}</small>
+            <div className="prediction-context">
+              {v2 ? (
+                <dl className="prediction-facts">
+                  <div className="interval-fact">
+                    <dt>
+                      Prediction interval
+                      <InfoTip label="the prediction interval">
+                        {tc
+                          ? qualification(entry, "no_interval")
+                          : qualification(entry, "interval")}
+                      </InfoTip>
+                    </dt>
+                    <dd>
+                      {interval ? (
+                        <>
+                          {interval.lower.toFixed(2)}–
+                          {interval.upper.toFixed(2)} {response.units}
+                          <small>
+                            nominal {Math.round(interval.level * 100)}%
+                          </small>
+                        </>
+                      ) : (
+                        <small>{tc ? "None for Tc" : "Not available"}</small>
+                      )}
+                    </dd>
+                    {interval && (
+                      <LevelChoice
+                        level={interval.level}
+                        onLevel={historical ? undefined : onIntervalLevel}
+                      />
                     )}
-                  </dd>
-                  {interval && (
-                    <LevelChoice
-                      level={interval.level}
-                      onLevel={historical ? undefined : onIntervalLevel}
-                    />
-                  )}
+                  </div>
+                </dl>
+              ) : (
+                <dl className="prediction-facts">
+                  <div>
+                    <dt>
+                      Prediction interval
+                      <InfoTip label="the prediction interval">
+                        A standard nominal{" "}
+                        {interval ? interval.level * 100 : 90}% conformal
+                        interval around the predicted value. Historically such
+                        intervals contained the reported value for{" "}
+                        {(
+                          ev.overall_interval.values.composition_coverage * 100
+                        ).toFixed(0)}
+                        % of held-out compositions overall but{" "}
+                        {(
+                          ev.operational_interval.values.composition_coverage *
+                          100
+                        ).toFixed(0)}
+                        % of predictions between 0.8 and 2.5 eV. It is not a
+                        probability for this material, and coverage can fail for
+                        unfamiliar chemistry.
+                      </InfoTip>
+                    </dt>
+                    <dd>
+                      {interval ? (
+                        <>
+                          {interval.lower.toFixed(2)}–
+                          {interval.upper.toFixed(2)} {response.units}
+                          <small>nominal {interval.level * 100}%</small>
+                        </>
+                      ) : (
+                        <small>
+                          {tc
+                            ? "No calibrated Tc intervals exist"
+                            : "Not available"}
+                        </small>
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>
+                      Model spread
+                      <InfoTip label="model spread">
+                        Ensemble sample standard deviation: how much the
+                        individual models of the ensemble disagree. It describes
+                        model variability — not a calibrated uncertainty or a
+                        probability.
+                      </InfoTip>
+                    </dt>
+                    <dd>
+                      {typeof row.uncertainty?.ensemble_sd === "number"
+                        ? fmt(row.uncertainty.ensemble_sd)
+                        : "Unavailable"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>
+                      Typical error near this value
+                      <InfoTip label="typical error">
+                        Out-of-fold (OOF) predicted-error scale: the median
+                        absolute error of frozen training predictions in the
+                        same predicted-value range. A model estimate — not a
+                        calibrated interval or probability.
+                      </InfoTip>
+                    </dt>
+                    <dd>
+                      {typeof row.uncertainty?.predicted_error_scale ===
+                      "number"
+                        ? fmt(row.uncertainty.predicted_error_scale)
+                        : "Unavailable"}
+                    </dd>
+                  </div>
+                </dl>
+              )}
+              {disagrees && (
+                <div className="disagreement" role="note">
+                  <b>
+                    A related-material adjustment gives {fmt(corrected!)} (
+                    {difference! > 0 ? "+" : "−"}
+                    {fmt(Math.abs(difference!))}).
+                  </b>{" "}
+                  It is a separate method, not necessarily more accurate, and
+                  the interval above does not apply to it.
                 </div>
-              </dl>
-            ) : (
-              <dl className="prediction-facts">
-                <div>
-                  <dt>
-                    Prediction interval
-                    <InfoTip label="the prediction interval">
-                      A standard nominal {interval ? interval.level * 100 : 90}%
-                      conformal interval around the predicted value.
-                      Historically such intervals contained the reported value
-                      for{" "}
-                      {(
-                        ev.overall_interval.values.composition_coverage * 100
-                      ).toFixed(0)}
-                      % of held-out compositions overall but{" "}
+              )}
+              {wideGap && (
+                <p className="context-line">
+                  <b>Wide gaps tend to be underestimated.</b>
+                </p>
+              )}
+              {highTc && (
+                <p className="context-line">
+                  <b>High Tc tends to be underestimated.</b>
+                </p>
+              )}
+              {bandGapEvidence && (
+                <p className="reliability-line">
+                  {operational ? (
+                    <>
+                      <b>Less reliable range.</b> Past predictions between 0.8
+                      and 2.5 eV had a mean absolute error of{" "}
+                      {ev.operational.values.mae_eV.toFixed(2)} eV (vs{" "}
+                      {ev.primary.values.mae_eV.toFixed(2)} eV overall), and
+                      their 90% intervals held the reported value{" "}
                       {(
                         ev.operational_interval.values.composition_coverage *
                         100
                       ).toFixed(0)}
-                      % of predictions between 0.8 and 2.5 eV. It is not a
-                      probability for this material, and coverage can fail for
-                      unfamiliar chemistry.
-                    </InfoTip>
-                  </dt>
-                  <dd>
-                    {interval ? (
-                      <>
-                        {interval.lower.toFixed(2)}–{interval.upper.toFixed(2)}{" "}
-                        {response.units}
-                        <small>nominal {interval.level * 100}%</small>
-                      </>
-                    ) : (
-                      <small>
-                        {tc
-                          ? "No calibrated Tc intervals exist"
-                          : "Not available"}
-                      </small>
-                    )}
-                  </dd>
-                </div>
-                <div>
-                  <dt>
-                    Model spread
-                    <InfoTip label="model spread">
-                      Ensemble sample standard deviation: how much the
-                      individual models of the ensemble disagree. It describes
-                      model variability — not a calibrated uncertainty or a
-                      probability.
-                    </InfoTip>
-                  </dt>
-                  <dd>
-                    {typeof row.uncertainty?.ensemble_sd === "number"
-                      ? fmt(row.uncertainty.ensemble_sd)
-                      : "Unavailable"}
-                  </dd>
-                </div>
-                <div>
-                  <dt>
-                    Typical error near this value
-                    <InfoTip label="typical error">
-                      Out-of-fold (OOF) predicted-error scale: the median
-                      absolute error of frozen training predictions in the same
-                      predicted-value range. A model estimate — not a calibrated
-                      interval or probability.
-                    </InfoTip>
-                  </dt>
-                  <dd>
-                    {typeof row.uncertainty?.predicted_error_scale === "number"
-                      ? fmt(row.uncertainty.predicted_error_scale)
-                      : "Unavailable"}
-                  </dd>
-                </div>
-              </dl>
-            )}
-            {disagrees && (
-              <div className="disagreement" role="note">
-                <b>
-                  A related-material adjustment gives {fmt(corrected!)} (
-                  {difference! > 0 ? "+" : "−"}
-                  {fmt(Math.abs(difference!))}).
-                </b>{" "}
-                It is a separate method, not necessarily more accurate, and the
-                interval above does not apply to it.
-              </div>
-            )}
-            {wideGap && (
-              <p className="context-line">
-                <b>Wide gaps tend to be underestimated.</b>
-              </p>
-            )}
-            {highTc && (
-              <p className="context-line">
-                <b>High Tc tends to be underestimated.</b>
-              </p>
-            )}
-            {bandGapEvidence && (
-              <p className="reliability-line">
-                {operational ? (
-                  <>
-                    <b>Less reliable range.</b> Past predictions between 0.8 and
-                    2.5 eV had a mean absolute error of{" "}
-                    {ev.operational.values.mae_eV.toFixed(2)} eV (vs{" "}
-                    {ev.primary.values.mae_eV.toFixed(2)} eV overall), and their
-                    90% intervals held the reported value{" "}
-                    {(
-                      ev.operational_interval.values.composition_coverage * 100
-                    ).toFixed(0)}
-                    % of the time.
-                  </>
-                ) : (
-                  <>
-                    Past mean absolute error:{" "}
-                    {ev.primary.values.mae_eV.toFixed(2)} eV across{" "}
-                    {ev.primary.values.compositions} held-out compositions.
-                    Unfamiliar chemistry can be less accurate.
-                  </>
-                )}
-              </p>
-            )}
-            {v2 && entry && (
-              <details
-                className="evidence-details"
-                key={`evidence-v2-${detailed}`}
-                open={detailed}
-              >
-                <summary>How reliable is this prediction?</summary>
-                {wideGap && (
-                  <p className="d-note">{qualification(entry, "wide_gap")}</p>
-                )}
-                {highTc && (
-                  <p className="d-note">{qualification(entry, "high_tc")}</p>
-                )}
-                <PredictionEvidence entry={entry} />
-                {qualification(entry, "chemical_support") && (
-                  <p className="d-note">
-                    {qualification(entry, "chemical_support")}
-                  </p>
-                )}
-              </details>
-            )}
-            {!tc && !v2 && (
-              <details
-                className="evidence-details"
-                key={`evidence-${detailed}`}
-                open={detailed}
-              >
-                <summary>How reliable is this prediction?</summary>
-                <OperationalEvidence />
-                {interval && (
-                  <IntervalHistoricalContext response={response} row={row} />
-                )}
-                <ul className="d-list limits">
-                  <li>
-                    The interval covers the predicted value only, not the
-                    related-material adjustment.
-                  </li>
-                  <li>
-                    No independent external validation has been performed.
-                  </li>
-                </ul>
-              </details>
-            )}
-            <div className="material-actions">
-              <Button
-                kind={added ? "secondary" : "primary"}
-                onClick={onShortlist}
-              >
-                {added ? "In shortlist" : "Add to shortlist"}
-              </Button>
-              {onCompare &&
-                (inComparison && onOpenCompare ? (
-                  <Button onClick={onOpenCompare}>Open comparison</Button>
-                ) : (
-                  <Button onClick={onCompare}>Add to comparison</Button>
-                ))}
-              {onSave && (
-                <Button kind="ghost" onClick={onSave}>
-                  Save investigation
-                </Button>
+                      % of the time.
+                    </>
+                  ) : (
+                    <>
+                      Past mean absolute error:{" "}
+                      {ev.primary.values.mae_eV.toFixed(2)} eV across{" "}
+                      {ev.primary.values.compositions} held-out compositions.
+                      Unfamiliar chemistry can be less accurate.
+                    </>
+                  )}
+                </p>
               )}
+              {v2 && entry && (
+                <details
+                  className="evidence-details"
+                  key={`evidence-v2-${detailed}`}
+                  open={detailed}
+                >
+                  <summary>How reliable is this prediction?</summary>
+                  {wideGap && (
+                    <p className="d-note">{qualification(entry, "wide_gap")}</p>
+                  )}
+                  {highTc && (
+                    <p className="d-note">{qualification(entry, "high_tc")}</p>
+                  )}
+                  <PredictionEvidence entry={entry} />
+                  {qualification(entry, "chemical_support") && (
+                    <p className="d-note">
+                      {qualification(entry, "chemical_support")}
+                    </p>
+                  )}
+                </details>
+              )}
+              {!tc && !v2 && (
+                <details
+                  className="evidence-details"
+                  key={`evidence-${detailed}`}
+                  open={detailed}
+                >
+                  <summary>How reliable is this prediction?</summary>
+                  <OperationalEvidence />
+                  {interval && (
+                    <IntervalHistoricalContext response={response} row={row} />
+                  )}
+                  <ul className="d-list limits">
+                    <li>
+                      The interval covers the predicted value only, not the
+                      related-material adjustment.
+                    </li>
+                    <li>
+                      No independent external validation has been performed.
+                    </li>
+                  </ul>
+                </details>
+              )}
+              <div className="material-actions">
+                <Button
+                  kind={added ? "secondary" : "primary"}
+                  onClick={onShortlist}
+                >
+                  {added ? "In shortlist" : "Add to shortlist"}
+                </Button>
+                {onCompare &&
+                  (inComparison && onOpenCompare ? (
+                    <Button onClick={onOpenCompare}>Open comparison</Button>
+                  ) : (
+                    <Button onClick={onCompare}>Add to comparison</Button>
+                  ))}
+                {onSave && (
+                  <Button kind="ghost" onClick={onSave}>
+                    Save investigation
+                  </Button>
+                )}
+              </div>
+              {v2 && <DescriptorReadout row={row} />}
             </div>
-            {v2 && <DescriptorReadout row={row} />}
           </aside>
           <details className="structure-fold" key={row.canonical_id} open>
             <summary>Material views</summary>
@@ -656,56 +660,58 @@ export default function LiveAnalysis({
               </StructureBoundary>
             </div>
           </details>
-        </div>
-        <details
-          className="composition-fold"
-          open={!window.matchMedia("(max-width: 760px)").matches}
-        >
-          <summary>Composition and chemical analogues</summary>
-          <div className="analysis-secondary">
-            <section className="composition-card">
-              <h2>Composition</h2>
-              <div className="composition-body">
-                <div
-                  className="composition-stack"
-                  role="img"
-                  aria-label={
-                    "Atomic fractions: " +
-                    fractions
-                      .map(([s, f]) => `${s} ${(f * 100).toFixed(1)}%`)
-                      .join(", ")
-                  }
-                >
-                  {fractions.map(([s, f], i) => (
-                    <span
-                      key={s}
-                      style={{
-                        width: `${(f / total) * 100}%`,
-                        background: palette[i % palette.length],
-                      }}
-                    />
-                  ))}
+          <details
+            className="composition-fold"
+            open={!window.matchMedia("(max-width: 760px)").matches}
+          >
+            <summary>Composition and chemical analogues</summary>
+            <div className="analysis-secondary">
+              <section className="composition-card">
+                <h2>Composition</h2>
+                <div className="composition-body">
+                  <div
+                    className="composition-stack"
+                    role="img"
+                    aria-label={
+                      "Atomic fractions: " +
+                      fractions
+                        .map(([s, f]) => `${s} ${(f * 100).toFixed(1)}%`)
+                        .join(", ")
+                    }
+                  >
+                    {fractions.map(([s, f], i) => (
+                      <span
+                        key={s}
+                        style={{
+                          width: `${(f / total) * 100}%`,
+                          background: palette[i % palette.length],
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <ul className="composition-legend">
+                    {fractions.map(([s, f], i) => (
+                      <li key={s}>
+                        <i
+                          style={{ background: palette[i % palette.length] }}
+                        />
+                        <b translate="no">{s}</b>
+                        <span>{(f * 100).toFixed(1)}%</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="composition-legend">
-                  {fractions.map(([s, f], i) => (
-                    <li key={s}>
-                      <i style={{ background: palette[i % palette.length] }} />
-                      <b translate="no">{s}</b>
-                      <span>{(f * 100).toFixed(1)}%</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-            <AnalogueCard
-              response={response}
-              row={row}
-              canonicalFormula={formulaFromCanonical}
-              onInvestigate={onInvestigate}
-              onExplore={onExplore}
-            />
-          </div>
-        </details>
+              </section>
+              <AnalogueCard
+                response={response}
+                row={row}
+                canonicalFormula={formulaFromCanonical}
+                onInvestigate={onInvestigate}
+                onExplore={onExplore}
+              />
+            </div>
+          </details>
+        </div>
         {(notices.length > 0 || unavailable.length > 0) && (
           <div className="investigation-notices">
             {notices.map((warning, i) => (
@@ -779,7 +785,10 @@ export default function LiveAnalysis({
                 </p>
                 <ul className="d-list limits">
                   {tc ? (
-                    <li>It cannot tell whether a material superconducts.</li>
+                    <li>
+                      It cannot tell whether this composition superconducts, and
+                      no calibrated interval exists for this model.
+                    </li>
                   ) : (
                     <li>
                       Phase, pressure and processing can change the measured

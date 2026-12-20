@@ -130,3 +130,74 @@ test("scoring reveals the objective and both plots, then fitting changes only th
   await page.getByRole("button", { name: "Reset projection" }).click();
   await expect(cam).toHaveAttribute("transform", start!);
 });
+
+test("folding Material views gives the estimate the full workspace and keeps the camera", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "ZnO", exact: true }).click();
+  const canvas = page.locator(".crystal-stage canvas");
+  await expect(canvas).toHaveAttribute("data-renderer", "ready");
+  await page.getByRole("button", { name: "Rotate left" }).click();
+  const camera = await canvas.getAttribute("data-camera");
+  const estimate = await page.locator(".hero-number").innerText();
+  const fold = page.locator(".structure-fold > summary");
+  // Focusing the controls can scroll the page. Compare document coordinates.
+  const box = (selector: string) =>
+    page.locator(selector).evaluate((el) => {
+      const { top, bottom, left, right, height, width } =
+        el.getBoundingClientRect();
+      return {
+        top: top + scrollY,
+        bottom: bottom + scrollY,
+        left,
+        right,
+        height,
+        width,
+      };
+    });
+  const stage = await box(".crystal-stage");
+  const prediction = await box(".prediction-card");
+  const composition = await box(".composition-fold");
+  expect(stage.height).toBeGreaterThanOrEqual(550);
+  expect(stage.right).toBeLessThan(prediction.left);
+  expect(composition.left).toBeCloseTo(prediction.left, 0);
+  expect(composition.top - prediction.bottom).toBeLessThan(30);
+  const calls: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith("/predictions")) calls.push(r.url());
+  });
+  await fold.press("Enter");
+  await expect(canvas).toBeHidden();
+  const full = await box(".prediction-card");
+  expect(full.width).toBeCloseTo((await box(".investigation-grid")).width, 0);
+  expect(
+    full.top - (await box(".structure-fold > summary")).bottom,
+  ).toBeLessThan(25);
+  expect((await box(".prediction-plot")).right).toBeLessThan(
+    (await box(".prediction-context")).left,
+  );
+  expect((await box(".composition-fold")).top).toBeLessThan(composition.top);
+  await fold.press("Enter");
+  await expect(canvas).toBeVisible();
+  await expect(canvas).toHaveAttribute("data-camera", camera!);
+  await expect(page.locator(".hero-number")).toHaveText(estimate);
+  for (const width of [1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect((await box(".material-head h1")).bottom).toBeLessThanOrEqual(
+      (await box(".structure-fold")).top,
+    );
+    await fold.press("Enter");
+    await expect(canvas).toBeHidden();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    await fold.press("Enter");
+    await expect(canvas).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  }
+  expect(calls).toEqual([]);
+});

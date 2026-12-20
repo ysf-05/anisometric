@@ -74,6 +74,9 @@ test("reviewed presentation uses genuine compatible intervals and a mobile short
   await expect(page.locator(".hero-number")).toContainText("K");
   await expect(page.locator(".investigation-interval rect")).toHaveCount(0);
   await expect(page.locator(".analysis")).toContainText("None for Tc");
+  await expect(page.locator(".prediction-plot")).toContainText(
+    "Assumes the material is a known superconductor.",
+  );
 });
 test("unmatched live structures remain compact below usable evidence", async ({
   page,
