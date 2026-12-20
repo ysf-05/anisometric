@@ -98,7 +98,7 @@ async function call(
     if (signal.aborted) throw error;
     throw new ApiError(
       "eligibility_unavailable",
-      "Local authoritative identity review is unavailable; rankings stay disabled without changing successful predictions.",
+      "Identity review is unavailable; rankings stay disabled without changing successful predictions.",
     );
   }
   if (!response.ok) {

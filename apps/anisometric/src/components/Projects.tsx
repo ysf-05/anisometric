@@ -75,6 +75,8 @@ export default function Projects({
             A project keeps your investigations, structures, candidate runs,
             shortlists and notes on this computer. Reopening shows them exactly
             as saved.
+            {import.meta.env.VITE_HOSTED &&
+              " Projects stay in this browser. Export a backup before clearing site data or switching devices."}
           </p>
         </div>
       </div>

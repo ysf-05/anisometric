@@ -16,7 +16,7 @@ from bandgap_engine.formulas import check_feature_compatibility, validate_formul
 from bandgap_engine.io import export_csv, read_candidates_csv, safe_cell
 from bandgap_engine.schemas import BANDGAP, TC, RequestError
 from bandgap_engine.service import ScientificService
-from bandgap_engine.visualisation import projection_data
+from bandgap_engine.visualisation import periodic_table, projection_data
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -154,6 +154,18 @@ def test_csv_alignment_and_export_preserve_invalid_rows(engine):
         read_candidates_csv('"formula\n')
     with pytest.raises(RequestError):
         read_candidates_csv('formula,target\nZnO,3\n')
+
+
+def test_periodic_training_counts_preserve_identity_membership():
+    identities = ['C:1|O:2', 'Ca:1|C:1|O:3', 'C:1|C:2', 'Ca:1', 'Ca:1']
+    for population in ([], identities):
+        rows = periodic_table(iter(population))['elements']
+        assert len(rows) == 118
+        for row in rows:
+            count = sum(any(part.split(':')[0] == row['symbol'] for part in identity.split('|'))
+                        for identity in population)
+            assert row['training_compositions'] == count
+            assert row['training_available'] == (count > 0)
 
 
 def test_periodic_graph_and_projection_outputs_are_consistent(engine):

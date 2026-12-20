@@ -88,7 +88,7 @@ export default function DynamicStructures({
   function searchCod(refresh = false) {
     setLoading(
       offline
-        ? "Reading locally cached COD records…"
+        ? "Reading cached COD records…"
         : "Searching COD; requests are spaced about 10 seconds apart…",
     );
     setError("");
@@ -106,7 +106,7 @@ export default function DynamicStructures({
     );
   }
   function localCache() {
-    setLoading("Reading verified local structural cache…");
+    setLoading("Reading verified structural cache…");
     setError("");
     void searchGate.current.run(
       (signal) => structural.cache(context, signal),
@@ -144,7 +144,7 @@ export default function DynamicStructures({
     );
   }
   function importFile(file: File) {
-    setLoading("Checking your CIF locally — it is not sent to any provider…");
+    setLoading("Checking your CIF for composition and geometry…");
     setError("");
     void recordGate.current.run(
       (signal) => structural.import(context, file, signal),
@@ -168,13 +168,17 @@ export default function DynamicStructures({
           {offline ? "Show cached COD records" : "Search COD"}
         </Button>
         <Button onClick={localCache} disabled={!!loading}>
-          Show verified local cache
+          Show verified session cache
         </Button>
       </div>
       <label className="structural-import">
         <span>
           Import your own CIF{" "}
-          <small>Up to 1 MB. Checked locally, never uploaded.</small>
+          <small>
+            {import.meta.env.VITE_HOSTED
+              ? "Public CIFs only, up to 1 MB. Cloudflare and Modal process the file in a temporary session."
+              : "Up to 1 MB. Checked locally, never uploaded."}
+          </small>
         </span>
         <input
           type="file"
@@ -295,10 +299,10 @@ export default function DynamicStructures({
       )}
       {(cached?.key === contextKey || packet) && (
         <details className="structural-matches" open>
-          <summary>Verified local records · {cache.length}</summary>
+          <summary>Verified session records · {cache.length}</summary>
           {!cache.length && (
             <p className="d-note">
-              No verified records for this composition in the local cache.
+              No verified records for this composition in the session cache.
             </p>
           )}
           <ul className="structural-result-list">

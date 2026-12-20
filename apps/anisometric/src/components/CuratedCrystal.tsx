@@ -141,7 +141,7 @@ export default function CuratedCrystal({
             packet: value,
             ...(selection ? { selection } : {}),
             attachmentError:
-              "The CIF file could not be attached to this session. Its details are kept; choose the record again while the local cache is available.",
+              "The CIF file could not be attached to this session. Its details are kept; choose the record again while the session cache is available.",
           });
       });
   }
@@ -225,7 +225,7 @@ export default function CuratedCrystal({
   const progress =
     !state && auto
       ? auto.status === "checking"
-        ? "Checking local structure references…"
+        ? "Checking structure references…"
         : auto.status === "searching"
           ? "Searching the Crystallography Open Database…"
           : auto.status === "verifying"
@@ -260,7 +260,7 @@ export default function CuratedCrystal({
         ? `${auto.message} Your prediction is unaffected.`
         : auto?.status === "none"
           ? auto.reason === "offline_no_cache"
-            ? "Offline only is on, and no structure for this composition is cached locally."
+            ? "Offline only is on, and no structure for this composition is cached."
             : auto.reason === "no_records"
               ? `The Crystallography Open Database had no record with exactly this composition${auto.search.retrieved_at ? ` (searched ${new Date(auto.search.retrieved_at).toLocaleDateString()})` : ""}.`
               : "None of the COD records checked passed verification. Other records may exist; try choosing one manually or importing a CIF."
@@ -457,7 +457,7 @@ export default function CuratedCrystal({
             <ul className="d-list">
               <li>
                 <b>Must match.</b> Exact composition, in an ordered, fully
-                occupied CIF that passes local verification.
+                occupied CIF that passes verification.
               </li>
               <li>
                 <b>Order.</b> Bundled references, then COD records measured at

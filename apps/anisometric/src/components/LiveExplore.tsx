@@ -140,7 +140,7 @@ export default function LiveExplore({
         key,
         status: "error",
         error:
-          "unavailable: Reconnect to the local service or choose a property with a chemical map.",
+          "unavailable: Reconnect to the service or choose a property with a chemical map.",
       });
       return;
     }
@@ -691,7 +691,9 @@ export default function LiveExplore({
             </div>
             <div>
               <dt>Use</dt>
-              <dd>Local only. Data and models have their own licences.</dd>
+              <dd>
+                Research use only. Data and models have their own licences.
+              </dd>
             </div>
             <div>
               <dt>Map frame</dt>

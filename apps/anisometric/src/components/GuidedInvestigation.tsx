@@ -119,7 +119,7 @@ export default function GuidedInvestigation({
       <h1 tabIndex={-1} ref={heading}>
         {titles[step]}
       </h1>
-      <div role="status">{!response && !error && "Calculating locally…"}</div>
+      <div role="status">{!response && !error && "Calculating…"}</div>
       {error ? (
         <p role="alert">
           {error}{" "}

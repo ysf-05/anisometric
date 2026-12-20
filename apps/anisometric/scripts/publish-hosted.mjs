@@ -17,7 +17,7 @@ function check() {
       "Publish only a clean checkout matching the current GitHub main commit.",
     );
   const paths = readdirSync("functions", { recursive: true }).sort();
-  if (paths.join(",") !== "api,api/estimate.js")
+  if (paths.join(",") !== "api,api/[[path]].js,api/estimate.js")
     throw Error("Review changes to public routes before publishing.");
 }
 check();

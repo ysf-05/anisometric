@@ -1,3 +1,4 @@
+import { specimenHeaders } from "./specimenHeaders.ts";
 /** Independent local structural transport. No model inputs or prediction values. */
 import type { StructureDisplayState } from "../integration/structureDisplay";
 import { validateStructure } from "../viewer/model.ts";
@@ -76,6 +77,7 @@ export type SearchPacket = {
 export function structureEndpoint(
   value = import.meta.env?.VITE_STRUCTURE_API_PORT ?? "8770",
 ) {
+  if (import.meta.env?.VITE_HOSTED) return "/api";
   if (!/^\d{1,5}$/.test(value) || Number(value) < 1 || Number(value) > 65535)
     throw new ApiError(
       "operator_configuration",
@@ -150,20 +152,20 @@ async function call(
   try {
     response = await fetch(structureEndpoint() + "/structures/v1/" + path, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: specimenHeaders(),
       body: JSON.stringify({
         formula: context.formula,
         property_id: context.property_id,
         ...extra,
       }),
-      signal: AbortSignal.any([signal, AbortSignal.timeout(50000)]),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(85000)]),
       cache: "no-store",
     });
   } catch (error) {
     if (signal.aborted) throw error;
     throw new ApiError(
       "structural_transport_unavailable",
-      "The independent local structural service is unavailable or timed out. Your scientific prediction remains separate.",
+      "The independent structural service is unavailable or timed out. Your scientific prediction remains separate.",
     );
   }
   if (!response.ok) {

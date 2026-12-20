@@ -280,7 +280,7 @@ export default function CandidateSources({
               <option value="generate">
                 Hypothetical same-group suggestions
               </option>
-              <option value="cache">Verified local CIF compositions</option>
+              <option value="cache">Verified CIF compositions</option>
             </select>
           </label>
         </div>

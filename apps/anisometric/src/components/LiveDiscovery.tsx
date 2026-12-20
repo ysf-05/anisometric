@@ -510,6 +510,9 @@ export default function LiveDiscovery({
               : "Set a goal, then predict the starter list or enter your own formulas."}{" "}
             Review eligibility before ranking. A shortlist cannot establish
             stability or device performance.
+            {import.meta.env.VITE_HOSTED &&
+              !response &&
+              " Use public data only. Submissions are processed by Cloudflare and Modal."}
           </p>
           <button
             className="objective-link"

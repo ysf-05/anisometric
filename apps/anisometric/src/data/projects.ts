@@ -181,6 +181,18 @@ export async function projectCall<T>(
   body: unknown,
   text = false,
 ): Promise<T> {
+  if (import.meta.env?.VITE_HOSTED) {
+    try {
+      const { browserProject } = await import("./browserProjects.ts");
+      return (await browserProject(route, body)) as T;
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+      throw new ApiError(
+        "project_storage",
+        "Check the project format and available browser storage. Your current draft is unchanged.",
+      );
+    }
+  }
   let r: Response;
   try {
     r = await fetch(operatorEndpoint() + "/projects/v1/" + route, {
@@ -213,7 +225,10 @@ export function downloadFile(
   media = "application/json",
 ) {
   const content =
-    typeof value === "string" ? value : JSON.stringify(value, null, 2) + "\n";
+    typeof value === "string"
+      ? value
+      : JSON.stringify(value, null, import.meta.env?.VITE_HOSTED ? 0 : 2) +
+        "\n";
   const url = URL.createObjectURL(new Blob([content], { type: media })),
     a = document.createElement("a");
   a.href = url;

@@ -1,3 +1,4 @@
+import { specimenHeaders } from "./specimenHeaders.ts";
 /** Candidate preparation has a separate contract; no scientific calculations. */
 import { ApiError } from "./live.ts";
 import type { Candidate, PredictionResponse, PredictionRow } from "./live.ts";
@@ -185,17 +186,17 @@ async function request(
   try {
     response = await fetch(structureEndpoint() + "/discovery/v1/" + route, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: specimenHeaders(),
       body: JSON.stringify({ property_id: "experimental_bandgap_eV", ...body }),
       credentials: "omit",
       cache: "no-store",
-      signal: AbortSignal.any([signal, AbortSignal.timeout(60000)]),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(85000)]),
     });
   } catch (error) {
     if (signal.aborted) throw error;
     throw new ApiError(
       "candidate_service_unavailable",
-      "Local candidate preparation failed or timed out. Manual discovery and scientific inference remain separate.",
+      "Candidate preparation failed or timed out. Manual discovery and scientific inference remain separate.",
     );
   }
   const value = await response.json().catch(() => null);

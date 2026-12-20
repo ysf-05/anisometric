@@ -1,5 +1,7 @@
 """Layout-free elemental metadata and query-only scientific visualisation data."""
 
+from collections import Counter
+
 from pymatgen.core import Element
 
 from .schemas import SCHEMA_VERSION
@@ -10,11 +12,15 @@ def periodic_table(training_ids, response=None, property_id=None, model_version=
     unique = {}
     if response:
         unique = {r['canonical_id']: r for r in response['results'] if r['error'] is None}
+    # One membership per composition, even if an element is repeated in the identity.
+    training_counts = Counter()
+    for identity in training_ids:
+        training_counts.update({part.partition(':')[0] for part in identity.split('|')})
     for z in range(1, 119):
         element = Element.from_Z(z)
         symbol = element.symbol
         present = [r for r in unique.values() if symbol in r['atomic_fractions']]
-        training_count = sum(any(part.split(':')[0] == symbol for part in identity.split('|')) for identity in training_ids)
+        training_count = training_counts[symbol]
         rows.append({'symbol': symbol, 'name': element.long_name, 'atomic_number': z, 'group': element.group, 'period': element.row,
                      'block': element.block, 'training_available': training_count > 0, 'training_compositions': training_count,
                      'candidate_compositions': len(present), 'candidate_frequency': len(present) / len(unique) if unique else None,

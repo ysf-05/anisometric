@@ -80,7 +80,7 @@ export function rankMatches(
       ];
       if (named) reasons.push(`Named phase: ${match.name}`);
       if (dated) reasons.push("Dated literature reference");
-      if (cachedIds.has(match.cod_id)) reasons.push("Already verified locally");
+      if (cachedIds.has(match.cod_id)) reasons.push("Previously verified");
       return {
         match,
         ambient,
@@ -124,7 +124,7 @@ export function cachedCandidates(
     candidates.push({
       id: record.provider_id,
       ambient: "unreported",
-      reasons: ["Verified local COD record for this composition"],
+      reasons: ["Verified cached COD record for this composition"],
     });
   }
   return candidates;
@@ -158,7 +158,7 @@ export type AutomaticSelection = {
 };
 
 export const policySummary =
-  "Exact composition only; ordered, fully occupied CIFs that pass local verification; " +
+  "Exact composition only; ordered, fully occupied CIFs that pass verification; " +
   "local references first; then COD records measured near room temperature " +
   "(273–313 K), then those without a reported temperature; named phases and dated " +
   "literature references preferred; lowest COD ID breaks ties. Up to 24 COD records are " +

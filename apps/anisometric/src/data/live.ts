@@ -43,6 +43,7 @@ export class ApiError extends Error {
 export function operatorEndpoint(
   value = import.meta.env?.VITE_SCIENTIFIC_API_PORT ?? "8765",
 ) {
+  if (import.meta.env?.VITE_HOSTED) return "/api";
   if (!/^\d{1,5}$/.test(value) || Number(value) < 1 || Number(value) > 65535)
     throw new ApiError(
       "operator_configuration",
@@ -77,14 +78,14 @@ async function transport<T>(
     if (signal?.aborted) throw error;
     throw new ApiError(
       "transport_unavailable",
-      "Local scientific service is unreachable. Start the verified local transport, then retry.",
+      "The prediction service is unreachable. Check your connection and retry.",
     );
   }
   if (!response.ok) {
     const failure = await response.json().catch(() => null);
     throw new ApiError(
       failure?.error?.code ?? "http_failure",
-      failure?.error?.message ?? "Local scientific request failed.",
+      failure?.error?.message ?? "Scientific request failed.",
       response.status,
     );
   }
@@ -132,7 +133,11 @@ export const scientificPost = <T>(
 ) => call<T>(path, body, signal);
 export const live = {
   registry: (signal?: AbortSignal) =>
-    call<RegistryResponse>("/v1/properties", undefined, signal),
+    import.meta.env?.VITE_HOSTED
+      ? import("../../hosted/registry.json", { with: { type: "json" } }).then(
+          (m) => m.default as RegistryResponse,
+        )
+      : call<RegistryResponse>("/v1/properties", undefined, signal),
   async predict(body: PredictionRequest, signal?: AbortSignal) {
     const response = await call<PredictionResponse>(
       "/v1/predictions",
@@ -268,11 +273,11 @@ export function friendlyError(code: string, message: string): string {
       "This CSV needs a formula column, may include user_id, and cannot have duplicate or extra columns.",
     csv_size_limit: "This CSV is larger than the allowed byte limit.",
     busy: "The scientific worker is handling another request. Retry after it completes.",
-    request_timeout: "The local scientific request took too long. Try again.",
+    request_timeout: "The scientific request took too long. Try again.",
     service_unavailable:
-      "The verified scientific runtime is unavailable. Ask the local operator to inspect startup diagnostics.",
+      "The verified scientific runtime is unavailable. Try again in a minute.",
     service_failure:
-      "The scientific service couldn't complete the request. Ask the local operator to inspect diagnostics.",
+      "The scientific service couldn't complete the request. Please retry.",
   };
   return explanations[code] ?? message;
 }
@@ -280,7 +285,7 @@ export function friendlyError(code: string, message: string): string {
 export function failureText(error: unknown) {
   return error instanceof ApiError
     ? `${friendlyError(error.code, error.message)} (${error.code})`
-    : `${friendlyError("service_failure", "Local scientific request failed.")} (service_failure)`;
+    : `${friendlyError("service_failure", "Scientific request failed.")} (service_failure)`;
 }
 export function outputs(
   entry: RegistryEntry,

@@ -1,3 +1,5 @@
+import { safeCsv } from "./safeCsv.ts";
+export { safeCsv };
 import raw from "./fixtures.json" with { type: "json" };
 import evidenceData from "./evidence.json" with { type: "json" };
 import type {
@@ -151,12 +153,6 @@ export function parseCandidateInput(text: string): {
     ),
     errors: [],
   };
-}
-export function safeCsv(value: unknown): string {
-  const text = String(value ?? "");
-  const safe =
-    /^[\t\r\n]/.test(text) || /^[\s]*[=+@-]/.test(text) ? `'${text}` : text;
-  return `"${safe.replaceAll('"', '""')}"`;
 }
 export function exportShortlist(rows: PredictionRow[]): string {
   return [

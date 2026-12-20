@@ -1,6 +1,6 @@
 # Anisometric
 
-[**Predict a material**](https://anisometric.pages.dev/) · [**Explore the research**](https://anisometric.pages.dev/research/)
+[**Open Anisometric**](https://anisometric.pages.dev/) · [Discover](https://anisometric.pages.dev/#discover) · [Explore](https://anisometric.pages.dev/#explore) · [Compare](https://anisometric.pages.dev/#compare) · [Research](https://anisometric.pages.dev/#research) · [Projects](https://anisometric.pages.dev/#projects)
 
 **How well can a model predict a material’s properties from its formula when it encounters an unfamiliar combination of elements?**
 
@@ -15,11 +15,11 @@ Anisometric explores that question through experimental band gaps and supercondu
 
 ## Try a prediction
 
-[Open Anisometric](https://anisometric.pages.dev/), enter **ZnO** and select **Predict**. Try **GaAs** next to compare their band gaps and nominal 90% intervals. Switch to **Critical temperature** and enter **MgB2** to try the model for known superconductors.
+[Open Anisometric](https://anisometric.pages.dev/), enter **ZnO** and select **Investigate**. Choose **Add to comparison**, then add **GaAs** to compare band gaps and nominal 90% intervals. Switch to **Critical temperature** and enter **MgB2** to try the model for known superconductors.
 
 [![Public formula entry in Anisometric with the property selector, example formulas and the link to Research.](docs/assets/live.webp)](https://anisometric.pages.dev/)
 
-The first prediction after inactivity can take several seconds. The site sends formulas to Cloudflare and Modal for computation. Use non-confidential inputs. Comparisons stay in the current page and clear when you leave. If the service is busy, the [research explorer](https://anisometric.pages.dev/research/) remains available independently.
+The first prediction after inactivity can take several seconds. Use public inputs only. Cloudflare and Modal process submitted formulas, candidate data and imported CIFs. Crystal searches can query the Crystallography Open Database (COD). Save your session in [Projects](https://anisometric.pages.dev/#projects) to reopen it in the same browser. Export a JSON backup before switching devices or clearing site data. If the service is busy, the [research explorer](https://anisometric.pages.dev/research/) remains available independently.
 
 ## What did the models learn?
 
@@ -67,7 +67,7 @@ Open [Anisometric on localhost](http://127.0.0.1:4190/).
 
 ## Inside the full workspace
 
-The full interface and local service code are included. Running predictions on your own computer requires separately authorised model bundles and reference files. These files stay outside the repository. The [hosted edition](deploy/README.md) supports individual predictions and comparisons of up to four materials per property. The additional tools below run in the full local workspace. The Research edition works independently of the prediction service.
+The [public site](https://anisometric.pages.dev/) runs the full interface with both Version 2 models. The [standalone research explorer](https://anisometric.pages.dev/research/) remains available without the prediction service. Running inference locally requires separately authorised model bundles and reference files, which stay outside this repository. See [deployment and data handling](deploy/README.md).
 
 ![The full Anisometric formula search in Light and Dark appearances, with interactive wireframes against illustrated mineral backdrops.](docs/assets/appearances.webp)
 

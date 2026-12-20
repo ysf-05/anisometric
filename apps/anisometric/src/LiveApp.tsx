@@ -404,7 +404,7 @@ export default function LiveApp() {
     const spec = registry?.properties.find((p) => p.property_id === prop);
     if (!spec)
       return Promise.resolve(
-        "The local prediction service is not connected. Retry the connection.",
+        "The prediction service is not connected. Retry the connection.",
       );
     if (current[0] && current[0].response.model_version !== spec.model_version)
       return Promise.resolve(
@@ -611,7 +611,7 @@ export default function LiveApp() {
     setProperty(prop);
     if (!spec) {
       setError(
-        "service_unavailable: Property registry is unavailable. Retry the local connection.",
+        "service_unavailable: Property registry is unavailable. Retry the connection.",
       );
       return;
     }
@@ -1104,13 +1104,13 @@ export default function LiveApp() {
             <p className="d-note">{registryError}</p>
           </details>
           <Button onClick={() => setRegistryAttempt((n) => n + 1)}>
-            Retry local connection
+            Retry connection
           </Button>
         </div>
       )}
       {!registry && !registryError && (
         <p className="fixture-banner" role="status">
-          Connecting to the local prediction service…
+          Connecting to the prediction service…
         </p>
       )}
       {activeProject && (
@@ -1142,7 +1142,7 @@ export default function LiveApp() {
       >
         {!registry && view !== "home" && view !== "research" ? (
           <p className="workspace-intro">
-            This workspace needs a local connection.{" "}
+            This workspace needs a connection.{" "}
             <a href="#research">Explore research</a>
           </p>
         ) : view === "tour" ? (
@@ -1153,7 +1153,7 @@ export default function LiveApp() {
               exit={leaveTour}
             />
           ) : (
-            <p>Connect to the local prediction service to take a tour.</p>
+            <p>Connect to the prediction service to take a tour.</p>
           )
         ) : view === "example-compare" || view === "example-solar" ? (
           <Example kind={view} registry={registry!} theme={theme} />
@@ -1216,6 +1216,13 @@ export default function LiveApp() {
               </div>
               <p className="landing-disclosure">
                 Estimates use composition alone. Actual measurements may differ.
+                {import.meta.env.VITE_HOSTED && (
+                  <>
+                    <br />
+                    Use public inputs only. Cloudflare and Modal process
+                    submissions. Structure searches may query COD.
+                  </>
+                )}
               </p>
               <div className="landing-journeys" aria-label="Ways to start">
                 <button
@@ -1276,7 +1283,9 @@ export default function LiveApp() {
                 <div className="workspace-search">{searchForm()}</div>
                 {loading && (
                   <p role="status" className="loading-line">
-                    Calculating prediction…
+                    {import.meta.env.VITE_HOSTED
+                      ? "Calculating prediction… The first request after a break can take up to a minute."
+                      : "Calculating prediction…"}
                   </p>
                 )}
                 {error && (

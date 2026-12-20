@@ -789,8 +789,8 @@ export default function LiveAnalysis({
                     </li>
                   )}
                   <li>
-                    Local use only. Data and models have separate redistribution
-                    terms.
+                    Research use only. Data and models have separate
+                    redistribution terms.
                   </li>
                 </ul>
                 <dl className="d-facts input-provenance">
@@ -961,8 +961,8 @@ export default function LiveAnalysis({
                   </div>
                 </dl>
                 <p className="d-note">
-                  Local use only. Data and models have separate redistribution
-                  terms.
+                  Research use only. Data and models have separate
+                  redistribution terms.
                 </p>
               </div>
               <div>

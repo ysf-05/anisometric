@@ -266,9 +266,9 @@ export default function PredictionLab() {
               you add a comma and a measured value in {units}.
             </p>
             <p className="d-note">
-              Only formulas reach the local model. References stay in your
-              browser. Phase, pressure and measurement criteria may differ
-              between sources.
+              Only formulas reach the model. References stay in your browser.
+              Phase, pressure and measurement criteria may differ between
+              sources.
             </p>
             <details className="lab-sources">
               <summary>Published values ({units})</summary>

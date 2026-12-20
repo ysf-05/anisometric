@@ -383,9 +383,7 @@ export default function ResearchExperience({
         {ready ? (
           <PredictionLab />
         ) : (
-          <p>
-            Connect to the local prediction service to try your own formulas.
-          </p>
+          <p>Connect to the prediction service to try your own formulas.</p>
         )}
       </Act>
 

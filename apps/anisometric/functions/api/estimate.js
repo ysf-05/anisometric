@@ -1,4 +1,5 @@
-// Only this route is sent to Pages Functions. Secrets are production bindings.
+import { pseudonym } from "../../hosted/visitor.js";
+// Compatibility endpoint for the original public formula form.
 const models = {
   experimental_bandgap_eV: "bandgap-m10c-e1a-v2",
   critical_temperature_K: "tc-m10c-lgbm-d3-v2",
@@ -31,24 +32,6 @@ function admit(visitor) {
     return false;
   recent.push({ visitor, now });
   return true;
-}
-async function pseudonym(address, secret) {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const buf = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    enc.encode(Math.floor(Date.now() / 86400000) + "/" + address),
-  );
-  return Array.from(new Uint16Array(buf, 0, 8), (n) => n.toString(16)).join(
-    ":",
-  );
 }
 export async function onRequest({ request, env }) {
   try {
