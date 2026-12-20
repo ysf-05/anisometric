@@ -717,6 +717,9 @@ textarea::placeholder {
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   transition: opacity 240ms var(--ease);
 }
 .coordinate-plane:focus {
@@ -736,15 +739,23 @@ textarea::placeholder {
   stroke-width: 0.6;
   pointer-events: none;
 }
+/* Keep the interaction surface invisible. Keyboard focus lights the
+   wireframe itself, including when animation is paused. */
 .form-hit-target {
-  fill: transparent;
-  stroke: transparent;
+  fill: none;
+  stroke: none;
   pointer-events: all;
 }
-.coordinate-plane:focus-visible .form-hit-target {
-  stroke: currentColor;
-  stroke-dasharray: 3 8;
-  stroke-opacity: 0.5;
+.coordinate-plane:focus-visible .coordinate-form {
+  stroke: var(--accent-text);
+}
+.coordinate-plane:focus-visible .coordinate-form .form-spine {
+  stroke-width: 3;
+  opacity: 1;
+}
+.coordinate-plane:focus-visible .coordinate-form polygon {
+  fill: var(--accent);
+  fill-opacity: 0.08;
 }
 .backdrop[data-dragging="true"] .coordinate-plane {
   cursor: grabbing;

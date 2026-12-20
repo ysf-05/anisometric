@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const forms = [
   {
@@ -45,6 +45,8 @@ export default function Backdrop({
 }) {
   const container = useRef<HTMLDivElement>(null);
   const drag = useRef<{
+    pointerId: number;
+    target: SVGGElement;
     index: number;
     x: number;
     y: number;
@@ -59,7 +61,25 @@ export default function Backdrop({
   const [reduced, setReduced] = useState(false);
   const [visible, setVisible] = useState(true);
 
+  // A release outside the window can skip pointerup. End the gesture even
+  // if the browser has already taken capture away from this form.
+  const endDrag = useCallback((pointerId?: number) => {
+    const current = drag.current;
+    if (
+      !current ||
+      (pointerId !== undefined && pointerId !== current.pointerId)
+    )
+      return;
+    drag.current = null;
+    if (current.target.hasPointerCapture(current.pointerId)) {
+      current.target.releasePointerCapture(current.pointerId);
+    }
+    setDragging(false);
+    setActive(null);
+  }, []);
+
   useEffect(() => {
+    const interrupt = () => endDrag();
     const observer = new ResizeObserver(([entry]) => {
       setSize({
         width: entry.contentRect.width,
@@ -70,7 +90,11 @@ export default function Backdrop({
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updateMotion = () => setReduced(media.matches);
     let onScreen = true;
-    const updateVisibility = () => setVisible(onScreen && !document.hidden);
+    const updateVisibility = () => {
+      const shown = onScreen && !document.hidden;
+      if (!shown) interrupt();
+      setVisible(shown);
+    };
     const visibility =
       typeof IntersectionObserver === "undefined"
         ? null
@@ -83,13 +107,17 @@ export default function Backdrop({
     updateVisibility();
     media.addEventListener("change", updateMotion);
     document.addEventListener("visibilitychange", updateVisibility);
+    window.addEventListener("blur", interrupt);
+    window.addEventListener("pagehide", interrupt);
     return () => {
       observer.disconnect();
       visibility?.disconnect();
       media.removeEventListener("change", updateMotion);
       document.removeEventListener("visibilitychange", updateVisibility);
+      window.removeEventListener("blur", interrupt);
+      window.removeEventListener("pagehide", interrupt);
     };
-  }, []);
+  }, [endDrag]);
 
   useEffect(() => {
     if (!motion || reduced || !visible) return;
@@ -255,24 +283,23 @@ export default function Backdrop({
             data-yaw={rotations[index].yaw.toFixed(3)}
             data-pitch={rotations[index].pitch.toFixed(3)}
             data-active={active === index}
-            onPointerEnter={() => setActive(index)}
-            onPointerLeave={() => {
-              if (
-                !drag.current &&
-                document.activeElement?.getAttribute("aria-label") !==
-                  `Rotate ${form.side} abstract form`
-              )
-                setActive(null);
+            onPointerEnter={() => {
+              if (!drag.current) setActive(index);
             }}
-            onFocus={() => setActive(index)}
-            onBlur={() => {
+            onPointerLeave={() => {
               if (!drag.current) setActive(null);
             }}
+            onBlur={() => {
+              if (drag.current?.index === index) endDrag();
+            }}
             onPointerDown={(event) => {
-              if (event.button !== 0 || !event.isPrimary) return;
-              event.currentTarget.focus({ preventScroll: true });
-              event.currentTarget.setPointerCapture(event.pointerId);
+              if (event.button !== 0 || !event.isPrimary || drag.current)
+                return;
+              const target = event.currentTarget;
+              target.setPointerCapture(event.pointerId);
               drag.current = {
+                pointerId: event.pointerId,
+                target,
                 index,
                 x: event.clientX,
                 y: event.clientY,
@@ -283,7 +310,19 @@ export default function Backdrop({
             }}
             onPointerMove={(event) => {
               const start = drag.current;
-              if (!start || start.index !== index) return;
+              if (
+                !start ||
+                start.index !== index ||
+                start.pointerId !== event.pointerId
+              )
+                return;
+              if (
+                !(event.buttons & 1) ||
+                !start.target.hasPointerCapture(start.pointerId)
+              ) {
+                endDrag(event.pointerId);
+                return;
+              }
               setRotations((current) =>
                 current.map((rotation, i) =>
                   i === index
@@ -295,16 +334,14 @@ export default function Backdrop({
                 ),
               );
             }}
-            onPointerUp={() => {
-              drag.current = null;
-              setDragging(false);
-            }}
-            onPointerCancel={() => {
-              drag.current = null;
-              setDragging(false);
-              setActive(null);
-            }}
+            onPointerUp={(event) => endDrag(event.pointerId)}
+            onPointerCancel={(event) => endDrag(event.pointerId)}
+            onLostPointerCapture={(event) => endDrag(event.pointerId)}
             onKeyDown={(event) => {
+              if (event.key === "Escape" && drag.current?.index === index) {
+                endDrag();
+                return;
+              }
               if (
                 ![
                   "ArrowLeft",

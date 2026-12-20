@@ -1,5 +1,10 @@
-import { useLayoutEffect, useState } from "react";
+import { useState } from "react";
 import type { Theme } from "./brand";
+import light from "../icons/mark-light.svg?inline";
+import dark from "../icons/mark-dark.svg?inline";
+
+// Both tiny SVGs ship in the bundle. A switch must never wait for HTTP.
+const icons = { light, dark };
 
 export function initialTheme(): Theme {
   try {
@@ -12,13 +17,9 @@ export function initialTheme(): Theme {
 }
 
 function applyTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
-  // Resolve beside the current icon so nested Research builds stay portable.
   const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-  if (icon) {
-    const href = new URL(`mark-${theme}.svg`, icon.href).href;
-    if (icon.href !== href) icon.href = href;
-  }
+  if (icon && icon.href !== icons[theme]) icon.href = icons[theme];
+  document.documentElement.dataset.theme = theme;
 }
 
 // Set before the first paint, including the isolated research edition.
@@ -26,8 +27,8 @@ if (typeof document !== "undefined") applyTheme(initialTheme());
 
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(initialTheme);
-  useLayoutEffect(() => applyTheme(theme), [theme]);
   function choose(next: Theme) {
+    applyTheme(next);
     setTheme(next);
     try {
       localStorage.setItem("anisometric.theme", next);

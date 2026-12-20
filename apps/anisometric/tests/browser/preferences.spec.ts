@@ -9,7 +9,8 @@ test("first visit is light and explicit display choices survive reopening", asyn
   const html = page.locator("html"),
     app = page.locator(".app.mode-live");
   await expect(html).toHaveAttribute("data-theme", "light");
-  await expect(icon).toHaveAttribute("href", /\/mark-light\.svg$/);
+  await expect(icon).toHaveAttribute("href", /^data:image\/svg\+xml,/);
+  const light = (await icon.getAttribute("href"))!;
   await expect(page.locator(".app-signature .mode-indicator")).toHaveText(
     "Live",
   );
@@ -17,7 +18,9 @@ test("first visit is light and explicit display choices survive reopening", asyn
     page.locator('.theme-toggle + button[aria-label="Projects"]'),
   ).toBeVisible();
   await page.locator(".theme-toggle").click();
-  await expect(icon).toHaveAttribute("href", /\/mark-dark\.svg$/);
+  await expect(icon).toHaveAttribute("href", /^data:image\/svg\+xml,/);
+  const dark = (await icon.getAttribute("href"))!;
+  expect(dark).not.toBe(light);
   const toggle = page.getByRole("button", { name: "Personalise", exact: true });
   await toggle.click();
   const panel = page.locator(".display-panel");
@@ -32,7 +35,7 @@ test("first visit is light and explicit display choices survive reopening", asyn
   await expect(toggle).toBeFocused();
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "dark");
-  await expect(icon).toHaveAttribute("href", /\/mark-dark\.svg$/);
+  await expect(icon).toHaveAttribute("href", dark);
   await expect(app).toHaveAttribute("data-art", "Soft");
   await expect(app).toHaveAttribute("data-frame", "Wide");
   await expect(app).toHaveAttribute("data-axes", "false");
@@ -43,12 +46,45 @@ test("first visit is light and explicit display choices survive reopening", asyn
   await expect(app).toHaveAttribute("data-frame", "Lens");
   await expect(app).toHaveAttribute("data-axes", "true");
   await expect(html).toHaveAttribute("data-theme", "dark");
-  await expect(icon).toHaveAttribute("href", /\/mark-dark\.svg$/);
+  await expect(icon).toHaveAttribute("href", dark);
   await page.keyboard.press("Escape");
   await page.locator(".theme-toggle").click();
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "light");
-  await expect(icon).toHaveAttribute("href", /\/mark-light\.svg$/);
+  await expect(icon).toHaveAttribute("href", light);
+});
+
+test("the favicon follows every theme click synchronously even offline", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  const toggle = page.locator(".theme-toggle");
+  await expect(toggle).toBeVisible();
+  await context.setOffline(true);
+  try {
+    const icons = await toggle.evaluate(async (button: HTMLButtonElement) => {
+      const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]')!;
+      const values = [link.href];
+      for (let n = 0; n < 6; n++) {
+        button.click();
+        values.push(link.href);
+        // Give React a turn before the next click, after reading the link.
+        await Promise.resolve();
+      }
+      for (const src of new Set(values)) {
+        const image = new Image();
+        image.src = src;
+        await image.decode();
+      }
+      return values;
+    });
+    const [light, dark] = icons;
+    expect(dark).not.toBe(light);
+    expect(icons).toEqual([light, dark, light, dark, light, dark, light]);
+  } finally {
+    await context.setOffline(false);
+  }
 });
 
 test("the target ruler and numeric inputs edit the same eV range", async ({

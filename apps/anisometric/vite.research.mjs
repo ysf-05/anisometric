@@ -105,8 +105,6 @@ export default defineConfig({
         for (const fileName of [
           "FONT_LICENSES.txt",
           "fonts/NEWSREADER-LICENSE.txt",
-          "mark-light.svg",
-          "mark-dark.svg",
         ])
           this.emitFile({
             type: "asset",
@@ -170,7 +168,7 @@ export default defineConfig({
           )
             continue;
           if (
-            !/^(?:index\.html|mark-(?:light|dark)\.svg|SOFTWARE_NOTICES\.txt|FONT_LICENSES\.txt|fonts\/(?:NEWSREADER-LICENSE\.txt|newsreader-latin-wght-normal\.woff2)|assets\/(?:index-[\w-]+\.(?:css|js)|(?:geist-(?:mono-)?|newsreader-)latin-wght-normal-[\w-]+\.woff2))$/.test(
+            !/^(?:index\.html|SOFTWARE_NOTICES\.txt|FONT_LICENSES\.txt|fonts\/(?:NEWSREADER-LICENSE\.txt|newsreader-latin-wght-normal\.woff2)|assets\/(?:index-[\w-]+\.(?:css|js)|(?:geist-(?:mono-)?|newsreader-)latin-wght-normal-[\w-]+\.woff2))$/.test(
               name,
             )
           )
