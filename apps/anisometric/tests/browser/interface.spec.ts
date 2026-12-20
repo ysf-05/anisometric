@@ -177,10 +177,10 @@ test("analogue states: eligible list, genuine ineligibility and missing output",
   await expect(card.locator(".analogue-list li.selected")).toContainText(
     "closest",
   );
-  await expect(card).toContainText("the prediction is not adjusted");
+  await expect(card).toContainText("never change the prediction");
   await investigate(page, "YBa2Cu3O7");
   await expect(card).toHaveAttribute("data-analogue-state", "ineligible");
-  await expect(card).toContainText("not an error");
+  await expect(card).toContainText("None in the training data");
   await investigate(page, "ZnO");
   await expect(
     card.getByRole("button", { name: "Investigate ZnS", exact: true }),

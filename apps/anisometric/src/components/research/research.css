@@ -89,12 +89,6 @@
   font-size: 0.75rem;
   line-height: 1.5;
 }
-.rx-qualifier {
-  font-size: 0.8125rem;
-  color: var(--muted);
-  max-width: 90ch;
-  line-height: 1.6;
-}
 .rx-docs {
   display: flex;
   flex-wrap: wrap;
@@ -1525,16 +1519,6 @@
   color: var(--muted);
   font-size: 0.75rem;
   line-height: 1.5;
-}
-.rx-disclosure {
-  max-width: var(--rx-measure);
-  color: var(--muted);
-  line-height: 1.65;
-  font-size: 0.875rem;
-}
-.rx-disclosure {
-  font-size: 0.75rem;
-  margin-top: 32px;
 }
 .rx-archive {
   margin-top: 36px;

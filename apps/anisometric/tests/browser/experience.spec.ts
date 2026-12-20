@@ -7,6 +7,25 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
+test("research study controls clear the question on mobile and desktop", async ({
+  page,
+}) => {
+  await page.goto("/#research");
+  const toggle = page.locator(".study-toggle");
+  await expect(toggle).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const gap = await toggle.evaluate(
+      (el) =>
+        el.getBoundingClientRect().top -
+        el.previousElementSibling!.getBoundingClientRect().bottom,
+    );
+    expect(gap).toBeGreaterThanOrEqual(18);
+    expect(gap).toBeLessThanOrEqual(28);
+  }
+});
+
 test("the opening samples the same published landscape as the chapter", async ({
   page,
 }) => {

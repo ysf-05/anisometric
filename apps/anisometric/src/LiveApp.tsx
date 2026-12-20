@@ -1,3 +1,4 @@
+import DataUse from "./components/DataUse";
 import { useTheme } from "./theme";
 import Personalise, { useDisplay } from "./components/Personalise";
 import { sample, candidates } from "./studio/example";
@@ -1193,16 +1194,6 @@ export default function LiveApp() {
                   )}
                 </div>
               </div>
-              <p className="landing-disclosure">
-                Estimates use composition alone. Actual measurements may differ.
-                {import.meta.env.VITE_HOSTED && (
-                  <>
-                    <br />
-                    Use public inputs only. Cloudflare and Modal process
-                    submissions. Structure searches may query COD.
-                  </>
-                )}
-              </p>
               <div className="landing-journeys" aria-label="Ways to start">
                 <button
                   type="button"
@@ -1240,6 +1231,7 @@ export default function LiveApp() {
                 <Button kind="ghost" onClick={() => navigate("research")}>
                   How accurate is Anisometric?
                 </Button>
+                <DataUse landing />
               </div>
               <button
                 className="landing-motion"
@@ -1603,10 +1595,6 @@ export default function LiveApp() {
                         </Button>
                       ))}
                     </div>
-                    <p className="d-note">
-                      Estimates use composition alone. They cannot establish
-                      whether a material can be synthesised.
-                    </p>
                     <div
                       className="table-scroll"
                       role="region"

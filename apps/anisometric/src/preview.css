@@ -281,9 +281,6 @@
 .view-research .rx-figures {
   margin-bottom: 16px;
 }
-.view-research .rx-qualifier {
-  margin-block: 0 36px;
-}
 @media (max-width: 760px) {
   .view-research #research {
     scroll-margin-top: 110px;
@@ -366,6 +363,7 @@
   box-shadow: 0 8px 42px var(--shadow);
 }
 .rx .study-toggle {
+  margin-block-start: clamp(18px, 2.4vh, 26px);
   display: inline-flex;
   gap: 4px;
   background: var(--glass);

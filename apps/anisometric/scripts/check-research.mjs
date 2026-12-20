@@ -102,6 +102,13 @@ try {
       await expect(icon).not.toHaveAttribute("href", light);
     }
     await page.evaluate(() => document.fonts.ready);
+    const studyGap = await at(".study-toggle").evaluate(
+      (el) =>
+        el.getBoundingClientRect().top -
+        el.previousElementSibling.getBoundingClientRect().bottom,
+    );
+    assert(studyGap >= 18 && studyGap <= 28, "Unexpected case study spacing");
+
     if (process.env.CAPTURES)
       await page.screenshot({
         path: process.env.CAPTURES + "/preview-" + width + ".png",

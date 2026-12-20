@@ -299,16 +299,21 @@ export default function Explorer({
           </small>
         </div>
       )}
-      <p className="rfoot">
-        Aggregate view: each surface cell summarises at least {research.k_min}{" "}
-        compositions ({agg.landscape.withheld_in_small_cells} in sparser cells
-        are withheld); height is log density, smoothed over a 3 × 3
-        neighbourhood for display. Withheld cells contribute zero to this
-        smoothing. Axes are the first two principal components of 126 elemental
-        descriptors ({pct(agg.landscape.variance_ratio[0])} and{" "}
-        {pct(agg.landscape.variance_ratio[1])} of variance). Proximity here is a
-        display aid, not a confidence score.
-      </p>
+      <details className="rfoot landscape-method">
+        <summary>How the map is calculated</summary>
+        <p>
+          Each cell contains at least {research.k_min} compositions. The map
+          omits {agg.landscape.withheld_in_small_cells} compositions in sparser
+          cells. Height shows log density smoothed over a 3 × 3 neighbourhood,
+          with omitted cells counted as zero.
+        </p>
+        <p>
+          The axes are the first two principal components of 126 elemental
+          descriptors, explaining {pct(agg.landscape.variance_ratio[0])} and{" "}
+          {pct(agg.landscape.variance_ratio[1])} of the variance. Distance
+          measures similarity in this projection, not prediction confidence.
+        </p>
+      </details>
     </div>
   );
 }

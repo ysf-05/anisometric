@@ -78,7 +78,7 @@ test("rendered text contrast for both appearances and surfaces", async ({
                 ".landing-description",
                 ".property-field label",
                 ".search-submit",
-                ".landing-disclosure",
+                ".landing-journeys .journey-step",
               ]
             : [".mode-indicator", ".workspace-intro h1"];
         for (const selector of selectors) {

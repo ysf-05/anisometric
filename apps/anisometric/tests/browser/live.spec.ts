@@ -9,9 +9,7 @@ test("default mode uses genuine single predictions and conditional Tc; editing c
   await expect(
     page.getByRole("button", { name: "Investigate formula" }),
   ).toBeEnabled();
-  await expect(page.locator(".landing-disclosure")).toContainText(
-    "Actual measurements may differ",
-  );
+  await expect(page.locator(".landing-disclosure")).toHaveCount(0);
   const input = page.getByRole("combobox", { name: "Chemical formula" });
   await input.fill("ZnO");
   const prediction = page.waitForResponse(
@@ -58,9 +56,7 @@ test("unavailable registry is visible and never activates synthetic mode", async
     page.getByRole("button", { name: "Investigate formula" }),
   ).toBeDisabled();
   await expect(page.locator(".hero-number")).toHaveCount(0);
-  await expect(page.locator(".landing-disclosure")).toContainText(
-    "Actual measurements may differ",
-  );
+  await expect(page.locator(".landing-disclosure")).toHaveCount(0);
 });
 
 test("genuine mixed CSV batch preserves IDs, duplicate identities, errors and safe shortlist exports", async ({

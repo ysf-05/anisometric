@@ -115,10 +115,14 @@ export function IntervalHistoricalContext({
   );
 }
 export function IdentityDisclosure({ row }: { row: PredictionRow }) {
-  return (
-    <p className="review-identity">
-      <b>{identityLabel(row.identity_status)}</b>. Reflects the reference data
-      only, not novelty, source independence or chemical validity.
-    </p>
-  );
+  const status = row.identity_status;
+  if (
+    !status ||
+    (status.new_to_dataset &&
+      !status.known_training &&
+      !status.previously_evaluated &&
+      !status.cohorts.length)
+  )
+    return null;
+  return <p className="review-identity">{identityLabel(status)}</p>;
 }

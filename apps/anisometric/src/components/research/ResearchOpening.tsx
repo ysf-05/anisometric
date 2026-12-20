@@ -160,10 +160,7 @@ export default function ResearchOpening({
             </small>
           </figure>
           <p className="rnote">
-            Matched internal evaluation across held-out chemical systems.{" "}
-            {full
-              ? "These results are precomputed."
-              : "Live prediction is unavailable in this edition."}
+            Internal evaluation on held-out chemical systems.
           </p>
           <div className="rx-docs">
             <button
@@ -222,11 +219,7 @@ export default function ResearchOpening({
             units={tc ? "K" : "eV"}
             valueMax={tc ? 90 : 4}
           />
-          <p>
-            Height shows smoothed log density in a composition projection. The
-            marker reads a cell’s reported values. Cells with fewer than five
-            compositions are withheld.
-          </p>
+          <p>Peaks show where similar compositions cluster.</p>
         </div>
       </section>
     </>

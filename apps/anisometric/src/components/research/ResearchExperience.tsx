@@ -202,10 +202,8 @@ export default function ResearchExperience({
         title={<>Which chemistry did the models see?</>}
         lede={
           <p>
-            Switch datasets to see where training examples cluster. Nearby cells
-            have similar composition descriptors. Distance cannot tell you
-            whether a prediction is reliable. Cells with fewer than five
-            compositions are withheld.
+            Nearby cells group materials with similar composition descriptors.
+            Switch datasets to compare the clusters.
           </p>
         }
       >
@@ -340,8 +338,9 @@ export default function ResearchExperience({
         }
       >
         <p className="rnote">
-          The slider shows illustrative interval geometry. Only a submitted
-          formula produces a live estimate.
+          {ready
+            ? "Explore a sample interval or enter a formula for a live estimate."
+            : "Explore a sample interval."}
         </p>
         <UncertaintyLab query={ready ? LiveInterval : undefined} />
         <h3 className="rx-subhead">Choosing what to make next</h3>
@@ -452,10 +451,6 @@ export default function ResearchExperience({
             </a>
           </div>
         </dl>
-        <p className="rx-qualifier">
-          The study used previously examined data. Independent validation and
-          prospective discovery remain open questions.
-        </p>
         <div className="rx-conclusions">
           <ol className="rx-contributions">
             <li>
@@ -478,15 +473,13 @@ export default function ResearchExperience({
             <h3>Where it stops</h3>
             <ul>
               <li>
-                Predictions use composition only: no structure, phase, pressure
-                or processing, and no phase-specific prediction.
+                The model uses composition alone. It cannot distinguish phases
+                or processing conditions.
               </li>
+              <li>A reported zero band gap does not prove metallicity.</li>
               <li>
-                A reported zero band gap is a label, not verified metallicity.
-              </li>
-              <li>
-                Tc is conditional on superconductivity; it does not detect it.
-                No calibrated Tc interval is available.
+                Tc estimates assume superconductivity. No calibrated Tc interval
+                is available.
               </li>
               <li>
                 Gaps above 3 eV are underpredicted (about{" "}
@@ -573,12 +566,6 @@ export default function ResearchExperience({
         <a className="research-link" href="#research">
           Return to overview
         </a>
-        <p className="rx-disclosure">
-          Independent research. No peer review or institutional endorsement.
-          Sources include matbench_expt_gap (Zhuo, Mansouri Tehrani and Brgoch,
-          2018) and UCI Superconductivity Data (Hamidieh, 2018). Predictions are
-          model estimates, not measurements.
-        </p>
       </Act>
     </div>
   );

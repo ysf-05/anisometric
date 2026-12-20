@@ -358,9 +358,6 @@ function AvailableViewer({
             <span>{visible.includes(element) ? "Visible" : "Hidden"}</span>
           </button>
         ))}
-        <span className="crystal-legend-note">
-          Site sizes are graphical · no bonds inferred
-        </span>
       </div>
       <details className="crystal-inspector">
         <summary>
@@ -421,10 +418,9 @@ function AvailableViewer({
         </div>
       </details>
       <p id={id} className="sr-only">
-        Independent sourced crystallography, not a model input or a predicted
-        structure. Drag to orbit, scroll or pinch to zoom; right-drag or
-        two-finger drag to pan. Use camera buttons or focus the canvas for
-        keyboard controls.{" "}
+        Experimental reference structure. Drag to orbit, scroll or pinch to
+        zoom; right-drag or two-finger drag to pan. Use camera buttons or focus
+        the canvas for keyboard controls.{" "}
         {reducedMotion
           ? "Reduced motion is active; automatic rotation is disabled."
           : "Automatic rotation is off by default."}

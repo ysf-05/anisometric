@@ -1,3 +1,4 @@
+import DataUse from "./DataUse";
 import TargetWindow from "./TargetWindow";
 import { DiscoverySteps } from "./DiscoverySteps";
 import { transition } from "../studio/transition";
@@ -478,7 +479,7 @@ export default function LiveDiscovery({
     !Number.isInteger(session.budget) ||
     session.budget < 1 ||
     session.budget > 128;
-  const stage = (n: number, title: string, hint: string, done = false) => (
+  const stage = (n: number, title: string, done = false) => (
     <header className="stage-head">
       <span className={`stage-number ${done ? "done" : ""}`} aria-hidden="true">
         {done ? "✓" : n}
@@ -488,7 +489,6 @@ export default function LiveDiscovery({
           <span className="sr-only">Step {n}: </span>
           {title}
         </h2>
-        <p>{hint}</p>
       </div>
     </header>
   );
@@ -507,13 +507,8 @@ export default function LiveDiscovery({
           </h1>
           <p>
             {response
-              ? "Move along the curve to inspect a candidate."
-              : "Set a goal, then predict the starter list or enter your own formulas."}{" "}
-            Review eligibility before ranking. A shortlist cannot establish
-            stability or device performance.
-            {import.meta.env.VITE_HOSTED &&
-              !response &&
-              " Use public data only. Submissions are processed by Cloudflare and Modal."}
+              ? "Select a candidate to inspect its prediction."
+              : "Start with the example list or add your own formulas."}
           </p>
           <button
             className="objective-link"
@@ -530,15 +525,10 @@ export default function LiveDiscovery({
           </button>
         </div>
       </div>
-      <small className="art-note">Illustrative mineral artwork</small>
       <DiscoverySteps />
 
       <section className="discover-stage" id="discover-objective">
-        {stage(
-          1,
-          "Define your objective",
-          "Which property, which range, and how many materials could you realistically test?",
-        )}
+        {stage(1, "Define your objective")}
         <div className="stage-body objective-grid">
           <label className="objective-field">
             <span>Property</span>
@@ -553,7 +543,6 @@ export default function LiveDiscovery({
                 </option>
               ))}
             </select>
-            <small>Estimate for each material.</small>
           </label>
           {rankable && (
             <>
@@ -586,7 +575,6 @@ export default function LiveDiscovery({
                     }
                   />
                 </div>
-                <small>Set the gap range you want to test.</small>
               </fieldset>
               <label className="objective-field">
                 <span>Experimental budget</span>
@@ -601,7 +589,6 @@ export default function LiveDiscovery({
                     changeRanking({ budget: Number(e.target.value) })
                   }
                 />
-                <small>How many top-ranked materials to select.</small>
               </label>
             </>
           )}
@@ -638,12 +625,6 @@ export default function LiveDiscovery({
             integer budget from 1 to 128.
           </p>
         )}
-        {rankable && v2Entry && (
-          <p className="d-note objective-note">
-            Compare distance from the target midpoint with a seeded random
-            order. Intervals don’t affect rank.
-          </p>
-        )}
         {rankable && !v2Entry && !strategies.includes("classifier") && (
           <p className="d-note objective-note">
             Outside the default 0.8–2.5 eV window only exploratory strategies
@@ -653,9 +634,8 @@ export default function LiveDiscovery({
         )}
         {entry && !rankable && (
           <Notice>
-            Ranking is unavailable for Tc. The model assumes each material
-            already superconducts, so you can predict a list of known
-            superconductors but not screen for new ones.
+            Tc estimates assume superconductivity. Intervals and ranking are
+            available for band gaps only.
           </Notice>
         )}
       </section>
@@ -671,12 +651,7 @@ export default function LiveDiscovery({
           />
         )}
       <section className="discover-stage" id="discover-materials">
-        {stage(
-          2,
-          "Choose or generate materials",
-          "Type or paste formulas, import a CSV, or find candidates from COD and suggestion tools.",
-          !!response,
-        )}
+        {stage(2, "Choose or generate materials", !!response)}
         <div className="stage-body">
           <div className="materials-input">
             <div className="materials-input-head">
@@ -731,13 +706,11 @@ export default function LiveDiscovery({
               onChange={(e) => edit({ text: e.target.value })}
             />
             <p className="d-note">
-              Up to 128 rows per run (CSV up to 2 MB).{" "}
-              {import.meta.env.VITE_HOSTED
-                ? "Use public data only. Submitted lists are processed by Cloudflare and Modal."
-                : "Your list stays on this computer."}
+              <span>128 rows max · CSV up to 2 MB</span>
+              <DataUse />
             </p>
           </div>
-          {session.property === "experimental_bandgap_eV" ? (
+          {session.property === "experimental_bandgap_eV" && (
             <details
               className="source-finder stage-technical"
               open={sourcesOpen}
@@ -759,11 +732,6 @@ export default function LiveDiscovery({
                 onPool={(population) => edit({ population })}
               />
             </details>
-          ) : (
-            <p className="d-note">
-              Candidate sourcing and hypothetical generation are unavailable for
-              Tc. Enter Tc candidates above.
-            </p>
           )}
           <div className="inline-actions stage-actions">
             <Button
@@ -817,16 +785,11 @@ export default function LiveDiscovery({
         className="discover-stage"
         id="discover-screen"
       >
-        {stage(
-          3,
-          "Screen and inspect results",
-          "Check the predictions, then rank the eligible materials against your objective.",
-          !!session.comparison,
-        )}
+        {stage(3, "Screen and inspect results", !!session.comparison)}
         <div className="stage-body">
           {!response && !loading && (
             <p className="stage-empty">
-              Predict your candidate list in step 2 to see results here.
+              Predict the candidate pool to see results.
             </p>
           )}
           {response && (
@@ -923,10 +886,7 @@ export default function LiveDiscovery({
                     {response.summary.duplicate_valid_rows}
                   </b>
                 </div>
-                <p>
-                  Estimates from composition alone{" "}
-                  <GenerationTag response={response} />
-                </p>
+                <GenerationTag response={response} />
               </div>
               {rankable && !historicalRun && session.eligibility && (
                 <p className="next-ranking" role="status">
@@ -1070,7 +1030,7 @@ export default function LiveDiscovery({
                           {(() => {
                             const i = compatibleInterval(response, detail);
                             return i
-                              ? `Prediction interval ${i.lower.toFixed(2)}–${i.upper.toFixed(2)} ${response.units} (nominal ${Math.round(i.level * 100)}%; not a probability for this material)`
+                              ? `Prediction interval ${i.lower.toFixed(2)}–${i.upper.toFixed(2)} ${response.units} (nominal ${Math.round(i.level * 100)}%)`
                               : response.units === "K"
                                 ? "Conditional on superconductivity; no calibrated interval."
                                 : "No compatible interval returned.";
@@ -1150,10 +1110,10 @@ export default function LiveDiscovery({
               </label>
               <p className="d-note">
                 {session.rankingMode === "discovery" && v2Entry
-                  ? "Skips compositions used for training or calibration. The rest may still be known materials."
+                  ? "Excludes training and calibration compositions."
                   : session.rankingMode === "discovery"
-                    ? "Skips compositions already in the training or benchmark data. Not appearing there does not make a material new."
-                    : "Ranks every valid unique composition, including well-known ones. Invalid rows stay listed without a rank."}
+                    ? "Excludes training and benchmark compositions."
+                    : "Includes all distinct valid compositions."}
               </p>
               {reviewLoading && (
                 <p role="status">Checking which materials are eligible…</p>
@@ -1320,17 +1280,9 @@ export default function LiveDiscovery({
               >
                 Compare supported strategies
               </Button>
-              <p className="d-note">
-                Ranks the same eligible list with every strategy, so you can see
-                how the choice changes the selection.
-              </p>
             </section>
           )}
-          {rankLoading && (
-            <p role="status">
-              Comparing strategies on the same complete validated population…
-            </p>
-          )}
+          {rankLoading && <p role="status">Comparing strategies…</p>}
           {rankError && (
             <p role="alert" className="form-error">
               {rankError}
@@ -1339,6 +1291,13 @@ export default function LiveDiscovery({
           {session.property === "experimental_bandgap_eV" && (
             <details className="stage-technical">
               <summary>How reliable is screening?</summary>
+              {v2Entry && (
+                <p className="d-note">
+                  The model ranks by distance from the target midpoint.
+                  Prediction intervals do not affect rank. The random baseline
+                  uses the same eligible materials.
+                </p>
+              )}
               {v2Entry ? (
                 <ScreeningEvidence entry={entry} />
               ) : (
@@ -1352,15 +1311,11 @@ export default function LiveDiscovery({
       <section className="discover-stage" id="discover-shortlist">
         {stage(
           4,
-          "Compare and shortlist candidates",
-          "Pick the strategy that matches your objective and keep the most promising materials.",
+          rankable ? "Compare and shortlist candidates" : "Save and export",
         )}
         <div className="stage-body">
-          {!session.comparison && (
-            <p className="stage-empty">
-              Rank your candidates in step 3 to compare strategies and build a
-              shortlist.
-            </p>
+          {rankable && !session.comparison && (
+            <p className="stage-empty">Rank candidates to build a shortlist.</p>
           )}
           {session.comparison && response && (
             <section
@@ -1448,12 +1403,8 @@ export default function LiveDiscovery({
                   <SectionHeading title={labels[ranked.strategy]}>
                     <Button onClick={exportRanking}>Export ranking CSV</Button>
                   </SectionHeading>
-                  {ranked.warning && (
-                    <p className="d-note">
-                      {isV2(ranked)
-                        ? "Rankings cannot establish synthesis feasibility, likelihood of success or a superior strategy."
-                        : ranked.warning}
-                    </p>
+                  {ranked.warning && !isV2(ranked) && (
+                    <p className="d-note">{ranked.warning}</p>
                   )}
                   <p className="d-note">
                     <b>
@@ -1589,12 +1540,6 @@ export default function LiveDiscovery({
                 </Button>
               )}
             </div>
-          )}
-          {response?.units === "K" && (
-            <Notice>
-              Tc has no ranking, calibrated interval or superconductivity
-              detection. Each estimate assumes the material superconducts.
-            </Notice>
           )}
         </div>
       </section>

@@ -345,7 +345,7 @@ export default function LiveExplore({
           {source.summary.unique_valid_compositions === 1
             ? "composition"
             : "compositions"}
-          . Filters change the view only.
+          .
         </p>
       </div>
       <div className="atlas-tools">
@@ -500,10 +500,7 @@ export default function LiveExplore({
               <div className="detail-number">
                 {selected.point!.base.toFixed(3)} <small>{source.units}</small>
               </div>
-              <p className="d-note">
-                Predicted from composition alone{" "}
-                <GenerationTag response={source} />
-              </p>
+              <GenerationTag response={source} />
               {selected.atomic_fractions && (
                 <div
                   className="atlas-fractions"
@@ -607,9 +604,11 @@ export default function LiveExplore({
                 const cautions = selected.warnings.filter(
                   (w) =>
                     !isV2(source) ||
-                    !["unseen_elements", "missing_features_imputed"].includes(
-                      w.code,
-                    ),
+                    ![
+                      "property_scope",
+                      "unseen_elements",
+                      "missing_features_imputed",
+                    ].includes(w.code),
                 );
                 return cautions.length ? (
                   <>
@@ -625,10 +624,7 @@ export default function LiveExplore({
                           )
                             ? (identityText(selected, source)?.detail ??
                               warning.message)
-                            : warning.code === "property_scope" &&
-                                source.units === "eV"
-                              ? "The formula alone can’t establish phase, structure or conductivity. A near-zero estimate reflects reported zeros and cannot confirm a metal."
-                              : warning.message}
+                            : warning.message}
                         </li>
                       ))}
                     </ul>

@@ -168,7 +168,7 @@ test("analogue card distinguishes eligible, ineligible, in-training and missing 
     network: { nodes: [], edges: [] },
   });
   assert.match(ineligible, /data-analogue-state="ineligible"/);
-  assert.match(ineligible, /not an error/);
+  assert.match(ineligible, /None in the training data.*one same-group swap/);
   const training = render({
     analogue: { ...analogue, disabled_for_known_training: true },
   });

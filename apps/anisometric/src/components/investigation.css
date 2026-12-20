@@ -76,10 +76,8 @@ body:has(.mode-live.view-analysis) {
   font-size: clamp(3rem, 5vw, 4.25rem);
   margin: 0;
 }
-.prediction-caption {
-  color: var(--muted);
-  font-size: 0.875rem;
-  max-width: 36ch;
+.prediction-card .eyebrow .info-tip-button {
+  margin-inline-start: 6px;
 }
 .live-investigation .investigation-interval {
   margin: 4px 0 0;

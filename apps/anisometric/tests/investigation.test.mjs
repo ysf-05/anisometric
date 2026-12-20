@@ -54,10 +54,7 @@ test("interval presentation preserves supplied bounds and separates correction w
       );
       if (values.interval) {
         assert.match(html, /visible light/);
-        assert.match(
-          html,
-          /Rainbow strip: photon energies of visible light \(1\.65–3\.26 eV\), for orientation\./,
-        );
+        assert.match(html, /Visible light · 1\.65–3\.26 eV/);
         const spectrumStops = [
           ...html.matchAll(/<stop offset="([^"]+)" stop-color="([^"]+)"/g),
         ];
@@ -96,10 +93,7 @@ test("interval presentation preserves supplied bounds and separates correction w
     );
     assert.match(tc, /liquid helium/);
     assert.match(tc, /liquid nitrogen/);
-    assert.match(
-      tc,
-      /Dashed lines: liquid-helium \(4\.2 K\) and liquid-nitrogen \(77 K\) temperatures, for orientation\./,
-    );
+    assert.match(tc, /Liquid helium · 4\.2 K.*Liquid nitrogen · 77 K/);
   } finally {
     await server.close();
   }

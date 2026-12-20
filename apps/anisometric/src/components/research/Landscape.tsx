@@ -453,9 +453,7 @@ export default function Landscape({
               →
             </button>
           </div>
-          <span>
-            Drag to rotate · Arrows step through published cells by count
-          </span>
+          <span>Drag to rotate · Use arrows to browse cells</span>
         </figcaption>
       )}
     </figure>

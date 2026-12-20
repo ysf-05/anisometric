@@ -227,6 +227,10 @@ export default function LiveAnalysis({
   const chip = v2
     ? identityText(row, response)
     : identityChip(row.identity_status);
+  const showChip =
+    chip &&
+    (row.identity_status?.known_training ||
+      row.identity_status?.previously_evaluated);
   const point = row.point.base;
   const corrected = row.point.analogue_corrected;
   const difference = typeof corrected === "number" ? corrected - point : null;
@@ -240,12 +244,12 @@ export default function LiveAnalysis({
     response.model_version === ev.model_version;
   const operational = bandGapEvidence && point >= 0.8 && point <= 2.5;
   const fmt = (v: number) => `${v.toFixed(2)} ${response.units}`;
-  // Version 2 shows support cautions and the Tc interval statement above;
-  // the same warnings are not repeated below (they stay in the saved packet).
+  // Keep general model scope in the source details. The packet retains all warnings.
   const notices = v2
     ? row.warnings.filter(
         (w) =>
           ![
+            "property_scope",
             "known_training",
             "calibration_cohort",
             "unseen_elements",
@@ -274,15 +278,17 @@ export default function LiveAnalysis({
             <h1>
               <Formula value={row.original_formula!} />
             </h1>
-            <p className="material-subtitle">
-              {name && <span className="material-name">{name}</span>}
-              {chip && (
-                <span className="identity-chip">
-                  {chip.text}
-                  <InfoTip label="benchmark status">{chip.detail}</InfoTip>
-                </span>
-              )}
-            </p>
+            {(name || showChip) && (
+              <p className="material-subtitle">
+                {name && <span className="material-name">{name}</span>}
+                {chip && showChip && (
+                  <span className="identity-chip">
+                    {chip.text}
+                    <InfoTip label="benchmark status">{chip.detail}</InfoTip>
+                  </span>
+                )}
+              </p>
+            )}
           </div>
           <button
             className="skip-estimate"
@@ -325,6 +331,11 @@ export default function LiveAnalysis({
           >
             <p className="eyebrow">
               PREDICTED {(spec?.short ?? propertyName).toUpperCase()}
+              {v2 && (
+                <InfoTip label="what is predicted">
+                  {qualification(entry, "estimand") ?? response.target_estimand}
+                </InfoTip>
+              )}
               {weak && (
                 <span className="weak-support-tag">Limited support</span>
               )}
@@ -333,15 +344,6 @@ export default function LiveAnalysis({
               {point.toFixed(2)}
               <span>{response.units}</span>
             </div>
-            <p className="prediction-caption">
-              Estimated from the composition alone — crystal structure and phase
-              are not model inputs.
-              {v2 && (
-                <InfoTip label="what is predicted">
-                  {qualification(entry, "estimand") ?? response.target_estimand}
-                </InfoTip>
-              )}
-            </p>
             {v2 && <SupportCaution row={row} />}
             <PredictionInterval
               point={point}
@@ -468,14 +470,12 @@ export default function LiveAnalysis({
             )}
             {wideGap && (
               <p className="context-line">
-                <b>Wide gaps tend to be underestimated.</b>{" "}
-                {qualification(entry, "wide_gap")}
+                <b>Wide gaps tend to be underestimated.</b>
               </p>
             )}
             {highTc && (
               <p className="context-line">
-                <b>High Tc tends to be underestimated.</b>{" "}
-                {qualification(entry, "high_tc")}
+                <b>High Tc tends to be underestimated.</b>
               </p>
             )}
             {bandGapEvidence && (
@@ -509,6 +509,12 @@ export default function LiveAnalysis({
                 open={detailed}
               >
                 <summary>How reliable is this prediction?</summary>
+                {wideGap && (
+                  <p className="d-note">{qualification(entry, "wide_gap")}</p>
+                )}
+                {highTc && (
+                  <p className="d-note">{qualification(entry, "high_tc")}</p>
+                )}
                 <PredictionEvidence entry={entry} />
                 {qualification(entry, "chemical_support") && (
                   <p className="d-note">
@@ -562,9 +568,6 @@ export default function LiveAnalysis({
           </aside>
           <details className="structure-fold" key={row.canonical_id} open>
             <summary>Material views</summary>
-            <small className="art-note">
-              Independent structure · Illustrated backdrop
-            </small>
             <div
               className="specimen-modes"
               role="group"
@@ -693,11 +696,6 @@ export default function LiveAnalysis({
                   ))}
                 </ul>
               </div>
-              <p className="d-note">
-                Atomic fractions in the {row.chemical_system} system.
-                Composition alone does not fix structure, oxidation state or
-                stability.
-              </p>
             </section>
             <AnalogueCard
               response={response}
@@ -788,10 +786,11 @@ export default function LiveAnalysis({
                       band gap.
                     </li>
                   )}
-                  <li>
-                    Research use only. Data and models have separate
-                    redistribution terms.
-                  </li>
+                  {row.warnings
+                    .filter((w) => w.code === "property_scope")
+                    .map((w, i) => (
+                      <li key={i}>{w.message}</li>
+                    ))}
                 </ul>
                 <dl className="d-facts input-provenance">
                   <div>
@@ -805,7 +804,14 @@ export default function LiveAnalysis({
                   {chip && (
                     <div>
                       <dt>Reference membership</dt>
-                      <dd>{chip.text}</dd>
+                      <dd>
+                        {chip.text}
+                        {!showChip && (
+                          <InfoTip label="benchmark status">
+                            {chip.detail}
+                          </InfoTip>
+                        )}
+                      </dd>
                     </div>
                   )}
                   <div>

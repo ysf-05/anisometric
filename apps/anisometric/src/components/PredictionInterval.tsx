@@ -176,17 +176,9 @@ export default function PredictionInterval({
         <span>● Predicted value ({units})</span>
         {interval && <span>━ Prediction interval</span>}
         {corrected !== null && <span>◇ Related-material adjustment</span>}
-        {hasVisibleBand && (
-          <span>
-            Rainbow strip: photon energies of visible light (1.65–3.26 eV), for
-            orientation.
-          </span>
-        )}
+        {hasVisibleBand && <span>Visible light · 1.65–3.26 eV</span>}
         {units === "K" && (
-          <span>
-            Dashed lines: liquid-helium (4.2 K) and liquid-nitrogen (77 K)
-            temperatures, for orientation.
-          </span>
+          <span>Liquid helium · 4.2 K &nbsp; Liquid nitrogen · 77 K</span>
         )}
       </figcaption>
     </figure>

@@ -81,10 +81,13 @@ test("historical Version 1 evidence stays labelled and current predictions carry
   await expect(page.locator(".version-evidence")).toContainText(
     "Independent accuracy of the serving model remains unknown",
   );
-  await expect(page.locator(".identity-chip")).toContainText(
+  await expect(page.locator(".identity-chip")).toHaveCount(0);
+  await page.getByText("Data sources and limitations", { exact: true }).click();
+  await expect(page.locator(".input-provenance")).toContainText(
     "Not in the reference data",
   );
-  await expect(page.locator(".identity-chip")).toContainText(
+  await page.getByRole("button", { name: "About benchmark status" }).click();
+  await expect(page.locator(".input-provenance [role=note]")).toContainText(
     "may already be known",
   );
 });

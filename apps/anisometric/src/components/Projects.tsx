@@ -72,11 +72,9 @@ export default function Projects({
           <p className="eyebrow">PROJECTS</p>
           <h1>Save and reopen your work.</h1>
           <p>
-            A project keeps your investigations, structures, candidate runs,
-            shortlists and notes on this computer. Reopening shows them exactly
-            as saved.
-            {import.meta.env.VITE_HOSTED &&
-              " Projects stay in this browser. Export a backup before clearing site data or switching devices."}
+            {import.meta.env.VITE_HOSTED
+              ? "Projects stay in this browser. Export a backup before clearing site data or switching devices."
+              : "Save investigations, structures, shortlists and notes on this computer."}
           </p>
         </div>
       </div>
@@ -212,11 +210,6 @@ export default function Projects({
       </section>
       <section className="project-backups">
         <h2>Backups and import</h2>
-        <ul className="d-list d-flow">
-          <li>Saved predictions keep their original values.</li>
-          <li>Imported projects stay marked as unverified.</li>
-          <li>Private exports grant no redistribution rights.</li>
-        </ul>
         <div className="inline-actions">
           <Button
             disabled={busy || !active}
@@ -317,12 +310,7 @@ export default function Projects({
       <Button disabled={busy} onClick={() => void action(refresh)}>
         Refresh project list
       </Button>
-      {!list.length && (
-        <p className="stage-empty">
-          No saved projects yet. Name your session above and choose{" "}
-          <b>Create project from session</b>.
-        </p>
-      )}
+      {!list.length && <p className="stage-empty">No saved projects yet.</p>}
       <div className="project-list">
         {matches.map((p) => (
           <article key={p.id}>

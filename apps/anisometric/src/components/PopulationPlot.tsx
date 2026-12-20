@@ -145,12 +145,9 @@ export function PopulationPlot({
             })}
           </div>
           <p className="d-note">
-            Select a row for details below. Diamonds show estimates
-            {points.some((p) => p.interval) &&
-              ", lines show prediction intervals"}
-            .{" "}
-            {target &&
-              "The shaded target counts estimates before eligibility review. Only ranked compositions have a rank."}
+            ◆ Estimate{" "}
+            {points.some((p) => p.interval) && " · ━ Prediction interval"}
+            {target && " · Shading marks the target range"}
           </p>
         </>
       )}

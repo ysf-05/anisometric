@@ -153,12 +153,8 @@ export default function MaterialComparison({
           ? `Predicting ${draft.trim()}…`
           : (addMessage?.text ??
             (selected.length >= 4
-              ? "Four materials selected — untick one to add another."
-              : selected.length
-                ? "Uses the same property and model as your selection."
-                : addProperty === "experimental_bandgap_eV"
-                  ? "Predict the electronic band gap in eV to start a comparison."
-                  : "Predict the conditional critical temperature in K to start a comparison."))}
+              ? "Deselect a material to add another."
+              : ""))}
       </p>
     </form>
   );
@@ -381,10 +377,7 @@ export default function MaterialComparison({
                   </span>
                 </div>
               )}
-              <p>
-                Choose two to four saved materials. You see exactly what was
-                predicted; nothing is recalculated.
-              </p>
+              {shown.length < 2 && <p>Choose two to four materials.</p>}
             </div>
           </div>
           <fieldset className="comparison-choices">
@@ -584,16 +577,6 @@ export default function MaterialComparison({
             materials={shown.map((c) => c.material)}
             highlight={shown.findIndex((c) => c.id === highlight)}
           />{" "}
-          <ul className="d-list limits d-flow comparison-note">
-            <li>
-              Intervals apply to individual estimates. Overlap alone can’t
-              settle which value is larger.
-            </li>
-            <li>
-              Reference structures may come from different conditions. They
-              cannot establish stability or synthesis feasibility.
-            </li>
-          </ul>
           <div
             className="table-scroll"
             tabIndex={0}

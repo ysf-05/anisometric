@@ -454,10 +454,6 @@ body:has(.viewer-main) {
   color: var(--muted);
   font-size: 12px;
 }
-.crystal-legend .crystal-legend-note {
-  margin-left: auto;
-  font-size: 12px;
-}
 .crystal-inspector {
   border-top: 1px solid var(--line);
   padding: 14px 16px;
@@ -832,10 +828,6 @@ body:has(.viewer-main) {
   }
   .crystal-stage {
     height: 470px;
-  }
-  .crystal-legend .crystal-legend-note {
-    margin-left: 0;
-    width: 100%;
   }
   .viewer-value {
     font-size: 62px;

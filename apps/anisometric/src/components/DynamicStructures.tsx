@@ -178,7 +178,7 @@ export default function DynamicStructures({
           Import your own CIF{" "}
           <small>
             {import.meta.env.VITE_HOSTED
-              ? "Public CIFs only, up to 1 MB. Cloudflare and Modal process the file in a temporary session."
+              ? "Public CIF · 1 MB max"
               : "Up to 1 MB. Checked locally, never uploaded."}
           </small>
         </span>

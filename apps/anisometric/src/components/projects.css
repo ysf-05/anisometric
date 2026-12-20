@@ -401,12 +401,6 @@ body:has(.research-preview) {
   font-size: 0.9375rem;
   color: var(--fg);
 }
-.material-comparison .comparison-note {
-  max-width: none;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: 8px 40px;
-  margin: 16px 0 24px;
-}
 @media (max-width: 620px) {
   .planner .shortlist-toolbar > label,
   .planner .shortlist-toolbar select {

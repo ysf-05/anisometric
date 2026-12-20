@@ -73,10 +73,6 @@
   border-color: var(--accent);
   background: var(--accent-wash);
 }
-.mode-live .landing-disclosure {
-  margin-top: 16px;
-  text-wrap: balance;
-}
 .landing-journeys {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -238,27 +234,6 @@
 .getting-started-examples small {
   color: var(--muted);
   font-size: 0.75rem;
-}
-.getting-started-steps {
-  margin: 6px 0 0;
-  padding: 18px 20px 18px 40px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  display: grid;
-  gap: 10px;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-}
-.getting-started-steps i {
-  font-style: normal;
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  font-size: 0.6875rem;
 }
 .text-link {
   color: var(--accent-text);
@@ -745,10 +720,6 @@
   gap: 8px;
   font-size: 0.75rem;
   color: var(--muted);
-}
-.comparison-note {
-  max-width: 80ch;
-  margin-bottom: 16px;
 }
 .comparison-actions {
   display: flex;

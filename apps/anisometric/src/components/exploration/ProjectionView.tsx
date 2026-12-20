@@ -290,10 +290,7 @@ export default function ProjectionView({
         {landscape && (
           <div className="projection-training-key">
             <span className="projection-training-swatch" aria-hidden="true" />
-            <span>
-              Training compositions (stronger shading = more; cells under 5
-              compositions are not shown)
-            </span>
+            <span>Training density · 5+ compositions per cell</span>
           </div>
         )}
         {values.length > 0 && (
@@ -327,8 +324,8 @@ export default function ProjectionView({
       </div>
       <p className="d-note">
         {!values.length && "No values available for this colour scale. "}
-        {spread && "Ensemble SD shows model variability only. "}A solid outline
-        marks the selection. A dashed ring marks shortlisted materials.
+        {spread && "Ensemble SD shows model variability only. "}Solid ring ·
+        selected &nbsp; Dashed ring · shortlisted
       </p>
       {lens && (
         <div className="lens-panel">
@@ -651,12 +648,6 @@ export default function ProjectionView({
           {all.length === 1 ? "composition" : "compositions"}. Nearby points
           have similar descriptors.
         </p>
-        <ul className="d-list limits">
-          <li>Distance on the map cannot measure confidence.</li>
-          {landscape && (
-            <li>Points far from shaded cells have less familiar chemistry.</li>
-          )}
-        </ul>
       </div>
       {!visible.length && (
         <p role="status">No candidates match the display filters.</p>

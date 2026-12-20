@@ -96,7 +96,7 @@ export default function AnalogueCard({
             <b>{row.chemical_system}</b>{" "}
             {familiar
               ? "is in the training data."
-              : "is not in the training data, so the model leans on related chemistry."}
+              : "is absent from the training data."}
           </p>
         )}
       </header>
@@ -141,7 +141,7 @@ export default function AnalogueCard({
               </ul>
               <p className="micro-copy">
                 {descriptive
-                  ? `${analogue!.eligible_count} in the training data. Context only: the prediction is not adjusted.`
+                  ? `${analogue!.eligible_count} in the training data.`
                   : `${analogue!.eligible_count} eligible. The closest one adjusts the prediction by ${fmt(analogue!.applied_point_change ?? 0)}.`}
               </p>
             </>
@@ -150,8 +150,7 @@ export default function AnalogueCard({
             <p className="analogue-empty">
               None in the training data: nothing differs from{" "}
               <Formula value={row.original_formula!} /> by one same-group swap
-              {descriptive ? "." : ", so the prediction is not adjusted."} A gap
-              in the data, not an error.
+              {descriptive ? "." : ", so the prediction is not adjusted."}
             </p>
           )}
           {state === "training" && (

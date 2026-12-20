@@ -137,10 +137,6 @@ export function FractionPlate({
         >
           Inspect {key} in structure →
         </button>
-        <p>
-          Displayed site counts depend on the independent structure and its
-          occupancies.
-        </p>
       </div>
     </section>
   );

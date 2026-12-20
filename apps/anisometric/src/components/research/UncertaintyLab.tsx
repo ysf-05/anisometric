@@ -280,10 +280,8 @@ function CoverageMap({ population }: { population: string }) {
         })}
       </svg>
       <figcaption>
-        Dashed lines mark target coverage (right). Each curve joins one method’s
-        80%, 90% and 95% intervals. Moving left means narrower intervals. Axes
-        fit the selected population. Coverage describes the group, never an
-        individual probability.
+        Dashed lines mark target coverage. Each curve connects the 80%, 90% and
+        95% intervals for one method.
       </figcaption>
     </figure>
   );

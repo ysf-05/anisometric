@@ -1,3 +1,4 @@
+import DataUse from "./DataUse";
 import { useEffect, useRef, useState } from "react";
 import type { PredictionResponse, PredictionRow } from "../data/live";
 import type { Theme } from "../brand";
@@ -244,12 +245,22 @@ export default function CuratedCrystal({
       ? packet.record.metadata.conditions
           .map((c) =>
             c.tag.includes("pressure")
-              ? `${conditionLabel[c.tag] ?? c.tag} ${c.value} kPa (as reported in the CIF)`
+              ? `${conditionLabel[c.tag] ?? c.tag} ${c.value} kPa`
               : `${conditionLabel[c.tag] ?? c.tag} ${c.value} ${c.units === "K" ? "K" : `(${c.units})`}`,
           )
           .join(" · ") + "."
       : "No measurement conditions reported in this CIF."
     : record?.qualification;
+
+  const referenceNotes = (
+    <>
+      {conditions && <p className="viewer-record-condition">{conditions}</p>}
+      <p className="d-note">
+        This reference structure is not used by the model. Atom sizes are
+        schematic and bonds are not inferred.
+      </p>
+    </>
+  );
 
   const unavailable = !state && !progress;
   const unavailableText = !unavailable
@@ -424,18 +435,6 @@ export default function CuratedCrystal({
         </div>
       )}
       {state && (
-        <p className="viewer-structure-boundary">
-          An independent experimental reference for orientation — not used by
-          the model, and not necessarily the phase behind the predicted value.
-        </p>
-      )}
-      {state && conditions && (
-        <p className="viewer-record-condition">
-          {conditions}
-          {packet && " Conditions apply to the reference only."}
-        </p>
-      )}
-      {state && (
         <details className="viewer-source-details structure-why">
           <summary>Why this structure?</summary>
           <div>
@@ -485,6 +484,7 @@ export default function CuratedCrystal({
         <details className="viewer-source-details">
           <summary>Structural source &amp; experimental details</summary>
           <div>
+            {referenceNotes}
             <dl className="d-facts">
               {record.crystalSystem && (
                 <div>
@@ -526,10 +526,6 @@ export default function CuratedCrystal({
                 </dd>
               </div>
             </dl>
-            <p className="d-note">
-              The record shows no phase stability, synthesis feasibility or
-              structure-specific property.
-            </p>
           </div>
         </details>
       )}
@@ -540,6 +536,7 @@ export default function CuratedCrystal({
         >
           <summary>Structural source &amp; experimental details</summary>
           <div>
+            {referenceNotes}
             <dl className="d-facts">
               <div>
                 <dt>Source</dt>
@@ -595,10 +592,7 @@ export default function CuratedCrystal({
         </details>
       )}
       <p className="structure-disclosure">
-        <span>
-          Structure lookups send only the formula to the Crystallography Open
-          Database (COD).
-        </span>
+        <DataUse />
         <label>
           <input
             type="checkbox"

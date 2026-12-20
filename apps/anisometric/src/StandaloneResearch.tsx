@@ -104,10 +104,7 @@ function Preview() {
       <section id="rx-reliability">
         <h2>When do intervals miss?</h2>
         <CoverageFinding />
-        <p>
-          Illustrative geometry using precomputed calibration widths. Move the
-          slider to explore a hypothetical point.
-        </p>
+        <p>Move the slider to explore a sample interval.</p>
         <UncertaintyLab />
       </section>
       <section id="rx-limitations">
@@ -117,11 +114,6 @@ function Preview() {
           reported zero does not prove metallicity. Independent tests on new
           materials are still needed to establish predictive accuracy and
           discovery potential.
-        </p>
-        <p className="rnote">
-          Sources include Matbench experimental band gaps (Zhuo, Mansouri
-          Tehrani and Brgoch) and UCI Superconductivity (Hamidieh). This
-          independent study has not been peer reviewed.
         </p>
         <ReviewNotebook />
         <a href="#research">Return to overview</a>

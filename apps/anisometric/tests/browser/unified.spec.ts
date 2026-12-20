@@ -65,7 +65,13 @@ for (const [formula, property, cod, sites] of [
     await expect(page.locator(".analysis")).toContainText(
       response.results[0].canonical_id,
     );
-    await expect(page.locator(".viewer-record-condition")).toBeVisible();
+    const conditions = page.locator(".viewer-record-condition");
+    await expect(conditions).toBeHidden();
+    await page
+      .locator(".viewer-source-details > summary")
+      .filter({ hasText: "Structural source" })
+      .click();
+    await expect(conditions).toBeVisible();
     await expect(page.locator(".viewer-structure")).toContainText(
       "not used by the model",
     );
