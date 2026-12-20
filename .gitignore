@@ -36,3 +36,8 @@ apps/anisometric/dist*/
 apps/anisometric/.vite/
 apps/anisometric/test-results/
 apps/anisometric/playwright-report/
+
+# Hosting CLI caches and local-only deployment bindings
+.wrangler/
+.dev.vars*
+*.private
