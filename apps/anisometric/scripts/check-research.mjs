@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 const dir = "dist-research",
   base = "/nested/anisometric/";
 const mime = {
+  svg: "image/svg+xml",
   webp: "image/webp",
   woff2: "font/woff2",
   js: "text/javascript",
@@ -21,7 +22,7 @@ for (const name of readdirSync(dir, { recursive: true, withFileTypes: true })) {
   const relative = filename.slice(dir.length + 1);
   assert.match(
     relative,
-    /^(index\.html|SOFTWARE_NOTICES\.txt|FONT_LICENSES\.txt|fonts\/NEWSREADER-LICENSE\.txt|assets\/((?:opal|crystal)-[\w-]+\.webp|index-[\w-]+\.(js|css)|(newsreader|geist|geist-mono)-latin-wght-normal-[\w-]+\.woff2))$/,
+    /^(index\.html|mark-(?:light|dark)\.svg|SOFTWARE_NOTICES\.txt|FONT_LICENSES\.txt|fonts\/NEWSREADER-LICENSE\.txt|assets\/((?:opal|crystal)-[\w-]+\.webp|index-[\w-]+\.(js|css)|(newsreader|geist|geist-mono)-latin-wght-normal-[\w-]+\.woff2))$/,
   );
   if (!filename.endsWith("woff2"))
     assert.doesNotMatch(
@@ -30,7 +31,11 @@ for (const name of readdirSync(dir, { recursive: true, withFileTypes: true })) {
     );
   assets.set(base + relative, bytes);
 }
-assert.equal(assets.size, 11);
+assert.equal(assets.size, 13);
+for (const theme of ["light", "dark"]) {
+  const name = `mark-${theme}.svg`;
+  assert.deepEqual(assets.get(base + name), readFileSync("public/" + name));
+}
 for (const name of ["opal", "crystal"]) {
   const image = [...assets].find(([file]) =>
     file.includes("/assets/" + name + "-"),
@@ -91,10 +96,19 @@ try {
     const at = (s) => page.locator(s);
     await page.goto(origin + base);
     await expect(at("h1")).toBeVisible();
+    const icon = at('link[rel="icon"]');
     await expect(at("html")).toHaveAttribute("data-theme", "light");
+    await expect(icon).toHaveJSProperty(
+      "href",
+      origin + base + "mark-light.svg",
+    );
     if (width === 390) {
       await page.getByRole("button", { name: "Dark mode" }).click();
       await expect(at("html")).toHaveAttribute("data-theme", "dark");
+      await expect(icon).toHaveJSProperty(
+        "href",
+        origin + base + "mark-dark.svg",
+      );
     }
     await page.evaluate(() => document.fonts.ready);
     if (process.env.CAPTURES)

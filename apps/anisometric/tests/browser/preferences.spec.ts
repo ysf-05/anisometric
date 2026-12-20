@@ -5,9 +5,11 @@ test("first visit is light and explicit display choices survive reopening", asyn
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
+  const icon = page.locator('link[rel="icon"]');
   const html = page.locator("html"),
     app = page.locator(".app.mode-live");
   await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(icon).toHaveAttribute("href", /\/mark-light\.svg$/);
   await expect(page.locator(".app-signature .mode-indicator")).toHaveText(
     "Live",
   );
@@ -15,6 +17,7 @@ test("first visit is light and explicit display choices survive reopening", asyn
     page.locator('.theme-toggle + button[aria-label="Projects"]'),
   ).toBeVisible();
   await page.locator(".theme-toggle").click();
+  await expect(icon).toHaveAttribute("href", /\/mark-dark\.svg$/);
   const toggle = page.getByRole("button", { name: "Personalise", exact: true });
   await toggle.click();
   const panel = page.locator(".display-panel");
@@ -29,6 +32,7 @@ test("first visit is light and explicit display choices survive reopening", asyn
   await expect(toggle).toBeFocused();
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(icon).toHaveAttribute("href", /\/mark-dark\.svg$/);
   await expect(app).toHaveAttribute("data-art", "Soft");
   await expect(app).toHaveAttribute("data-frame", "Wide");
   await expect(app).toHaveAttribute("data-axes", "false");
@@ -39,10 +43,12 @@ test("first visit is light and explicit display choices survive reopening", asyn
   await expect(app).toHaveAttribute("data-frame", "Lens");
   await expect(app).toHaveAttribute("data-axes", "true");
   await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(icon).toHaveAttribute("href", /\/mark-dark\.svg$/);
   await page.keyboard.press("Escape");
   await page.locator(".theme-toggle").click();
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(icon).toHaveAttribute("href", /\/mark-light\.svg$/);
 });
 
 test("the target ruler and numeric inputs edit the same eV range", async ({
