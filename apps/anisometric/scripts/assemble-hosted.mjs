@@ -50,7 +50,7 @@ for (const item of readdirSync(site, {
   }
   if (
     !item.isFile() ||
-    !/^dist-hosted\/(?:_routes\.json|_headers|THREE-LICENSE\.txt|structures\/(?:README\.md|cod\/(?:1526507|2300450|5000223|9008845|9009083)\.cif)|(?:research\/)?(?:index\.html|SOFTWARE_NOTICES\.txt|FONT_LICENSES\.txt|fonts\/(?:NEWSREADER-LICENSE\.txt|newsreader-latin-wght-normal\.woff2)|assets\/[\w-]+-[\w-]+\.(?:js|css|webp|woff2)))$/.test(
+    !/^dist-hosted\/(?:_routes\.json|_headers|anisometric-mineral\.jpg|THREE-LICENSE\.txt|structures\/(?:README\.md|cod\/(?:1526507|2300450|5000223|9008845|9009083)\.cif)|(?:research\/)?(?:index\.html|SOFTWARE_NOTICES\.txt|FONT_LICENSES\.txt|fonts\/(?:NEWSREADER-LICENSE\.txt|newsreader-latin-wght-normal\.woff2)|assets\/[\w-]+-[\w-]+\.(?:js|css|webp|woff2)))$/.test(
       path,
     )
   )
