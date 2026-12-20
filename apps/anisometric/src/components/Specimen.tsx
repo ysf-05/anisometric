@@ -22,8 +22,10 @@ export function DescriptorReadout({
   return (
     <details className="descriptor-readout" open={expanded}>
       <summary>
-        Chemical support{" "}
-        <span>{s.familiar_system ? "Familiar system" : "Unseen system"}</span>
+        <span>Chemical support</span>
+        <span className="support-system">
+          {s.familiar_system ? "Familiar system" : "Unseen system"}
+        </span>
       </summary>
       <p>
         Nearest training composition in each representation. Smaller distances

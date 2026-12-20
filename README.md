@@ -71,8 +71,10 @@ The [public site](https://anisometric.pages.dev/) runs the full interface with b
 
 ![The full Anisometric formula search in Light and Dark appearances, with interactive wireframes against illustrated mineral backdrops.](docs/assets/appearances.webp)
 
+The site opens in Light. The theme switch beside Projects remembers your choice on this browser. Under **Personalise**, adjust the background, switch between Lens and Wide crystal views, show or hide axes, pause wireframe motion or expand technical details by default.
+
 - **Investigate** a formula, move between atomic fractions and highlighted crystal sites, and inspect the chemical evidence behind an estimate. The predictor uses composition alone. The structure comes from an independent source.
-- **Discover** candidates near a target band gap. Inspect eligibility, prediction intervals and the distribution of estimates before ranking.
+- **Discover** candidates near a target band gap. Drag the target bounds or enter exact energies in eV. Inspect eligibility, prediction intervals and the distribution of estimates before ranking.
 - **Explore** a filtered population in chemical space. Trace a point to its input row, examine elemental frequencies or inspect related compositions.
 - **Compare** compatible materials on a common scale and save shortlists and notes in local **Projects**.
 

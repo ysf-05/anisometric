@@ -29,7 +29,10 @@ test.afterEach(async ({ page }) => {
   expect(errors.get(page)).toEqual([]);
 });
 test("light and dark appearances remain one application", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("anisometric.theme"))
+      localStorage.setItem("anisometric.theme", "dark");
+  });
   await page.goto("/?mode=synthetic");
   await capture(page, "landing-dark");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -132,7 +135,10 @@ test("Tc stays conditional and never inherits band-gap intervals", async ({
 test("discovery coordinates points, candidates, filters, saved budgets and unsupported configurations", async ({
   page,
 }) => {
-  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("anisometric.theme"))
+      localStorage.setItem("anisometric.theme", "dark");
+  });
   await page.goto("/?mode=synthetic#discover");
   await page
     .getByRole("button", { name: "Inspect candidate GaAs", exact: true })

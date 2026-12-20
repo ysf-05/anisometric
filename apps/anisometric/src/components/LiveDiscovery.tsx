@@ -1,3 +1,4 @@
+import TargetWindow from "./TargetWindow";
 import { DiscoverySteps } from "./DiscoverySteps";
 import { transition } from "../studio/transition";
 import { candidates as previewCandidates } from "../studio/example";
@@ -659,9 +660,16 @@ export default function LiveDiscovery({
         )}
       </section>
 
-      {!response && rankable && (
-        <PopulationPlot session={session} select={() => {}} />
-      )}
+      {!response &&
+        rankable &&
+        session.range.every(Number.isFinite) &&
+        session.range[0] >= 0 &&
+        session.range[1] >= session.range[0] && (
+          <TargetWindow
+            range={session.range}
+            update={(range) => changeRanking({ range })}
+          />
+        )}
       <section className="discover-stage" id="discover-materials">
         {stage(
           2,
@@ -723,8 +731,10 @@ export default function LiveDiscovery({
               onChange={(e) => edit({ text: e.target.value })}
             />
             <p className="d-note">
-              Up to 128 rows per run (CSV up to 2 MB). Your list stays on this
-              computer.
+              Up to 128 rows per run (CSV up to 2 MB).{" "}
+              {import.meta.env.VITE_HOSTED
+                ? "Use public data only. Submitted lists are processed by Cloudflare and Modal."
+                : "Your list stays on this computer."}
             </p>
           </div>
           {session.property === "experimental_bandgap_eV" ? (

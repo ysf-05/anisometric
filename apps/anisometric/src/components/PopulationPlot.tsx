@@ -42,13 +42,13 @@ export function PopulationPlot({
       ...points.flatMap((p) => [p.interval?.upper ?? p.value, p.value]),
     ),
   );
-  const pos = (n: number) => (100 * (n - min)) / (max - min) + "%";
+  const pos = (n: number) => ((n - min) / (max - min)) * 100 + "%";
   const windowMark = target && (
     <i
       className="window-mark"
       style={{
         left: pos(target[0]),
-        right: (100 * (max - target[1])) / (max - min) + "%",
+        right: ((max - target[1]) / (max - min)) * 100 + "%",
       }}
     />
   );
@@ -75,7 +75,18 @@ export function PopulationPlot({
       </div>
       <div className="pool-axis">
         <span>{min}</span>
-        <div>{windowMark}</div>
+        <div>
+          {windowMark}
+          {[0.25, 0.5, 0.75].map((fraction) => (
+            <span
+              key={fraction}
+              className="pool-division"
+              style={{ left: fraction * 100 + "%" }}
+            >
+              {min + fraction * (max - min)}
+            </span>
+          ))}
+        </div>
         <span>
           {max} {band ? "eV" : "K"}
         </span>

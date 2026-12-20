@@ -147,8 +147,8 @@ export default function CrystalCanvas(props: CanvasProps) {
       )
       .negate();
     const radius = box.getBoundingSphere(new THREE.Sphere()).radius + 0.25;
-    controls.minDistance = radius * 0.55;
-    controls.maxDistance = radius * 12;
+    // Keep the near plane outside the cell at maximum magnification.
+    controls.minDistance = radius * 1.12;
     camera.far = radius * 40;
     let frame = 0;
     let disposed = false;
@@ -163,10 +163,21 @@ export default function CrystalCanvas(props: CanvasProps) {
         "The 3D renderer stopped. Retry the view, or inspect the source data below.",
       );
     };
+    const zoomLabel = node.querySelector<HTMLElement>(".lens-scale")!;
+    const fitDistance = () =>
+      (radius * 1.15) /
+      Math.sin(
+        Math.atan(
+          Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) *
+            Math.min(1, camera.aspect),
+        ),
+      );
     const draw = () => {
       if (disposed || failed) return;
       try {
         renderer.render(scene, camera);
+        const label = (fitDistance() / controls.getDistance()).toFixed(2) + "×";
+        if (zoomLabel.textContent !== label) zoomLabel.textContent = label;
         const inverseCamera = camera.quaternion.clone().invert();
         basis.current!.querySelectorAll("g").forEach((axis, index) => {
           const direction = new THREE.Vector3(
@@ -200,21 +211,31 @@ export default function CrystalCanvas(props: CanvasProps) {
       }
     };
     const reset = () => {
-      const distance =
-        (radius /
-          Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) /
-          Math.min(1, camera.aspect)) *
-        1.06;
+      const distance = fitDistance();
       controls.target.set(0, 0, 0);
       camera.position.set(1, 0.6, 1.3).normalize().multiplyScalar(distance);
       camera.up.set(0, 1, 0);
       controls.update();
       draw();
     };
+    let initialSize = true;
     const resize = () => {
       const { width, height } = node.getBoundingClientRect();
       if (!width || !height) return;
+      const previous = fitDistance();
       camera.aspect = width / height;
+      const fit = fitDistance();
+      controls.maxDistance = fit * 3;
+      camera.far = Math.max(radius * 40, fit * 5);
+      if (!initialSize && Math.abs(previous - fit) > 1e-6) {
+        // Keep the apparent zoom and orbit on a phone rotation or a panel resize.
+        const offset = camera.position.clone().sub(controls.target);
+        camera.position
+          .copy(controls.target)
+          .add(offset.multiplyScalar(fit / previous));
+        controls.update();
+      }
+      initialSize = false;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
       draw();
@@ -461,6 +482,11 @@ export default function CrystalCanvas(props: CanvasProps) {
   }, [props.command]);
   return (
     <div className="crystal-canvas" ref={host}>
+      <span
+        className="lens-scale"
+        aria-hidden="true"
+        title="Magnification relative to the fitted view"
+      />
       <svg
         className="crystal-basis"
         ref={basis}

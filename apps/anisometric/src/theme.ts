@@ -8,10 +8,7 @@ export function initialTheme(): Theme {
   } catch {
     /* Private browsing can deny storage. */
   }
-  return typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  return "light";
 }
 
 // Set before the first paint, including the isolated research edition.

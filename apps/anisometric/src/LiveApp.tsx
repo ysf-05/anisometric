@@ -1,10 +1,10 @@
 import { useTheme } from "./theme";
-import Appearance from "./components/Appearance";
+import Personalise, { useDisplay } from "./components/Personalise";
 import { sample, candidates } from "./studio/example";
 import GuidedInvestigation from "./components/GuidedInvestigation";
 import Example from "./components/Example";
 import { isResearchSection } from "./components/research/routes";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { brand, properties } from "./brand";
 import type { PropertyId, View } from "./brand";
@@ -111,8 +111,10 @@ export default function LiveApp() {
   const [theme, setTheme] = useTheme();
   const [view, setView] = useState<Route>(initialView),
     [design, setDesign] = useState(false);
-  const [motion, setMotion] = useState(true),
-    [searchFocused, setSearchFocused] = useState(false);
+  const { display, change } = useDisplay();
+  const { motion, details: detailed } = display;
+  const closeDesign = useCallback(() => setDesign(false), []);
+  const [searchFocused, setSearchFocused] = useState(false);
   function leaveTour(where: "home" | "research") {
     remember("anisometric.tourDismissed", true);
     navigate(where);
@@ -175,11 +177,8 @@ export default function LiveApp() {
   const [openedSnapshot, setOpenedSnapshot] = useState(false);
   // Display preferences only; never part of scientific state.
   const [offline, setOffline] = useState(
-      () => !!sample || preference("anisometric.structuresOffline"),
-    ),
-    [detailed, setDetailed] = useState(() =>
-      preference("anisometric.technicalDetail"),
-    );
+    () => !!sample || preference("anisometric.structuresOffline"),
+  );
   const structureLookup = useStructureLookup();
   function changeOffline(value: boolean) {
     setOffline(value);
@@ -547,6 +546,7 @@ export default function LiveApp() {
     if (next !== "analysis") structureLookup.cancel();
     setSearchFocused(false);
     setProjectNotice("");
+    setDesign(false);
     setView(next);
   }
   useEffect(() => {
@@ -938,7 +938,17 @@ export default function LiveApp() {
     </form>
   );
   return (
-    <div className={`app mode-live view-${view}`}>
+    <div
+      className={`app mode-live view-${view}`}
+      data-art={display.art}
+      data-frame={display.frame}
+      data-axes={display.axes}
+    >
+      {view !== "home" && view !== "research" && (
+        <div aria-hidden="true" className="mineral-depth">
+          <div />
+        </div>
+      )}
       <a
         href="#main"
         className="skip-link"
@@ -953,15 +963,26 @@ export default function LiveApp() {
         {announcement}
       </div>
       <header className="app-header">
-        <button
-          className="wordmark"
-          aria-label="Anisometric home"
-          aria-current={view === "home" ? "page" : undefined}
-          onClick={() => navigate("home")}
-        >
-          <Mark />
-          <span>{wordmark}</span>
-        </button>
+        <div className="app-signature">
+          <button
+            className="wordmark"
+            aria-label="Anisometric home"
+            aria-current={view === "home" ? "page" : undefined}
+            onClick={() => navigate("home")}
+          >
+            <Mark />
+            <span>{wordmark}</span>
+          </button>
+          <span
+            className="mode-indicator"
+            role="status"
+            title={registry ? "Live prediction mode" : undefined}
+            data-ready={!!registry}
+          >
+            <i aria-hidden="true" />
+            {registry ? "Live" : registryError ? "Unavailable" : "Connecting…"}
+          </span>
+        </div>
         <nav aria-label="Main navigation">
           <button
             aria-current={view === "analysis" ? "page" : undefined}
@@ -1006,20 +1027,6 @@ export default function LiveApp() {
           >
             <Icon name={theme === "light" ? "moon" : "sun"} />
           </button>
-          <span
-            className="mode-indicator"
-            role="status"
-            data-ready={!!registry}
-          >
-            <i aria-hidden="true" />
-            {registry ? (
-              <>Ready</>
-            ) : registryError ? (
-              "Unavailable"
-            ) : (
-              "Connecting…"
-            )}
-          </span>
           <button
             aria-current={view === "projects" ? "page" : undefined}
             className={view === "projects" ? "active" : ""}
@@ -1063,37 +1070,7 @@ export default function LiveApp() {
         </div>
       </header>
       {design && (
-        <aside
-          className="design-controls"
-          id="personalise-panel"
-          aria-labelledby="personalise-title"
-        >
-          <div>
-            <h2 id="personalise-title">Personalise</h2>
-            <button
-              className="icon-button"
-              aria-label="Close personalisation"
-              onClick={() => setDesign(false)}
-            >
-              <Icon name="close" size={16} />
-            </button>
-          </div>
-          <Appearance theme={theme} choose={setTheme} />
-          <fieldset>
-            <legend>Detail level</legend>
-            <label className="detail-toggle">
-              <input
-                type="checkbox"
-                checked={detailed}
-                onChange={(e) => {
-                  setDetailed(e.target.checked);
-                  remember("anisometric.technicalDetail", e.target.checked);
-                }}
-              />{" "}
-              Expand technical details by default
-            </label>
-          </fieldset>
-        </aside>
+        <Personalise display={display} change={change} close={closeDesign} />
       )}
       {registryError && (
         <div className="fixture-banner" role="alert">
@@ -1271,7 +1248,7 @@ export default function LiveApp() {
                     ? "Pause background animation"
                     : "Resume background animation"
                 }
-                onClick={() => setMotion(!motion)}
+                onClick={() => change({ motion: !motion })}
               >
                 <span aria-hidden="true">{motion ? "Ⅱ" : "▷"}</span>
                 {motion ? "Pause motion" : "Resume motion"}
@@ -1821,6 +1798,39 @@ export default function LiveApp() {
           </>
         )}
       </main>
+      {view !== "home" && (
+        <footer className="endplate">
+          <button
+            type="button"
+            onClick={() => {
+              heading.current?.focus({ preventScroll: true });
+              window.scrollTo({
+                top: 0,
+                behavior:
+                  motion &&
+                  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                    ? "smooth"
+                    : "instant",
+              });
+            }}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 8l5-5 5 5M8 3v11" />
+            </svg>
+            Back to top
+          </button>
+        </footer>
+      )}
     </div>
   );
 }

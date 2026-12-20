@@ -497,28 +497,70 @@
   font: var(--readout);
   color: var(--accent);
 }
-.rx :is(#rx-generalisation, #rx-reliability) {
+
+/* Alternate macro studies run into the paper, clear of the data layers. */
+#root:has(> .rx.preview),
+.app.mode-live.view-research {
+  container-type: inline-size;
+}
+.rx > :is(.rx-act, section[id^="rx-"]) {
   position: relative;
   isolation: isolate;
 }
-@media (prefers-reduced-transparency: no-preference) and (forced-colors: none) and (min-width: 760px) {
-  .rx :is(#rx-generalisation, #rx-reliability)::before {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    inset: -48px 0 auto;
-    height: 260px;
-    z-index: -1;
-    background: var(--chapter-art) right 42% / cover no-repeat;
+.rx > :is(.rx-act, section[id^="rx-"])::before {
+  content: "";
+  position: absolute;
+  width: 100cqw;
+  left: calc(50% - 50cqw);
+  top: -95px;
+  height: min(100%, 740px);
+  z-index: -1;
+  pointer-events: none;
+  background: var(--study-art, var(--chapter-art)) center 64% / cover no-repeat;
+  mask-image:
+    linear-gradient(transparent, black 31%, #000b 60%, transparent),
+    linear-gradient(
+      90deg,
+      #0009,
+      #0002 17%,
+      #0001 42%,
+      #0002 68%,
+      #0005 84%,
+      black
+    );
+  mask-composite: intersect;
+  opacity: var(--illustration, 1);
+}
+.rx > :is(#rx-generalisation, #rx-reliability, #rx-conclusions)::before {
+  transform: scaleX(-1);
+  background-position: 80% 66%;
+}
+.rx > :is(#rx-reliability, #rx-generalisation, #rx-conclusions)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 470px calc(50% - 50cqw) 0;
+  background: var(--chapter-art) right bottom/cover;
+  mask-image:
+    linear-gradient(transparent, #0008 36%, #000a 78%, transparent),
+    linear-gradient(90deg, #0009, #0001 18%, transparent 56%, #0002 80%, #000d);
+  mask-composite: intersect;
+  opacity: var(--illustration, 1);
+}
+@media (max-width: 1040px) {
+  .rx > :is(.rx-act, section[id^="rx-"])::before {
+    top: -40px;
+    height: 420px;
     mask-image:
-      linear-gradient(transparent, black 42%, transparent),
-      linear-gradient(90deg, transparent 29%, black 91%, transparent);
-    mask-composite: intersect;
-    opacity: 0.34;
+      linear-gradient(transparent, black 20%, #0007 48%, transparent),
+      linear-gradient(90deg, #0005, #0002 18%, #0001 65%, #0008);
   }
-  .rx #rx-reliability::before {
-    transform: scaleX(-1);
-    opacity: 0.21;
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active), print {
+  .rx > :is(.rx-act, section[id^="rx-"])::before,
+  .rx > :is(#rx-reliability, #rx-generalisation, #rx-conclusions)::after {
+    display: none;
   }
 }
 /* Shared editorial opening in the standalone and integrated editions. */

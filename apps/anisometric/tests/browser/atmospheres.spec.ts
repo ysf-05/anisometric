@@ -43,14 +43,9 @@ test("switching themes preserves the exact scored row and does not issue another
   // Compare the same document position after returning to the header.
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   const geometry = await bounds();
-  for (const name of ["Light appearance", "Dark appearance"]) {
-    await page
-      .getByRole("button", { name: "Personalise", exact: true })
-      .click();
-    const button = page.getByRole("button", { name, exact: true });
-    await button.click();
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("button", { name: "Close personalisation" }).click();
+  for (const theme of ["dark", "light"]) {
+    await page.locator(".theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     await expect(lens).toHaveText(chosen);
     expect(await bounds()).toEqual(geometry);
   }
@@ -94,8 +89,8 @@ test("the bundled specimen survives a theme change, rotation and a narrow viewpo
   expect(await layout()).toEqual(initial);
   await page.locator(".theme-toggle").click();
   await page.getByRole("button", { name: "Personalise", exact: true }).click();
-  await page.getByRole("button", { name: "Dark appearance" }).press("Enter");
-  await page.getByRole("button", { name: "Light appearance" }).press("Enter");
+  await page.getByRole("button", { name: "Wide" }).press("Enter");
+  await page.getByRole("button", { name: "Lens" }).press("Enter");
   await page.getByRole("button", { name: "Close personalisation" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(canvas).toHaveAttribute("data-sites", "32");

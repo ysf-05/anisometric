@@ -2063,15 +2063,20 @@
   font-size: 0.87rem;
   line-height: 1.55;
 }
-.app .descriptor-readout summary {
-  cursor: pointer;
-  padding: 14px 0;
+.app .descriptor-readout > summary {
+  padding: 14px 16px;
+  gap: clamp(8px, 1vw, 16px);
   font-weight: 520;
+  justify-content: flex-start;
 }
-.app .descriptor-readout summary span {
-  color: var(--accent);
-  float: right;
-  font-size: 0.81rem;
+.app .descriptor-readout summary .support-system {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-weight: 450;
+  text-align: right;
+}
+.app .descriptor-readout > summary::after {
+  margin-inline-start: 0;
 }
 .app .descriptor-readout dl {
   margin: 14px 0 0;
@@ -2171,10 +2176,6 @@
   }
   .app .distribution-readout > [aria-live] {
     grid-column: 1/-1;
-  }
-  .app .descriptor-readout summary span {
-    float: none;
-    display: block;
   }
 }
 

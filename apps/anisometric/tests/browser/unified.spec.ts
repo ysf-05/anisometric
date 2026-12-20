@@ -388,8 +388,9 @@ test("unified investigation retains themes, manual camera under reduced motion, 
 }) => {
   await predict(page, "ZnO");
   await rendered(page);
+  await page.locator(".theme-toggle").click();
   await page.getByRole("button", { name: "Personalise", exact: true }).click();
-  await page.getByRole("button", { name: "Dark appearance" }).click();
+  await expect(page.getByRole("button", { name: /appearance/ })).toHaveCount(0);
   await expect(page.locator(".accent-options")).toHaveCount(0);
   await page.getByRole("button", { name: "Close personalisation" }).click();
   await expect(canvas(page)).toHaveAttribute("data-renderer", "ready");

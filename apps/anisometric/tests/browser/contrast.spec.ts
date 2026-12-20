@@ -9,15 +9,8 @@ test("rendered text contrast for both appearances and surfaces", async ({
   const checks: object[] = [];
   for (const theme of ["light", "dark"]) {
     await page.goto("/");
-    await page
-      .getByRole("button", { name: "Personalise", exact: true })
-      .click();
-    await page
-      .getByRole("button", {
-        name: `${theme === "light" ? "Light" : "Dark"} appearance`,
-      })
-      .click();
-    await page.getByRole("button", { name: "Close personalisation" }).click();
+    if ((await page.locator("html").getAttribute("data-theme")) !== theme)
+      await page.locator(".theme-toggle").click();
     for (const surface of ["landing", "workspace"]) {
       if (surface === "workspace")
         await page

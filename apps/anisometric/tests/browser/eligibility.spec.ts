@@ -246,7 +246,7 @@ test("identity service failure preserves successful predictions and never enable
     page.getByRole("button", { name: "Compare supported strategies" }),
   ).toBeDisabled();
   await expect(page.locator(".discovery")).toContainText("service_unavailable");
-  await expect(page.locator(".mode-indicator")).toContainText("Ready");
+  await expect(page.locator(".mode-indicator")).toContainText("Live");
 });
 test("unsupported chemical heuristics yield explicit rejections while accepted suggestions remain exploratory", async ({
   page,

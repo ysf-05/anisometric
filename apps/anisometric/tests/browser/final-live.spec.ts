@@ -38,12 +38,7 @@ for (const theme of ["light", "dark"]) {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    await navigate(page, "Personalise");
-    await navigate(
-      page,
-      theme === "light" ? "Light appearance" : "Dark appearance",
-    );
-    await navigate(page, "Close personalisation");
+    if (theme === "dark") await page.locator(".theme-toggle").click();
     await capture(page, `${theme}-desktop-home`);
     const intervalBounds: string[] = [];
     for (const formula of ["ZnO", "GaAs", "TiO2", "Si"]) {
@@ -107,7 +102,7 @@ for (const theme of ["light", "dark"]) {
       .getByLabel("Candidate source", { exact: true })
       .selectOption("cod");
     const offline = page.getByRole("checkbox", {
-      name: "Offline candidate sourcing",
+      name: /^(Offline candidate sourcing|Use cached COD metadata only)$/,
     });
     const sourceLabel = offline.locator("..");
     for (const width of [1440, 320]) {

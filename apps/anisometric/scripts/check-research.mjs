@@ -91,6 +91,11 @@ try {
     const at = (s) => page.locator(s);
     await page.goto(origin + base);
     await expect(at("h1")).toBeVisible();
+    await expect(at("html")).toHaveAttribute("data-theme", "light");
+    if (width === 390) {
+      await page.getByRole("button", { name: "Dark mode" }).click();
+      await expect(at("html")).toHaveAttribute("data-theme", "dark");
+    }
     await page.evaluate(() => document.fonts.ready);
     if (process.env.CAPTURES)
       await page.screenshot({
