@@ -34,6 +34,6 @@ jobs:
       - run: npm ci
       - run: python3 scripts/research_evidence.py
       - run: node --test tests/guided.test.mjs
-      - run: npm run build:research
+      - run: npm run build:hosted
       - run: npx playwright install --with-deps chromium
       - run: npm run test:research

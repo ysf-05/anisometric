@@ -14,7 +14,8 @@
     "build:research": "vite build --config vite.research.mjs",
     "preview:research": "vite preview --config vite.research.mjs --host 127.0.0.1 --port 4190 --strictPort",
     "test:research": "node scripts/check-research.mjs",
-    "build:hosted": "npm run build:research && vite build --config vite.hosted.mjs && node scripts/assemble-hosted.mjs"
+    "build:hosted": "npm run build:research && vite build --config vite.hosted.mjs && node scripts/assemble-hosted.mjs",
+    "publish:hosted": "node scripts/publish-hosted.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0",

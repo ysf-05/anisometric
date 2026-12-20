@@ -1,15 +1,25 @@
 # Anisometric
 
+[**Predict a material**](https://anisometric.pages.dev/) · [**Explore the research**](https://anisometric.pages.dev/research/)
+
 **How well can a model predict a material’s properties from its formula when it encounters an unfamiliar combination of elements?**
 
 Anisometric explores that question through experimental band gaps and superconducting critical temperatures. The interactive Research edition lets you rotate a landscape of chemical compositions, compare models and see where their prediction intervals miss.
 
-[Run the explorer](#run-the-explorer) · [Two-page brief](output/pdf/Anisometric_Research_Brief.pdf) · [Research paper](output/pdf/Anisometric_V2_Research_Paper.pdf) · [Supplement](output/pdf/Anisometric_V2_Supplementary_Information.pdf) · [Evidence by claim](research/evidence.md)
+[Run locally](#run-the-explorer) · [Two-page brief](output/pdf/Anisometric_Research_Brief.pdf) · [Research paper](output/pdf/Anisometric_V2_Research_Paper.pdf) · [Supplement](output/pdf/Anisometric_V2_Supplementary_Information.pdf) · [Evidence by claim](research/evidence.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/evidence-dark.webp">
   <img src="docs/assets/evidence.webp" alt="Anisometric Research with a rotatable training landscape beside the band-gap error comparison on 1,674 held-out compositions." width="100%">
 </picture>
+
+## Try a prediction
+
+[Open Anisometric](https://anisometric.pages.dev/), enter **ZnO** and select **Predict**. Try **GaAs** next to compare their band gaps and nominal 90% intervals. Switch to **Critical temperature** and enter **MgB2** to try the model for known superconductors.
+
+[![Public formula entry in Anisometric with the property selector, example formulas and the link to Research.](docs/assets/live.webp)](https://anisometric.pages.dev/)
+
+The first prediction after inactivity can take several seconds. The site sends formulas to Cloudflare and Modal for computation. Use non-confidential inputs. Comparisons stay in the current page and clear when you leave. If the service is busy, the [research explorer](https://anisometric.pages.dev/research/) remains available independently.
 
 ## What did the models learn?
 
@@ -57,7 +67,7 @@ Open [Anisometric on localhost](http://127.0.0.1:4190/).
 
 ## Inside the full workspace
 
-The full interface and local service code are included. **Live predictions require separately authorised model bundles and reference files.** These files stay outside the repository. The Research edition works independently of the prediction service.
+The full interface and local service code are included. Running predictions on your own computer requires separately authorised model bundles and reference files. These files stay outside the repository. The [hosted edition](deploy/README.md) supports individual predictions and comparisons of up to four materials per property. The additional tools below run in the full local workspace. The Research edition works independently of the prediction service.
 
 ![The full Anisometric formula search in Light and Dark appearances, with interactive wireframes against illustrated mineral backdrops.](docs/assets/appearances.webp)
 

@@ -51,6 +51,7 @@ test("the estimate response excludes private fields, rejects mismatches and boun
       "https://ysf-05--anisometric-v2-predict.us-east.modal.run/estimate",
     );
     assert.equal(init.headers["Modal-Key"], "example");
+    assert.equal(init.redirect, "manual");
     assert.ok(!JSON.stringify(init.headers).includes("192.0.2.13"));
     return Response.json(upstream);
   });

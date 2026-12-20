@@ -104,7 +104,7 @@ export async function onRequest({ request, env }) {
     if (!admit(visitor)) return fail(429);
     const response = await fetch(env.MODEL_HOST + "/estimate", {
       method: "POST",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(43000),
       headers: {
         "Content-Type": "application/json",
