@@ -96,14 +96,14 @@ export function identityText(row: PredictionRow, response: PredictionResponse) {
   if (response.units === "K")
     return status.previously_evaluated
       ? {
-          text: "Held out for testing",
+          text: "Serving construction holdout",
           detail:
-            "This composition was used to check the Tc estimates and was excluded from training. No calibrated Tc interval is available.",
+            "Excluded from fitting during construction of the serving model. This holdout provides no independent accuracy test. No calibrated Tc interval is available.",
         }
       : {
           text: "Not in the reference data",
           detail:
-            "This composition was outside the Tc training and test sets. This does not establish novelty.",
+            "This composition was outside the Tc training and construction holdout sets. This does not establish novelty.",
         };
   if (status.previously_evaluated)
     return {

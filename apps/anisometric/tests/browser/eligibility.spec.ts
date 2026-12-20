@@ -54,7 +54,7 @@ test("historical Version 1 evidence stays labelled and current predictions carry
   page,
 }) => {
   await page.goto("/#research");
-  await page.getByText("Version 1 study archive").click();
+  await page.getByText("Earlier study: band-gap screening results").click();
   const evidence = page.getByRole("region", {
     name: "Historical operational band-gap performance",
   });
@@ -63,8 +63,8 @@ test("historical Version 1 evidence stays labelled and current predictions carry
   await expect(evidence).toContainText("0.7075 eV");
   await expect(evidence).toContainText("83.96% / n=318");
   await expect(evidence).toContainText("2.6483 eV");
-  await expect(page.locator(".research-version-banner")).toContainText(
-    "Version 1 results",
+  await expect(page.locator(".rx-archive")).toContainText(
+    "A different model and evaluation split",
   );
   await page.getByRole("button", { name: "Investigate", exact: true }).click();
   await expect(
@@ -79,13 +79,13 @@ test("historical Version 1 evidence stays labelled and current predictions carry
   await expect(page.locator(".interval-history")).toHaveCount(0);
   await page.getByText("How reliable is this prediction?").click();
   await expect(page.locator(".version-evidence")).toContainText(
-    "not a measured accuracy of the model serving these predictions",
+    "Independent accuracy of the serving model remains unknown",
   );
   await expect(page.locator(".identity-chip")).toContainText(
     "Not in the reference data",
   );
   await expect(page.locator(".identity-chip")).toContainText(
-    "not a novelty claim",
+    "may already be known",
   );
 });
 test("default discovery excludes actual fitting/evaluated identities before one complete ranked population", async ({
@@ -184,7 +184,7 @@ test("empty discovery eligibility blocks ranking without replacing successful kn
     "In the training data",
   );
   await expect(page.locator(".technical-grid")).toContainText(
-    "Reference membership: training",
+    "Reference membershipIn the training data",
   );
 });
 test("late identity review cannot restore an edited original population", async ({
@@ -245,10 +245,8 @@ test("identity service failure preserves successful predictions and never enable
   await expect(
     page.getByRole("button", { name: "Compare supported strategies" }),
   ).toBeDisabled();
-  await expect(page.locator(".discovery")).toContainText(
-    "Controlled identity-review failure",
-  );
-  await expect(page.locator(".mode-indicator")).toContainText("Live local");
+  await expect(page.locator(".discovery")).toContainText("service_unavailable");
+  await expect(page.locator(".mode-indicator")).toContainText("Ready");
 });
 test("unsupported chemical heuristics yield explicit rejections while accepted suggestions remain exploratory", async ({
   page,
@@ -297,10 +295,10 @@ test("unsupported chemical heuristics yield explicit rejections while accepted s
     .locator(".prepared-population .candidate-provenance summary")
     .click();
   await expect(page.locator(".prepared-population")).toContainText(
-    "Passed tabulated heuristics only",
+    "Shared tabulated states",
   );
   await expect(page.locator(".prepared-population")).toContainText(
-    "no actual oxidation states assigned",
+    "Charge balance and stability remain unverified",
   );
 });
 test("review summaries and eligibility controls remain readable on 320px mobile", async ({

@@ -1,15 +1,18 @@
+import { useTheme } from "./theme";
+import ResearchOpening from "./components/research/ResearchOpening";
+import { ReviewNotebook } from "./ReviewNotebook";
+declare const __REVIEW_DOCUMENTS__: Record<string, string>;
 import WindowComparison from "./components/research/WindowComparison";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 import "./components/research/research.css";
 import "./preview.css";
-import { useSectionRoute } from "./components/research/routes";
+import { useSectionRoute, focusSection } from "./components/research/routes";
 import Explorer from "./components/research/Explorer";
 import UncertaintyLab from "./components/research/UncertaintyLab";
 import ResultsExplorer from "./components/research/ResultsExplorer";
 import {
-  gap,
   Evidence,
   TcFinding,
   CoverageFinding,
@@ -24,118 +27,50 @@ const sections = [
   ["rx-limitations", "Limits"],
 ];
 function Preview() {
-  const [dark, setDark] = useState(
-    () => matchMedia("(prefers-color-scheme: dark)").matches,
-  );
-  const [tour, setTour] = useState(false);
-  const [hash, setHash] = useState(location.hash.slice(1) || "research");
-  useEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-  }, [dark]);
-  useEffect(() => {
-    const change = () => setHash(location.hash.slice(1) || "research");
-    window.addEventListener("hashchange", change);
-    return () => window.removeEventListener("hashchange", change);
-  }, []);
+  const [theme, setTheme] = useTheme();
+  const dark = theme === "dark";
   const go = useSectionRoute(false);
-  const index = Math.max(
-    0,
-    sections.findIndex(([key]) => key === hash),
-  );
+  // Firefox can restore focus to the document after fragment navigation on reload.
+  // Repair that case once, without moving focus away from a reader's selection.
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (!sections.some(([key]) => key === id)) return;
+    let timer = 0;
+    const restore = () => {
+      timer = window.setTimeout(() => {
+        if (
+          location.hash === "#" + id &&
+          document.activeElement === document.body
+        )
+          focusSection(id, false);
+      }, 150);
+    };
+    if (document.readyState === "complete") restore();
+    else window.addEventListener("load", restore, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("load", restore);
+    };
+  }, []);
   return (
     <main className="rx preview">
+      <a className="skip-link" href="#rx-problem">
+        Skip to chemical space
+      </a>
       <header>
         <a href="#research">anisometric.</a>
-        <button className="text-link" onClick={() => setDark(!dark)}>
+        <button
+          className="text-link"
+          onClick={() => setTheme(dark ? "light" : "dark")}
+        >
           {dark ? "Light" : "Dark"} mode
         </button>
       </header>
-      <nav className="rx-nav" aria-label="Research contents">
-        {tour ? (
-          <>
-            <span>
-              {index + 1} / {sections.length}
-            </span>
-            <button
-              disabled={!index}
-              onClick={() => go(sections[index - 1][0])}
-            >
-              Back
-            </button>
-            <button
-              onClick={() =>
-                index === sections.length - 1
-                  ? setTour(false)
-                  : go(sections[index + 1][0])
-              }
-            >
-              {index === sections.length - 1 ? "Finish" : "Next"}
-            </button>
-            <button onClick={() => setTour(false)}>Exit tour</button>
-          </>
-        ) : (
-          <>
-            <label>
-              Contents{" "}
-              <select
-                value={sections[index][0]}
-                onChange={(e) => go(e.target.value)}
-              >
-                {sections.map(([key, label]) => (
-                  <option key={key} value={key}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <span>Precomputed results</span>
-          </>
-        )}
-      </nav>
-      <section id="research">
-        <p className="eyebrow">Experimental band gaps</p>
-        <h1>
-          Can a formula predict a material’s <em>band gap?</em>
-        </h1>
-        <p>
-          How far off were the estimates when we held out whole chemical
-          systems? The average miss fell by{" "}
-          {Math.round(100 * (1 - gap.selected / gap.reference))}% overall. It
-          fell in all 15 fold and repeat comparisons, by different amounts.
-        </p>
-        <figure className="opening-chart">
-          <figcaption>Mean absolute error · smaller is better</figcaption>
-          {[gap.reference, gap.selected].map((v, i) => (
-            <div key={i}>
-              <span>{i ? "Ensemble" : "Reference"}</span>
-              <i style={{ width: v * 200 + "%" }} />
-              <b>{v.toFixed(3)} eV</b>
-            </div>
-          ))}
-        </figure>
-        <p className="rnote">
-          Internal confirmation on previously examined data. All results here
-          were computed in advance.
-        </p>
-        <div className="rx-docs">
-          <button
-            className="button primary"
-            onClick={() => {
-              setTour(true);
-              go("rx-problem");
-            }}
-          >
-            Take a tour
-          </button>
-          <button
-            className="button secondary"
-            onClick={() => go("rx-generalisation")}
-          >
-            Inspect the evidence
-          </button>
-        </div>
-        <Evidence kind="gap" />
-      </section>
+      <ResearchOpening
+        sections={sections}
+        go={go}
+        documents={__REVIEW_DOCUMENTS__}
+      />
       <section id="rx-problem">
         <h2>Which chemistry did the models see?</h2>
         <p>
@@ -149,8 +84,8 @@ function Preview() {
         <h2>Testing unfamiliar chemical systems</h2>
         <p>
           Each test held out entire chemical systems. Both methods faced the
-          same cases, so we could compare their errors directly. These
-          comparisons cannot isolate the effect of any one descriptor.
+          same cases, so the errors are directly comparable. These comparisons
+          cannot isolate the effect of any one descriptor.
         </p>
         <Evidence kind="gap" />
         <WindowComparison />
@@ -159,9 +94,9 @@ function Preview() {
       <section id="rx-properties">
         <h2>Do more descriptors help for superconductors?</h2>
         <p>
-          We estimated median critical temperatures for known superconductors.
-          This cannot detect superconductivity or provide a calibrated Tc
-          interval.
+          The model estimates median critical temperatures for known
+          superconductors. This cannot detect superconductivity or provide a
+          calibrated Tc interval.
         </p>
         <TcFinding />
         <ResultsExplorer property="tc" />
@@ -188,6 +123,7 @@ function Preview() {
           Tehrani and Brgoch) and UCI Superconductivity (Hamidieh). This
           independent study has not been peer reviewed.
         </p>
+        <ReviewNotebook />
         <a href="#research">Return to overview</a>
       </section>
     </main>

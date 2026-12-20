@@ -1,3 +1,5 @@
+import { ElementFocus, DescriptorReadout, FractionPlate } from "./Specimen";
+import { CompositionDial } from "./CompositionViews";
 import {
   OperationalEvidence,
   IntervalHistoricalContext,
@@ -19,9 +21,9 @@ import {
   isV2,
 } from "../data/version";
 import type { RegistryEntry } from "../data/live";
-import type { Theme, Accent } from "../brand";
+import type { Theme } from "../brand";
 import { properties } from "../brand";
-import { Component, lazy, Suspense } from "react";
+import { Component, lazy, Suspense, useState } from "react";
 import type { ReactNode } from "react";
 import { reviewEvidence, identityLabel } from "../data/reviewEvidence";
 import { compoundName } from "../data/formulaCatalogue";
@@ -154,7 +156,6 @@ export default function LiveAnalysis({
   inComparison = false,
   onInvestigate,
   theme,
-  accent,
   structuralSelection,
   onStructureSelection,
   lookup,
@@ -189,7 +190,6 @@ export default function LiveAnalysis({
   /** Start a new live investigation of another formula. */
   onInvestigate?: (formula: string) => void;
   theme: Theme;
-  accent: Accent;
   lookup?: LookupState;
   offline?: boolean;
   onOffline?: (value: boolean) => void;
@@ -197,6 +197,14 @@ export default function LiveAnalysis({
   historical?: boolean;
   detailed?: boolean;
 }) {
+  const [plate, setPlate] = useState<{
+    row: PredictionRow;
+    view: string;
+  } | null>(null);
+  const [focus, setFocus] = useState<{
+    row: PredictionRow;
+    symbol: string | null;
+  } | null>(null);
   if (!row || row.error || !row.point)
     return (
       <Notice>
@@ -248,636 +256,758 @@ export default function LiveAnalysis({
   const unavailable = Object.entries(row.unavailable).filter(
     ([key]) => !(v2 && tc && key === "intervals"),
   );
+  const view = plate?.row === row ? plate.view : "Structure";
   const fractions = Object.entries(row.atomic_fractions ?? {});
   const total = fractions.reduce((a, [, f]) => a + f, 0) || 1;
   return (
-    <div className="analysis page-enter live-investigation">
-      <HistoricalBanner response={response} onRepredict={onRepredict} />
-      <header className="material-head">
-        <div>
-          <p className="eyebrow">{propertyName.toUpperCase()}</p>
-          <h1>
-            <Formula value={row.original_formula!} />
-          </h1>
-          <p className="material-subtitle">
-            {name && <span className="material-name">{name}</span>}
-            {chip && (
-              <span className="identity-chip">
-                {chip.text}
-                <InfoTip label="benchmark status">{chip.detail}</InfoTip>
-              </span>
-            )}
-          </p>
-        </div>
-      </header>
-      {tc && !v2 && (
-        <Notice>
-          This estimates the critical temperature{" "}
-          <b>assuming the material is a known superconductor</b>. It cannot
-          determine whether this composition is superconducting. Tc has no
-          prediction interval, related-material adjustment or discovery ranking.
-        </Notice>
-      )}
-      {tc && v2 && (
-        <Notice>
-          This is the critical temperature expected{" "}
-          <b>if the material is a known superconductor</b>. It cannot tell
-          whether this composition superconducts, and no calibrated interval
-          exists for this model.
-        </Notice>
-      )}
-      <div className="investigation-grid">
-        <aside
-          className={`viewer-prediction prediction-card ${weak ? "weak-support" : ""}`}
-          aria-label="Live composition prediction"
-        >
-          <p className="eyebrow">
-            PREDICTED {(spec?.short ?? propertyName).toUpperCase()}
-            {weak && <span className="weak-support-tag">Limited support</span>}
-          </p>
-          <div className="hero-number">
-            {point.toFixed(2)}
-            <span>{response.units}</span>
+    <ElementFocus.Provider
+      value={{
+        symbol: focus?.row === row ? focus.symbol : null,
+        choose: (symbol) => setFocus({ row, symbol }),
+      }}
+    >
+      <div className="analysis page-enter live-investigation">
+        <HistoricalBanner response={response} onRepredict={onRepredict} />
+        <header className="material-head">
+          <div>
+            <p className="eyebrow">{propertyName.toUpperCase()}</p>
+            <h1>
+              <Formula value={row.original_formula!} />
+            </h1>
+            <p className="material-subtitle">
+              {name && <span className="material-name">{name}</span>}
+              {chip && (
+                <span className="identity-chip">
+                  {chip.text}
+                  <InfoTip label="benchmark status">{chip.detail}</InfoTip>
+                </span>
+              )}
+            </p>
           </div>
-          <p className="prediction-caption">
-            Estimated from the composition alone — crystal structure and phase
-            are not model inputs.
-            {v2 && (
-              <InfoTip label="what is predicted">
-                {qualification(entry, "estimand") ?? response.target_estimand}
-              </InfoTip>
-            )}
-          </p>
-          {v2 && <SupportCaution row={row} />}
-          <PredictionInterval
-            point={point}
-            corrected={disagrees ? corrected : null}
-            interval={interval}
-            units={response.units}
-            description="Composition-only prediction."
-          />
-          {v2 ? (
-            <dl className="prediction-facts">
-              <div className="interval-fact">
-                <dt>
-                  Prediction interval
-                  <InfoTip label="the prediction interval">
-                    {tc
-                      ? qualification(entry, "no_interval")
-                      : qualification(entry, "interval")}
-                  </InfoTip>
-                </dt>
-                <dd>
-                  {interval ? (
-                    <>
-                      {interval.lower.toFixed(2)}–{interval.upper.toFixed(2)}{" "}
-                      {response.units}
-                      <small>nominal {Math.round(interval.level * 100)}%</small>
-                    </>
-                  ) : (
-                    <small>{tc ? "None for Tc" : "Not available"}</small>
+          <button
+            className="skip-estimate"
+            onClick={() => {
+              const result =
+                document.querySelector<HTMLElement>(".viewer-prediction");
+              result?.focus({ preventScroll: true });
+              result?.scrollIntoView({ block: "start" });
+            }}
+          >
+            {tc ? "Conditional Tc" : "Prediction"}{" "}
+            <strong>
+              {point.toFixed(2)} {response.units} ↓
+            </strong>
+          </button>
+          <CompositionDial row={row} key={row.canonical_id} />
+        </header>
+        {tc && !v2 && (
+          <Notice>
+            This estimates the critical temperature{" "}
+            <b>assuming the material is a known superconductor</b>. It cannot
+            determine whether this composition is superconducting. Tc has no
+            prediction interval, related-material adjustment or discovery
+            ranking.
+          </Notice>
+        )}
+        {tc && v2 && (
+          <Notice>
+            This is the critical temperature expected{" "}
+            <b>if the material is a known superconductor</b>. It cannot tell
+            whether this composition superconducts, and no calibrated interval
+            exists for this model.
+          </Notice>
+        )}
+        <div className="investigation-grid">
+          <aside
+            className={`viewer-prediction prediction-card ${weak ? "weak-support" : ""}`}
+            aria-label="Live composition prediction"
+            tabIndex={-1}
+          >
+            <p className="eyebrow">
+              PREDICTED {(spec?.short ?? propertyName).toUpperCase()}
+              {weak && (
+                <span className="weak-support-tag">Limited support</span>
+              )}
+            </p>
+            <div className="hero-number">
+              {point.toFixed(2)}
+              <span>{response.units}</span>
+            </div>
+            <p className="prediction-caption">
+              Estimated from the composition alone — crystal structure and phase
+              are not model inputs.
+              {v2 && (
+                <InfoTip label="what is predicted">
+                  {qualification(entry, "estimand") ?? response.target_estimand}
+                </InfoTip>
+              )}
+            </p>
+            {v2 && <SupportCaution row={row} />}
+            <PredictionInterval
+              point={point}
+              corrected={disagrees ? corrected : null}
+              interval={interval}
+              units={response.units}
+              description="Composition-only prediction."
+            />
+            {v2 ? (
+              <dl className="prediction-facts">
+                <div className="interval-fact">
+                  <dt>
+                    Prediction interval
+                    <InfoTip label="the prediction interval">
+                      {tc
+                        ? qualification(entry, "no_interval")
+                        : qualification(entry, "interval")}
+                    </InfoTip>
+                  </dt>
+                  <dd>
+                    {interval ? (
+                      <>
+                        {interval.lower.toFixed(2)}–{interval.upper.toFixed(2)}{" "}
+                        {response.units}
+                        <small>
+                          nominal {Math.round(interval.level * 100)}%
+                        </small>
+                      </>
+                    ) : (
+                      <small>{tc ? "None for Tc" : "Not available"}</small>
+                    )}
+                  </dd>
+                  {interval && (
+                    <LevelChoice
+                      level={interval.level}
+                      onLevel={historical ? undefined : onIntervalLevel}
+                    />
                   )}
-                </dd>
-                {interval && (
-                  <LevelChoice
-                    level={interval.level}
-                    onLevel={historical ? undefined : onIntervalLevel}
-                  />
-                )}
+                </div>
+              </dl>
+            ) : (
+              <dl className="prediction-facts">
+                <div>
+                  <dt>
+                    Prediction interval
+                    <InfoTip label="the prediction interval">
+                      A standard nominal {interval ? interval.level * 100 : 90}%
+                      conformal interval around the predicted value.
+                      Historically such intervals contained the reported value
+                      for{" "}
+                      {(
+                        ev.overall_interval.values.composition_coverage * 100
+                      ).toFixed(0)}
+                      % of held-out compositions overall but{" "}
+                      {(
+                        ev.operational_interval.values.composition_coverage *
+                        100
+                      ).toFixed(0)}
+                      % of predictions between 0.8 and 2.5 eV. It is not a
+                      probability for this material, and coverage can fail for
+                      unfamiliar chemistry.
+                    </InfoTip>
+                  </dt>
+                  <dd>
+                    {interval ? (
+                      <>
+                        {interval.lower.toFixed(2)}–{interval.upper.toFixed(2)}{" "}
+                        {response.units}
+                        <small>nominal {interval.level * 100}%</small>
+                      </>
+                    ) : (
+                      <small>
+                        {tc
+                          ? "No calibrated Tc intervals exist"
+                          : "Not available"}
+                      </small>
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>
+                    Model spread
+                    <InfoTip label="model spread">
+                      Ensemble sample standard deviation: how much the
+                      individual models of the ensemble disagree. It describes
+                      model variability — not a calibrated uncertainty or a
+                      probability.
+                    </InfoTip>
+                  </dt>
+                  <dd>
+                    {typeof row.uncertainty?.ensemble_sd === "number"
+                      ? fmt(row.uncertainty.ensemble_sd)
+                      : "Unavailable"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>
+                    Typical error near this value
+                    <InfoTip label="typical error">
+                      Out-of-fold (OOF) predicted-error scale: the median
+                      absolute error of frozen training predictions in the same
+                      predicted-value range. A model estimate — not a calibrated
+                      interval or probability.
+                    </InfoTip>
+                  </dt>
+                  <dd>
+                    {typeof row.uncertainty?.predicted_error_scale === "number"
+                      ? fmt(row.uncertainty.predicted_error_scale)
+                      : "Unavailable"}
+                  </dd>
+                </div>
+              </dl>
+            )}
+            {disagrees && (
+              <div className="disagreement" role="note">
+                <b>
+                  A related-material adjustment gives {fmt(corrected!)} (
+                  {difference! > 0 ? "+" : "−"}
+                  {fmt(Math.abs(difference!))}).
+                </b>{" "}
+                It is a separate method, not necessarily more accurate, and the
+                interval above does not apply to it.
               </div>
-            </dl>
-          ) : (
-            <dl className="prediction-facts">
-              <div>
-                <dt>
-                  Prediction interval
-                  <InfoTip label="the prediction interval">
-                    A standard nominal {interval ? interval.level * 100 : 90}%
-                    conformal interval around the predicted value. Historically
-                    such intervals contained the reported value for{" "}
-                    {(
-                      ev.overall_interval.values.composition_coverage * 100
-                    ).toFixed(0)}
-                    % of held-out compositions overall but{" "}
+            )}
+            {wideGap && (
+              <p className="context-line">
+                <b>Wide gaps tend to be underestimated.</b>{" "}
+                {qualification(entry, "wide_gap")}
+              </p>
+            )}
+            {highTc && (
+              <p className="context-line">
+                <b>High Tc tends to be underestimated.</b>{" "}
+                {qualification(entry, "high_tc")}
+              </p>
+            )}
+            {bandGapEvidence && (
+              <p className="reliability-line">
+                {operational ? (
+                  <>
+                    <b>Less reliable range.</b> Past predictions between 0.8 and
+                    2.5 eV had a mean absolute error of{" "}
+                    {ev.operational.values.mae_eV.toFixed(2)} eV (vs{" "}
+                    {ev.primary.values.mae_eV.toFixed(2)} eV overall), and their
+                    90% intervals held the reported value{" "}
                     {(
                       ev.operational_interval.values.composition_coverage * 100
                     ).toFixed(0)}
-                    % of predictions between 0.8 and 2.5 eV. It is not a
-                    probability for this material, and coverage can fail for
-                    unfamiliar chemistry.
-                  </InfoTip>
-                </dt>
-                <dd>
-                  {interval ? (
-                    <>
-                      {interval.lower.toFixed(2)}–{interval.upper.toFixed(2)}{" "}
-                      {response.units}
-                      <small>nominal {interval.level * 100}%</small>
-                    </>
-                  ) : (
-                    <small>
-                      {tc
-                        ? "No calibrated Tc intervals exist"
-                        : "Not available"}
-                    </small>
-                  )}
-                </dd>
-              </div>
-              <div>
-                <dt>
-                  Model spread
-                  <InfoTip label="model spread">
-                    Ensemble sample standard deviation: how much the individual
-                    models of the ensemble disagree. It describes model
-                    variability — not a calibrated uncertainty or a probability.
-                  </InfoTip>
-                </dt>
-                <dd>
-                  {typeof row.uncertainty?.ensemble_sd === "number"
-                    ? fmt(row.uncertainty.ensemble_sd)
-                    : "Unavailable"}
-                </dd>
-              </div>
-              <div>
-                <dt>
-                  Typical error near this value
-                  <InfoTip label="typical error">
-                    Out-of-fold (OOF) predicted-error scale: the median absolute
-                    error of frozen training predictions in the same
-                    predicted-value range. A model estimate — not a calibrated
-                    interval or probability.
-                  </InfoTip>
-                </dt>
-                <dd>
-                  {typeof row.uncertainty?.predicted_error_scale === "number"
-                    ? fmt(row.uncertainty.predicted_error_scale)
-                    : "Unavailable"}
-                </dd>
-              </div>
-            </dl>
-          )}
-          {disagrees && (
-            <div className="disagreement" role="note">
-              <b>
-                A related-material adjustment gives {fmt(corrected!)} (
-                {difference! > 0 ? "+" : "−"}
-                {fmt(Math.abs(difference!))}).
-              </b>{" "}
-              It is a separate method, not necessarily more accurate, and the
-              interval above does not apply to it.
-            </div>
-          )}
-          {wideGap && (
-            <p className="context-line">
-              <b>Wide gaps tend to be underestimated.</b>{" "}
-              {qualification(entry, "wide_gap")}
-            </p>
-          )}
-          {highTc && (
-            <p className="context-line">
-              <b>High Tc tends to be underestimated.</b>{" "}
-              {qualification(entry, "high_tc")}
-            </p>
-          )}
-          {bandGapEvidence && (
-            <p className="reliability-line">
-              {operational ? (
-                <>
-                  <b>Less reliable range.</b> Past predictions between 0.8 and
-                  2.5 eV had a mean absolute error of{" "}
-                  {ev.operational.values.mae_eV.toFixed(2)} eV (vs{" "}
-                  {ev.primary.values.mae_eV.toFixed(2)} eV overall), and their
-                  90% intervals held the reported value{" "}
-                  {(
-                    ev.operational_interval.values.composition_coverage * 100
-                  ).toFixed(0)}
-                  % of the time.
-                </>
-              ) : (
-                <>
-                  Past mean absolute error:{" "}
-                  {ev.primary.values.mae_eV.toFixed(2)} eV across{" "}
-                  {ev.primary.values.compositions} held-out compositions.
-                  Unfamiliar chemistry can be less accurate.
-                </>
-              )}
-            </p>
-          )}
-          {v2 && entry && (
-            <details
-              className="evidence-details"
-              key={`evidence-v2-${detailed}`}
-              open={detailed}
-            >
-              <summary>How reliable is this prediction?</summary>
-              <PredictionEvidence entry={entry} />
-              {qualification(entry, "chemical_support") && (
-                <p className="d-note">
-                  {qualification(entry, "chemical_support")}
-                </p>
-              )}
-            </details>
-          )}
-          {!tc && !v2 && (
-            <details
-              className="evidence-details"
-              key={`evidence-${detailed}`}
-              open={detailed}
-            >
-              <summary>How reliable is this prediction?</summary>
-              <OperationalEvidence />
-              {interval && (
-                <IntervalHistoricalContext response={response} row={row} />
-              )}
-              <ul className="d-list limits">
-                <li>
-                  The interval covers the predicted value only, not the
-                  related-material adjustment.
-                </li>
-                <li>No independent external validation has been performed.</li>
-              </ul>
-            </details>
-          )}
-          <div className="material-actions">
-            <Button
-              kind={added ? "secondary" : "primary"}
-              onClick={onShortlist}
-            >
-              {added ? "In shortlist" : "Add to shortlist"}
-            </Button>
-            {onCompare &&
-              (inComparison && onOpenCompare ? (
-                <Button onClick={onOpenCompare}>Open comparison</Button>
-              ) : (
-                <Button onClick={onCompare}>Add to comparison</Button>
-              ))}
-            {onSave && (
-              <Button kind="ghost" onClick={onSave}>
-                Save investigation
-              </Button>
-            )}
-          </div>
-        </aside>
-        <details
-          className="structure-fold"
-          key={row.canonical_id}
-          open={!window.matchMedia("(max-width: 760px)").matches}
-        >
-          <summary>Independent crystal structure and source</summary>
-          <StructureBoundary
-            key={`${response.property_id}:${row.canonical_id}`}
-          >
-            <Suspense
-              fallback={
-                <section className="structure-progress" role="status">
-                  <p>Loading the structure viewer…</p>
-                </section>
-              }
-            >
-              <CuratedCrystal
-                savedSelection={structuralSelection}
-                onSelection={onStructureSelection}
-                response={response}
-                row={row}
-                theme={theme}
-                accent={accent}
-                lookup={lookup}
-                offline={offline}
-                onOffline={onOffline}
-                onLookup={onLookup}
-                historical={historical}
-              />
-            </Suspense>
-          </StructureBoundary>
-        </details>
-      </div>
-      <details
-        className="composition-fold"
-        open={!window.matchMedia("(max-width: 760px)").matches}
-      >
-        <summary>Composition and chemical analogues</summary>
-        <div className="analysis-secondary">
-          <section className="composition-card">
-            <h2>Composition</h2>
-            <div className="composition-body">
-              <div
-                className="composition-stack"
-                role="img"
-                aria-label={
-                  "Atomic fractions: " +
-                  fractions
-                    .map(([s, f]) => `${s} ${(f * 100).toFixed(1)}%`)
-                    .join(", ")
-                }
-              >
-                {fractions.map(([s, f], i) => (
-                  <span
-                    key={s}
-                    style={{
-                      width: `${(f / total) * 100}%`,
-                      background: palette[i % palette.length],
-                    }}
-                  />
-                ))}
-              </div>
-              <ul className="composition-legend">
-                {fractions.map(([s, f], i) => (
-                  <li key={s}>
-                    <i style={{ background: palette[i % palette.length] }} />
-                    <b translate="no">{s}</b>
-                    <span>{(f * 100).toFixed(1)}%</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <p className="d-note">
-              Atomic fractions in the {row.chemical_system} system. Composition
-              alone does not fix structure, oxidation state or stability.
-            </p>
-          </section>
-          <AnalogueCard
-            response={response}
-            row={row}
-            canonicalFormula={formulaFromCanonical}
-            onInvestigate={onInvestigate}
-            onExplore={onExplore}
-          />
-        </div>
-      </details>
-      {(notices.length > 0 || unavailable.length > 0) && (
-        <div className="investigation-notices">
-          {notices.map((warning, i) => (
-            <Notice key={`${warning.code}:${i}`} compact>
-              {warning.message}
-            </Notice>
-          ))}
-          {unavailable.map(([key, reason]) => (
-            <Notice key={key} compact>
-              {reason}
-            </Notice>
-          ))}
-        </div>
-      )}
-      {(onCompare || onExplore || onDiscover) && (
-        <nav className="next-steps" aria-label="Next steps">
-          <p className="eyebrow">WHAT NEXT?</p>
-          <div>
-            {onCompare && (
-              <button
-                type="button"
-                onClick={onOpenCompare ?? onCompare}
-                aria-label="Compare materials"
-              >
-                <b>Compare materials</b>
-                <span>
-                  Open a side-by-side comparison with this material, then add
-                  others.
-                </span>
-              </button>
-            )}
-            {onExplore && (
-              <button
-                type="button"
-                onClick={onExplore}
-                aria-label="Explore related materials"
-              >
-                <b>Explore related materials</b>
-                <span>See it in chemical space and on the periodic table.</span>
-              </button>
-            )}
-            {onDiscover && (
-              <button
-                type="button"
-                onClick={onDiscover}
-                aria-label="Screen candidates"
-              >
-                <b>Screen candidates</b>
-                <span>Rank a list of materials against a target range.</span>
-              </button>
-            )}
-          </div>
-        </nav>
-      )}
-      <details
-        className="technical-details"
-        key={`technical-${detailed}`}
-        open={detailed}
-      >
-        <summary>Data sources and limitations</summary>
-        {v2 ? (
-          <div className="technical-grid estimate-details">
-            <div>
-              <h3>This estimate</h3>
-              <p className="d-lede">
-                {tc
-                  ? "The median reported critical temperature, assuming the material is a known superconductor."
-                  : "Predicted from the elements in your formula and their proportions."}
-              </p>
-              <ul className="d-list limits">
-                {tc ? (
-                  <li>It cannot tell whether a material superconducts.</li>
+                    % of the time.
+                  </>
                 ) : (
-                  <li>
-                    Phase, pressure and processing can change the measured band
-                    gap.
-                  </li>
-                )}
-                <li>
-                  Local use only. Data and models have separate redistribution
-                  terms.
-                </li>
-              </ul>
-              <dl className="d-facts input-provenance">
-                <div>
-                  <dt>Composition ID</dt>
-                  <dd>
-                    <code translate="no">{row.canonical_id}</code>
-                  </dd>
-                </div>
-                {row.user_id != null &&
-                  !["single", "compare"].includes(row.user_id) && (
-                    <div>
-                      <dt>Your input</dt>
-                      <dd>
-                        Input row {row.row_index} / user ID: {row.user_id}
-                      </dd>
-                    </div>
-                  )}
-                {interval && "group" in interval && (
                   <>
-                    <div>
-                      <dt>Calibration group</dt>
-                      <dd>
-                        Predictions{" "}
-                        {interval.group === "predicted_below_threshold"
-                          ? "below"
-                          : "of at least"}{" "}
-                        {interval.group_threshold} eV
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Half-width at {Math.round(interval.level * 100)}%</dt>
-                      <dd>±{interval.quantile.toFixed(3)} eV</dd>
-                    </div>
+                    Past mean absolute error:{" "}
+                    {ev.primary.values.mae_eV.toFixed(2)} eV across{" "}
+                    {ev.primary.values.compositions} held-out compositions.
+                    Unfamiliar chemistry can be less accurate.
                   </>
                 )}
-                <div>
-                  <dt>Training data</dt>
-                  <dd>
-                    <a
-                      href={`https://doi.org/${response.provenance.dataset_doi}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {tc ? "UCI Superconductivity" : "Experimental band gaps"}{" "}
-                      ↗
-                    </a>
-                  </dd>
-                </div>
-              </dl>
-            </div>
-            <div>
-              <h3>Chemical support</h3>
-              {row.chemical_support && "cautions" in row.chemical_support ? (
-                <>
-                  <p className="d-lede">
-                    How close this formula sits to the nearest training
-                    composition. Smaller is closer.
-                  </p>
-                  <dl className="d-facts">
-                    <div>
-                      <dt>{row.chemical_system} in training</dt>
-                      <dd>
-                        {row.chemical_support.familiar_system ? "Yes" : "No"}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Fraction distance (L1)</dt>
-                      <dd>{row.chemical_support.fraction_L1.toFixed(3)}</dd>
-                    </div>
-                    <div>
-                      <dt>Descriptor distance (RMS)</dt>
-                      <dd>{row.chemical_support.robust_RMS.toFixed(3)}</dd>
-                    </div>
-                    <div>
-                      <dt>Descriptors filled with medians</dt>
-                      <dd>
-                        {row.chemical_support.imputed_descriptor_count} of{" "}
-                        {row.chemical_support.descriptor_count}
-                      </dd>
-                    </div>
-                    {!!row.chemical_support.imputed_feature_names.length && (
-                      <div>
-                        <dt>Missing descriptors</dt>
-                        <dd>
-                          {row.chemical_support.imputed_feature_names
-                            .slice(0, 8)
-                            .join(", ")}
-                          {row.chemical_support.imputed_feature_names.length > 8
-                            ? ", …"
-                            : ""}
-                        </dd>
-                      </div>
-                    )}
-                    {!!row.chemical_support.outside_training_feature_names
-                      .length && (
-                      <div>
-                        <dt>Outside training range</dt>
-                        <dd>
-                          {row.chemical_support.outside_training_feature_names
-                            .slice(0, 6)
-                            .join(", ")}
-                          {row.chemical_support.outside_training_feature_names
-                            .length > 6
-                            ? ", …"
-                            : ""}
-                        </dd>
-                      </div>
-                    )}
-                  </dl>
+              </p>
+            )}
+            {v2 && entry && (
+              <details
+                className="evidence-details"
+                key={`evidence-v2-${detailed}`}
+                open={detailed}
+              >
+                <summary>How reliable is this prediction?</summary>
+                <PredictionEvidence entry={entry} />
+                {qualification(entry, "chemical_support") && (
                   <p className="d-note">
-                    Distances describe similarity. They are not a confidence
-                    score.
+                    {qualification(entry, "chemical_support")}
                   </p>
-                </>
-              ) : (
-                <p className="d-note">Support diagnostics were unavailable.</p>
+                )}
+              </details>
+            )}
+            {!tc && !v2 && (
+              <details
+                className="evidence-details"
+                key={`evidence-${detailed}`}
+                open={detailed}
+              >
+                <summary>How reliable is this prediction?</summary>
+                <OperationalEvidence />
+                {interval && (
+                  <IntervalHistoricalContext response={response} row={row} />
+                )}
+                <ul className="d-list limits">
+                  <li>
+                    The interval covers the predicted value only, not the
+                    related-material adjustment.
+                  </li>
+                  <li>
+                    No independent external validation has been performed.
+                  </li>
+                </ul>
+              </details>
+            )}
+            <div className="material-actions">
+              <Button
+                kind={added ? "secondary" : "primary"}
+                onClick={onShortlist}
+              >
+                {added ? "In shortlist" : "Add to shortlist"}
+              </Button>
+              {onCompare &&
+                (inComparison && onOpenCompare ? (
+                  <Button onClick={onOpenCompare}>Open comparison</Button>
+                ) : (
+                  <Button onClick={onCompare}>Add to comparison</Button>
+                ))}
+              {onSave && (
+                <Button kind="ghost" onClick={onSave}>
+                  Save investigation
+                </Button>
               )}
             </div>
+            {v2 && <DescriptorReadout row={row} />}
+          </aside>
+          <details className="structure-fold" key={row.canonical_id} open>
+            <summary>Material views</summary>
+            <small className="art-note">
+              Independent structure · Illustrated backdrop
+            </small>
+            <div
+              className="specimen-modes"
+              role="group"
+              aria-label="Specimen view"
+            >
+              {[
+                "Structure",
+                ...(fractions.length ? ["Composition"] : []),
+                ...(v2 &&
+                row.chemical_support &&
+                "cautions" in row.chemical_support
+                  ? ["Support"]
+                  : []),
+              ].map((name) => (
+                <button
+                  key={name}
+                  aria-pressed={view === name}
+                  onClick={() => setPlate({ row, view: name })}
+                >
+                  {name}
+                </button>
+              ))}
+              <button
+                onClick={() => {
+                  const target =
+                    document.querySelector<HTMLDetailsElement>(
+                      ".composition-fold",
+                    );
+                  if (!target) return;
+                  target.open = true;
+                  const card =
+                    target.querySelector<HTMLElement>(".analogue-card");
+                  if (card) {
+                    card.tabIndex = -1;
+                    card.focus({ preventScroll: true });
+                    card.scrollIntoView({ block: "center" });
+                  }
+                }}
+              >
+                Related ↓
+              </button>
+            </div>
+            {view === "Composition" && (
+              <FractionPlate
+                row={row}
+                showStructure={() => {
+                  setPlate(null);
+                  document
+                    .querySelector<HTMLButtonElement>(".specimen-modes button")
+                    ?.focus();
+                }}
+              />
+            )}
+            {view === "Support" && (
+              <section className="support-plate">
+                <p className="eyebrow">{row.chemical_system}</p>
+                <h2>How familiar is this chemistry?</h2>
+                <DescriptorReadout row={row} expanded />
+                <SupportCaution row={row} />
+              </section>
+            )}
+            <div hidden={view !== "Structure"} className="specimen-crystal">
+              <StructureBoundary
+                key={`${response.property_id}:${row.canonical_id}`}
+              >
+                <Suspense
+                  fallback={
+                    <section className="structure-progress" role="status">
+                      <p>Loading the structure viewer…</p>
+                    </section>
+                  }
+                >
+                  <CuratedCrystal
+                    savedSelection={structuralSelection}
+                    onSelection={onStructureSelection}
+                    response={response}
+                    row={row}
+                    theme={theme}
+                    lookup={lookup}
+                    offline={offline}
+                    onOffline={onOffline}
+                    onLookup={onLookup}
+                    historical={historical}
+                  />
+                </Suspense>
+              </StructureBoundary>
+            </div>
+          </details>
+        </div>
+        <details
+          className="composition-fold"
+          open={!window.matchMedia("(max-width: 760px)").matches}
+        >
+          <summary>Composition and chemical analogues</summary>
+          <div className="analysis-secondary">
+            <section className="composition-card">
+              <h2>Composition</h2>
+              <div className="composition-body">
+                <div
+                  className="composition-stack"
+                  role="img"
+                  aria-label={
+                    "Atomic fractions: " +
+                    fractions
+                      .map(([s, f]) => `${s} ${(f * 100).toFixed(1)}%`)
+                      .join(", ")
+                  }
+                >
+                  {fractions.map(([s, f], i) => (
+                    <span
+                      key={s}
+                      style={{
+                        width: `${(f / total) * 100}%`,
+                        background: palette[i % palette.length],
+                      }}
+                    />
+                  ))}
+                </div>
+                <ul className="composition-legend">
+                  {fractions.map(([s, f], i) => (
+                    <li key={s}>
+                      <i style={{ background: palette[i % palette.length] }} />
+                      <b translate="no">{s}</b>
+                      <span>{(f * 100).toFixed(1)}%</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <p className="d-note">
+                Atomic fractions in the {row.chemical_system} system.
+                Composition alone does not fix structure, oxidation state or
+                stability.
+              </p>
+            </section>
+            <AnalogueCard
+              response={response}
+              row={row}
+              canonicalFormula={formulaFromCanonical}
+              onInvestigate={onInvestigate}
+              onExplore={onExplore}
+            />
           </div>
-        ) : (
-          <div className="technical-grid estimate-details">
-            <div>
-              <h3>Data and model</h3>
-              <dl className="d-facts">
-                <div>
-                  <dt>Source DOI</dt>
-                  <dd>{response.provenance.dataset_doi}</dd>
-                </div>
-                <div>
-                  <dt>Identity</dt>
-                  <dd>
-                    <code translate="no">{row.canonical_id}</code>
-                  </dd>
-                </div>
-                <div>
-                  <dt>Benchmark status</dt>
-                  <dd>{identityLabel(row.identity_status)}</dd>
-                </div>
-                <div>
-                  <dt>Known training</dt>
-                  <dd>{String(row.identity_status?.known_training)}</dd>
-                </div>
-                <div>
-                  <dt>Previously evaluated</dt>
-                  <dd>{String(row.identity_status?.previously_evaluated)}</dd>
-                </div>
-              </dl>
-              <p className="d-note">
-                Local use only. Data and models have separate redistribution
-                terms.
-              </p>
-            </div>
-            <div>
-              <h3>Support diagnostics</h3>
-              <dl className="d-facts">
-                <div>
-                  <dt>Fraction L1</dt>
-                  <dd>{row.chemical_support?.fraction_L1 ?? "unavailable"}</dd>
-                </div>
-                <div>
-                  <dt>Descriptor RMS</dt>
-                  <dd>{row.chemical_support?.robust_RMS ?? "unavailable"}</dd>
-                </div>
-                {row.analogue && (
-                  <div>
-                    <dt>Strict analogue</dt>
-                    <dd>
-                      {row.analogue.relationship}
-                      {row.analogue.selected_anchor
-                        ? `; anchor ${row.analogue.selected_anchor.canonical_id}; preserved fractions ${JSON.stringify(row.analogue.selected_anchor.preserved_shared_fractions)}`
-                        : ""}
-                      ; analogue-corrected point{" "}
-                      {typeof corrected === "number"
-                        ? corrected
-                        : "unavailable"}
-                    </dd>
-                  </div>
-                )}
-                {row.warnings.map((w, i) => (
-                  <div key={i}>
-                    <dt>Warning code</dt>
-                    <dd>{w.code}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="d-note">
-                Descriptive, not a calibrated confidence threshold.
-              </p>
-            </div>
+        </details>
+        {(notices.length > 0 || unavailable.length > 0) && (
+          <div className="investigation-notices">
+            {notices.map((warning, i) => (
+              <Notice key={`${warning.code}:${i}`} compact>
+                {warning.message}
+              </Notice>
+            ))}
+            {unavailable.map(([key, reason]) => (
+              <Notice key={key} compact>
+                {reason}
+              </Notice>
+            ))}
           </div>
         )}
-      </details>
-    </div>
+        {(onCompare || onExplore || onDiscover) && (
+          <nav className="next-steps" aria-label="Next steps">
+            <p className="eyebrow">WHAT NEXT?</p>
+            <div>
+              {onCompare && (
+                <button
+                  type="button"
+                  onClick={onOpenCompare ?? onCompare}
+                  aria-label="Compare materials"
+                >
+                  <b>Compare materials</b>
+                  <span>
+                    Open a side-by-side comparison with this material, then add
+                    others.
+                  </span>
+                </button>
+              )}
+              {onExplore && (
+                <button
+                  type="button"
+                  onClick={onExplore}
+                  aria-label="Explore related materials"
+                >
+                  <b>Explore related materials</b>
+                  <span>
+                    See it in chemical space and on the periodic table.
+                  </span>
+                </button>
+              )}
+              {onDiscover && (
+                <button
+                  type="button"
+                  onClick={onDiscover}
+                  aria-label="Screen candidates"
+                >
+                  <b>Screen candidates</b>
+                  <span>Rank a list of materials against a target range.</span>
+                </button>
+              )}
+            </div>
+          </nav>
+        )}
+        <details
+          className="technical-details"
+          key={`technical-${detailed}`}
+          open={detailed}
+        >
+          <summary>Data sources and limitations</summary>
+          {v2 ? (
+            <div className="technical-grid estimate-details">
+              <div>
+                <h3>This estimate</h3>
+                <p className="d-lede">
+                  {tc
+                    ? "The median reported critical temperature, assuming the material is a known superconductor."
+                    : "Predicted from the elements in your formula and their proportions."}
+                </p>
+                <ul className="d-list limits">
+                  {tc ? (
+                    <li>It cannot tell whether a material superconducts.</li>
+                  ) : (
+                    <li>
+                      Phase, pressure and processing can change the measured
+                      band gap.
+                    </li>
+                  )}
+                  <li>
+                    Local use only. Data and models have separate redistribution
+                    terms.
+                  </li>
+                </ul>
+                <dl className="d-facts input-provenance">
+                  <div>
+                    <dt>Model fingerprint · SHA-256</dt>
+                    <dd>
+                      <code style={{ overflowWrap: "anywhere" }}>
+                        {response.provenance.serving_manifest_sha256}
+                      </code>
+                    </dd>
+                  </div>
+                  {chip && (
+                    <div>
+                      <dt>Reference membership</dt>
+                      <dd>{chip.text}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>Composition ID</dt>
+                    <dd>
+                      <code translate="no">{row.canonical_id}</code>
+                    </dd>
+                  </div>
+                  {row.user_id != null &&
+                    !["single", "compare"].includes(row.user_id) && (
+                      <div>
+                        <dt>Your input</dt>
+                        <dd>
+                          Input row {row.row_index} / user ID: {row.user_id}
+                        </dd>
+                      </div>
+                    )}
+                  {interval && "group" in interval && (
+                    <>
+                      <div>
+                        <dt>Calibration group</dt>
+                        <dd>
+                          Predictions{" "}
+                          {interval.group === "predicted_below_threshold"
+                            ? "below"
+                            : "of at least"}{" "}
+                          {interval.group_threshold} eV
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>
+                          Half-width at {Math.round(interval.level * 100)}%
+                        </dt>
+                        <dd>±{interval.quantile.toFixed(3)} eV</dd>
+                      </div>
+                    </>
+                  )}
+                  <div>
+                    <dt>Training data</dt>
+                    <dd>
+                      <a
+                        href={`https://doi.org/${response.provenance.dataset_doi}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {tc
+                          ? "UCI Superconductivity"
+                          : "Experimental band gaps"}{" "}
+                        ↗
+                      </a>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+              <div>
+                <h3>Chemical support</h3>
+                {row.chemical_support && "cautions" in row.chemical_support ? (
+                  <>
+                    <p className="d-lede">
+                      How close this formula sits to the nearest training
+                      composition. Smaller is closer.
+                    </p>
+                    <dl className="d-facts">
+                      <div>
+                        <dt>{row.chemical_system} in training</dt>
+                        <dd>
+                          {row.chemical_support.familiar_system ? "Yes" : "No"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Fraction distance (L1)</dt>
+                        <dd>{row.chemical_support.fraction_L1.toFixed(3)}</dd>
+                      </div>
+                      <div>
+                        <dt>Descriptor distance (RMS)</dt>
+                        <dd>{row.chemical_support.robust_RMS.toFixed(3)}</dd>
+                      </div>
+                      <div>
+                        <dt>Descriptors filled with medians</dt>
+                        <dd>
+                          {row.chemical_support.imputed_descriptor_count} of{" "}
+                          {row.chemical_support.descriptor_count}
+                        </dd>
+                      </div>
+                      {!!row.chemical_support.imputed_feature_names.length && (
+                        <div>
+                          <dt>Missing descriptors</dt>
+                          <dd>
+                            {row.chemical_support.imputed_feature_names
+                              .slice(0, 8)
+                              .join(", ")}
+                            {row.chemical_support.imputed_feature_names.length >
+                            8
+                              ? ", …"
+                              : ""}
+                          </dd>
+                        </div>
+                      )}
+                      {!!row.chemical_support.outside_training_feature_names
+                        .length && (
+                        <div>
+                          <dt>Outside training range</dt>
+                          <dd>
+                            {row.chemical_support.outside_training_feature_names
+                              .slice(0, 6)
+                              .join(", ")}
+                            {row.chemical_support.outside_training_feature_names
+                              .length > 6
+                              ? ", …"
+                              : ""}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                    <p className="d-note">
+                      Distances describe similarity. They are not a confidence
+                      score.
+                    </p>
+                  </>
+                ) : (
+                  <p className="d-note">
+                    Support diagnostics were unavailable.
+                  </p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="technical-grid estimate-details">
+              <div>
+                <h3>Data and model</h3>
+                <dl className="d-facts">
+                  <div>
+                    <dt>Source DOI</dt>
+                    <dd>{response.provenance.dataset_doi}</dd>
+                  </div>
+                  <div>
+                    <dt>Identity</dt>
+                    <dd>
+                      <code translate="no">{row.canonical_id}</code>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Benchmark status</dt>
+                    <dd>{identityLabel(row.identity_status)}</dd>
+                  </div>
+                  <div>
+                    <dt>Known training</dt>
+                    <dd>{String(row.identity_status?.known_training)}</dd>
+                  </div>
+                  <div>
+                    <dt>Previously evaluated</dt>
+                    <dd>{String(row.identity_status?.previously_evaluated)}</dd>
+                  </div>
+                </dl>
+                <p className="d-note">
+                  Local use only. Data and models have separate redistribution
+                  terms.
+                </p>
+              </div>
+              <div>
+                <h3>Support diagnostics</h3>
+                <dl className="d-facts">
+                  <div>
+                    <dt>Fraction L1</dt>
+                    <dd>
+                      {row.chemical_support?.fraction_L1 ?? "unavailable"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Descriptor RMS</dt>
+                    <dd>{row.chemical_support?.robust_RMS ?? "unavailable"}</dd>
+                  </div>
+                  {row.analogue && (
+                    <div>
+                      <dt>Strict analogue</dt>
+                      <dd>
+                        {row.analogue.relationship}
+                        {row.analogue.selected_anchor
+                          ? `; anchor ${row.analogue.selected_anchor.canonical_id}; preserved fractions ${JSON.stringify(row.analogue.selected_anchor.preserved_shared_fractions)}`
+                          : ""}
+                        ; analogue-corrected point{" "}
+                        {typeof corrected === "number"
+                          ? corrected
+                          : "unavailable"}
+                      </dd>
+                    </div>
+                  )}
+                  {row.warnings.map((w, i) => (
+                    <div key={i}>
+                      <dt>Warning code</dt>
+                      <dd>{w.code}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="d-note">
+                  Descriptive, not a calibrated confidence threshold.
+                </p>
+              </div>
+            </div>
+          )}
+        </details>
+      </div>
+    </ElementFocus.Provider>
   );
 }

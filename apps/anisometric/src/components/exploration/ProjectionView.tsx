@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, PointerEvent } from "react";
 import type { ProjectionResponse } from "../../data/exploration";
 import type { Landscape } from "../../data/research";
 import { Button } from "../ui";
@@ -105,6 +105,131 @@ export default function ProjectionView({
     }));
   const pan = (dx: number, dy: number) =>
     setCamera((c) => ({ ...c, x: c.x + dx, y: c.y + dy }));
+  // The lens is a display-space selection. Keep it outside the PCA transform
+  // and test point centres against exactly the same camera used by the SVG.
+  const [lens, setLens] = useState<{ x: number; y: number } | null>(null);
+  const [radius, setRadius] = useState(82);
+  const plot = useRef<SVGSVGElement>(null);
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 680px)");
+    const update = () => setCompact(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  const screen = (point: Point) => ({
+    x: camera.x + 450 + (x(point.coordinates[0]) - 450) * camera.zoom,
+    y: camera.y + 255 + (y(point.coordinates[1]) - 255) * camera.zoom,
+  });
+  function fitVisible() {
+    if (!visible.length) return;
+    const xs = visible.map((p) => x(p.coordinates[0]) - 450);
+    const ys = visible.map((p) => y(p.coordinates[1]) - 255);
+    const l = Math.min(...xs),
+      r = Math.max(...xs),
+      t = Math.min(...ys),
+      b = Math.max(...ys);
+    const factor = Math.min(8, 690 / (r - l || 1), 330 / (b - t || 1));
+    setCamera({
+      zoom: factor,
+      x: (-(r + l) * factor) / 2,
+      y: (-(t + b) * factor) / 2,
+    });
+  }
+  // Only move labels, never the projected points. Suppress collisions at
+  // dense locations. Every formula remains available in the row picker.
+  const labels: { point: Point; x: number; y: number; width: number }[] = [];
+  if (visible.length <= 12) {
+    const points = visible.map((point) => ({ point, ...screen(point) }));
+    points.sort(
+      (a, b) =>
+        Number(b.point.canonical_id === selected) -
+        Number(a.point.canonical_id === selected),
+    );
+    const margin = compact ? 24 : 13;
+    for (const item of points) {
+      const width = label(item.point).length * (compact ? 19 : 10) + 4;
+      for (const [dx, dy] of [
+        [margin, 4],
+        [-width - margin, 4],
+        [margin, -margin],
+        [margin, margin + 10],
+        [-width - margin, -15],
+        [-width - margin, 23],
+      ]) {
+        const x = item.x + dx,
+          y = item.y + dy;
+        if (
+          item.x < 40 ||
+          item.x > 860 ||
+          item.y < 35 ||
+          item.y > 465 ||
+          x < 45 ||
+          x + width > 855 ||
+          y < 50 ||
+          y > 458
+        )
+          continue;
+        if (
+          labels.some(
+            (v) =>
+              Math.abs(v.y - y) < (compact ? 36 : 21) &&
+              x < v.x + v.width &&
+              x + width > v.x,
+          )
+        )
+          continue;
+        if (
+          points.some(
+            (v) =>
+              v.x > x - margin &&
+              v.x < x + width + margin &&
+              Math.abs(v.y - y + 5) < (compact ? 30 : 18),
+          )
+        )
+          continue;
+        labels.push({ point: item.point, x, y, width });
+        break;
+      }
+    }
+  }
+  const inside = lens
+    ? visible.filter((point) => {
+        const p = screen(point);
+        return (
+          p.x >= 40 &&
+          p.x <= 860 &&
+          p.y >= 35 &&
+          p.y <= 465 &&
+          Math.hypot(p.x - lens.x, p.y - lens.y) <= radius
+        );
+      })
+    : [];
+  const position = (x: number, y: number) =>
+    setLens({
+      x: Math.max(40, Math.min(860, x)),
+      y: Math.max(35, Math.min(465, y)),
+    });
+  function pointLens(e: PointerEvent<SVGSVGElement>) {
+    const matrix = e.currentTarget.getScreenCTM();
+    if (!matrix) return;
+    const loc = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+      matrix.inverse(),
+    );
+    position(loc.x, loc.y);
+  }
+  function toggleLens() {
+    if (lens) {
+      setLens(null);
+      return;
+    }
+    const point =
+      visible.find((p) => p.canonical_id === selected) ?? visible[0];
+    const start = point ? screen(point) : { x: 450, y: 255 };
+    position(start.x, start.y);
+    plot.current?.focus({ preventScroll: true });
+  }
   if (!all.length)
     return <p role="status">No valid projection points were returned.</p>;
   return (
@@ -113,7 +238,7 @@ export default function ProjectionView({
       aria-label="Live chemical-space projection"
     >
       <div className="explore-toolbar">
-        <label>
+        <label hidden={!spread}>
           Colour by
           <select
             aria-label="Projection colour"
@@ -124,11 +249,22 @@ export default function ProjectionView({
             {spread && <option value="sd">Model spread (ensemble SD)</option>}
           </select>
         </label>
+        <button
+          type="button"
+          className="button secondary region-toggle"
+          aria-pressed={!!lens}
+          onClick={toggleLens}
+        >
+          Inspect region
+        </button>
+        <Button onClick={fitVisible} disabled={!visible.length}>
+          Fit candidates
+        </Button>
         <Button onClick={() => zoom(1.3)} label="Zoom projection in">
-          Zoom in
+          +
         </Button>
         <Button onClick={() => zoom(1 / 1.3)} label="Zoom projection out">
-          Zoom out
+          −
         </Button>
         <Button onClick={() => setCamera({ x: 0, y: 0, zoom: 1 })}>
           Reset projection
@@ -194,12 +330,37 @@ export default function ProjectionView({
         {spread && "Ensemble SD shows model variability only. "}A solid outline
         marks the selection. A dashed ring marks shortlisted materials.
       </p>
+      {lens && (
+        <div className="lens-panel">
+          <label>
+            Lens size{" "}
+            <input
+              type="range"
+              min="24"
+              max="210"
+              value={radius}
+              onChange={(e) => setRadius(e.currentTarget.valueAsNumber)}
+            />
+          </label>
+          <span id="lens-help">
+            Tap or drag on the plot, or move the lens with arrow keys. Escape
+            closes it. The circle measures screen distance only.
+          </span>
+        </div>
+      )}
       <div className="projection-scroll">
         <svg
+          ref={plot}
+          data-inspecting={!!lens}
+          aria-describedby={lens ? "lens-help" : undefined}
           viewBox="0 0 900 510"
           tabIndex={0}
           role="group"
-          aria-label="Display-only PCA candidate plot. Arrow keys pan; plus/minus zoom; Home resets. Projection proximity is not confidence."
+          aria-label={
+            lens
+              ? "Display-only PCA candidate plot. Inspect region with arrow keys."
+              : "Display-only PCA candidate plot. Arrow keys pan; plus/minus zoom; Home resets. Projection proximity is not confidence."
+          }
           onKeyDown={(event) => {
             const shifts: Record<string, [number, number]> = {
               ArrowRight: [35, 0],
@@ -207,7 +368,17 @@ export default function ProjectionView({
               ArrowUp: [0, -35],
               ArrowDown: [0, 35],
             };
+            if (lens && event.key === "Escape") {
+              setLens(null);
+              return;
+            }
             if (event.target !== event.currentTarget) return;
+            if (lens && shifts[event.key]) {
+              event.preventDefault();
+              const [dx, dy] = shifts[event.key];
+              position(lens.x + dx / 3, lens.y + dy / 3);
+              return;
+            }
             if (shifts[event.key]) {
               event.preventDefault();
               pan(...shifts[event.key]);
@@ -218,6 +389,11 @@ export default function ProjectionView({
           }}
           onPointerDown={(event) => {
             if ((event.target as Element).closest("[data-candidate]")) return;
+            if (lens) {
+              event.currentTarget.setPointerCapture(event.pointerId);
+              pointLens(event);
+              return;
+            }
             drag.current = {
               id: event.pointerId,
               x: event.clientX,
@@ -228,6 +404,13 @@ export default function ProjectionView({
             event.currentTarget.setPointerCapture(event.pointerId);
           }}
           onPointerMove={(event) => {
+            if (
+              lens &&
+              event.currentTarget.hasPointerCapture(event.pointerId)
+            ) {
+              pointLens(event);
+              return;
+            }
             const start = drag.current;
             if (!start || start.id !== event.pointerId) return;
             const rect = event.currentTarget.getBoundingClientRect();
@@ -321,6 +504,9 @@ export default function ProjectionView({
                   <g
                     key={point.canonical_id}
                     data-candidate={point.canonical_id}
+                    // Cancel the camera scale around the data centre. The axis position
+                    // still follows the camera while marks and hit targets keep their size.
+                    transform={`translate(${x(point.coordinates[0])} ${y(point.coordinates[1])}) scale(${1 / camera.zoom}) translate(${-x(point.coordinates[0])} ${-y(point.coordinates[1])})`}
                     className={`exploration-point ${selected === point.canonical_id ? "selected" : ""} ${shortlisted.has(point.canonical_id) ? "shortlisted" : ""}`}
                     role="button"
                     tabIndex={0}
@@ -377,26 +563,30 @@ export default function ProjectionView({
             </g>
             {visible.length <= 12 && (
               <g aria-hidden="true">
-                {visible.map((point) => {
-                  const px =
-                    camera.x +
-                    450 +
-                    (x(point.coordinates[0]) - 450) * camera.zoom;
-                  const py =
-                    camera.y +
-                    255 +
-                    (y(point.coordinates[1]) - 255) * camera.zoom;
+                {labels.map(({ point, x: px, y: py }) => {
                   return (
                     <text
                       key={point.canonical_id}
                       className="exploration-point-label"
-                      x={px + 10}
-                      y={py + 4}
+                      x={px}
+                      y={py}
                     >
                       {label(point)}
                     </text>
                   );
                 })}
+              </g>
+            )}
+            {lens && (
+              <g
+                className="region-ring"
+                pointerEvents="none"
+                aria-hidden="true"
+              >
+                <circle cx={lens.x} cy={lens.y} r={radius} />
+                <path
+                  d={`M${lens.x - 7},${lens.y}h14M${lens.x},${lens.y - 7}v14`}
+                />
               </g>
             )}
           </g>
@@ -417,6 +607,35 @@ export default function ProjectionView({
           </text>
         </svg>
       </div>
+      {lens && (
+        <div className="lens-results">
+          <strong role="status">
+            {inside.length} of {visible.length} filtered candidates inside the
+            lens
+          </strong>
+          {inside.length > 0 && (
+            <span>
+              Predicted range ·{" "}
+              {Math.min(...inside.map((p) => p.base_prediction)).toFixed(3)}–
+              {Math.max(...inside.map((p) => p.base_prediction)).toFixed(3)}{" "}
+              {projection.units}
+              {projection.units === "K" ? " · conditional" : ""}
+            </span>
+          )}
+          <div>
+            {inside.map((point) => (
+              <button
+                key={point.canonical_id}
+                onClick={() => onSelect(point)}
+                aria-pressed={selected === point.canonical_id}
+              >
+                {label(point)} · {point.base_prediction.toFixed(3)}{" "}
+                {projection.units}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {hover && (
         <p className="exploration-hover" role="tooltip">
           {label(hover)} · {hover.chemical_system} · user {hover.user_id} ·

@@ -115,8 +115,8 @@ export function PredictionEvidence({
         )}
       </dl>
       <p className="d-note">
-        Measured on previously examined data. Accuracy for new materials remains
-        uncertain.
+        Internal comparisons measure the procedure on previously examined data.
+        Independent accuracy of the serving model remains unknown.
       </p>
       <ResearchLink section={tc ? "rx-properties" : "rx-reliability"}>
         Explore this evidence in Research

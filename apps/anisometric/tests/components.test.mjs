@@ -104,7 +104,7 @@ test("scientific components render explicit compatibility, qualifications and ac
           assert.match(shell, /<h1>anisometric\.<\/h1>/);
           assert.match(
             shell,
-            /Explore material properties and discover promising compositions/,
+            /Predict material properties from a chemical formula/,
           );
           assert.ok(!shell.includes("Predictive Materials Informatics"));
           assert.ok(!shell.includes("Begin with a composition"));

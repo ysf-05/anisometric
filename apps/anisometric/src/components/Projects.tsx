@@ -1,5 +1,6 @@
+import "./instruments.css";
 import { useEffect, useState } from "react";
-import { Button } from "./ui";
+import { Button, Formula } from "./ui";
 import { ApiError, failureText } from "../data/live";
 import { downloadFile, pack, projectCall, unpack } from "../data/projects";
 import type { Project, ResearchState } from "../data/projects";
@@ -23,6 +24,7 @@ export default function Projects({
   onReset: () => void;
   onNotes: (s: string) => void;
 }) {
+  const [query, setQuery] = useState("");
   const [list, setList] = useState<Project[]>([]),
     [title, setTitle] = useState(active?.name ?? "My materials investigation"),
     [error, setError] = useState(""),
@@ -57,6 +59,12 @@ export default function Projects({
       setBusy(false);
     }
   }
+  const matches =
+    list.length > 3
+      ? list.filter((p) =>
+          p.name.toLowerCase().includes(query.trim().toLowerCase()),
+        )
+      : list;
   return (
     <div className="research-projects page-enter">
       <div className="workspace-intro">
@@ -72,6 +80,35 @@ export default function Projects({
       </div>
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
+      <dl className="session-ledger">
+        {Object.entries({
+          Investigations: state.investigations.length,
+          Screenings: state.screenings?.length ?? 0,
+          Structures: Object.keys(state.structures).length,
+          Shortlisted: Object.keys(state.shortlist).length,
+        }).map(([label, n]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{n.toString().padStart(2, "0")}</dd>
+          </div>
+        ))}
+      </dl>
+      {Object.keys(state.shortlist).length > 0 && (
+        <div className="session-preview">
+          <span>Shortlist</span>
+          {Object.entries(state.shortlist)
+            .slice(0, 5)
+            .map(([key, material]) => (
+              <span key={key}>
+                <Formula value={material.row.original_formula!} /> ·{" "}
+                {material.response.units}
+              </span>
+            ))}
+          {Object.keys(state.shortlist).length > 5 && (
+            <span>+{Object.keys(state.shortlist).length - 5} more</span>
+          )}
+        </div>
+      )}
       <section className="project-session">
         <p className="project-session-status">
           <b>{active?.name ?? "Unsaved session"}</b> ·{" "}
@@ -261,6 +298,20 @@ export default function Projects({
         </label>
       </section>
       <h2>Saved projects</h2>
+      {list.length > 3 && (
+        <label className="project-filter">
+          Find a project{" "}
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search by name…"
+          />
+        </label>
+      )}
+      {list.length > 3 && !matches.length && (
+        <p role="status">No project names match this search.</p>
+      )}
       <Button disabled={busy} onClick={() => void action(refresh)}>
         Refresh project list
       </Button>
@@ -271,7 +322,7 @@ export default function Projects({
         </p>
       )}
       <div className="project-list">
-        {list.map((p) => (
+        {matches.map((p) => (
           <article key={p.id}>
             <h3>{p.name}</h3>
             <p>

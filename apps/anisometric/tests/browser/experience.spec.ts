@@ -1,0 +1,113 @@
+import { expect, test } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() =>
+    localStorage.setItem("anisometric.structuresOffline", "1"),
+  );
+});
+
+test("the opening samples the same published landscape as the chapter", async ({
+  page,
+}) => {
+  await page.goto("/#research");
+  const pin = page.locator(".terrain-pin circle").first();
+  const x = await pin.getAttribute("cx");
+  const y = await pin.getAttribute("cy");
+  const chart = page.locator(".opening-chart");
+  await expect(chart).toContainText("0.368 eV");
+  await page.getByRole("button", { name: "Next training cell" }).press("Enter");
+  expect([
+    await pin.getAttribute("cx"),
+    await pin.getAttribute("cy"),
+  ]).not.toEqual([x, y]);
+  await page.getByRole("button", { name: "Previous training cell" }).click();
+  await expect(pin).toHaveAttribute("cx", x!);
+  await expect(pin).toHaveAttribute("cy", y!);
+  await page.locator(".study-toggle button").last().click();
+  await expect(chart).toContainText("10.76 K");
+  await expect(page.locator(".terrain-control")).toContainText(" K");
+  await expect(page.locator(".terrain-title")).toContainText("Superconductors");
+});
+
+test("switching specimen views highlights real sites without replacing the camera or estimating again", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "ZnO", exact: true }).click();
+  const canvas = page.locator(".crystal-stage canvas");
+  await expect(canvas).toHaveAttribute("data-sites", "32");
+  const camera = await canvas.getAttribute("data-camera");
+  let calls = 0;
+  page.on("request", (r) => {
+    if (r.url().endsWith("/predictions")) calls++;
+  });
+  const modes = page.locator(".specimen-modes");
+  await modes.getByText("Support").click();
+  await expect(page.locator(".support-plate")).toContainText(
+    "Descriptors · RMS",
+  );
+  await modes.getByText("Composition").click();
+  await page
+    .locator(".plate-elements button")
+    .filter({ hasText: /^Zn/ })
+    .first()
+    .click();
+  await page.getByText("Inspect Zn in structure").click();
+  await expect(canvas).toBeVisible();
+  await expect(canvas).toHaveAttribute("data-camera", camera!);
+  await expect(page.locator(".site-link")).toContainText(
+    "16 Zn sites highlighted",
+  );
+  expect(calls).toBe(0);
+});
+
+test("scoring reveals the objective and both plots, then fitting changes only the camera", async ({
+  page,
+}) => {
+  await page.goto("/#discover");
+  await page.getByLabel("Candidate formulas or CSV").fill("GaAs\nZnO\nGe\nSi");
+  await page.getByRole("button", { name: "Predict candidate pool" }).click();
+  await expect(page.locator("#discover-screen")).toBeFocused();
+  await expect(page.locator(".screen-guide")).toContainText(
+    "4 distinct valid compositions",
+  );
+  await expect(page.locator("#discover-screen .distribution")).toBeInViewport();
+  await page.getByRole("button", { name: "Explore candidate pool" }).click();
+  const points = () =>
+    page
+      .locator(".exploration-data-point")
+      .evaluateAll((nodes) =>
+        nodes.map((p) => [p.getAttribute("cx"), p.getAttribute("cy")]),
+      );
+  const fit = page.getByRole("button", { name: "Fit candidates" });
+  await expect(fit).toBeVisible();
+  for (const width of [320, 390, 820, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const boxes = await page
+      .locator(".live-projection .explore-toolbar button")
+      .evaluateAll((buttons) =>
+        buttons.map((button) => button.getBoundingClientRect().toJSON()),
+      );
+    for (const [i, b] of boxes.entries()) {
+      expect(b.left).toBeGreaterThanOrEqual(0);
+      expect(b.right).toBeLessThanOrEqual(width);
+      for (const a of boxes.slice(0, i)) {
+        expect(
+          b.left >= a.right ||
+            b.top >= a.bottom ||
+            b.right <= a.left ||
+            b.bottom <= a.top,
+        ).toBeTruthy();
+      }
+    }
+  }
+  const original = await points();
+  const cam = page.getByTestId("projection-camera");
+  const start = await cam.getAttribute("transform");
+  await fit.click();
+  await expect(cam).not.toHaveAttribute("transform", start!);
+  expect(await points()).toEqual(original);
+  await page.getByRole("button", { name: "Reset projection" }).click();
+  await expect(cam).toHaveAttribute("transform", start!);
+});

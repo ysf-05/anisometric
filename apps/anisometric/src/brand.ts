@@ -1,8 +1,7 @@
 export const brand = {
   name: "Anisometric",
   wordmark: "anisometric",
-  description:
-    "Explore material properties and discover promising compositions.",
+  description: "Predict material properties from a chemical formula.",
   subtitle: "Predictive Materials Informatics",
   tagline: "Beyond familiar chemistry.",
   proposition:
@@ -35,4 +34,3 @@ export type View =
   | "projects"
   | "compare";
 export type Theme = "light" | "dark";
-export type Accent = "blue" | "violet";

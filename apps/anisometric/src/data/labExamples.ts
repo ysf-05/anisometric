@@ -14,7 +14,7 @@ const ioffe = (formula: string, value: number, phase = "") => ({
 const kittel = (formula: string, value: number) => ({
   formula,
   value,
-  source: "Kittel · 8th ed., p. 262, table 2",
+  source: "Kittel · 8th ed., p. 262, table 2 · sample conditions unspecified",
   url: "https://books.google.com/books?vid=ISBN9780471415268",
 });
 export const bandGapExamples = [
@@ -22,14 +22,14 @@ export const bandGapExamples = [
   {
     formula: "ZnO",
     value: 3.37,
-    source: "Zinc oxide review",
+    source: "ZnO review · room temperature, direct gap",
     url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5453364/",
   },
   ioffe("Si", 1.12),
   {
     formula: "CdTe",
     value: 1.5,
-    source: "NREL · approximate",
+    source: "NREL · thin-film photovoltaics, approximate",
     url: "https://docs.nlr.gov/docs/fy06osti/38954.pdf#page=3",
   },
   ioffe("GaN", 3.39, " · wurtzite"),

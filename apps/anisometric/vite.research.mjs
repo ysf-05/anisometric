@@ -7,6 +7,9 @@ const here = import.meta.dirname;
 const src = resolve(here, "src");
 const allowed = new Set([
   "StandaloneResearch.tsx",
+  "theme.ts",
+  "components/Backdrop.tsx",
+  "ReviewNotebook.tsx",
   "styles.css",
   "preview.css",
   "data/aggregates.ts",
@@ -14,6 +17,7 @@ const allowed = new Set([
   "data/researchV2.json",
   ...[
     "Explorer.tsx",
+    "ResearchOpening.tsx",
     "routes.ts",
     "research.css",
     "periodic.ts",
@@ -26,12 +30,32 @@ const allowed = new Set([
   ].map((name) => "components/research/" + name),
 ]);
 const read = (path) => readFileSync(resolve(here, path));
+// Only these illustrations may accompany the public aggregate edition.
+const art = new Map([
+  [
+    "crystal",
+    "8db5f7b74212a094a7681ce29ae0ff92978e62a2921a5036a5478b656c2edda4",
+  ],
+  ["opal", "c73464502eb2e79ac91636abbd45b9e2e7b35c66c6e4c79c64869d615c29dd45"],
+]);
+const documents =
+  process.env.ANISOMETRIC_PAPER_REVIEW === "1"
+    ? {
+        "Research brief": "Anisometric_Research_Brief.pdf",
+        Manuscript: "Anisometric_V2_Research_Paper.pdf",
+        Supplement: "Anisometric_V2_Supplementary_Information.pdf",
+      }
+    : {};
 export default defineConfig({
+  define: { __REVIEW_DOCUMENTS__: JSON.stringify(documents) },
   root: resolve(here, "research"),
   base: "./",
   publicDir: false,
   build: {
-    outDir: resolve(here, "dist-research"),
+    outDir: resolve(
+      here,
+      Object.keys(documents).length ? "dist-review" : "dist-research",
+    ),
     emptyOutDir: true,
     sourcemap: false,
   },
@@ -41,6 +65,18 @@ export default defineConfig({
       name: "reviewed-aggregates",
       enforce: "pre",
       buildStart() {
+        for (const fileName of Object.values(documents)) {
+          const bytes = read("../../output/pdf/" + fileName);
+          const receipt = JSON.parse(
+            read("../../results/publication/documents_receipt.json"),
+          );
+          if (
+            createHash("sha256").update(bytes).digest("hex") !==
+            receipt.documents[fileName].sha256
+          )
+            this.error("Document hash mismatch");
+          this.emitFile({ type: "asset", fileName, source: bytes });
+        }
         const notices = [
           "../../LICENSE",
           "node_modules/react/LICENSE",
@@ -122,6 +158,15 @@ export default defineConfig({
             this.error("Unreviewed preview import " + relative(src, id));
         }
         for (const name of Object.keys(bundle)) {
+          if (Object.values(documents).includes(name)) continue;
+          const image = /^assets\/(crystal|opal)-[\w-]+\.webp$/.exec(name);
+          if (
+            image &&
+            bundle[name].type === "asset" &&
+            createHash("sha256").update(bundle[name].source).digest("hex") ===
+              art.get(image[1])
+          )
+            continue;
           if (
             !/^(?:index\.html|SOFTWARE_NOTICES\.txt|FONT_LICENSES\.txt|fonts\/(?:NEWSREADER-LICENSE\.txt|newsreader-latin-wght-normal\.woff2)|assets\/(?:index-[\w-]+\.(?:css|js)|(?:geist-(?:mono-)?|newsreader-)latin-wght-normal-[\w-]+\.woff2))$/.test(
               name,

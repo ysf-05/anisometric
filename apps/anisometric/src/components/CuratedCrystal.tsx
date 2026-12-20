@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { PredictionResponse, PredictionRow } from "../data/live";
-import type { Theme, Accent } from "../brand";
+import type { Theme } from "../brand";
 import { curatedRecords } from "../integration/curatedCatalogue";
 import { explorationKey } from "../data/exploration";
 import { structural, downloadCif } from "../data/structures";
@@ -27,7 +27,6 @@ export default function CuratedCrystal({
   response,
   row,
   theme,
-  accent,
   savedSelection,
   onSelection,
   lookup = { status: "idle" },
@@ -41,7 +40,6 @@ export default function CuratedCrystal({
   response: PredictionResponse;
   row: PredictionRow;
   theme: Theme;
-  accent: Accent;
   /** Automatic lookup state for the current submission, if any. */
   lookup?: LookupState;
   offline?: boolean;
@@ -401,7 +399,7 @@ export default function CuratedCrystal({
       {savedSelection?.attachmentError && (
         <p role="alert">{savedSelection.attachmentError}</p>
       )}
-      {state && <CrystalViewer state={state} theme={theme} accent={accent} />}
+      {state && <CrystalViewer state={state} theme={theme} />}
       {state && parameters && (
         <div className="viewer-record-facts">
           <div>

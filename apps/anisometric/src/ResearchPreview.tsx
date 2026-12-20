@@ -1,3 +1,5 @@
+import { useTheme } from "./theme";
+import "./studio/studio.css";
 /** Explicit synthetic design infrastructure. No scientific/project/provider HTTP calls. */
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -90,6 +92,7 @@ const demoClient: typeof projectCall = async <T,>(
   return result as T;
 };
 function Preview() {
+  const [theme, setTheme] = useTheme();
   const [state, setState] = useState(initial),
     [active, setActive] = useState<Project | null>(null),
     [view, setView] = useState("projects"),
@@ -109,12 +112,7 @@ function Preview() {
           <Button onClick={() => setView("projects")}>Projects</Button>
           <Button onClick={() => setView("compare")}>Comparison</Button>
           <Button
-            onClick={() =>
-              (document.documentElement.dataset.theme =
-                document.documentElement.dataset.theme === "dark"
-                  ? "light"
-                  : "dark")
-            }
+            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
           >
             Toggle appearance
           </Button>

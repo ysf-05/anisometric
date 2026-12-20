@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("reviewed presentation uses genuine compatible intervals and natural evidence-first mobile order", async ({
+test("reviewed presentation uses genuine compatible intervals and a mobile shortcut to the prediction", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 844 });
@@ -31,12 +31,17 @@ test("reviewed presentation uses genuine compatible intervals and natural eviden
   await expect(page.locator(".hero-number")).toHaveText(
     `${row.point.base.toFixed(2)}eV`,
   );
+  await expect(page.locator(".structure-fold")).toHaveAttribute("open", "");
+  await expect(page.locator(".skip-estimate")).toContainText(
+    row.point.base.toFixed(2),
+  );
+  await expect(page.locator(".crystal-camera button").first()).toBeVisible();
   const geometry = await page.evaluate(() => {
     const evidence = document.querySelector(
         ".investigation-grid > .viewer-prediction",
       )!,
       structure = document.querySelector(
-        ".investigation-grid > .viewer-structure",
+        ".investigation-grid > .structure-fold",
       )!,
       button = document.querySelector(".crystal-camera button")!;
     return {
@@ -45,8 +50,8 @@ test("reviewed presentation uses genuine compatible intervals and natural eviden
         Node.DOCUMENT_POSITION_FOLLOWING
       ),
       above:
-        evidence.getBoundingClientRect().bottom <=
-        structure.getBoundingClientRect().top,
+        document.querySelector(".skip-estimate")!.getBoundingClientRect()
+          .bottom <= structure.getBoundingClientRect().top,
       tick: getComputedStyle(
         document.querySelector(".investigation-interval-ticks")!,
       ).fontSize,

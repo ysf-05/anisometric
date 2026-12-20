@@ -9,7 +9,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { Formula } from "../ui";
-import { RequestGate, failureText } from "../../data/live";
+import { ApiError, RequestGate, failureText } from "../../data/live";
 import type { PredictionRowV1, PredictionRowV2 } from "../../data/adapter";
 import { BG, TC, fmt, researchApi } from "../../data/research";
 import { cautions } from "../../data/version";
@@ -38,12 +38,14 @@ function membership(row: PredictionRowV2 | null, tc: boolean) {
   if (s.previously_evaluated)
     return {
       key: "calibration",
-      text: tc ? "Held out for testing" : "Calibration cohort",
+      text: tc
+        ? "Serving construction holdout · no independent test"
+        : "Calibration cohort",
     };
   return {
     key: "new",
     text: tc
-      ? "Outside training and test sets"
+      ? "Outside training and construction holdout"
       : "Outside training and calibration",
   };
 }
@@ -111,12 +113,41 @@ export default function PredictionLab() {
     void gate.current.run(
       async (signal) => {
         const formulas = parsed.map((p) => p.formula);
+        function check(packet: {
+          property_id: string;
+          results: (PredictionRowV1 | PredictionRowV2)[];
+        }) {
+          if (
+            packet.property_id !== property ||
+            packet.results.length !== formulas.length ||
+            packet.results.some(
+              (r, i) =>
+                r.row_index !== i ||
+                r.user_id !== String(i) ||
+                r.original_formula !== formulas[i],
+            )
+          )
+            throw new ApiError(
+              "unmatched_rows",
+              "Results do not match the requested formulas.",
+            );
+        }
         if (mode === "versions") {
           const value = await researchApi.compareVersions(
             property,
             formulas,
             signal,
           );
+          if (
+            value.property_id !== property ||
+            (value.version1_status === "available") !== !!value.version1
+          )
+            throw new ApiError(
+              "unmatched_rows",
+              "Inconsistent model response.",
+            );
+          check(value.version2);
+          if (value.version1) check(value.version1);
           return {
             parsed,
             v2: value.version2.results as PredictionRowV2[],
@@ -130,6 +161,7 @@ export default function PredictionLab() {
           ["base", "intervals", "support"],
           signal,
         );
+        check(value);
         return {
           parsed,
           v2: value.results as PredictionRowV2[],
@@ -155,10 +187,15 @@ export default function PredictionLab() {
     );
   }
   const digits = property === BG ? 2 : 1;
-  const scored = rows.filter((r) => r.reference !== null && r.v2?.point);
+  const scored = rows.filter(
+    (r) =>
+      r.reference !== null &&
+      !r.v2?.error &&
+      Number.isFinite(r.v2?.point?.base),
+  );
   const eligible = scored.filter(
     (r) =>
-      (!showBaseline || r.v1?.point) &&
+      (!showBaseline || (!r.v1?.error && Number.isFinite(r.v1?.point?.base))) &&
       (includeTraining ||
         (r.v2?.identity_status?.known_training === false &&
           (!showBaseline || r.v1?.identity_status?.known_training === false))),
@@ -230,7 +267,8 @@ export default function PredictionLab() {
             </p>
             <p className="d-note">
               Only formulas reach the local model. References stay in your
-              browser.
+              browser. Phase, pressure and measurement criteria may differ
+              between sources.
             </p>
             <details className="lab-sources">
               <summary>Published values ({units})</summary>
@@ -327,11 +365,37 @@ export default function PredictionLab() {
                   return (
                     <tr
                       key={i}
-                      className={m?.key === "training" ? "in-training" : ""}
+                      className={
+                        m?.key === "training" ||
+                        r.v1?.identity_status?.known_training
+                          ? "in-training"
+                          : ""
+                      }
                     >
                       <td>
                         <Formula value={r.formula} />
-                        {m && <span className={`chip ${m.key}`}>{m.text}</span>}
+                        {m && (
+                          <span className={`chip ${m.key}`}>
+                            {showBaseline ? "Current · " : ""}
+                            {m.text}
+                          </span>
+                        )}
+                        {showBaseline && (
+                          <span
+                            className={
+                              r.v1?.identity_status?.known_training
+                                ? "chip training"
+                                : "chip"
+                            }
+                          >
+                            Baseline ·{" "}
+                            {r.v1?.identity_status?.known_training === true
+                              ? "in training"
+                              : r.v1?.identity_status?.known_training === false
+                                ? "outside training"
+                                : "membership unknown"}
+                          </span>
+                        )}
                         {weak && (
                           <span className="chip caution">Limited support</span>
                         )}
@@ -491,7 +555,7 @@ export default function PredictionLab() {
                 These examples illustrate individual comparisons. They cannot
                 establish accuracy on new materials.
                 {showBaseline &&
-                  " Both averages use the same rows. By default, neither model may have trained on them. Labels describe the main model only."}
+                  " Both averages use the same rows. By default, neither model may have trained on them. Training status is shown separately for each model."}
               </p>
             </div>
           )}

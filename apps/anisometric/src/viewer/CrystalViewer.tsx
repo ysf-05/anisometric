@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { StructureDisplayState } from "../integration/structureDisplay";
 import { displaySites, elementPalette, validateStructure } from "./model";
 import type { CameraAction, Representation } from "./model";
-import type { Accent, Theme } from "../brand";
+import type { Theme } from "../brand";
 const CrystalCanvas = lazy(() => import("./CrystalCanvas"));
 
 class RendererBoundary extends Component<
@@ -40,11 +40,9 @@ function useReducedMotion() {
 export default function CrystalViewer({
   state,
   theme,
-  accent,
 }: {
   state: StructureDisplayState;
   theme: Theme;
-  accent: Accent;
 }) {
   const error = validateStructure(state);
   if (error)
@@ -73,19 +71,18 @@ export default function CrystalViewer({
       key={JSON.stringify(state)}
       structure={state}
       theme={theme}
-      accent={accent}
     />
   );
 }
 
+import { ElementFocus } from "../components/Specimen";
+import { useContext } from "react";
 function AvailableViewer({
   structure,
   theme,
-  accent,
 }: {
   structure: Extract<StructureDisplayState, { status: "available" }>;
   theme: Theme;
-  accent: Accent;
 }) {
   const id = useId();
   const reducedMotion = useReducedMotion();
@@ -105,6 +102,11 @@ function AvailableViewer({
     sequence: number;
   } | null>(null);
   const sites = displaySites(structure, repeats);
+  const { symbol, choose } = useContext(ElementFocus);
+  const highlight =
+    symbol && elements.includes(symbol) && visible.includes(symbol)
+      ? symbol
+      : null;
   const picked = selected === null ? undefined : sites[selected];
   const act = (type: CameraAction) =>
     setCommand((previous) => ({
@@ -206,12 +208,12 @@ function AvailableViewer({
                 repeats={repeats}
                 representation={representation}
                 visible={visible}
+                highlight={highlight}
                 selected={selected}
                 cellVisible={cellVisible}
                 autoRotate={autoRotate}
                 reducedMotion={reducedMotion}
                 theme={theme}
-                accent={accent}
                 command={command}
                 onSelect={setSelected}
                 onFailure={setFailure}
@@ -220,7 +222,9 @@ function AvailableViewer({
           </RendererBoundary>
         )}
         <div className="crystal-stage-label" aria-hidden="true">
-          <span>CRYSTALLOGRAPHY</span>
+          <span>
+            {failure ? "CRYSTALLOGRAPHY" : "Drag to rotate · Select a site"}
+          </span>
           <span>
             {repeats} × {repeats} × {repeats} / {sites.length} sites
           </span>
@@ -302,6 +306,25 @@ function AvailableViewer({
               ⟳
             </button>
           </div>
+        </div>
+      )}
+      {symbol && (
+        <div className="site-link">
+          <span role="status">
+            {!elements.includes(symbol)
+              ? "No matching " + symbol + " sites"
+              : !highlight
+                ? symbol + " sites hidden"
+                : failure
+                  ? symbol + " selected"
+                  : sites.filter((s) => s.elementLabel === symbol).length +
+                    " " +
+                    symbol +
+                    " sites highlighted"}
+          </span>
+          <button type="button" onClick={() => choose(null)}>
+            Clear highlight
+          </button>
         </div>
       )}
       <div

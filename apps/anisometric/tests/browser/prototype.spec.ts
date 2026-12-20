@@ -28,23 +28,22 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(async ({ page }) => {
   expect(errors.get(page)).toEqual([]);
 });
-test("light/dark landing and accent studies remain one application", async ({
-  page,
-}) => {
+test("light and dark appearances remain one application", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/?mode=synthetic");
   await capture(page, "landing-dark");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "anisometric.",
   );
-  await expect(page.locator(".header-actions button")).toHaveCount(2);
+  await expect(page.locator(".header-actions button")).toHaveCount(3);
   await expect(page.locator(".preview-label")).toHaveCount(0);
   await page.getByRole("button", { name: "Personalise", exact: true }).click();
   const panel = page.getByRole("complementary", { name: "Personalise" });
   await expect(panel.getByRole("heading")).toHaveText("Personalise");
-  await expect(panel).toContainText("Choose an appearance and accent colour.");
+  await expect(panel).toContainText("Light");
+  await expect(panel).toContainText("Dark");
   await expect(panel).not.toContainText(
-    /RESEARCHER|Make it your space|remembered locally|serif wordmark|Light|Dark/,
+    /RESEARCHER|Make it your space|remembered locally|serif wordmark|Mineral Dawn|Optical Depth/,
   );
   for (const mode of ["Light", "Dark"]) {
     await expect(
@@ -62,10 +61,7 @@ test("light/dark landing and accent studies remain one application", async ({
   await page.getByRole("button", { name: "Close personalisation" }).click();
   await capture(page, "landing-light");
   await page.getByRole("button", { name: "Personalise", exact: true }).click();
-  await page.getByRole("button", { name: "blue accent palette" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-accent", "blue");
-  await page.getByRole("button", { name: "purple accent palette" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-accent", "violet");
+  await expect(panel.locator(".accent-options")).toHaveCount(0);
   await page.getByRole("button", { name: "Close personalisation" }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -91,7 +87,7 @@ test("formula lookup, unsupported inputs, keyboard submission and interval disti
   await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".hero-number")).toHaveText("1.25eV");
   await expect(page.locator(".fixture-banner")).toContainText(
-    "invented fixtures",
+    "All material values and rankings here are invented",
   );
   await expect(page.locator(".interval-explanation")).toContainText(
     "Attached to the conventional base point",
@@ -353,7 +349,7 @@ test("search-first landing has clear spacing, fixed serif and motion preferences
   await expect.poll(geometry).not.toBe(paused);
   await expect(page.locator(".landing-content > .eyebrow")).toHaveCount(0);
   await expect(page.locator(".landing-description")).toHaveText(
-    "Explore material properties and discover promising compositions.",
+    "Predict material properties from a chemical formula.",
   );
   const spacing = await page.locator(".landing-content").evaluate((element) => {
     const style = (selector: string) =>
@@ -366,10 +362,10 @@ test("search-first landing has clear spacing, fixed serif and motion preferences
     };
   });
   expect(spacing).toEqual({
-    descriptor: "16px",
+    descriptor: "14px",
     search: "40px",
     disclosure: "24px",
-    actions: "24px",
+    actions: "16px",
   });
   await page.getByRole("textbox", { name: "Chemical formula" }).focus();
   await expect(page.locator(".backdrop")).toHaveAttribute("data-motion", "off");
@@ -508,7 +504,7 @@ test("touch rotates linked mobile forms without intercepting search", async ({
   await page.getByRole("textbox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".hero-number")).toHaveText("1.25eV");
 });
-test("serif identity stays fixed with blue and purple accents and unchanged scientific views", async ({
+test("serif identity stays fixed with both appearances and unchanged scientific views", async ({
   page,
 }) => {
   await page.goto("/?mode=synthetic");
@@ -519,13 +515,14 @@ test("serif identity stays fixed with blue and purple accents and unchanged scie
     }),
   ).toHaveCount(0);
   await expect(page.locator(".type-options")).toHaveCount(0);
-  await expect(page.locator(".accent-options button")).toHaveCount(2);
-  for (const [label, value] of [
-    ["blue accent palette", "blue"],
-    ["purple accent palette", "violet"],
-  ]) {
-    await page.getByRole("button", { name: label }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-accent", value);
+  await expect(page.locator(".accent-options button")).toHaveCount(0);
+  for (const value of ["light", "dark"]) {
+    await page
+      .getByRole("button", {
+        name: value === "light" ? "Light appearance" : "Dark appearance",
+      })
+      .click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", value);
     await page.getByRole("button", { name: "Close personalisation" }).click();
     expect(
       await page.locator("h1").evaluate((e) => getComputedStyle(e).fontFamily),
@@ -567,7 +564,7 @@ test("serif identity stays fixed with blue and purple accents and unchanged scie
   await page.getByRole("button", { name: "ZnO", exact: true }).click();
   await expect(page.locator(".hero-number")).toHaveText("1.25eV");
   await expect(page.locator(".fixture-banner")).toContainText(
-    "invented fixtures",
+    "All material values and rankings here are invented",
   );
   await expect(page.locator(".app-footer")).toBeVisible();
 });
@@ -589,20 +586,26 @@ test("themed currents flow through the title and connected forms and respect mot
   const strokeBefore = await strokeOffset();
   await expect.poll(titlePosition).not.toBe(titleBefore);
   await expect.poll(strokeOffset).not.toBe(strokeBefore);
-  const blue = await current.evaluate((node) => getComputedStyle(node).stroke);
-  await page.getByRole("button", { name: "Personalise", exact: true }).click();
-  await page.getByRole("button", { name: "purple accent palette" }).click();
-  await page.getByRole("button", { name: "Close personalisation" }).click();
-  const purple = await current.evaluate(
+  const original = await current.evaluate(
     (node) => getComputedStyle(node).stroke,
   );
-  expect(purple).not.toBe(blue);
+  await page.getByRole("button", { name: "Personalise", exact: true }).click();
+  const next =
+    (await page.locator("html").getAttribute("data-theme")) === "light"
+      ? "Dark appearance"
+      : "Light appearance";
+  await page.getByRole("button", { name: next }).click();
+  await page.getByRole("button", { name: "Close personalisation" }).click();
+  const changed = await current.evaluate(
+    (node) => getComputedStyle(node).stroke,
+  );
+  expect(changed).not.toBe(original);
   expect(
     await connection.evaluate((node) => getComputedStyle(node).stroke),
-  ).toBe(purple);
+  ).toBe(changed);
   expect(
     await title.evaluate((node) => getComputedStyle(node).backgroundImage),
-  ).toContain(purple);
+  ).toContain(changed);
   await page
     .getByRole("button", { name: "Pause background animation" })
     .click();
@@ -630,7 +633,7 @@ test("themed currents flow through the title and connected forms and respect mot
     for (const animation of node.getAnimations()) animation.currentTime = 3500;
   });
   await page.screenshot({
-    path: path.join(screenshots, "purple-current-paused.png"),
+    path: path.join(screenshots, "appearance-current-paused.png"),
     fullPage: true,
     animations: "allow",
   });

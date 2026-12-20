@@ -1,14 +1,40 @@
 # Anisometric
 
-**Explore materials from their chemical formulas.** Compare band gaps, investigate superconducting critical temperatures and see how the models perform on unfamiliar chemistry.
+**How well can a model predict a material’s properties from its formula when it encounters an unfamiliar combination of elements?**
 
-[Try the explorer](#try-the-explorer) · [Two-page brief](output/pdf/Anisometric_Research_Brief.pdf) · [Research paper](output/pdf/Anisometric_V2_Research_Paper.pdf) · [Supplement](output/pdf/Anisometric_V2_Supplementary_Information.pdf)
+Anisometric explores that question through experimental band gaps and superconducting critical temperatures. The interactive Research edition lets you rotate a landscape of chemical compositions, compare models and see where their prediction intervals miss.
 
-![Anisometric in dark mode, with a formula search between two wireframe forms and guided examples for zinc oxide, semiconductors and solar absorbers](docs/assets/home.png)
+[Run the explorer](#run-the-explorer) · [Two-page brief](output/pdf/Anisometric_Research_Brief.pdf) · [Research paper](output/pdf/Anisometric_V2_Research_Paper.pdf) · [Supplement](output/pdf/Anisometric_V2_Supplementary_Information.pdf) · [Evidence by claim](research/evidence.md)
 
-## Try the explorer
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/evidence-dark.webp">
+  <img src="docs/assets/evidence.webp" alt="Anisometric Research with a rotatable training landscape beside the band-gap error comparison on 1,674 held-out compositions." width="100%">
+</picture>
 
-The **research explorer** runs locally with no Python, API keys, model weights or raw datasets. Use Node.js 24.12 or newer in the 24.x series and npm. Run these commands from the repository root.
+## What did the models learn?
+
+The study draws on **25,867 source records** across two datasets. Each evaluation held out whole chemical systems. For example, when testing gallium arsenide, the model could not train on a different ratio of gallium and arsenic.
+
+Mean absolute error for band gaps fell **20.0%** across the matched evaluation. The selected method improved on the reference in all 15 fold–repeat comparisons.
+
+| Mean absolute error | Compositions | Reference | Selected method |
+|---|---:|---:|---:|
+| Band gaps | 1,674 | 0.460 eV | **0.368 eV** |
+| Oxides | 391 | 0.836 eV | **0.623 eV** |
+| Fixed screening window defined by baseline predictions | 610 | 0.708 eV | **0.561 eV** |
+| Critical temperature of known superconductors | 3,033 | 12.09 K | **10.76 K** |
+
+**Where did uncertainty matter?** Nominal 90% band-gap intervals narrowed from 1.971 to 1.512 eV on average. Coverage rose from 90.3% to 90.7% overall. It reached **75.5%** for measured gaps above 3 eV.
+
+**Did more chemical detail always help?** For superconductors, a model using only elemental fractions achieved **10.72 K** mean absolute error. The more elaborate representation offered no clear advantage. Both estimates assume superconductivity and cannot determine whether a material superconducts.
+
+These matched comparisons provide internal confirmation on previously examined data. Independent validation of the final model versions and prospective experimental discovery remain open questions.
+
+[Band-gap results](results/study/stage_b/point_metrics.csv) · [Interval coverage](results/study/stage_b/intervals.csv) · [Critical-temperature results](results/study/tc/stage_b/point_metrics.csv) · [Evaluation protocols](research/README.md)
+
+## Run the explorer
+
+The **Research edition** runs locally from aggregate results. It needs Node.js 24.12 or later in the 24.x series and npm. No Python, API keys, model weights or raw datasets are required. From the repository root, run
 
 ```sh
 npm --prefix apps/anisometric ci
@@ -16,37 +42,38 @@ npm --prefix apps/anisometric run build:research
 npm --prefix apps/anisometric run preview:research
 ```
 
-Open [localhost on port 4190](http://127.0.0.1:4190/). Start with **Landscape** to explore how properties vary across chemical space. Then open **Intervals** and look at what happens to coverage for wide band gaps.
+Open [Anisometric on localhost](http://127.0.0.1:4190/).
 
-To try the interface with **invented examples**, run `npm --prefix apps/anisometric run dev` and open the [synthetic workspace](http://127.0.0.1:5173/?mode=synthetic). These examples are not measurements or live predictions.
+1. Switch between **Band gap** and **Critical temperature**. Rotate the landscape and step through cells to inspect each group’s median.
+2. Choose **Take a tour** and select oxygen in the periodic table. Compare how often it appears in each training population.
+3. Open **Intervals** from the contents menu. Compare overall coverage with the results for wide-gap materials.
 
-[Browse the evaluation protocols and results](research/README.md) · [Contributing guide](CONTRIBUTING.md)
+<details>
+<summary>Preview the chemical landscape with oxygen selected</summary>
+
+![The landscape and periodic table show oxygen in 23.1% of the band-gap training population and 56.3% of the superconductor training population.](docs/assets/elements.webp)
+
+</details>
 
 ## Inside the full workspace
 
-The application and local service code are included. **Live predictions require separately authorised model bundles and reference files**, which are not distributed here. The live app never substitutes synthetic results if a service is unavailable.
+The full interface and local service code are included. **Live predictions require separately authorised model bundles and reference files.** These files stay outside the repository. The Research edition works independently of the prediction service.
 
-- **Investigate** a formula such as ZnO. Read the estimate alongside its prediction interval, chemical support and an independently sourced crystal structure. The model sees composition, not the displayed crystal.
-- **Compare** up to four materials side by side. Look for differences that are small relative to the uncertainty.
-- **Discover** candidates in a target range, such as a 1.1–1.8 eV band gap for solar absorbers. Inspect the eligible population before ranking it.
-- **Explore** chemical neighbourhoods and elemental trends. Keep candidates, notes and saved results together in a local project.
+![The full Anisometric formula search in Light and Dark appearances, with interactive wireframes against illustrated mineral backdrops.](docs/assets/appearances.webp)
 
-## Does the model generalise to unfamiliar chemistry?
+- **Investigate** a formula, move between atomic fractions and highlighted crystal sites, and inspect the chemical evidence behind an estimate. The predictor uses composition alone. The structure comes from an independent source.
+- **Discover** candidates near a target band gap. Inspect eligibility, prediction intervals and the distribution of estimates before ranking.
+- **Explore** a filtered population in chemical space. Trace a point to its input row, examine elemental frequencies or inspect related compositions.
+- **Compare** compatible materials on a common scale and save shortlists and notes in local **Projects**.
 
-The study kept entire chemical systems together when splitting the data. For example, a held-out gallium–arsenic system means the model cannot learn from another ratio of those same elements during training.
+For interface development, run `npm --prefix apps/anisometric run dev` and open the [synthetic workspace](http://127.0.0.1:5173/?mode=synthetic). It uses invented examples. The live workspace never substitutes them for unavailable predictions.
 
-![Band-gap errors by population and the reduction in error for each of the 15 fold–repeat comparisons](docs/assets/figures/fig4_band_gap.png)
+## Reproduce and cite
 
-For **1,674 band-gap compositions**, mean absolute error fell from **0.460 to 0.368 eV** against the original method refit on the same data. The gain held across all 15 fold–repeat comparisons. The nominal 90% intervals covered 90.7% overall, but only 75.5% for measured gaps above 3 eV.
+[Contributing guide](CONTRIBUTING.md) · [Data provenance](data/README.md) · [Model evaluation](research/evaluation.md) · [Crystal sources](apps/anisometric/public/structures/README.md)
 
-For **3,033 known superconductors**, critical-temperature error fell from **12.09 to 10.76 K**. A simpler model using only elemental fractions was just as competitive at 10.72 K. This estimate assumes superconductivity; it cannot detect it.
+Yusuf Sami (2026). [*Learning beyond familiar chemistry*](output/pdf/Anisometric_V2_Research_Paper.pdf). Independent research manuscript. It has not undergone peer review.
 
-These are internal comparisons on previously examined data, not independent validation or prospective discovery. The [supplement](output/pdf/Anisometric_V2_Supplementary_Information.pdf) gives the populations, baselines and uncertainty calculations.
+The band-gap study uses the [experimental compilation](https://doi.org/10.1021/acs.jpclett.8b00124) through [Matbench](https://doi.org/10.1038/s41524-020-00406-3). Critical temperatures derive from [Hamidieh’s UCI dataset](https://doi.org/10.24432/C53P47) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Processing includes grouping equivalent compositions, taking medians and summarising the training and evaluation populations.
 
-## Contribute or cite
-
-For a first change, run `npm --prefix apps/anisometric test` and `npm --prefix apps/anisometric run build`. Include a reproducible example with any bug report. Please use invented inputs rather than project exports or private records.
-
-**Citation:** Yusuf Sami (2026). [*Learning beyond familiar chemistry*](output/pdf/Anisometric_V2_Research_Paper.pdf). Independent research manuscript, not peer reviewed.
-
-Original software is [MIT licensed](LICENSE). That licence does not extend to third-party data or publications. See [data provenance](data/README.md), [Matbench experimental gaps](https://doi.org/10.1021/acs.jpclett.8b00124) and [UCI Superconductivity Data](https://doi.org/10.24432/C53P47).
+The mineral backdrops are generated illustrations. Scientific charts use study results. The [MIT licence](LICENSE) covers original software. Third-party data and publications retain their own terms.

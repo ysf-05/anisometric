@@ -1,3 +1,4 @@
+import { ChemicalDifference } from "./CompositionViews";
 import { useRef, useState } from "react";
 import type { PropertyId } from "../brand";
 import FormulaSearch from "./FormulaSearch";
@@ -82,6 +83,7 @@ export default function MaterialComparison({
       material,
       label: material.row.original_formula! + " · shortlist",
     });
+  const [highlight, setHighlight] = useState<string | null>(null);
   const selected = choices.filter((c) => selections.includes(c.id));
   const [draft, setDraft] = useState(""),
     [adding, setAdding] = useState(false),
@@ -152,7 +154,11 @@ export default function MaterialComparison({
           : (addMessage?.text ??
             (selected.length >= 4
               ? "Four materials selected — untick one to add another."
-              : "A new live prediction with the same property and model as the materials above."))}
+              : selected.length
+                ? "Uses the same property and model as your selection."
+                : addProperty === "experimental_bandgap_eV"
+                  ? "Predict the electronic band gap in eV to start a comparison."
+                  : "Predict the conditional critical temperature in K to start a comparison."))}
       </p>
     </form>
   );
@@ -341,6 +347,8 @@ export default function MaterialComparison({
   );
   const axisLow = Math.min(0, ...lows);
   const axisHigh = Math.max(1, ...highs);
+  const values = shown.map((c) => c.material.row.point!.base);
+  const separation = Math.max(...values) - Math.min(...values);
   const scale = niceScale(axisLow, axisHigh);
   const pct = (v: number) =>
     `${((v - scale.min) / (scale.max - scale.min)) * 100}%`;
@@ -355,7 +363,24 @@ export default function MaterialComparison({
           <div className="workspace-intro">
             <div>
               <p className="eyebrow">COMPARE</p>
-              <h1>Compare materials side by side.</h1>
+              <h1>
+                {shown.length > 1
+                  ? "Compare predictions."
+                  : "Compare materials side by side."}
+              </h1>
+              {shown.length > 1 && (
+                <div className="estimate-spread">
+                  <strong>
+                    {separation.toFixed(3)}{" "}
+                    <small>{shown[0].material.response.units}</small>
+                  </strong>
+                  <span>
+                    Difference between{" "}
+                    {shown.length === 2 ? "the two" : "highest and lowest"}{" "}
+                    estimates
+                  </span>
+                </div>
+              )}
               <p>
                 Choose two to four saved materials. You see exactly what was
                 predicted; nothing is recalculated.
@@ -381,7 +406,9 @@ export default function MaterialComparison({
                       )
                     }
                   />
-                  {c.label} · {c.material.response.units}{" "}
+                  <span>
+                    {c.label} · {c.material.response.units}
+                  </span>{" "}
                   <GenerationTag response={c.material.response} />
                 </label>
               ))
@@ -406,7 +433,7 @@ export default function MaterialComparison({
           {new Set(selected.map((c) => c.material.response.schema_version))
             .size > 1
             ? "Historical results can only be compared with each other. Predict those formulas again to compare them with new estimates."
-            : "Choose compatible estimates for the same property to compare these materials."}
+            : "These estimates cannot be compared. Choose the same property and model for all materials."}
         </p>
       )}
       {choices.length > 0 && selected.length < 2 && (
@@ -470,11 +497,22 @@ export default function MaterialComparison({
             className="comparison-chart"
             aria-label="Predicted values and prediction intervals on a shared axis"
           >
+            <div className="instrument-cap">
+              <span>Predicted values</span>
+              <span>{shown[0].material.response.units}</span>
+            </div>
             {shown.map((c) => {
               const m = c.material,
                 i = interval(m);
               return (
-                <div key={c.id} className="comparison-chart-row">
+                <button
+                  type="button"
+                  key={c.id}
+                  className="comparison-chart-row"
+                  aria-label={"Highlight " + c.label + " in comparison tables"}
+                  aria-pressed={highlight === c.id}
+                  onClick={() => setHighlight(highlight === c.id ? null : c.id)}
+                >
                   <span className="comparison-chart-label">
                     <Formula value={m.row.original_formula!} />
                   </span>
@@ -496,7 +534,7 @@ export default function MaterialComparison({
                   <span className="comparison-chart-value">
                     {m.row.point!.base.toFixed(2)} {m.response.units}
                   </span>
-                </div>
+                </button>
               );
             })}
             <div
@@ -520,6 +558,7 @@ export default function MaterialComparison({
               <span aria-hidden="true" />
             </div>
             <figcaption>
+              <span>Select a row to highlight its table column.</span>
               <span>
                 {domainText(scale.min)}–{domainText(scale.max)}{" "}
                 {shown[0].material.response.units}
@@ -541,6 +580,10 @@ export default function MaterialComparison({
               </span>
             </figcaption>
           </figure>
+          <ChemicalDifference
+            materials={shown.map((c) => c.material)}
+            highlight={shown.findIndex((c) => c.id === highlight)}
+          />{" "}
           <ul className="d-list limits d-flow comparison-note">
             <li>
               Intervals apply to individual estimates. Overlap alone can’t
@@ -561,7 +604,7 @@ export default function MaterialComparison({
                 <tr>
                   <th>Evidence</th>
                   {selected.map((c) => (
-                    <th key={c.id}>
+                    <th data-highlight={highlight === c.id} key={c.id}>
                       <Formula value={c.material.row.original_formula!} />
                     </th>
                   ))}
@@ -572,7 +615,9 @@ export default function MaterialComparison({
                   <tr key={label}>
                     <th>{label}</th>
                     {selected.map((c) => (
-                      <td key={c.id}>{render(c.material)}</td>
+                      <td key={c.id} data-highlight={highlight === c.id}>
+                        {render(c.material)}
+                      </td>
                     ))}
                   </tr>
                 ))}
@@ -580,7 +625,7 @@ export default function MaterialComparison({
                   <tr>
                     <th>Actions</th>
                     {selected.map((c) => (
-                      <td key={c.id}>
+                      <td key={c.id} data-highlight={highlight === c.id}>
                         <div className="comparison-actions">
                           <Button
                             onClick={() =>
@@ -633,7 +678,11 @@ export default function MaterialComparison({
                   <tr>
                     <th scope="col">Evidence</th>
                     {selected.map((c) => (
-                      <th key={c.id} scope="col">
+                      <th
+                        data-highlight={highlight === c.id}
+                        key={c.id}
+                        scope="col"
+                      >
                         <Formula value={c.material.row.original_formula!} />
                       </th>
                     ))}
@@ -644,7 +693,9 @@ export default function MaterialComparison({
                     <tr key={label}>
                       <th>{label}</th>
                       {selected.map((c) => (
-                        <td key={c.id}>{render(c.material)}</td>
+                        <td key={c.id} data-highlight={highlight === c.id}>
+                          {render(c.material)}
+                        </td>
                       ))}
                     </tr>
                   ))}

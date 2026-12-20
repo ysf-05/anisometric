@@ -1,3 +1,4 @@
+import { ElementAtlas } from "./CompositionViews";
 import { useEffect, useRef, useState } from "react";
 import type {
   RegistryResponse,
@@ -59,6 +60,7 @@ export default function LiveExplore({
   onInspect,
   onShortlist,
   onDiscover,
+  onInvestigate,
   onUseInDiscover,
 }: {
   memory: ExplorationMemory;
@@ -71,6 +73,7 @@ export default function LiveExplore({
   onInspect: (row: PredictionRow) => void;
   onShortlist: (response: PredictionResponse, row: PredictionRow) => void;
   onDiscover: () => void;
+  onInvestigate: () => void;
   onUseInDiscover: () => void;
 }) {
   const { tab, element, system } = memory;
@@ -268,14 +271,29 @@ export default function LiveExplore({
   );
   if (!source)
     return (
-      <div className="live-explore">
+      <div className="live-explore atlas-start">
         <Empty title="Nothing to explore yet">
-          Investigate a material or predict a list of candidates in Discover,
-          then come back here to see how they relate to known chemistry.
+          Screen a list in Discover to map candidates together, or investigate
+          one formula to trace its chemical neighbours.
         </Empty>
-        <Button onClick={onDiscover}>Open Discover</Button>
+        <div className="inline-actions">
+          <Button kind="primary" onClick={onDiscover}>
+            Open Discover
+          </Button>
+          <Button onClick={onInvestigate}>Investigate a material</Button>
+        </div>
       </div>
     );
+  function follow(tab: string) {
+    setTab(tab);
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLButtonElement>(
+          ".live-explore .view-tabs [aria-pressed=true]",
+        )
+        ?.focus(),
+    );
+  }
   const rowsById = (id: string) =>
     valid.filter((row) => row.canonical_id === id);
   const rowFor = (point: ProjectionResponse["points"][number]) =>
@@ -298,98 +316,102 @@ export default function LiveExplore({
   const systems = [...new Set(valid.map((row) => row.chemical_system!))].sort();
   return (
     <div className="live-explore page-enter">
-      <div className="explore-toolbar">
-        <label>
-          Focus material
-          <select
-            aria-label="Explore selected input row"
-            value={selected?.row_index ?? ""}
-            onChange={(event) => {
-              const row = valid.find(
-                (row) => row.row_index === Number(event.target.value),
-              );
-              if (row) onSelect(row);
+      <div className="atlas-head">
+        {" "}
+        <div
+          className="view-tabs"
+          role="group"
+          aria-label="Live exploration view"
+        >
+          {[
+            ["space", "Chemical space"],
+            ["elements", "Periodic table"],
+            ["analogue", "Analogue network"],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              aria-pressed={tab === id}
+              onClick={() => setTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="d-note explore-summary">
+          <b>{source.units === "K" ? "Conditional Tc" : "Band gap"}</b> ·{" "}
+          {source.summary.input_rows}{" "}
+          {source.summary.input_rows === 1 ? "row" : "rows"} ·{" "}
+          {source.summary.unique_valid_compositions} unique{" "}
+          {source.summary.unique_valid_compositions === 1
+            ? "composition"
+            : "compositions"}
+          . Filters change the view only.
+        </p>
+      </div>
+      <div className="atlas-tools">
+        {" "}
+        <div className="explore-toolbar">
+          <label>
+            Focus material
+            <select
+              aria-label="Explore selected input row"
+              value={selected?.row_index ?? ""}
+              onChange={(event) => {
+                const row = valid.find(
+                  (row) => row.row_index === Number(event.target.value),
+                );
+                if (row) onSelect(row);
+              }}
+            >
+              <option value="" disabled>
+                No valid composition selected
+              </option>
+              {valid.map((row) => (
+                <option key={row.row_index} value={row.row_index}>
+                  Row {row.row_index} · {row.original_formula} · {row.user_id}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>{" "}
+        <div className="explore-toolbar">
+          <label>
+            Chemical system
+            <select
+              aria-label="Chemical-system display filter"
+              value={system}
+              onChange={(event) => setSystem(event.target.value)}
+            >
+              <option value="">All chemical systems</option>
+              {systems.map((system) => (
+                <option key={system}>{system}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Element
+            <select
+              aria-label="Element display filter"
+              value={element ?? ""}
+              onChange={(event) => setElement(event.target.value || null)}
+            >
+              <option value="">All elements</option>
+              {packet?.data?.periodic.elements.map((element) => (
+                <option key={element.symbol} value={element.symbol}>
+                  {element.symbol} · {element.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button
+            onClick={() => {
+              setElement(null);
+              setSystem("");
             }}
           >
-            <option value="" disabled>
-              No valid composition selected
-            </option>
-            {valid.map((row) => (
-              <option key={row.row_index} value={row.row_index}>
-                Row {row.row_index} · {row.original_formula} · {row.user_id}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button onClick={onUseInDiscover}>
-          Screen these materials in Discover
-        </Button>
-        <Button kind="ghost" onClick={onDiscover}>
-          Open Discover
-        </Button>
-      </div>
-      <p className="d-note explore-summary">
-        <b>{source.units === "K" ? "Conditional Tc" : "Band gap"}</b> ·{" "}
-        {source.summary.input_rows}{" "}
-        {source.summary.input_rows === 1 ? "row" : "rows"} ·{" "}
-        {source.summary.unique_valid_compositions} unique{" "}
-        {source.summary.unique_valid_compositions === 1
-          ? "composition"
-          : "compositions"}
-        . Filters change the view only.
-      </p>
-      <div
-        className="view-tabs"
-        role="group"
-        aria-label="Live exploration view"
-      >
-        {[
-          ["space", "Chemical space"],
-          ["elements", "Periodic table"],
-          ["analogue", "Analogue network"],
-        ].map(([id, label]) => (
-          <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <div className="explore-toolbar">
-        <label>
-          Chemical system
-          <select
-            aria-label="Chemical-system display filter"
-            value={system}
-            onChange={(event) => setSystem(event.target.value)}
-          >
-            <option value="">All chemical systems</option>
-            {systems.map((system) => (
-              <option key={system}>{system}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Element
-          <select
-            aria-label="Element display filter"
-            value={element ?? ""}
-            onChange={(event) => setElement(event.target.value || null)}
-          >
-            <option value="">All elements</option>
-            {packet?.data?.periodic.elements.map((element) => (
-              <option key={element.symbol} value={element.symbol}>
-                {element.symbol} · {element.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button
-          onClick={() => {
-            setElement(null);
-            setSystem("");
-          }}
-        >
-          Clear display filters
-        </Button>
+            Clear display filters
+          </Button>
+        </div>
       </div>
       {packet?.status === "loading" && (
         <p role="status">Loading the map and element summary…</p>
@@ -469,6 +491,9 @@ export default function LiveExplore({
           {selected && (
             <aside className="exploration-detail" aria-live="polite">
               <p className="eyebrow">Selected material</p>
+              {!visibleIds.has(selected.canonical_id!) && (
+                <p role="status">Outside the display filters</p>
+              )}
               <h2>
                 <Formula value={selected.original_formula!} />
               </h2>
@@ -479,6 +504,43 @@ export default function LiveExplore({
                 Predicted from composition alone{" "}
                 <GenerationTag response={source} />
               </p>
+              {selected.atomic_fractions && (
+                <div
+                  className="atlas-fractions"
+                  aria-label="Filter by element in this composition"
+                >
+                  {Object.entries(selected.atomic_fractions).map(
+                    ([symbol, fraction]) => (
+                      <button
+                        key={symbol}
+                        aria-pressed={element === symbol}
+                        title={"Filter by " + symbol}
+                        onClick={() =>
+                          setElement(element === symbol ? null : symbol)
+                        }
+                      >
+                        {symbol} <span>{(100 * fraction).toFixed(1)}%</span>
+                      </button>
+                    ),
+                  )}
+                </div>
+              )}
+              <div className="atlas-links">
+                {tab !== "space" && (
+                  <button onClick={() => follow("space")}>Locate on map</button>
+                )}
+                {tab !== "elements" && (
+                  <button onClick={() => follow("elements")}>
+                    Inspect elements
+                  </button>
+                )}
+                {entry?.capabilities.includes("network") &&
+                  tab !== "analogue" && (
+                    <button onClick={() => follow("analogue")}>
+                      Trace analogues
+                    </button>
+                  )}
+              </div>
               <dl className="d-facts">
                 <div>
                   <dt>Interval</dt>
@@ -596,6 +658,21 @@ export default function LiveExplore({
           </ul>
         </details>
       )}
+      <ElementAtlas
+        rows={valid}
+        element={element}
+        onChange={setElement}
+        focus={selected}
+      />
+      <div className="inline-actions atlas-exit">
+        {" "}
+        <Button onClick={onUseInDiscover}>
+          Screen these materials in Discover
+        </Button>
+        <Button kind="ghost" onClick={onDiscover}>
+          Open Discover
+        </Button>
+      </div>
       <details className="technical-details">
         <summary>Sources and limits</summary>
         <div className="d-cols">

@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 const dir = "dist-research",
   base = "/nested/anisometric/";
 const mime = {
+  webp: "image/webp",
   woff2: "font/woff2",
   js: "text/javascript",
   css: "text/css",
@@ -20,7 +21,7 @@ for (const name of readdirSync(dir, { recursive: true, withFileTypes: true })) {
   const relative = filename.slice(dir.length + 1);
   assert.match(
     relative,
-    /^(index\.html|SOFTWARE_NOTICES\.txt|FONT_LICENSES\.txt|fonts\/NEWSREADER-LICENSE\.txt|assets\/(index-[\w-]+\.(js|css)|(newsreader|geist|geist-mono)-latin-wght-normal-[\w-]+\.woff2))$/,
+    /^(index\.html|SOFTWARE_NOTICES\.txt|FONT_LICENSES\.txt|fonts\/NEWSREADER-LICENSE\.txt|assets\/((?:opal|crystal)-[\w-]+\.webp|index-[\w-]+\.(js|css)|(newsreader|geist|geist-mono)-latin-wght-normal-[\w-]+\.woff2))$/,
   );
   if (!filename.endsWith("woff2"))
     assert.doesNotMatch(
@@ -29,7 +30,13 @@ for (const name of readdirSync(dir, { recursive: true, withFileTypes: true })) {
     );
   assets.set(base + relative, bytes);
 }
-assert.equal(assets.size, 9);
+assert.equal(assets.size, 11);
+for (const name of ["opal", "crystal"]) {
+  const image = [...assets].find(([file]) =>
+    file.includes("/assets/" + name + "-"),
+  );
+  assert.deepEqual(image?.[1], readFileSync("src/studio/" + name + ".webp"));
+}
 const server = createServer((req, res) => {
   const file = req.url === base ? base + "index.html" : req.url;
   if (!assets.has(file)) {
@@ -155,9 +162,7 @@ try {
       ).getAttribute("href");
       assert(
         JSON.parse(decodeURIComponent(receipt.split(",")[1])).every(
-          (s) =>
-            s.path.startsWith("results/study/") &&
-            s.sha256.length === 64,
+          (s) => s.path.startsWith("results/study/") && s.sha256.length === 64,
         ),
       );
       await fits();

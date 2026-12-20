@@ -1,10 +1,13 @@
+import { useTheme } from "./theme";
+import Appearance from "./components/Appearance";
+import { sample, candidates } from "./studio/example";
 import GuidedInvestigation from "./components/GuidedInvestigation";
 import Example from "./components/Example";
 import { isResearchSection } from "./components/research/routes";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { brand, properties } from "./brand";
-import type { Accent, PropertyId, Theme, View } from "./brand";
+import type { PropertyId, View } from "./brand";
 import { Button, Empty, Formula, Icon, Mark } from "./components/ui";
 import Backdrop from "./components/Backdrop";
 import { ResearchWorkspace, LiveExplore } from "./components/LazyWorkspaces";
@@ -104,23 +107,9 @@ const viewTitles: Record<Route, string> = {
   projects: "Projects",
   compare: "Compare",
 };
-function initialTheme(): Theme {
-  let value: string | null = null;
-  try {
-    value = localStorage.getItem("anisometric.theme");
-  } catch {
-    /* Preferences are optional; research storage is separate. */
-  }
-  return value === "dark" || value === "light"
-    ? value
-    : window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-}
 export default function LiveApp() {
+  const [theme, setTheme] = useTheme();
   const [view, setView] = useState<Route>(initialView),
-    [theme, setTheme] = useState<Theme>(initialTheme),
-    [accent, setAccent] = useState<Accent>("blue"),
     [design, setDesign] = useState(false);
   const [motion, setMotion] = useState(true),
     [searchFocused, setSearchFocused] = useState(false);
@@ -148,7 +137,10 @@ export default function LiveApp() {
     heading = useRef<HTMLElement>(null),
     gate = useRef(new RequestGate()),
     exportGate = useRef(new RequestGate());
-  const [discoverySession, setDiscoverySession] = useState(createLiveSession);
+  const [discoverySession, setDiscoverySession] = useState(() => ({
+    ...createLiveSession(),
+    ...(sample === "pool" ? { text: candidates } : {}),
+  }));
   const sourcePopulations = useRef(new Map<string, Population>());
   if (discoverySession.response && discoverySession.population)
     sourcePopulations.current.set(
@@ -182,8 +174,8 @@ export default function LiveApp() {
     [projectNotice, setProjectNotice] = useState("");
   const [openedSnapshot, setOpenedSnapshot] = useState(false);
   // Display preferences only; never part of scientific state.
-  const [offline, setOffline] = useState(() =>
-      preference("anisometric.structuresOffline"),
+  const [offline, setOffline] = useState(
+      () => !!sample || preference("anisometric.structuresOffline"),
     ),
     [detailed, setDetailed] = useState(() =>
       preference("anisometric.technicalDetail"),
@@ -537,15 +529,7 @@ export default function LiveApp() {
       });
     return () => controller.abort();
   }, [registryAttempt]);
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.accent = accent;
-    try {
-      localStorage.setItem("anisometric.theme", theme);
-    } catch {
-      /* Optional preference storage. */
-    }
-  }, [theme, accent]);
+
   function cancelRequests() {
     comparisonGate.current.invalidate();
     exportGate.current.invalidate();
@@ -676,6 +660,13 @@ export default function LiveApp() {
   function compareJourney() {
     navigate("example-compare");
   }
+  const poolPending = useRef(sample === "pool" && view === "discover");
+  const samplePending = useRef(sample === "zno" && view === "analysis");
+  useEffect(() => {
+    if (!registry || !samplePending.current || view !== "analysis") return;
+    samplePending.current = false;
+    analyse("ZnO", "experimental_bandgap_eV");
+  }, [registry, view]);
   function submit(event: FormEvent) {
     event.preventDefault();
     if (entry) analyse(formula);
@@ -919,11 +910,7 @@ export default function LiveApp() {
           id={landing ? "landing-formula" : "workspace-formula"}
           value={formula}
           property={property}
-          placeholder={
-            landing
-              ? "Enter a chemical formula, e.g. MgO"
-              : "Enter a chemical formula"
-          }
+          placeholder={landing ? "Formula, e.g. MgO" : "Chemical formula"}
           describedBy={error ? "formula-error" : undefined}
           onChange={(value) => {
             // Editing the formula removes the previous result and its
@@ -1008,6 +995,17 @@ export default function LiveApp() {
           </button>
         </nav>
         <div className="header-actions">
+          <button
+            type="button"
+            className="icon-button theme-toggle"
+            aria-label={
+              theme === "light" ? "Switch to Dark" : "Switch to Light"
+            }
+            title={theme === "light" ? "Dark" : "Light"}
+            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+          >
+            <Icon name={theme === "light" ? "moon" : "sun"} />
+          </button>
           <span
             className="mode-indicator"
             role="status"
@@ -1080,44 +1078,7 @@ export default function LiveApp() {
               <Icon name="close" size={16} />
             </button>
           </div>
-          <p>Choose an appearance and accent colour.</p>
-          <fieldset>
-            <legend>Appearance</legend>
-            <div className="segmented">
-              {(["light", "dark"] as const).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setTheme(t)}
-                  aria-label={`${t === "light" ? "Light" : "Dark"} appearance`}
-                  aria-pressed={theme === t}
-                >
-                  <Icon name={t === "light" ? "sun" : "moon"} />
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>Accent colour</legend>
-            <div className="accent-options">
-              {(
-                [
-                  ["blue", "Blue"],
-                  ["violet", "Purple"],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  data-colour={value}
-                  aria-label={`${label.toLowerCase()} accent palette`}
-                  aria-pressed={accent === value}
-                  onClick={() => setAccent(value)}
-                >
-                  <i />
-                  {label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          <Appearance theme={theme} choose={setTheme} />
           <fieldset>
             <legend>Detail level</legend>
             <label className="detail-toggle">
@@ -1189,22 +1150,16 @@ export default function LiveApp() {
             <GuidedInvestigation
               registry={registry}
               theme={theme}
-              accent={accent}
               exit={leaveTour}
             />
           ) : (
             <p>Connect to the local prediction service to take a tour.</p>
           )
         ) : view === "example-compare" || view === "example-solar" ? (
-          <Example
-            kind={view}
-            registry={registry!}
-            theme={theme}
-            accent={accent}
-          />
+          <Example kind={view} registry={registry!} theme={theme} />
         ) : view === "home" ? (
           <>
-            <Backdrop motion={motion && !searchFocused} />
+            <Backdrop landing motion={motion && !searchFocused} />
             <div className="landing-content">
               <h1>{wordmark}</h1>
               <p className="landing-description">{brand.description}</p>
@@ -1334,7 +1289,6 @@ export default function LiveApp() {
                     response={response}
                     row={activeRow}
                     theme={theme}
-                    accent={accent}
                     added={!!shortlist[materialKey(response, activeRow!)]}
                     onShortlist={() => toggleMaterial(response, activeRow!)}
                     structuralSelection={
@@ -1440,6 +1394,10 @@ export default function LiveApp() {
             )}
             {view === "discover" && (
               <LiveDiscovery
+                sampleRequested={poolPending.current}
+                consumeSample={() => {
+                  poolPending.current = false;
+                }}
                 onSaveRun={saveScreening}
                 onSnapshotCsv={(kind, selection) =>
                   void savedCsv(kind, selection)
@@ -1452,7 +1410,7 @@ export default function LiveApp() {
                 shortlist={shortlist}
                 onShortlist={toggleMaterial}
                 onAnalyse={openMaterial}
-                onExplore={openChemicalSpace}
+                onExplore={() => navigate("explore")}
               />
             )}
             {view === "explore" && (
@@ -1460,39 +1418,64 @@ export default function LiveApp() {
                 <div className="workspace-intro">
                   <div>
                     <p className="eyebrow">EXPLORE</p>
-                    <h1>See where your materials sit.</h1>
+                    <h1>
+                      {exploreResponse
+                        ? "Chemical atlas"
+                        : "See where your materials sit."}
+                    </h1>
                     <p>
-                      Place your predicted materials in chemical space, on the
-                      periodic table, and among their closest related training
-                      materials. Display filters never change your results.
+                      {exploreResponse
+                        ? "Select a material to follow it across views."
+                        : "Map a candidate pool or trace a formula’s chemical neighbours."}
                     </p>
                   </div>
-                  <label className="live-explore-source">
-                    Materials shown
-                    <select
-                      aria-label="Exploration population"
-                      value={exploreSource}
-                      onChange={(event) =>
-                        setExploreSource(
-                          event.target.value as typeof exploreSource,
-                        )
-                      }
-                    >
-                      <option value="investigate" disabled={!response}>
-                        Latest investigation (
-                        {response?.summary.input_rows ?? 0})
-                      </option>
-                      <option
-                        value="discover"
-                        disabled={!discoverySession.response}
-                      >
-                        Discover candidates (
-                        {discoverySession.response?.summary.input_rows ?? 0})
-                      </option>
-                    </select>
-                  </label>
+                  {(response || discoverySession.response) && (
+                    <div className="source-controls">
+                      <label className="live-explore-source">
+                        Materials shown
+                        <select
+                          aria-label="Exploration population"
+                          value={exploreSource}
+                          onChange={(event) =>
+                            setExploreSource(
+                              event.target.value as typeof exploreSource,
+                            )
+                          }
+                        >
+                          <option value="investigate" disabled={!response}>
+                            Latest investigation (
+                            {response?.summary.input_rows ?? 0})
+                          </option>
+                          <option
+                            value="discover"
+                            disabled={!discoverySession.response}
+                          >
+                            Discover candidates (
+                            {discoverySession.response?.summary.input_rows ?? 0}
+                            )
+                          </option>
+                        </select>
+                      </label>
+                      {exploreResponse && (
+                        <button
+                          type="button"
+                          className="objective-link"
+                          onClick={() => {
+                            const target = document.querySelector<HTMLElement>(
+                              ".live-explore .view-tabs button[aria-pressed=true]",
+                            );
+                            target?.focus({ preventScroll: true });
+                            target?.scrollIntoView({ block: "start" });
+                          }}
+                        >
+                          Jump to atlas <span aria-hidden="true">↓</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <LiveExplore
+                  onInvestigate={() => navigate("analysis")}
                   memory={exploration}
                   setMemory={setExploration}
                   source={exploreResponse}
@@ -1553,7 +1536,6 @@ export default function LiveApp() {
                 onOffline={changeOffline}
                 ready={!!registry && registry.schema_version === "2.0.0"}
                 theme={theme}
-                accent={accent}
                 motion={motion}
               />
             )}
@@ -1562,11 +1544,20 @@ export default function LiveApp() {
                 <div className="workspace-intro">
                   <div>
                     <p className="eyebrow">SHORTLIST</p>
-                    <h1>Your promising candidates.</h1>
+                    <h1>Your experimental shortlist.</h1>
                     <p>
                       Note why each material is worth testing. Save a project to
                       keep your shortlist.
                     </p>
+                  </div>
+                  <div className="shortlist-count">
+                    <strong>{Object.keys(shortlist).length}</strong>
+                    <span>
+                      {Object.keys(shortlist).length === 1
+                        ? "material"
+                        : "materials"}{" "}
+                      in {shortlistName}
+                    </span>
                   </div>
                 </div>
                 <div className="inline-actions shortlist-toolbar">

@@ -14,12 +14,12 @@ export type CanvasProps = {
   repeats: 1 | 2;
   representation: Representation;
   visible: string[];
+  highlight?: string | null;
   selected: number | null;
   cellVisible: boolean;
   autoRotate: boolean;
   reducedMotion: boolean;
   theme: "light" | "dark";
-  accent: "blue" | "violet";
   command: { type: CameraAction; sequence: number } | null;
   onSelect: (index: number | null) => void;
   onFailure: (reason: string) => void;
@@ -132,6 +132,11 @@ export default function CrystalCanvas(props: CanvasProps) {
     const fill = new THREE.DirectionalLight(0xacc8eb, 1.6);
     fill.position.set(-8, 1, -3);
     scene.add(ambient, key, fill);
+    if (node.closest(".live-investigation")) {
+      const edge = new THREE.DirectionalLight(0xffdfbe, 1.05);
+      edge.position.set(0, 3, -6);
+      scene.add(edge);
+    }
     const box = new THREE.Box3().setFromBufferAttribute(
       cellGeometry.getAttribute("position") as THREE.BufferAttribute,
     );
@@ -316,6 +321,7 @@ export default function CrystalCanvas(props: CanvasProps) {
     canvas.addEventListener("pointerdown", pointerDown);
     canvas.addEventListener("pointerup", pointerUp);
     canvas.addEventListener("webglcontextlost", lost);
+    let onScreen = true;
     const animate = (time: number) => {
       frame = 0;
       if (
@@ -323,6 +329,7 @@ export default function CrystalCanvas(props: CanvasProps) {
         failed ||
         !current.current.autoRotate ||
         current.current.reducedMotion ||
+        !onScreen ||
         document.hidden
       )
         return;
@@ -340,23 +347,22 @@ export default function CrystalCanvas(props: CanvasProps) {
       ambient.intensity = settings.theme === "light" ? 1.3 : 1.8;
       key.intensity = settings.theme === "light" ? 2 : 3;
       fill.intensity = settings.theme === "light" ? 1 : 1.6;
+      canvas.dataset.highlight = settings.highlight ?? "";
       meshes.forEach((mesh) => {
         mesh.visible = settings.visible.includes(mesh.userData.element);
         const material = mesh.material as THREE.MeshStandardMaterial;
         material.wireframe = settings.representation === "wireframe";
+        const linked = settings.highlight === mesh.userData.element;
+        material.color.set(palette[mesh.userData.element]);
+        if (settings.highlight && !linked) material.color.multiplyScalar(0.48);
         material.emissive.set(
-          settings.theme === "dark" ? palette[mesh.userData.element] : 0x000000,
+          linked || settings.theme === "dark"
+            ? palette[mesh.userData.element]
+            : 0x000000,
         );
-        material.emissiveIntensity = 0.1;
+        material.emissiveIntensity = linked ? 0.36 : 0.1;
       });
-      const accent =
-        settings.accent === "blue"
-          ? settings.theme === "dark"
-            ? "#93bcd6"
-            : "#416c8b"
-          : settings.theme === "dark"
-            ? "#b4a0d2"
-            : "#786292";
+      const accent = settings.theme === "dark" ? "#a5dcea" : "#84502c";
       cellMaterial.color.set(accent);
       markerMaterial.color.set(accent);
       cell.visible = settings.cellVisible;
@@ -370,9 +376,44 @@ export default function CrystalCanvas(props: CanvasProps) {
       frame = 0;
       lastTime = 0;
       draw();
-      if (controls.autoRotate && !document.hidden)
+      if (controls.autoRotate && onScreen && !document.hidden)
         frame = requestAnimationFrame(animate);
     };
+    // A single, composited highlight follows the pointer on the rim only.
+    // It never modifies the renderer, lighting, camera or site positions.
+    const rim = node.closest(".live-investigation")
+      ? document.createElement("i")
+      : null;
+    const highlight = (event: PointerEvent) => {
+      if (
+        !rim ||
+        event.pointerType !== "mouse" ||
+        current.current.reducedMotion
+      )
+        return;
+      const rect = canvas.getBoundingClientRect();
+      const angle = Math.atan2(
+        event.clientY - rect.top - rect.height / 2,
+        event.clientX - rect.left - rect.width / 2,
+      );
+      rim.style.transform = "rotate(" + angle + "rad)";
+    };
+    if (rim) {
+      rim.className = "specimen-glint";
+      rim.setAttribute("aria-hidden", "true");
+      node.appendChild(rim);
+      canvas.addEventListener("pointermove", highlight);
+    }
+    const visibility =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(([entry]) => {
+            if (disposed || onScreen === entry.isIntersecting) return;
+            onScreen = entry.isIntersecting;
+            if (onScreen) sync();
+            else cancelAnimationFrame(frame);
+          });
+    visibility?.observe(canvas);
     update.current = sync;
     document.addEventListener("visibilitychange", sync);
     sync();
@@ -381,6 +422,9 @@ export default function CrystalCanvas(props: CanvasProps) {
       update.current = null;
       cameraCommand.current = null;
       cancelAnimationFrame(frame);
+      rim?.remove();
+      canvas.removeEventListener("pointermove", highlight);
+      visibility?.disconnect();
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
       canvas.removeEventListener("keydown", onKey);
@@ -406,11 +450,11 @@ export default function CrystalCanvas(props: CanvasProps) {
     props.representation,
     props.visible,
     props.selected,
+    props.highlight,
     props.cellVisible,
     props.autoRotate,
     props.reducedMotion,
     props.theme,
-    props.accent,
   ]);
   useEffect(() => {
     if (props.command) cameraCommand.current?.(props.command.type);

@@ -143,9 +143,7 @@ test("live PCA selection, hover, zoom, pan, colour, filters, shortlist and origi
   await page
     .getByRole("button", { name: "Inspect material", exact: true })
     .click();
-  await page
-    .getByText("Model, support & scientific boundaries", { exact: true })
-    .click();
+  await page.getByText("Data sources and limitations", { exact: true }).click();
   await expect(page.locator(".technical-grid")).toContainText(
     "Input row 1 / user ID: alias-ID",
   );
@@ -306,7 +304,7 @@ test("Tc gets its own projection and elemental summary with explicit unsupported
     .getByRole("button", { name: "Analogue network", exact: true })
     .click();
   await expect(page.locator(".live-explore")).toContainText(
-    "unavailable for conditional Tc",
+    "unavailable for Tc",
   );
   await expect(page.locator(".live-network")).toHaveCount(0);
   await page
@@ -355,7 +353,7 @@ test("late analogue response is discarded after changing the selected query", as
     .click();
   await delayed.ready;
   await page.getByLabel("Explore selected input row").selectOption("1");
-  await expect(page.locator(".live-network")).toContainText("user zinc");
+  await expect(page.locator(".exploration-detail")).toContainText("user zinc");
   delayed.release();
   await delayed.done;
   await expect(page.locator(".live-network")).toContainText("user zinc");
@@ -377,8 +375,9 @@ test("late band-gap data cannot overwrite a changed property population", async 
     .selectOption("critical_temperature_K");
   await page.getByRole("combobox", { name: "Chemical formula" }).fill("MgB2");
   await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
-  await expect(page.locator(".hero-number")).toContainText("K");
+  await expect(page.locator(".hero-number")).toHaveCount(0);
   delayed.release();
+  await expect(page.locator(".hero-number")).toContainText("K");
   await delayed.done;
   await page
     .getByRole("button", {

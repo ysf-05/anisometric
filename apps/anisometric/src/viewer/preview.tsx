@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from "react";
+import { useTheme } from "../theme";
+import Appearance from "../components/Appearance";
+import React, { useState } from "react";
 import ReactDOM from "react-dom/client";
 import "../styles.css";
 import "./viewer.css";
 import { Formula, Icon, Mark } from "../components/ui";
 import PredictionInterval from "../components/PredictionInterval";
 import { fixtures } from "../data/adapter";
-import type { Accent, Theme } from "../brand";
+
 import type { StructureDisplayState } from "../integration/structureDisplay";
 import CrystalViewer from "./CrystalViewer";
 import type { CrystalRecord } from "./model";
@@ -15,16 +17,7 @@ const catalog = records as CrystalRecord[];
 const examples = ["ZnO", "GaAs", "MgB2", "TiO2", "CdSe"];
 
 function ViewerPreview() {
-  const [theme, setTheme] = useState<Theme>(() =>
-    localStorage.getItem("anisometric.theme") === "light"
-      ? "light"
-      : localStorage.getItem("anisometric.theme") === "dark"
-        ? "dark"
-        : window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light",
-  );
-  const [accent, setAccent] = useState<Accent>("blue");
+  const [theme, setTheme] = useTheme();
   const [personalise, setPersonalise] = useState(false);
   const [formula, setFormula] = useState("ZnO");
   const [recordId, setRecordId] = useState("2300450");
@@ -61,11 +54,7 @@ function ViewerPreview() {
         [0, 0, 0],
       ],
     };
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.accent = accent;
-    localStorage.setItem("anisometric.theme", theme);
-  }, [theme, accent]);
+
   return (
     <>
       <a className="skip-link" href="#viewer-main">
@@ -95,30 +84,7 @@ function ViewerPreview() {
               className="viewer-personalise-panel"
             >
               <h2>Personalise</h2>
-              <p>Choose an appearance and accent colour.</p>
-              <div role="group" aria-label="Appearance">
-                {(["light", "dark"] as const).map((t) => (
-                  <button
-                    key={t}
-                    aria-label={`${t === "light" ? "Light" : "Dark"} appearance`}
-                    aria-pressed={theme === t}
-                    onClick={() => setTheme(t)}
-                  >
-                    <Icon name={t === "light" ? "sun" : "moon"} />
-                  </button>
-                ))}
-              </div>
-              <div role="group" aria-label="Accent colour">
-                {(["blue", "violet"] as const).map((a) => (
-                  <button
-                    key={a}
-                    aria-pressed={accent === a}
-                    onClick={() => setAccent(a)}
-                  >
-                    {a === "blue" ? "Blue" : "Purple"}
-                  </button>
-                ))}
-              </div>
+              <Appearance theme={theme} choose={setTheme} />
             </aside>
           )}
         </div>
@@ -340,7 +306,6 @@ function ViewerPreview() {
                 key={retry}
                 state={structuralState}
                 theme={theme}
-                accent={accent}
               />
             )}
             {record && (

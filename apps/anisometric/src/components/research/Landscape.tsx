@@ -37,9 +37,11 @@ export default function Landscape({
   valueMax,
   onFocusCell,
   decorative = false,
+  featured = false,
 }: {
   /** Ornamental use (hero): hidden from assistive technology, not focusable. */
   decorative?: boolean;
+  featured?: boolean;
   data: LandscapeData;
   mode: "density" | "median";
   units: string;
@@ -51,6 +53,13 @@ export default function Landscape({
 }) {
   const G = data.grid;
   const [yaw, setYaw] = useState(-0.62);
+  const [position, setPosition] = useState(0);
+  const [manual, setManual] = useState(false);
+  const ordered = useMemo(
+    () => [...data.cells].sort((a, b) => b.n - a.n),
+    [data],
+  );
+  const sample = ordered[position % ordered.length];
   const [pitch, setPitch] = useState(0.98);
   const [hover, setHover] = useState<{
     sx: number;
@@ -120,7 +129,7 @@ export default function Landscape({
     };
   }, []);
   useEffect(() => {
-    if (!motion || reduced || !visible) return;
+    if (manual || !motion || reduced || !visible) return;
     let frame = 0,
       last = performance.now();
     const tick = (now: number) => {
@@ -131,7 +140,7 @@ export default function Landscape({
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [motion, reduced, visible]);
+  }, [motion, reduced, visible, manual]);
 
   const scale = 520 / G;
   const project = (i: number, j: number, z: number) => {
@@ -145,54 +154,88 @@ export default function Landscape({
     ] as const;
   };
   const vertex = (i: number, j: number) => project(i, j, height(i, j));
-  const segments: {
-    d: string;
-    stroke: string;
-    width: number;
-    depth: number;
-  }[] = [];
-  for (let i = 0; i < G; i++)
-    for (let j = 0; j < G; j++)
-      for (const [di, dj] of [
-        [1, 0],
-        [0, 1],
-      ]) {
-        const a = i + di,
-          b = j + dj;
-        if (a >= G || b >= G) continue;
-        const c1 = cells.get(`${i},${j}`),
-          c2 = cells.get(`${a},${b}`);
-        const [x1, y1] = vertex(i, j),
-          [x2, y2] = vertex(a, b);
-        const present = c1 || c2 || height(i, j) > 0.04 || height(a, b) > 0.04;
-        let stroke = "color-mix(in srgb, var(--line-strong) 45%, transparent)";
-        if (present) {
-          if (mode === "density") {
-            const t = (height(i, j) + height(a, b)) / 2;
-            stroke = ramp(0.25 + t * 0.75);
-          } else {
-            const m = [c1?.median, c2?.median].filter(
-              (v): v is number => v !== undefined,
-            );
-            stroke = m.length
-              ? ramp(
-                  Math.min(
-                    1,
-                    m.reduce((s, v) => s + v, 0) / m.length / valueMax,
-                  ),
-                )
-              : "color-mix(in srgb, var(--line-strong) 60%, transparent)";
+  // Batch equal ink into one path. Keep vertex positions and probe counts exact.
+  const paths = useMemo(() => {
+    const groups = new Map<string, string[]>();
+    for (let i = 0; i < G; i++)
+      for (let j = 0; j < G; j++)
+        for (const [di, dj] of [
+          [1, 0],
+          [0, 1],
+        ]) {
+          const a = i + di,
+            b = j + dj;
+          if (a >= G || b >= G) continue;
+          const c1 = cells.get(`${i},${j}`),
+            c2 = cells.get(`${a},${b}`);
+          const [x1, y1] = vertex(i, j),
+            [x2, y2] = vertex(a, b);
+          const present =
+            c1 || c2 || height(i, j) > 0.04 || height(a, b) > 0.04;
+          let stroke =
+            "color-mix(in srgb, var(--line-strong) 45%, transparent)";
+          if (present) {
+            if (mode === "density") {
+              const t = (height(i, j) + height(a, b)) / 2;
+              stroke = ramp(0.25 + t * 0.75);
+            } else {
+              const m = [c1?.median, c2?.median].filter(
+                (v): v is number => v !== undefined,
+              );
+              stroke = m.length
+                ? ramp(
+                    Math.min(
+                      1,
+                      m.reduce((s, v) => s + v, 0) / m.length / valueMax,
+                    ),
+                  )
+                : "color-mix(in srgb, var(--line-strong) 60%, transparent)";
+            }
           }
+          const key = (present ? "2" : "0.8") + "|" + stroke;
+          if (!groups.has(key)) groups.set(key, []);
+          groups
+            .get(key)!
+            .push(
+              `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`,
+            );
         }
-        segments.push({
-          d: `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`,
-          stroke,
-          width: present ? 1.25 : 0.6,
-          depth: y1 + y2,
-        });
-      }
-  segments.sort((p, q) => p.depth - q.depth);
-
+    return Array.from(groups, ([key, parts]) => {
+      const [width, stroke] = key.split("|");
+      return (
+        <path
+          key={key}
+          d={parts.join("")}
+          style={{ stroke }}
+          strokeWidth={width}
+        />
+      );
+    });
+  }, [cells, heights, yaw, pitch, mode, valueMax, G]);
+  const [sx, sy] = vertex(sample.x, sample.y);
+  const readout = hover ?? sample;
+  // Bound the orbit across all yaw angles so the viewport stays fixed while turning.
+  const frame = useMemo(() => {
+    const radius = (Math.SQRT2 * scale * (G - 1)) / 2;
+    const top = Math.min(
+      28,
+      ...heights.flatMap((column, i) =>
+        column.map(
+          (z, j) =>
+            H / 2 +
+            30 -
+            Math.hypot(i - (G - 1) / 2, j - (G - 1) / 2) *
+              scale *
+              Math.cos(pitch) -
+            210 * z * Math.sin(pitch),
+        ),
+      ),
+    );
+    const bottom = Math.max(H, H / 2 + 54 + radius * Math.cos(pitch));
+    return overlay.length
+      ? [0, top - 70, W, bottom - top + 100]
+      : [100, top, 760, bottom - top];
+  }, [G, heights, pitch, scale, overlay.length]);
   const toGrid = (o: Overlay) => [
     ((o.x - data.x_range[0]) / (data.x_range[1] - data.x_range[0])) * G - 0.5,
     ((o.y - data.y_range[0]) / (data.y_range[1] - data.y_range[0])) * G - 0.5,
@@ -250,11 +293,10 @@ export default function Landscape({
   }
 
   function place(event: React.PointerEvent<SVGSVGElement>) {
-    const rect = svg.current!.getBoundingClientRect();
-    return [
-      ((event.clientX - rect.left) / rect.width) * W,
-      ((event.clientY - rect.top) / rect.height) * H,
-    ] as const;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(
+      svg.current!.getScreenCTM()!.inverse(),
+    );
+    return [point.x, point.y] as const;
   }
   function probe(px: number, py: number) {
     let best: typeof hover = null,
@@ -293,7 +335,7 @@ export default function Landscape({
     drag.current = null;
     setDragging(false);
     // The surface has turned: probe again where the pointer is now.
-    if (inside && event.pointerType === "mouse") probe(...place(event));
+    if (inside) probe(...place(event));
   }
 
   return (
@@ -301,7 +343,7 @@ export default function Landscape({
       <svg
         ref={svg}
         className={dragging ? "dragging" : undefined}
-        viewBox={`0 0 ${W} ${H}`}
+        viewBox={frame.join(" ")}
         role={decorative ? undefined : "img"}
         aria-hidden={decorative || undefined}
         aria-label={
@@ -311,6 +353,7 @@ export default function Landscape({
         }
         tabIndex={decorative ? -1 : 0}
         onPointerDown={(event) => {
+          setManual(true);
           const [x, y] = place(event);
           drag.current = { x, y, yaw, pitch };
           setDragging(true);
@@ -332,19 +375,30 @@ export default function Landscape({
           else if (event.key === "ArrowDown")
             setPitch((p) => Math.min(1.35, p + 0.08));
           else return;
+          setManual(true);
+          clearProbe();
           event.preventDefault();
         }}
       >
-        <g className="landscape-surface">
-          {segments.map((s, k) => (
+        <g className="landscape-surface">{paths}</g>
+        {featured && !hover && !dragging && (
+          <g className="terrain-pin" aria-hidden="true">
             <path
-              key={k}
-              d={s.d}
-              style={{ stroke: s.stroke }}
-              strokeWidth={s.width}
+              d={`M${sx} ${sy}v-52`}
+              stroke="currentColor"
+              strokeDasharray="4 4"
             />
-          ))}
-        </g>
+            <circle
+              cx={sx}
+              cy={sy}
+              r={13}
+              fill="var(--surface)"
+              stroke="var(--accent)"
+              strokeWidth="2"
+            />
+            <circle cx={sx} cy={sy} r={6} fill="var(--accent)" />
+          </g>
+        )}
         {marks.map(({ o, top, base, inside }) => (
           <g
             key={o.id}
@@ -367,11 +421,42 @@ export default function Landscape({
           </g>
         )}
       </svg>
-      {hover && !dragging && (
+      {!featured && hover && !dragging && (
         <p className="landscape-tip" role="status">
           {hover.n.toLocaleString()} training compositions · median{" "}
           {hover.median.toFixed(units === "K" ? 1 : 2)} {units}
         </p>
+      )}
+      {featured && (
+        <figcaption className="terrain-caption">
+          <div className="terrain-control">
+            <button
+              aria-label="Previous training cell"
+              onClick={() => {
+                clearProbe();
+                setPosition((position + ordered.length - 1) % ordered.length);
+              }}
+            >
+              ←
+            </button>
+            <span aria-live="polite">
+              <strong>{readout.n.toLocaleString("en")} compositions</strong> ·
+              median {readout.median.toFixed(units === "K" ? 1 : 2)} {units}
+            </span>
+            <button
+              aria-label="Next training cell"
+              onClick={() => {
+                clearProbe();
+                setPosition((position + 1) % ordered.length);
+              }}
+            >
+              →
+            </button>
+          </div>
+          <span>
+            Drag to rotate · Arrows step through published cells by count
+          </span>
+        </figcaption>
       )}
     </figure>
   );
