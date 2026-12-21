@@ -1,3 +1,4 @@
+import { countUsage } from "./data/usage";
 import DataUse from "./components/DataUse";
 import { useTheme } from "./theme";
 import Personalise, { useDisplay } from "./components/Personalise";
@@ -112,6 +113,12 @@ export default function LiveApp() {
   const [theme, setTheme] = useTheme();
   const [view, setView] = useState<Route>(initialView),
     [design, setDesign] = useState(false);
+  const lastWorkspace = useRef<Route | null>(null);
+  useEffect(() => {
+    if (lastWorkspace.current === view) return;
+    lastWorkspace.current = view;
+    countUsage(view);
+  }, [view]);
   const { display, change } = useDisplay();
   const { motion, details: detailed } = display;
   const closeDesign = useCallback(() => setDesign(false), []);

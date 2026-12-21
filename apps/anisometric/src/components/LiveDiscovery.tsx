@@ -239,6 +239,7 @@ export default function LiveDiscovery({
             requested_outputs: outputs(entry),
           },
           signal,
+          "discover",
         );
         if (population) checkPopulationPrediction(response, population);
         let eligibility: EligibilityReport | null = null,

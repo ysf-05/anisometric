@@ -56,13 +56,22 @@ async function transport<T>(
   body?: unknown,
   signal?: AbortSignal,
   csv = false,
+  screening = false,
 ): Promise<T> {
   const endpoint = operatorEndpoint();
   let response: Response;
   try {
     response = await fetch(endpoint + path, {
       method: body === undefined ? "GET" : "POST",
-      headers: body === undefined ? {} : { "Content-Type": "application/json" },
+      headers:
+        body === undefined
+          ? {}
+          : {
+              "Content-Type": "application/json",
+              ...(screening && import.meta.env?.VITE_HOSTED
+                ? { "X-Workspace": "discover" }
+                : {}),
+            },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal:
         body === undefined
@@ -109,13 +118,14 @@ async function call<T>(
   body?: unknown,
   signal?: AbortSignal,
   csv = false,
+  screening = false,
 ): Promise<T> {
   if (body === undefined) return transport<T>(path, body, signal, csv);
   const task = scientificTail.then(async () => {
     if (signal?.aborted) throw new DOMException("Cancelled", "AbortError");
     // Aborting an in-flight read releases fetch, but leaves the Python worker
     // occupied. Keep the queue locked until it answers, then drop stale results.
-    const value = await transport<T>(path, body, undefined, csv);
+    const value = await transport<T>(path, body, undefined, csv, screening);
     if (signal?.aborted) throw new DOMException("Cancelled", "AbortError");
     return value;
   });
@@ -138,11 +148,17 @@ export const live = {
           (m) => m.default as RegistryResponse,
         )
       : call<RegistryResponse>("/v1/properties", undefined, signal),
-  async predict(body: PredictionRequest, signal?: AbortSignal) {
+  async predict(
+    body: PredictionRequest,
+    signal?: AbortSignal,
+    workspace?: "discover",
+  ) {
     const response = await call<PredictionResponse>(
       "/v1/predictions",
       body,
       signal,
+      false,
+      workspace === "discover",
     );
     if (
       response.property_id !== body.property_id ||

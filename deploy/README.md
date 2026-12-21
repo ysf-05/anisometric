@@ -9,6 +9,16 @@ The public site boots the same LiveApp as the local workspace. The hosted entry 
 - A separate authenticated worker has no volume mount. It prepares candidate pools, queries the fixed COD destination and converts CIFs with the bounded parser. Requests carry a random tab identifier. Per-tab caches are temporary and can disappear on eviction, worker sleep or reload. Re-run preparation or re-import a file if its session has expired. Save a project to retain the current snapshot.
 - Browser projects use IndexedDB on the current origin and profile. No project API is public. Anyone using that profile can reopen them. Export before clearing site data. Backups and recovery files are checked locally and marked unverified on import. Never publish a project as validated evidence.
 
+## Private analytics
+
+The production Pages project injects Cloudflare Web Analytics at deployment. Use Web Analytics for visits, referring sites, countries and performance. A visit can include several page views. Neither figure identifies people. Filter to the production hostname. Workspace changes use fragments, so use the separate counts below for navigation.
+
+Production binds the D1 database `anisometric-usage` as `USAGE_DB`. Apply `apps/anisometric/hosted/usage.sql` before deploying to a fresh project. For the daily totals, open D1 Studio and run `SELECT * FROM daily_usage ORDER BY day DESC, metric`. There is no public read route. The UI sends only a fixed label to the same-origin `POST /api/usage` route. This route never calls Modal. The database stores UTC day, fixed metric, action count, successful prediction rows and per-run distinct composition counts. Never store inputs, user or session identifiers, structure files, prediction values or raw events here.
+
+- For workspace labels, actions count entries including initial loads. `comparison` counts a new compatible set of at least two materials shown in Compare. Reopening a set can count again. Browser counts are best effort and can be blocked or imitated.
+- For `bandgap`, `tc` and the corresponding `screen_` (Discover) and `legacy_` entries, actions count server responses with successful predictions. Discover supplies a workspace hint, stripped before proxying. Failed rows do not count. Compositions are deduplicated within each run only. Totals can include examples and repeat runs.
+- The D1 counters skip DNT and Global Privacy Control requests. Late writes, daily limits and unavailable bindings can lead to undercounts. No prediction depends on a successful write. To pause these counters remove the production D1 binding and redeploy. Web Analytics has a separate switch in Pages.
+
 ## Publishing an interface change
 
 For routine updates, run `npm --prefix apps/anisometric run publish:hosted` from the repository root in a clean checkout of the current GitHub main commit. The command tests and builds the site before deployment. It requires the frontend dependencies, Chromium and a Cloudflare Pages login.

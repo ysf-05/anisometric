@@ -1,5 +1,6 @@
 import { ChemicalDifference } from "./CompositionViews";
-import { useRef, useState } from "react";
+import { countUsage } from "../data/usage";
+import { useEffect, useRef, useState } from "react";
 import type { PropertyId } from "../brand";
 import FormulaSearch from "./FormulaSearch";
 import { Button, Formula } from "./ui";
@@ -335,6 +336,17 @@ export default function MaterialComparison({
   ]);
   // Shared axis for the side-by-side interval chart (display only).
   const shown = okay && selected.length >= 2 ? selected : [];
+  // Count a displayed material set once. Selection IDs stay in this component.
+  const comparisonKey =
+    !example && shown.length
+      ? JSON.stringify(shown.map((c) => c.id).sort())
+      : "";
+  const lastComparison = useRef("");
+  useEffect(() => {
+    if (comparisonKey && comparisonKey !== lastComparison.current)
+      countUsage("comparison");
+    lastComparison.current = comparisonKey;
+  }, [comparisonKey]);
   const lows = shown.map(
     (c) => interval(c.material)?.lower ?? c.material.row.point!.base,
   );

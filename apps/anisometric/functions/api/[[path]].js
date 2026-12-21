@@ -1,3 +1,4 @@
+import { recordPrediction, uiUsage } from "../../hosted/usage.js";
 import { pseudonym } from "../../hosted/visitor.js";
 const science = new Set(
   [
@@ -36,11 +37,13 @@ const reject = (
   message = "The service is unavailable. Please retry.",
 ) => Response.json({ error: { code, message } }, { status, headers });
 const recent = [];
-export async function onRequest({ request, env }) {
+export async function onRequest(context) {
+  const { request, env } = context;
   try {
     const url = new URL(request.url),
       h = request.headers,
       path = url.pathname.slice(4);
+    if (path === "/usage") return await uiUsage(context);
     if (
       !env.MODAL_KEY ||
       !env.MODAL_SECRET ||
@@ -122,6 +125,7 @@ export async function onRequest({ request, env }) {
           ? "text/csv"
           : "application/json";
     if (type !== expected) return reject(503);
+    if (path === "/v1/predictions") recordPrediction(context, res);
     return new Response(res.body, {
       headers: { ...headers, "Content-Type": type },
     });

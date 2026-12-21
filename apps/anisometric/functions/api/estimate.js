@@ -1,3 +1,4 @@
+import { recordPrediction } from "../../hosted/usage.js";
 import { pseudonym } from "../../hosted/visitor.js";
 // Compatibility endpoint for the original public formula form.
 const models = {
@@ -33,7 +34,8 @@ function admit(visitor) {
   recent.push({ visitor, now });
   return true;
 }
-export async function onRequest({ request, env }) {
+export async function onRequest(context) {
+  const { request, env } = context;
   try {
     const url = new URL(request.url),
       h = request.headers;
@@ -129,6 +131,7 @@ export async function onRequest({ request, env }) {
         bounds[1] < estimate)
     )
       return fail(503);
+    recordPrediction(context, null, input.property_id);
     return Response.json(
       {
         property_id: input.property_id,

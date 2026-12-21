@@ -56,6 +56,10 @@ export default function DataUse({ landing = false }: { landing?: boolean }) {
           viewer.
         </span>
         <span>
+          Cloudflare measures visits and performance. Daily usage totals exclude
+          formulas, uploaded files and prediction values.
+        </span>
+        <span>
           Saved projects stay in this browser. Export a backup to move them to
           another device.
         </span>
