@@ -3,12 +3,24 @@ import { cpSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 const site = "dist-hosted";
 cpSync("dist-research", site + "/research", { recursive: true });
 const research = site + "/research/index.html";
+// Keep the independently downloadable Research edition offline. Only the
+// hosted copy permits Cloudflare's injected script and metrics endpoint.
+const beacon =
+  "script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/;";
+const endpoint = "https://cloudflareinsights.com/cdn-cgi/rum";
+const html = readFileSync(research, "utf8");
+if (!html.includes("connect-src 'none';"))
+  throw Error(
+    "Review the standalone Research network policy before publishing.",
+  );
 writeFileSync(
   research,
-  readFileSync(research, "utf8").replace(
-    "<body>",
-    '<body><a href="/" style="display:block;text-align:center;padding:12px;font-size:14px">← Open Anisometric</a>',
-  ),
+  html
+    .replace("connect-src 'none';", `${beacon} connect-src ${endpoint};`)
+    .replace(
+      "<body>",
+      '<body><a href="/" style="display:block;text-align:center;padding:12px;font-size:14px">← Open Anisometric</a>',
+    ),
 );
 writeFileSync(
   site + "/_routes.json",
@@ -17,7 +29,7 @@ writeFileSync(
 writeFileSync(
   site + "/_headers",
   `/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; ${beacon} connect-src 'self' ${endpoint}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
   Referrer-Policy: same-origin
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), microphone=(), geolocation=()
