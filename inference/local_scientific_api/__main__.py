@@ -9,6 +9,7 @@ historical regression only.
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from bandgap_engine.schemas import RequestError
 from local_projects.application import ProjectApplication
@@ -29,12 +30,15 @@ def main():
     parser.add_argument('--project-store', help='Private local SQLite project file, outside repository')
     args = parser.parse_args()
     try:
+        # Reject incomplete configurations before importing the scientific stack.
+        if args.generation == 'v2' and (not args.application_reference or not args.trusted_reference_sha256):
+            raise RequestError('artifact_missing', 'Version 2 needs the application reference and its trusted digest.')
+        if not (Path(args.bundle) / 'manifest.json').is_file():
+            raise FileNotFoundError('Bundle manifest unavailable')
         if args.generation == 'v2':
             from bandgap_engine.engine_v2 import EngineV2
             from bandgap_engine.service import ScientificServiceV2
 
-            if not args.application_reference or not args.trusted_reference_sha256:
-                raise RequestError('artifact_missing', 'Version 2 needs the application reference and its trusted digest.')
             service = ScientificServiceV2(EngineV2(args.bundle, expected_manifest_sha256=args.trusted_manifest_sha256,
                                                    application_reference=args.application_reference,
                                                    expected_reference_sha256=args.trusted_reference_sha256))

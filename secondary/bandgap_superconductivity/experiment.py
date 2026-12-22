@@ -18,11 +18,11 @@ from scipy.spatial.distance import cdist
 from sklearn.impute import SimpleImputer
 
 from bandgap_atlas.analogues import graph_summary
+from bandgap_atlas.analogy_matching import grouped_folds
+from bandgap_atlas.analogy_statistics import dependence_blocks
 from bandgap_atlas.baselines import make_model, nonnegative
 from bandgap_atlas.data import environment, sha256, write_json
 from bandgap_atlas.domains import SupportScaler
-from bandgap_atlas.analogy_matching import grouped_folds
-from bandgap_atlas.analogy_statistics import dependence_blocks
 from bandgap_atlas.heldout import require_heldout_freeze
 
 from .data import OUT, audit, exact_parts, labels, load_identities, retrieve, select_features

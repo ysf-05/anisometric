@@ -41,3 +41,20 @@ apps/anisometric/playwright-report/
 .wrangler/
 .dev.vars*
 *.private
+
+# Editors, local tool state and generated reports
+.idea/
+.vscode/
+*.code-workspace
+*.swp
+Thumbs.db
+node_modules/
+dist/
+build/
+coverage/
+.coverage
+htmlcov/
+.cloudflare/
+.vercel/
+*.tsbuildinfo
+results/manifests/openmp.json

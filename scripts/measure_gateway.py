@@ -8,6 +8,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from time import perf_counter
+
 from reviewer_gateway import GAP, TC, Gateway
 
 ORIGIN = "https://review.invalid"
@@ -33,9 +34,9 @@ def call(app, prop, formula, peer, **override):
 
 def main():
     start = perf_counter()
-    from run_anisometric import trusted_v2, V2_BUNDLE, V2_REFERENCE
     from bandgap_engine.engine_v2 import EngineV2
     from bandgap_engine.service import ScientificServiceV2
+    from run_anisometric import V2_BUNDLE, V2_REFERENCE, trusted_v2
 
     m, r = trusted_v2()
     service = ScientificServiceV2(
@@ -73,7 +74,7 @@ def main():
     for count in (4, 8):
         barrier = Barrier(count)
 
-        def query(i):
+        def query(i, barrier=barrier, count=count):
             barrier.wait()
             return call(app, GAP, f"Ga{i + count}As", f"198.51.100.{i}")
 

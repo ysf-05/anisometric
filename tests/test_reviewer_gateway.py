@@ -6,7 +6,8 @@ from threading import Event
 from types import SimpleNamespace
 
 import pytest
-from reviewer_gateway import GAP, TC, Gateway, VERSIONS
+from reviewer_gateway import GAP, TC, VERSIONS, Gateway
+
 from scripts.measure_gateway import ORIGIN, call
 
 

@@ -10,14 +10,18 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 
 from bandgap_atlas.domains import SupportScaler, distances, risk_coverage, summarise_distances
-from bandgap_atlas.generalisation_design import assert_pair_population, descriptor_variants, matched_control
-from bandgap_atlas.generalisation_statistics import metrics, paired_bootstrap, shareable
 from bandgap_atlas.generalisation import (
     history_hashes,
     permitted_inputs,
     run_output_hashes,
     run_permitted,
 )
+from bandgap_atlas.generalisation_design import (
+    assert_pair_population,
+    descriptor_variants,
+    matched_control,
+)
+from bandgap_atlas.generalisation_statistics import metrics, paired_bootstrap, shareable
 
 ROOT = Path(__file__).resolve().parents[1]
 

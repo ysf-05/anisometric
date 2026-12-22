@@ -3,7 +3,7 @@ export PYTHONPATH := src:secondary:inference
 export MPLCONFIGDIR := $(CURDIR)/.cache/matplotlib
 export XDG_CACHE_HOME := $(CURDIR)/.cache
 ifeq ($(shell uname -s),Darwin)
-UV_CACHE_DIR ?= /private/tmp/bandgapatlas-uv
+UV_CACHE_DIR ?= $(CURDIR)/.cache/uv
 export DYLD_FALLBACK_LIBRARY_PATH := $(CURDIR)/.cache/openmp/libomp/23.1.6/lib:$(DYLD_FALLBACK_LIBRARY_PATH)
 else
 UV_CACHE_DIR ?= $(HOME)/.cache/uv
@@ -50,4 +50,4 @@ test:
 	$(PYTHON) -m pytest -q --junitxml=results/manifests/pytest.xml
 
 lint:
-	.venv/bin/ruff check src secondary inference tests scripts
+	.venv/bin/ruff check src secondary inference tests scripts examples

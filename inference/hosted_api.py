@@ -28,9 +28,9 @@ class Workspaces:
         self.sessions = OrderedDict()
 
     def __call__(self, path, body, session):
+        from local_crystallography.cache import Cache
         from local_crystallography.discovery import Discovery
         from local_crystallography.service import Structures
-        from local_crystallography.cache import Cache
         if not re.fullmatch('[0-9a-f]{64}', session):
             raise RequestError('origin_rejected', 'Missing browser session.')
         now = monotonic()

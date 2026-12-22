@@ -11,10 +11,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from bandgap_atlas import v2_runtime as rt
+from bandgap_atlas import v2_serving as sv
 from bandgap_atlas import v2_stage_a as sa
 from bandgap_atlas import v2_stage_b as sb
-from bandgap_atlas import v2_serving as sv
-from bandgap_atlas import v2_runtime as rt
 
 CFG = sv.load_config()
 

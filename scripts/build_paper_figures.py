@@ -166,7 +166,7 @@ def paired(ax, labels, rows, legend, offsets=None):
     ax.set_yticks(y, labels)
     ax.set_ylim(len(labels) - .5, -.5)
     ax.hlines(y, np.min(rows, axis=0), np.max(rows, axis=0), color=LINE, lw=2.3)
-    for j, (values, label, color, shape) in enumerate(zip(rows, legend, (BASELINE, ACCENT, FRACTIONS), ('s', 'o', 'D'))):
+    for j, (values, label, color, shape) in enumerate(zip(rows, legend, (BASELINE, ACCENT, FRACTIONS), ('s', 'o', 'D'), strict=False)):
         ax.scatter(values, y + (offsets[j] if offsets else 0), color=color, marker=shape,
                    edgecolors='white', lw=.65, s=42, zorder=3, label=label)
     ax.legend(frameon=False, fontsize=7.8, ncols=len(rows), labelcolor=INK,

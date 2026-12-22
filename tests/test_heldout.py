@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from bandgap_atlas.heldout import check_commitment, evaluate, require_heldout_freeze
 from bandgap_atlas.heldout_evaluation import block_mean_ci, selected_mask, selective_comparison
 from bandgap_atlas.heldout_inference import identities_and_features, predict_queries
 from bandgap_atlas.heldout_screening import (
@@ -17,7 +18,6 @@ from bandgap_atlas.heldout_screening import (
     ratio_bounds,
     screening_metrics,
 )
-from bandgap_atlas.heldout import check_commitment, evaluate, require_heldout_freeze
 
 ROOT = Path(__file__).resolve().parents[1]
 

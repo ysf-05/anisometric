@@ -15,11 +15,6 @@ from scipy.spatial.distance import cdist
 from sklearn.impute import SimpleImputer
 
 from .analogues import match_pairs, training_pairs
-from .baselines import chemical_metadata, make_model, nonnegative, training_development
-from .data import audit_rows, environment, load_official, sha256, write_json
-from .domains import SupportScaler, risk_coverage
-from .features import load_features
-from .generalisation_design import assert_pair_population, ids_hash
 from .analogy_matching import (
     anchor_values,
     correction,
@@ -37,6 +32,11 @@ from .analogy_statistics import (
     residual_summary,
     shared,
 )
+from .baselines import chemical_metadata, make_model, nonnegative, training_development
+from .data import audit_rows, environment, load_official, sha256, write_json
+from .domains import SupportScaler, risk_coverage
+from .features import load_features
+from .generalisation_design import assert_pair_population, ids_hash
 from .uncertainty import (
     PredictedGapScale,
     pseudo_calibration,

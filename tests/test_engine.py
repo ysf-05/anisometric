@@ -10,7 +10,6 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 from bandgap_engine import Engine
-from bandgap_engine.artifacts import sha
 from bandgap_engine.fixtures import load_synthetic_fixture
 from bandgap_engine.formulas import check_feature_compatibility, validate_formula
 from bandgap_engine.io import export_csv, read_candidates_csv, safe_cell

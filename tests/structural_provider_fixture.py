@@ -11,10 +11,10 @@ import tempfile
 from pathlib import Path
 
 from bandgap_engine.schemas import BANDGAP
+from local_crystallography import server as fixture_server
 from local_crystallography.cache import Cache
 from local_crystallography.contracts import encoded
 from local_crystallography.identity import cod_formula
-from local_crystallography import server as fixture_server
 from local_crystallography.service import Structures
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -10,9 +10,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .analogy import historical_hashes as analogy_history
+from .analogy import load_inputs
+from .analogy import verify as verify_analogy
+from .analogy_calibration import require_frozen
 from .baselines import nonnegative, training_development
 from .data import sha256, write_json
-from .analogy_calibration import require_frozen
 from .heldout_inference import (
     aligned,
     element_predictions,
@@ -21,9 +24,6 @@ from .heldout_inference import (
     prepare_models,
 )
 from .heldout_screening import membership, ranking_tables, screening_metrics
-from .analogy import historical_hashes as analogy_history
-from .analogy import load_inputs
-from .analogy import verify as verify_analogy
 from .uncertainty import composition_scores, conformal_quantile, intervals
 
 PREDICTION_FILES = ['predictions.csv', 'quantities.csv', 'selected_anchors.csv', 'eligible_anchors.csv',

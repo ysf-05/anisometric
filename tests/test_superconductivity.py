@@ -34,9 +34,9 @@ from bandgap_superconductivity.statistics import (
     selective_effect,
 )
 
+from bandgap_atlas.analogy_matching import grouped_folds
 from bandgap_atlas.data import sha256
 from bandgap_atlas.features import featurize_formulas
-from bandgap_atlas.analogy_matching import grouped_folds
 from bandgap_atlas.heldout import require_heldout_freeze
 
 ROOT = Path(__file__).resolve().parents[1]

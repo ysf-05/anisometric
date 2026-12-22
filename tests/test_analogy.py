@@ -7,6 +7,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from bandgap_atlas.analogy import load_inputs, run_permitted
+from bandgap_atlas.analogy_calibration import calibration_quantiles, require_frozen
 from bandgap_atlas.analogy_matching import (
     anchor_values,
     correction,
@@ -14,9 +16,7 @@ from bandgap_atlas.analogy_matching import (
     select_anchors,
     system_bootstrap_indices,
 )
-from bandgap_atlas.analogy_calibration import calibration_quantiles, require_frozen
 from bandgap_atlas.analogy_statistics import dependence_blocks, paired_effect
-from bandgap_atlas.analogy import load_inputs, run_permitted
 from bandgap_atlas.screening import hit_bounds, rank_candidates
 from bandgap_atlas.uncertainty import (
     PredictedGapScale,

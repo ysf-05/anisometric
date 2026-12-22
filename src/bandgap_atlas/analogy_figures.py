@@ -9,9 +9,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from .analogy import verify
 from .baseline_figures import COLOURS, REGIMES, TITLES
 from .data import sha256, write_json
-from .analogy import verify
 
 
 def create(root):

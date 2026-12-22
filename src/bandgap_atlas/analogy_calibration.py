@@ -9,9 +9,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .analogy import load_inputs, verify
 from .baselines import nonnegative
 from .data import sha256, write_json
-from .analogy import load_inputs, verify
 from .uncertainty import PredictedGapScale, composition_scores, conformal_quantile
 
 INFERENCE_FILES = ['baselines.py', 'features.py', 'domains.py', 'analogy_matching.py', 'uncertainty.py',
