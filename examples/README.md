@@ -18,6 +18,14 @@ Critical temperature (3,033 compositions)  12.09 → 10.76 K
 
 Each line compares the reference model with the selected model on the same evaluation population. A lower error is better. The temperature task assumes the material superconducts. A separate elemental-fractions baseline scored 10.72 K. See the [evaluation design](../research/evaluation.md) before interpreting small differences.
 
+To reuse the results in a notebook, save the unrounded values as JSON.
+
+```sh
+python3 examples/compare_models.py --json > comparisons.json
+```
+
+The array contains one object per task with `task`, `compositions`, `units`, `reference_mae` and `selected_mae`.
+
 ## Screen six formulas online
 
 1. Download [candidates.csv](https://raw.githubusercontent.com/ysf-05/anisometric/main/examples/candidates.csv) or use your local copy.

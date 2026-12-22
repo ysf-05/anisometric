@@ -1,6 +1,8 @@
 """Compare the two selected models with their references using published tables."""
 
+import argparse
 import csv
+import json
 from pathlib import Path
 
 STUDY = Path(__file__).resolve().parents[1] / "results" / "study"
@@ -17,9 +19,32 @@ def comparison(folder, column, reference, selected, metric):
     return count, float(baseline[metric]), float(model[metric])
 
 
+def json_record(task, units, values):
+    count, reference, selected = values
+    return {
+        "task": task,
+        "compositions": count,
+        "units": units,
+        "reference_mae": reference,
+        "selected_mae": selected,
+    }
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true", help="Print unrounded comparisons as JSON")
+    args = parser.parse_args()
+
     gap = comparison(STUDY / "stage_b", "candidate", "O0", "E1a_mean", "mae_mean")
     tc = comparison(STUDY / "tc/stage_b", "pipeline", "O0_Tc", "T_lgbm_D3", "MAE_K")
-    print("Mean absolute error on held-out chemical systems")
-    print(f"Band gap ({gap[0]:,} compositions)  {gap[1]:.3f} → {gap[2]:.3f} eV")
-    print(f"Critical temperature ({tc[0]:,} compositions)  {tc[1]:.2f} → {tc[2]:.2f} K")
+
+    if args.json:
+        records = [
+            json_record("Band gap", "eV", gap),
+            json_record("Critical temperature", "K", tc),
+        ]
+        print(json.dumps(records, indent=2, allow_nan=False))
+    else:
+        print("Mean absolute error on held-out chemical systems")
+        print(f"Band gap ({gap[0]:,} compositions)  {gap[1]:.3f} → {gap[2]:.3f} eV")
+        print(f"Critical temperature ({tc[0]:,} compositions)  {tc[1]:.2f} → {tc[2]:.2f} K")
