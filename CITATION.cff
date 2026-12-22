@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use Anisometric in your research."
+type: software
+title: "Anisometric"
+authors:
+  - family-names: Sami
+    given-names: Yusuf
+version: "0.1.0"
+date-released: 2026-12-22
+license: MIT
+repository-code: "https://github.com/ysf-05/anisometric"
+url: "https://anisometric.pages.dev/"
+keywords:
+  - materials informatics
+  - band gap
+  - superconductivity
+  - uncertainty quantification

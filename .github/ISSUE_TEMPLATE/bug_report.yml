@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a reproducible problem with the app, examples or published results.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Use only public or invented inputs. Remove secrets and private data from screenshots. [Report security issues privately](https://github.com/ysf-05/anisometric/security/advisories/new).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did this happen?
+      options:
+        - Hosted prediction workspace
+        - Research explorer
+        - Published results or documentation
+        - Local installation or examples
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include a public formula or a link to a specific table and row when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened and what did you expect?
+      description: Include units and the model or reference source for numerical differences.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Browser and device, or release and runtime versions

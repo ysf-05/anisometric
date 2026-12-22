@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest an improvement to a workflow, example or research tool.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe where you get stuck today. Use a public example.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What would help?
+      description: Include an example of how you would know the change worked.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Relevant references or alternatives
+      description: For a scientific change, link to the method or dataset and its usage terms.
