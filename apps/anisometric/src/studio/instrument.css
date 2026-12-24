@@ -1019,17 +1019,16 @@
   }
 }
 
-/* Share spare space equally around the content of each control. */
+/* Match the journey cards' shared borders, with a smaller corner radius. */
 .app.mode-live .landing-secondary {
+  --control-radius: 15px;
   flex-direction: row;
   width: fit-content;
   max-width: 92%;
   margin-inline: auto;
   gap: 0;
-  padding-block: 3px;
   background: var(--glass);
-  border: 1px solid var(--line);
-  border-radius: 28px;
+  border-radius: var(--control-radius);
 }
 /* Keep the complete row steady as Pause changes to Resume. */
 @media (prefers-reduced-motion: no-preference) {
@@ -1038,32 +1037,65 @@
   }
 }
 .app.mode-live.view-home .landing-secondary > .button {
-  position: relative;
   flex: 1 1 auto;
-  gap: 7px;
+  gap: 8px;
   margin: 0;
   padding: 8px 14px;
-  min-height: 40px;
+  min-height: 46px;
+  border: 1px solid var(--landing-edge);
+  border-radius: 0;
   background: transparent;
   font-size: 0.8125rem;
   transition: none;
 }
-.app.mode-live .landing-secondary > button ~ button::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  height: 14px;
-  width: 1px;
-  background: var(--line-strong);
+.app.mode-live.view-home .landing-secondary > .button ~ .button {
+  margin-left: -1px;
 }
-.app.mode-live .landing-secondary > button > span::first-letter {
+.app.mode-live.view-home .landing-secondary > .button:first-of-type {
+  border-top-left-radius: var(--control-radius);
+  border-bottom-left-radius: var(--control-radius);
+}
+.app.mode-live.view-home .landing-secondary > .button:last-of-type {
+  border-top-right-radius: var(--control-radius);
+  border-bottom-right-radius: var(--control-radius);
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The motion button is hidden, leaving the preceding button at the end. */
+  .app.mode-live.view-home .landing-secondary > .button:nth-last-of-type(2) {
+    border-top-right-radius: var(--control-radius);
+    border-bottom-right-radius: var(--control-radius);
+  }
+}
+.app.mode-live .landing-secondary > .button > span {
+  text-box: trim-both cap alphabetic;
+}
+.app.mode-live .landing-secondary > .button > span::first-letter {
   text-transform: uppercase;
+}
+/* Discount the empty space around the strokes in each SVG viewBox. */
+.app.mode-live .landing-secondary > .button > svg {
+  flex: none;
+  margin-inline: -1.5px;
+}
+.app.mode-live .landing-secondary > .data-use-link > svg {
+  margin-inline: -2.5px;
+}
+.app.mode-live .landing-secondary > .landing-motion > svg {
+  margin-inline: -4.5px;
 }
 .app.mode-live.view-home
   .landing-secondary
   > .button:is(:hover, :focus-visible, :active) {
-  color: var(--accent-text);
+  z-index: 1;
+  border-color: var(--accent);
   background: var(--accent-wash);
+  color: var(--accent-text);
+}
+.app.mode-live.view-home .landing-secondary > .button:focus-visible {
+  outline-offset: -2px;
+}
+.app.mode-live.view-home .landing-secondary > .button:active {
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .app.mode-live.view-home .landing-journeys {
   margin-top: clamp(22px, 3.6svh, 38px);
@@ -1130,13 +1162,14 @@
   .app.mode-live .landing-secondary {
     max-width: min(19.5rem, 92%);
   }
+  .app.mode-live .landing-secondary > .button > svg[width="16"] {
+    margin-top: 1px;
+  }
   .app.mode-live .landing-secondary .control-detail {
     display: none;
   }
   .app.mode-live.view-home .landing-secondary > .button {
-    min-height: 44px;
-    gap: 5px;
-    padding: 8px clamp(5px, 3vw - 4px, 12px);
-    font-size: 0.78rem;
+    gap: 6px;
+    padding-inline: clamp(5px, 3vw - 4px, 12px);
   }
 }
