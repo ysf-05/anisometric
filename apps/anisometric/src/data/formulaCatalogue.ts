@@ -243,6 +243,16 @@ export const formulaCatalogue: readonly CatalogueEntry[] = entries;
 const elementTokens = (formula: string): string[] =>
   formula.match(/[A-Z][a-z]?/g) ?? [];
 
+// Parse the fixed catalogue once. No typed query or project data is cached.
+const searchIndex = entries.map((entry) => ({
+  entry,
+  elements: elementTokens(entry.formula),
+  formula: entry.formula.toLowerCase(),
+  name: entry.name.toLowerCase(),
+}));
+const superconductors = searchIndex.filter(({ entry }) => entry.superconductor);
+const symbols = new Set(searchIndex.flatMap((row) => row.elements));
+
 /** Readable name for an exact catalogue formula, if verified in this list. */
 export function compoundName(formula: string): string | null {
   const exact = entries.find((e) => e.formula === formula.trim());
@@ -267,21 +277,15 @@ export function suggestFormulas(
   const q = query.trim();
   if (!q || q.length > 40) return [];
   const pool =
-    property === "critical_temperature_K"
-      ? entries.filter((e) => e.superconductor)
-      : entries;
+    property === "critical_temperature_K" ? superconductors : searchIndex;
   const lower = q.toLowerCase();
-  const typedElement =
-    /^[A-Z][a-z]?$/.test(q) &&
-    entries.some((e) => elementTokens(e.formula).includes(q))
-      ? q
-      : null;
+  const typedElement = /^[A-Z][a-z]?$/.test(q) && symbols.has(q) ? q : null;
   const ranked: {
     entry: CatalogueEntry;
     group: number;
     match: Suggestion["match"];
   }[] = [];
-  for (const entry of pool) {
+  for (const { entry, elements, formula, name } of pool) {
     const f = entry.formula;
     let group = -1,
       match: Suggestion["match"] = "prefix";
@@ -290,13 +294,13 @@ export function suggestFormulas(
       match = "exact";
     } else if (f.startsWith(q)) {
       group = 1;
-    } else if (f.toLowerCase().startsWith(lower) && q.length >= 2) {
+    } else if (formula.startsWith(lower) && q.length >= 2) {
       group = 2;
-    } else if (typedElement && elementTokens(f).includes(typedElement)) {
+    } else if (typedElement && elements.includes(typedElement)) {
       group = 3;
       match = "element";
-    } else if (q.length >= 3 && entry.name.toLowerCase().includes(lower)) {
-      group = entry.name.toLowerCase().startsWith(lower) ? 4 : 5;
+    } else if (q.length >= 3 && name.includes(lower)) {
+      group = name.startsWith(lower) ? 4 : 5;
       match = "name";
     }
     if (group >= 0) ranked.push({ entry, group, match });

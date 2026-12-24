@@ -1,8 +1,21 @@
 import { Component, lazy, Suspense } from "react";
 import type { ReactNode } from "react";
 
-const Explorer = lazy(() => import("./LiveExplore"));
-const Reader = lazy(() => import("./research/ResearchExperience"));
+const loadExplorer = () => import("./LiveExplore");
+const loadReader = () => import("./research/ResearchExperience");
+const Explorer = lazy(loadExplorer);
+const Reader = lazy(loadReader);
+
+// Only fetch code on intent. Do not mount workspaces, send inputs or
+// record visits until navigation. The normal boundary handles failed loads.
+function prepare(load: () => Promise<unknown>) {
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean } }
+  ).connection;
+  if (!connection?.saveData) void load().catch(() => {});
+}
+export const prepareExplorer = () => prepare(loadExplorer);
+export const prepareReader = () => prepare(loadReader);
 
 class WorkspaceBoundary extends Component<
   { name: string; children: ReactNode },

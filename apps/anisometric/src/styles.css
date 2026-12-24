@@ -49,7 +49,7 @@
   --wordmark-font: "Newsreader Variable", Georgia, serif;
   --wordmark-tracking: -0.055em;
 
-  --fast: 85ms;
+  --fast: 65ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   background: var(--bg);
   color: var(--fg);
@@ -515,13 +515,17 @@ textarea::placeholder {
   background-clip: text;
   color: transparent;
   animation: wordmark-current 7s linear infinite;
+  /* Isolate the moving ink from the inputs, chips and actions below it. */
+  contain: paint;
+  transform: translateZ(0);
 }
 @keyframes wordmark-current {
   to {
     background-position: 0% 50%;
   }
 }
-.landing-main[data-motion="off"] .landing-content h1 {
+.landing-main[data-motion="off"] .landing-content h1,
+.backdrop[data-dragging="true"] + .landing-content h1 {
   animation-play-state: paused;
 }
 .landing-description {
@@ -691,6 +695,8 @@ textarea::placeholder {
   line-height: 1.65;
 }
 .backdrop {
+  contain: layout paint;
+  transform: translateZ(0);
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -786,6 +792,7 @@ textarea::placeholder {
     stroke-dashoffset: -1;
   }
 }
+.backdrop[data-dragging="true"] :is(.form-current, .connection-current),
 .backdrop[data-motion="off"] .form-current,
 .backdrop[data-motion="off"] .connection-current {
   animation-play-state: paused;
@@ -1911,19 +1918,6 @@ tbody tr:last-child > * {
 }
 .shortlist-grid .micro-copy {
   margin: 18px 0;
-}
-.page-enter {
-  animation: enter 120ms var(--ease) both;
-}
-@keyframes enter {
-  from {
-    opacity: 0.72;
-    transform: translateY(2px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 @media (min-width: 1700px) {
   .landing-content {

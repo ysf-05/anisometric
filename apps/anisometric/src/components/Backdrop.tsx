@@ -1,4 +1,5 @@
 import {
+  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -57,7 +58,7 @@ function bindMesh(root: HTMLDivElement) {
 
 const origin = () => ({ pitch: 0, yaw: 0 });
 
-export default function Backdrop({
+function Backdrop({
   motion = true,
   landing = false,
 }: {
@@ -507,3 +508,6 @@ export default function Backdrop({
     </div>
   );
 }
+
+// Parent form edits never change geometry.
+export default memo(Backdrop);

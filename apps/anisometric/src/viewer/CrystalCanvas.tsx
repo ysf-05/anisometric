@@ -172,28 +172,36 @@ export default function CrystalCanvas(props: CanvasProps) {
             Math.min(1, camera.aspect),
         ),
       );
+    const inverseCamera = new THREE.Quaternion();
+    const direction = new THREE.Vector3();
+    const axes = Array.from(
+      basis.current!.querySelectorAll("g"),
+      (axis, index) => ({
+        vector: new THREE.Vector3(
+          ...props.structure.cellVectorsAngstrom[index],
+        ).normalize(),
+        line: axis.querySelector("line")!,
+        text: axis.querySelector("text")!,
+      }),
+    );
     const draw = () => {
       if (disposed || failed) return;
       try {
         renderer.render(scene, camera);
         const label = (fitDistance() / controls.getDistance()).toFixed(2) + "×";
         if (zoomLabel.textContent !== label) zoomLabel.textContent = label;
-        const inverseCamera = camera.quaternion.clone().invert();
-        basis.current!.querySelectorAll("g").forEach((axis, index) => {
-          const direction = new THREE.Vector3(
-            ...props.structure.cellVectorsAngstrom[index],
-          )
-            .normalize()
+        inverseCamera.copy(camera.quaternion).invert();
+        axes.forEach(({ vector, line, text }) => {
+          direction
+            .copy(vector)
             .applyQuaternion(root.quaternion)
             .applyQuaternion(inverseCamera);
-          const x = 42 + direction.x * 27;
-          const y = 42 - direction.y * 27;
-          axis.querySelector("line")!.setAttribute("x2", String(x));
-          axis.querySelector("line")!.setAttribute("y2", String(y));
-          axis
-            .querySelector("text")!
-            .setAttribute("x", String(x + (direction.x < 0 ? -7 : 7)));
-          axis.querySelector("text")!.setAttribute("y", String(y + 4));
+          const x = 42 + direction.x * 27,
+            y = 42 - direction.y * 27;
+          line.setAttribute("x2", String(x));
+          line.setAttribute("y2", String(y));
+          text.setAttribute("x", String(x + (direction.x < 0 ? -7 : 7)));
+          text.setAttribute("y", String(y + 4));
         });
         canvas.dataset.camera = [
           ...camera.position.toArray(),
@@ -201,11 +209,6 @@ export default function CrystalCanvas(props: CanvasProps) {
         ]
           .map((v) => v.toFixed(4))
           .join(",");
-        canvas.dataset.sites = String(
-          sites.filter((s) => current.current.visible.includes(s.elementLabel))
-            .length,
-        );
-        canvas.dataset.representation = current.current.representation;
       } catch {
         fail();
       }
@@ -216,7 +219,6 @@ export default function CrystalCanvas(props: CanvasProps) {
       camera.position.set(1, 0.6, 1.3).normalize().multiplyScalar(distance);
       camera.up.set(0, 1, 0);
       controls.update();
-      draw();
     };
     let initialSize = true;
     const resize = () => {
@@ -244,6 +246,8 @@ export default function CrystalCanvas(props: CanvasProps) {
     reset();
     const observer = new ResizeObserver(resize);
     observer.observe(node);
+    // OrbitControls dispatches change synchronously from update(). Rendering
+    // again after update would submit the same scene twice per camera step.
     controls.addEventListener("change", draw);
 
     cameraCommand.current = (action) => {
@@ -277,7 +281,6 @@ export default function CrystalCanvas(props: CanvasProps) {
           .add(new THREE.Vector3().setFromSpherical(spherical));
       }
       controls.update();
-      draw();
     };
     const onKey = (event: KeyboardEvent) => {
       const actions: Record<string, CameraAction> = {
@@ -358,7 +361,6 @@ export default function CrystalCanvas(props: CanvasProps) {
         controls.update(lastTime ? Math.min((time - lastTime) / 1000, 0.1) : 0);
         lastTime = time;
         lastDraw = time;
-        draw();
       }
       frame = requestAnimationFrame(animate);
     };
@@ -368,6 +370,11 @@ export default function CrystalCanvas(props: CanvasProps) {
       ambient.intensity = settings.theme === "light" ? 1.3 : 1.8;
       key.intensity = settings.theme === "light" ? 2 : 3;
       fill.intensity = settings.theme === "light" ? 1 : 1.6;
+      canvas.dataset.sites = String(
+        sites.filter((s) => current.current.visible.includes(s.elementLabel))
+          .length,
+      );
+      canvas.dataset.representation = current.current.representation;
       canvas.dataset.highlight = settings.highlight ?? "";
       meshes.forEach((mesh) => {
         mesh.visible = settings.visible.includes(mesh.userData.element);
@@ -408,6 +415,7 @@ export default function CrystalCanvas(props: CanvasProps) {
     const highlight = (event: PointerEvent) => {
       if (
         !rim ||
+        event.buttons !== 0 ||
         event.pointerType !== "mouse" ||
         current.current.reducedMotion
       )
@@ -452,6 +460,7 @@ export default function CrystalCanvas(props: CanvasProps) {
       canvas.removeEventListener("pointerdown", pointerDown);
       canvas.removeEventListener("pointerup", pointerUp);
       canvas.removeEventListener("webglcontextlost", lost);
+      controls.removeEventListener("change", draw);
       controls.dispose();
       sphere.dispose();
       meshes.forEach((m) => (m.material as THREE.Material).dispose());

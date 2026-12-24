@@ -28,7 +28,19 @@ import type { ReactNode } from "react";
 import { reviewEvidence, identityLabel } from "../data/reviewEvidence";
 import { compoundName } from "../data/formulaCatalogue";
 import type { LookupState } from "../data/structureLookup";
-const CuratedCrystal = lazy(() => import("./CuratedCrystal"));
+const loadCrystal = () => import("./CuratedCrystal");
+const CuratedCrystal = lazy(loadCrystal);
+
+// Start loading the renderer alongside a requested prediction. No model
+// request, project access or WebGL context is created by these imports.
+export function prepareCrystal() {
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean } }
+  ).connection;
+  if (connection?.saveData) return;
+  void loadCrystal().catch(() => {});
+  void import("../viewer/CrystalCanvas").catch(() => {});
+}
 class StructureBoundary extends Component<
   { children: ReactNode },
   { failed: boolean }

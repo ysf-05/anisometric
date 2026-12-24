@@ -6,13 +6,18 @@ import { sample, candidates } from "./studio/example";
 import GuidedInvestigation from "./components/GuidedInvestigation";
 import Example from "./components/Example";
 import { isResearchSection } from "./components/research/routes";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { brand, properties } from "./brand";
 import type { PropertyId, View } from "./brand";
 import { Button, Empty, Formula, Icon, Mark } from "./components/ui";
 import Backdrop from "./components/Backdrop";
-import { ResearchWorkspace, LiveExplore } from "./components/LazyWorkspaces";
+import {
+  ResearchWorkspace,
+  LiveExplore,
+  prepareExplorer,
+  prepareReader,
+} from "./components/LazyWorkspaces";
 import Projects from "./components/Projects";
 import MaterialComparison from "./components/MaterialComparison";
 import {
@@ -32,7 +37,7 @@ import type {
 import "./components/projects.css";
 import "./components/guidance.css";
 import { curatedRecords } from "./integration/curatedCatalogue";
-import LiveAnalysis from "./components/LiveAnalysis";
+import LiveAnalysis, { prepareCrystal } from "./components/LiveAnalysis";
 import {
   candidateInputCsv,
   sourceCandidates,
@@ -152,11 +157,15 @@ export default function LiveApp() {
     ...(sample === "pool" ? { text: candidates } : {}),
   }));
   const sourcePopulations = useRef(new Map<string, Population>());
-  if (discoverySession.response && discoverySession.population)
-    sourcePopulations.current.set(
-      explorationKey(discoverySession.response),
-      discoverySession.population,
-    );
+  const populationKey = useMemo(
+    () =>
+      discoverySession.response && discoverySession.population
+        ? explorationKey(discoverySession.response)
+        : null,
+    [discoverySession.response, discoverySession.population],
+  );
+  if (populationKey && discoverySession.population)
+    sourcePopulations.current.set(populationKey, discoverySession.population);
   const [analysisIndex, setAnalysisIndex] = useState(0);
   const activeRow = response?.results.find(
     (row) => row.row_index === analysisIndex,
@@ -202,28 +211,53 @@ export default function LiveApp() {
     )
       structureLookup.start(current.formula, current.property, value);
   }
-  const researchState: ResearchState = {
-    version: 1,
-    notes,
-    investigations,
-    screenings,
-    structures,
-    shortlistName,
-    lists: { ...lists, [shortlistName]: shortlist },
-    shortlist,
-    recipe,
-    exploration,
-    formula,
-    property,
-    response,
-    analysisIndex,
-    discoverySession,
-    exploreSource,
-    populations: [...sourcePopulations.current.values()],
-    comparisons,
-  };
-  const fingerprint = fingerprintState(researchState);
-  const dirty = fingerprint !== savedFingerprint;
+  const researchState = useMemo<ResearchState>(
+    () => ({
+      version: 1,
+      notes,
+      investigations,
+      screenings,
+      structures,
+      shortlistName,
+      lists: { ...lists, [shortlistName]: shortlist },
+      shortlist,
+      recipe,
+      exploration,
+      formula,
+      property,
+      response,
+      analysisIndex,
+      discoverySession,
+      exploreSource,
+      populations: [...sourcePopulations.current.values()],
+      comparisons,
+    }),
+    [
+      notes,
+      investigations,
+      screenings,
+      structures,
+      shortlistName,
+      lists,
+      shortlist,
+      recipe,
+      exploration,
+      formula,
+      property,
+      response,
+      analysisIndex,
+      discoverySession,
+      exploreSource,
+      comparisons,
+    ],
+  );
+  // Without a saved baseline, opening another project still requires the
+  // original discard confirmation. Skip sorting whole prediction packets.
+  const dirty = useMemo(
+    () =>
+      !savedFingerprint || fingerprintState(researchState) !== savedFingerprint,
+    [researchState, savedFingerprint],
+  );
   function restoreProject(p: Project, s: ResearchState) {
     clearRequest();
     setActiveProject(p);
@@ -661,6 +695,7 @@ export default function LiveApp() {
         setLoading(false);
       },
     );
+    if (input.trim()) prepareCrystal();
   }
   function screeningJourney() {
     navigate("example-solar");
@@ -1011,6 +1046,8 @@ export default function LiveApp() {
           <button
             aria-current={view === "explore" ? "page" : undefined}
             className={view === "explore" ? "active" : ""}
+            onPointerEnter={prepareExplorer}
+            onFocus={prepareExplorer}
             onClick={() => navigate("explore")}
           >
             Explore
@@ -1018,6 +1055,8 @@ export default function LiveApp() {
           <button
             aria-current={view === "research" ? "page" : undefined}
             className={view === "research" ? "active" : ""}
+            onPointerEnter={prepareReader}
+            onFocus={prepareReader}
             onClick={() => navigate("research")}
           >
             Research

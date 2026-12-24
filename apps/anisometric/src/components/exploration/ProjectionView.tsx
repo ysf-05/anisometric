@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent } from "react";
 import type { ProjectionResponse } from "../../data/exploration";
 import type { Landscape } from "../../data/research";
@@ -29,7 +29,11 @@ export default function ProjectionView({
   label: (point: Point) => string;
   onSelect: (point: Point) => void;
 }) {
-  const { camera } = memory;
+  // Pan locally. Persist only the final camera so the rest of the project
+  // (including saved-state comparisons) does no work during the gesture.
+  type Camera = ExplorationMemory["camera"];
+  const [preview, setPreview] = useState<Camera | null>(null);
+  const camera = preview ?? memory.camera;
   // Version 2 has no ensemble spread, so it can only be coloured by the prediction.
   const spread = projection.points.some((p) => p.ensemble_sd !== null);
   const colour = spread ? memory.colour : "property";
@@ -51,7 +55,17 @@ export default function ProjectionView({
     y: number;
     startX: number;
     startY: number;
+    scaleX: number;
+    scaleY: number;
+    latest?: Camera;
   } | null>(null);
+  function finishPan(event: PointerEvent<SVGSVGElement>) {
+    const current = drag.current;
+    if (!current || current.id !== event.pointerId) return;
+    drag.current = null;
+    setPreview(null);
+    if (current.latest) setCamera(current.latest);
+  }
   const all = projection.points,
     visible = all.filter((point) => visibleIds.has(point.canonical_id));
   const xs = all.map((p) => p.coordinates[0]),
@@ -98,6 +112,40 @@ export default function ProjectionView({
   const maxLandscapeCount = landscape
     ? Math.max(...landscape.cells.map((cell) => cell.n), 1)
     : 1;
+  // The training grid does not change with camera, hover or lens position.
+  const trainingCells = useMemo(() => {
+    if (!landscape) return null;
+
+    const cellWidth =
+      (landscape.x_range[1] - landscape.x_range[0]) / landscape.grid;
+    const cellHeight =
+      (landscape.y_range[1] - landscape.y_range[0]) / landscape.grid;
+    return landscape.cells.map((cell) => {
+      const left = x(landscape.x_range[0] + cell.x * cellWidth);
+      const right = x(landscape.x_range[0] + (cell.x + 1) * cellWidth);
+      const top = y(landscape.y_range[0] + (cell.y + 1) * cellHeight);
+      const bottom = y(landscape.y_range[0] + cell.y * cellHeight);
+      const intensity =
+        8 + (Math.log1p(cell.n) / Math.log1p(maxLandscapeCount)) * 37;
+      return (
+        <rect
+          className="exploration-training-cell"
+          key={`${cell.x}-${cell.y}`}
+          x={left}
+          y={top}
+          width={right - left}
+          height={bottom - top}
+          style={
+            {
+              "--training-intensity": `${intensity}%`,
+            } as CSSProperties
+          }
+          aria-hidden="true"
+          pointerEvents="none"
+        />
+      );
+    });
+  }, [landscape, xmin, xmax, ymin, ymax, maxLandscapeCount]);
   const zoom = (factor: number) =>
     setCamera((c) => ({
       ...c,
@@ -385,13 +433,17 @@ export default function ProjectionView({
             if (event.key === "Home") setCamera({ x: 0, y: 0, zoom: 1 });
           }}
           onPointerDown={(event) => {
+            if (!event.isPrimary || event.button !== 0 || drag.current) return;
             if ((event.target as Element).closest("[data-candidate]")) return;
             if (lens) {
               event.currentTarget.setPointerCapture(event.pointerId);
               pointLens(event);
               return;
             }
+            const rect = event.currentTarget.getBoundingClientRect();
             drag.current = {
+              scaleX: 900 / rect.width,
+              scaleY: 510 / rect.height,
               id: event.pointerId,
               x: event.clientX,
               y: event.clientY,
@@ -410,21 +462,23 @@ export default function ProjectionView({
             }
             const start = drag.current;
             if (!start || start.id !== event.pointerId) return;
-            const rect = event.currentTarget.getBoundingClientRect();
-            setCamera((c) => ({
-              ...c,
-              x: start.startX + ((event.clientX - start.x) * 900) / rect.width,
-              y: start.startY + ((event.clientY - start.y) * 510) / rect.height,
-            }));
+            if (
+              !(event.buttons & 1) ||
+              !event.currentTarget.hasPointerCapture(event.pointerId)
+            ) {
+              finishPan(event);
+              return;
+            }
+            start.latest = {
+              zoom: camera.zoom,
+              x: start.startX + (event.clientX - start.x) * start.scaleX,
+              y: start.startY + (event.clientY - start.y) * start.scaleY,
+            };
+            setPreview(start.latest);
           }}
-          onPointerUp={(event) => {
-            drag.current = null;
-            if (event.currentTarget.hasPointerCapture(event.pointerId))
-              event.currentTarget.releasePointerCapture(event.pointerId);
-          }}
-          onPointerCancel={() => {
-            drag.current = null;
-          }}
+          onPointerUp={finishPan}
+          onPointerCancel={finishPan}
+          onLostPointerCapture={finishPan}
         >
           <defs>
             <clipPath id="live-projection-clip">
@@ -448,47 +502,7 @@ export default function ProjectionView({
               data-testid="projection-camera"
               transform={`translate(${camera.x} ${camera.y}) translate(450 255) scale(${camera.zoom}) translate(-450 -255)`}
             >
-              {landscape &&
-                (() => {
-                  const cellWidth =
-                    (landscape.x_range[1] - landscape.x_range[0]) /
-                    landscape.grid;
-                  const cellHeight =
-                    (landscape.y_range[1] - landscape.y_range[0]) /
-                    landscape.grid;
-                  return landscape.cells.map((cell) => {
-                    const left = x(landscape.x_range[0] + cell.x * cellWidth);
-                    const right = x(
-                      landscape.x_range[0] + (cell.x + 1) * cellWidth,
-                    );
-                    const top = y(
-                      landscape.y_range[0] + (cell.y + 1) * cellHeight,
-                    );
-                    const bottom = y(
-                      landscape.y_range[0] + cell.y * cellHeight,
-                    );
-                    const intensity =
-                      8 +
-                      (Math.log1p(cell.n) / Math.log1p(maxLandscapeCount)) * 37;
-                    return (
-                      <rect
-                        className="exploration-training-cell"
-                        key={`${cell.x}-${cell.y}`}
-                        x={left}
-                        y={top}
-                        width={right - left}
-                        height={bottom - top}
-                        style={
-                          {
-                            "--training-intensity": `${intensity}%`,
-                          } as CSSProperties
-                        }
-                        aria-hidden="true"
-                        pointerEvents="none"
-                      />
-                    );
-                  });
-                })()}
+              {trainingCells}
               {visible.map((point) => {
                 const n = value(point),
                   percent =

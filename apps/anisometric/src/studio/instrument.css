@@ -137,7 +137,6 @@
   overscroll-behavior: contain;
   border-radius: 26px;
   background: color-mix(in srgb, var(--surface) 94%, transparent);
-  backdrop-filter: blur(20px);
   border: 1px solid var(--rim);
   box-shadow:
     0 24px 65px #080e1926,
@@ -150,7 +149,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .display-panel {
-    animation: open-preferences 0.2s var(--ease);
+    animation: open-preferences 90ms var(--ease);
   }
   @keyframes open-preferences {
     from {

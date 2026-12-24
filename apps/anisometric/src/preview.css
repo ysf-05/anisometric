@@ -160,7 +160,7 @@
 .review-intro .opening-chart i {
   border-radius: 0;
   height: 9px;
-  transition: width 0.3s;
+  transition: width 110ms var(--ease);
 }
 .study-toggle button {
   min-height: 44px;
@@ -346,7 +346,6 @@
 
 .rx .study-nav {
   background: var(--glass);
-  backdrop-filter: blur(18px);
   padding: 10px 14px;
   border-radius: 18px;
   border: 1px solid var(--line);
@@ -357,7 +356,6 @@
 }
 .rx .review-intro .opening-chart {
   background: var(--glass);
-  backdrop-filter: blur(14px);
   border: 1px solid var(--line);
   border-radius: 18px;
   box-shadow: 0 8px 42px var(--shadow);

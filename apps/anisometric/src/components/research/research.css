@@ -41,7 +41,6 @@
   padding: 10px 0;
   margin: 0 0 8px;
   background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--line);
   scrollbar-width: none;
 }
@@ -739,7 +738,7 @@
   display: block;
   height: 100%;
   background: var(--accent);
-  transition: width 400ms var(--ease);
+  transition: width 110ms var(--ease);
 }
 .stage-fractions em {
   font-style: normal;
@@ -808,7 +807,7 @@
   border-radius: 50%;
   background: var(--warning);
   border: 2px solid var(--bg);
-  transition: left 500ms var(--ease);
+  transition: left 110ms var(--ease);
 }
 .dtrack-value.outside {
   background: var(--bg);

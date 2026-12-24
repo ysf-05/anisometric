@@ -129,34 +129,39 @@ export default function Landscape({
     };
   }, []);
   useEffect(() => {
-    if (manual || !motion || reduced || !visible) return;
+    if (manual || !motion || reduced || !visible || dragging) return;
     let frame = 0,
       last = performance.now();
     const tick = (now: number) => {
-      const dt = Math.min(64, now - last);
-      last = now;
-      if (!drag.current) setYaw((y) => y + dt * 0.00007);
+      // Idle rotation has a small frame budget. Direct input remains uncapped.
+      if (now - last >= 32 && !drag.current && !document.hidden) {
+        const dt = Math.min(64, now - last);
+        last = now;
+        setYaw((y) => y + dt * 0.00007);
+      }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [motion, reduced, visible, manual]);
+  }, [motion, reduced, visible, manual, dragging]);
 
   const scale = 520 / G;
+  const cosYaw = Math.cos(yaw),
+    sinYaw = Math.sin(yaw),
+    cosPitch = Math.cos(pitch),
+    sinPitch = Math.sin(pitch);
   const project = (i: number, j: number, z: number) => {
     const u = (i - (G - 1) / 2) * scale,
       v = (j - (G - 1) / 2) * scale;
-    const x = u * Math.cos(yaw) - v * Math.sin(yaw),
-      y = u * Math.sin(yaw) + v * Math.cos(yaw);
-    return [
-      W / 2 + x,
-      H / 2 + 40 + y * Math.cos(pitch) - z * 210 * Math.sin(pitch),
-    ] as const;
+    const x = u * cosYaw - v * sinYaw,
+      y = u * sinYaw + v * cosYaw;
+    return [W / 2 + x, H / 2 + 40 + y * cosPitch - z * 210 * sinPitch] as const;
   };
   const vertex = (i: number, j: number) => project(i, j, height(i, j));
   // Batch equal ink into one path. Keep vertex positions and probe counts exact.
-  const paths = useMemo(() => {
-    const groups = new Map<string, string[]>();
+  // Colour and adjacency are properties of the data, independent of the camera.
+  const edges = useMemo(() => {
+    const groups = new Map<string, [number, number][]>();
     for (let i = 0; i < G; i++)
       for (let j = 0; j < G; j++)
         for (const [di, dj] of [
@@ -168,8 +173,6 @@ export default function Landscape({
           if (a >= G || b >= G) continue;
           const c1 = cells.get(`${i},${j}`),
             c2 = cells.get(`${a},${b}`);
-          const [x1, y1] = vertex(i, j),
-            [x2, y2] = vertex(a, b);
           const present =
             c1 || c2 || height(i, j) > 0.04 || height(a, b) > 0.04;
           let stroke =
@@ -194,24 +197,30 @@ export default function Landscape({
           }
           const key = (present ? "2" : "0.8") + "|" + stroke;
           if (!groups.has(key)) groups.set(key, []);
-          groups
-            .get(key)!
-            .push(
-              `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`,
-            );
+          groups.get(key)!.push([i * G + j, a * G + b]);
         }
-    return Array.from(groups, ([key, parts]) => {
+    return groups;
+  }, [cells, heights, mode, valueMax, G]);
+  const paths = useMemo(() => {
+    // Each grid vertex is shared by up to four edges. Project and round it once.
+    const points = Array.from({ length: G * G }, (_, index) => {
+      const [x, y] = vertex(Math.floor(index / G), index % G);
+      return x.toFixed(1) + " " + y.toFixed(1);
+    });
+    return Array.from(edges, ([key, segments]) => {
       const [width, stroke] = key.split("|");
       return (
         <path
           key={key}
-          d={parts.join("")}
+          d={segments
+            .map(([a, b]) => "M" + points[a] + "L" + points[b])
+            .join("")}
           style={{ stroke }}
           strokeWidth={width}
         />
       );
     });
-  }, [cells, heights, yaw, pitch, mode, valueMax, G]);
+  }, [edges, heights, yaw, pitch, G]);
   const [sx, sy] = vertex(sample.x, sample.y);
   const readout = hover ?? sample;
   // Bound the orbit across all yaw angles so the viewport stays fixed while turning.
@@ -309,6 +318,13 @@ export default function Landscape({
         best = { sx, sy, n: c.n, median: c.median };
       }
     }
+    if (
+      best?.sx === hover?.sx &&
+      best?.sy === hover?.sy &&
+      best?.n === hover?.n &&
+      best?.median === hover?.median
+    )
+      return;
     setHover(best);
     onFocusCell?.(best ? { n: best.n, median: best.median } : null);
   }
