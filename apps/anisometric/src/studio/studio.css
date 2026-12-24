@@ -23,6 +23,10 @@
   padding: 0 14px;
   border-radius: 24px;
 }
+.app .app-header nav button:not(.active):is(:hover, :focus-visible) {
+  color: var(--accent);
+  background: var(--accent-wash);
+}
 .app .app-header nav button.active {
   background: color-mix(in srgb, var(--fg) 9%, transparent);
 }
@@ -966,9 +970,9 @@
 }
 .app .workspace :is(.button, .text-link, .stage-head button) {
   transition:
-    background-color 150ms,
-    color 150ms,
-    border-color 150ms;
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
 }
 .app .workspace :is(.button:not(.ghost), .stage-head button) {
   border-radius: 12px;
@@ -976,6 +980,13 @@
 .app
   :is(.button, .example-formulas button, .search-submit):active:not(:disabled) {
   translate: 0 1px;
+}
+/* Give immediate feedback on entry and press. Only ease the return. */
+.app button:enabled:is(:hover, :focus-visible, :active) {
+  transition-duration: 0s;
+}
+.app button {
+  touch-action: manipulation;
 }
 .app .app-header .theme-toggle {
   border: 1px solid var(--line);
@@ -988,10 +999,12 @@
 
 /* Two illuminated wire forms frame a single search instrument. */
 .view-home.app {
+  --landing-edge: color-mix(in srgb, var(--fg) 48%, var(--surface));
   --horizon: url(./morning.webp);
   --pool: #f7eedd;
 }
 [data-theme="dark"] .view-home.app {
+  --landing-edge: color-mix(in srgb, var(--fg) 31%, var(--surface));
   --horizon: url(./night.webp);
   --pool: #061828;
 }
@@ -1028,12 +1041,13 @@
 }
 .app.view-home .landing-search {
   background: var(--glass);
-  border: 1px solid var(--rim);
+  border: 1px solid var(--landing-edge);
   border-radius: 26px;
-  box-shadow:
-    0 22px 58px var(--shadow),
-    inset 0 1px 0 var(--rim);
+  box-shadow: 0 22px 58px var(--shadow);
   backdrop-filter: blur(24px) saturate(116%);
+}
+.app.view-home .landing-search:hover {
+  border-color: var(--accent);
 }
 .app.view-home .landing-search:focus-within {
   border-color: var(--accent);
@@ -1049,28 +1063,22 @@
   border-radius: 18px;
   background: var(--glass);
 }
-.app.view-home .example-formulas button:hover {
+.app.view-home
+  :is(.landing-journeys button, .example-formulas button:not(.tour-link)):not(
+    :hover,
+    :focus-visible,
+    :active
+  ) {
+  border-color: var(--landing-edge);
+}
+.app.view-home .example-formulas button:is(:hover, :focus-visible, :active) {
+  border-color: var(--accent);
   background: var(--accent-wash);
 }
 .app .landing-journeys {
   background: var(--glass);
-  border-radius: 22px;
-  border: 1px solid var(--rim);
   box-shadow: 0 10px 42px var(--shadow);
   backdrop-filter: blur(21px);
-}
-.app .landing-journeys button {
-  border-radius: 19px;
-  transition: background-color 0.18s;
-}
-.app .landing-journeys button + button {
-  border-radius: 0;
-}
-.app .landing-journeys button:last-child {
-  border-radius: 0 19px 19px 0;
-}
-.app .landing-journeys button:first-child {
-  border-radius: 19px 0 0 19px;
 }
 .app.view-home .landing-secondary .button,
 .app.view-home .landing-motion {
@@ -1094,10 +1102,12 @@
 .app.view-home .coordinate-plane {
   opacity: 0.87;
 }
-.app.view-home .coordinate-plane[data-active="true"] {
+.app.view-home .coordinate-plane:is(:hover, [data-active="true"]) {
   opacity: 1;
 }
-.app.view-home .coordinate-plane[data-active="true"] .form-spine {
+.app.view-home
+  .coordinate-plane:is(:hover, [data-active="true"]):not(:focus-visible)
+  .form-spine {
   stroke-width: 1.8;
 }
 @media (max-width: 1039px) {
@@ -1136,12 +1146,6 @@
   }
   .app.view-home .landing-search .search-submit {
     padding-inline: 14px;
-  }
-  .app .landing-journeys button:first-child {
-    border-radius: 19px 19px 0 0;
-  }
-  .app .landing-journeys button:last-child {
-    border-radius: 0 0 19px 19px;
   }
   .app.view-home::before {
     background:

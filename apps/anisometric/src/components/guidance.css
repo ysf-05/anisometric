@@ -79,8 +79,8 @@
   margin: 24px auto 0;
   text-align: left;
   background: color-mix(in srgb, var(--surface) 94%, transparent);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  --journey-radius: 22px;
+  border-radius: var(--journey-radius);
 }
 .landing-journeys button {
   display: flex;
@@ -90,17 +90,26 @@
   gap: 5px;
   padding: 16px 20px;
   cursor: pointer;
-  transition: background var(--fast) var(--ease);
-  border-radius: 9px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  transition: background-color var(--fast) var(--ease);
 }
+/* Adjacent buttons share a one-pixel seam. The active button owns the
+   entire perimeter, including that seam, in either grid orientation. */
 .landing-journeys button + button {
-  border-left: 1px solid var(--line);
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
+  margin-left: -1px;
 }
-.landing-journeys button:hover:not(:disabled),
-.landing-journeys button:focus-visible {
+.landing-journeys button:first-child {
+  border-radius: var(--journey-radius) 0 0 var(--journey-radius);
+}
+.landing-journeys button:last-child {
+  border-radius: 0 var(--journey-radius) var(--journey-radius) 0;
+}
+.landing-journeys button:is(:hover, :focus-visible, :active):enabled {
+  z-index: 1;
+  border-color: var(--accent);
   background: var(--accent-wash);
+  transition: none;
 }
 .landing-journeys button:disabled {
   opacity: 0.6;
@@ -175,8 +184,14 @@
     gap: 3px 8px;
   }
   .landing-journeys button + button {
-    border-left: 0;
-    border-top: 1px solid var(--line);
+    margin-left: 0;
+    margin-top: -1px;
+  }
+  .landing-journeys button:first-child {
+    border-radius: var(--journey-radius) var(--journey-radius) 0 0;
+  }
+  .landing-journeys button:last-child {
+    border-radius: 0 0 var(--journey-radius) var(--journey-radius);
   }
   .journey-step {
     grid-area: 1/2;
