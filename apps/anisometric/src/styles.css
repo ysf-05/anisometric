@@ -660,7 +660,7 @@ textarea::placeholder {
   color: var(--muted);
   font-size: 0.75rem;
 }
-.landing-motion span {
+.landing-motion:not(.button) span {
   display: inline-block;
   margin-right: 7px;
 }

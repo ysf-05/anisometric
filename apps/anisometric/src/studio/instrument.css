@@ -1019,13 +1019,46 @@
   }
 }
 
-/* Shared, on-demand data handling details. */
+/* One centered row, including when motion is disabled or Data use is absent. */
 .app.mode-live .landing-secondary {
-  flex-flow: row wrap;
-  gap: 8px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: fit-content;
+  max-width: 92%;
+  margin-inline: auto;
+  gap: 0;
+  padding: 3px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 28px;
 }
-.app.mode-live.view-home .landing-secondary .button {
+.app.mode-live.view-home .landing-secondary > .button {
+  position: relative;
+  gap: 7px;
+  margin: 0;
+  padding: 8px 16px;
   min-height: 40px;
+  background: transparent;
+  font-size: 0.8125rem;
+  transition: none;
+}
+.app.mode-live .landing-secondary > button ~ button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 14px;
+  width: 1px;
+  background: var(--line-strong);
+}
+.app.mode-live .landing-secondary > button > span::first-letter {
+  text-transform: uppercase;
+}
+.app.mode-live.view-home
+  .landing-secondary
+  > .button:is(:hover, :focus-visible, :active) {
+  color: var(--accent-text);
+  background: var(--accent-wash);
 }
 .app.mode-live.view-home .landing-journeys {
   margin-top: clamp(22px, 3.6svh, 38px);
@@ -1088,9 +1121,14 @@
 .app .structure-disclosure {
   align-items: center;
 }
-@media (max-width: 460px) {
-  .app.mode-live.view-home .landing-secondary .button {
-    padding: 8px 12px;
+@media (max-width: 540px) {
+  .app.mode-live .landing-secondary .control-detail {
+    display: none;
+  }
+  .app.mode-live.view-home .landing-secondary > .button {
+    min-height: 44px;
+    gap: 5px;
+    padding: 8px clamp(5px, 3vw - 4px, 12px);
     font-size: 0.78rem;
   }
 }

@@ -147,12 +147,6 @@
   border-right: 1.5px solid;
   transform: rotate(45deg);
 }
-.mode-live .landing-secondary {
-  margin-top: 12px;
-}
-.mode-live .landing-motion {
-  margin-top: 6px;
-}
 @media (max-width: 760px) {
   .mode-live .landing-content {
     margin: 36px auto 210px;

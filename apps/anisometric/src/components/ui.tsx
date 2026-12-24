@@ -1,6 +1,15 @@
 import type { CSSProperties, ReactNode } from "react";
 export function Icon({ name, size = 20 }: { name: string; size?: number }) {
   const paths: Record<string, ReactNode> = {
+    accuracy: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="5" />
+        <circle cx="12" cy="12" r="1" fill="currentColor" />
+      </>
+    ),
+    pause: <path d="M8.5 5v14M15.5 5v14" strokeWidth="2.5" />,
+    play: <path d="M7 4.5v15L19 12Z" />,
     projects: <path d="M3 5h7l2 2h9v12H3z M3 10h18" />,
     compare: (
       <>

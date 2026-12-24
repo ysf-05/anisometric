@@ -1273,24 +1273,39 @@ export default function LiveApp() {
                   <span>Rank candidates for a 1.1–1.8 eV gap.</span>
                 </button>
               </div>
-              <div className="landing-secondary">
-                <Button kind="ghost" onClick={() => navigate("research")}>
-                  How accurate is Anisometric?
+              <div
+                className="landing-secondary"
+                role="group"
+                aria-label="About and display"
+              >
+                <Button
+                  kind="ghost"
+                  label="Model accuracy"
+                  onClick={() => navigate("research")}
+                >
+                  <Icon name="accuracy" size={16} />
+                  <span>
+                    <span className="control-detail">Model </span>accuracy
+                  </span>
                 </Button>
                 <DataUse landing />
+                <Button
+                  className="landing-motion"
+                  kind="ghost"
+                  label={
+                    motion
+                      ? "Pause background animation"
+                      : "Resume background animation"
+                  }
+                  onClick={() => change({ motion: !motion })}
+                >
+                  <Icon name={motion ? "pause" : "play"} size={16} />
+                  <span>
+                    {motion ? "Pause" : "Resume"}
+                    <span className="control-detail"> motion</span>
+                  </span>
+                </Button>
               </div>
-              <button
-                className="landing-motion"
-                aria-label={
-                  motion
-                    ? "Pause background animation"
-                    : "Resume background animation"
-                }
-                onClick={() => change({ motion: !motion })}
-              >
-                <span aria-hidden="true">{motion ? "Ⅱ" : "▷"}</span>
-                {motion ? "Pause motion" : "Resume motion"}
-              </button>
             </div>
           </>
         ) : (
