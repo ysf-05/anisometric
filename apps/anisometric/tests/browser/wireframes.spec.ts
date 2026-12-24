@@ -166,9 +166,9 @@ test("landing controls share a continuous rim and highlight the full active segm
       await search.hover();
       await expect(search).toHaveCSS("border-color", accent);
       await page.mouse.move(1, 1);
-      await page.getByRole("textbox", { name: "Chemical formula" }).focus();
+      await page.getByRole("combobox", { name: "Chemical formula" }).focus();
       await expect(search).toHaveCSS("border-color", accent);
-      await page.getByRole("textbox", { name: "Chemical formula" }).blur();
+      await page.getByRole("combobox", { name: "Chemical formula" }).blur();
     }
   }
 });
