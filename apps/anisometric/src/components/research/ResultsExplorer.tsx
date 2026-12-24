@@ -144,7 +144,9 @@ export default function ResultsExplorer({
             <span className="results-label">Original model</span>
             <span className="results-label current">Updated model</span>
             <span className="results-from">
-              {ref.value.toFixed(bg ? 3 : 2)}
+              <span className="metric-number">
+                {ref.value.toFixed(bg ? 3 : 2)}
+              </span>
               <small>{units}</small>
             </span>
             <span className="results-arrow" aria-hidden="true">
@@ -162,7 +164,9 @@ export default function ResultsExplorer({
               </svg>
             </span>
             <span className="results-to">
-              {cur.value.toFixed(bg ? 3 : 2)}
+              <span className="metric-number">
+                {cur.value.toFixed(bg ? 3 : 2)}
+              </span>
               <small>{units}</small>
             </span>
             {change !== null && (

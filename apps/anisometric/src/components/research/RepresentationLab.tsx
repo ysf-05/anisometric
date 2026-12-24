@@ -23,14 +23,14 @@ const GROUPS: { group: string; blurb: string }[] = [
     blurb: "Share of valence electrons in s, p, d and f orbitals.",
   },
   {
-    group: "Ionic character",
-    blurb:
-      "Whether a charge-balanced assignment exists, and how ionic the bonds would be.",
-  },
-  {
     group: "Electronic heuristics",
     blurb:
       "Elemental-data estimates of band centre and orbital gap (labelled heuristics).",
+  },
+  {
+    group: "Ionic character",
+    blurb:
+      "Whether a charge-balanced assignment exists, and how ionic the bonds would be.",
   },
   {
     group: "Transition metals",
@@ -156,54 +156,109 @@ function Ladder({
   );
 }
 
+type Estimate = { row: PredictionRowV2 } | { error: string };
+type LabState =
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "ready"; rep: Representation; bg?: Estimate; tc?: Estimate };
+
+function LabEstimate({
+  estimate,
+  bandGap = false,
+}: {
+  estimate?: Estimate;
+  bandGap?: boolean;
+}) {
+  const row = estimate && "row" in estimate ? estimate.row : null;
+  const interval = row?.uncertainty?.intervals[0];
+  return (
+    <div>
+      <h4>{bandGap ? "Electronic band gap" : "Critical temperature"}</h4>
+      {!estimate ? (
+        <span role="status">Predicting…</span>
+      ) : "error" in estimate ? (
+        <span role="status">{estimate.error}</span>
+      ) : (
+        <>
+          <b>
+            {fmt(row?.point?.base, bandGap ? 2 : 1)}
+            <em>{bandGap ? "eV" : "K"}</em>
+          </b>
+          <span>
+            {bandGap
+              ? interval
+                ? `${Math.round(interval.level * 100)}% interval · ${fmt(interval.lower)}–${fmt(interval.upper)} eV`
+                : "No interval available"
+              : "If superconducting · No interval"}
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function RepresentationLab() {
-  const [formula, setFormula] = useState("GaAs");
   const [draft, setDraft] = useState("GaAs");
-  const [state, setState] = useState<
-    | { status: "loading" }
-    | { status: "error"; message: string }
-    | {
-        status: "ready";
-        rep: Representation;
-        bg: PredictionRowV2 | null;
-        tc: PredictionRowV2 | null;
-      }
-  >({ status: "loading" });
+  const [request, setRequest] = useState({ formula: "GaAs", explicit: false });
+  const { formula } = request;
+  const [state, setState] = useState<LabState>({ status: "loading" });
   const gate = useRef(new RequestGate());
   const [view, visible] = useInView<HTMLDivElement>();
+  const active = visible || request.explicit;
+  const busy =
+    state.status === "loading" ||
+    (state.status === "ready" && (!state.bg || !state.tc));
+  function represent(value: string) {
+    const next = value.trim();
+    if (!next || (next === formula && busy && active)) return;
+    gate.current.invalidate();
+    // On a retry, keep the current fractions visible until the service responds.
+    if (next === formula && state.status === "ready") {
+      setState({ status: "ready", rep: state.rep });
+    } else setState({ status: "loading" });
+    setRequest({ formula: next, explicit: true });
+  }
   useEffect(() => {
-    if (!visible) return;
-    setState({ status: "loading" });
-    void gate.current.run(
+    if (!active) return;
+    const current = gate.current;
+    void current.run(
       async (signal) => {
-        const rep = await researchApi.representation(formula, signal);
-        const bg = await researchApi.predict(
-          BG,
-          [formula],
-          ["base", "intervals", "support"],
-          signal,
-        );
-        const tc = await researchApi.predict(
-          TC,
-          [formula],
-          ["base", "support"],
-          signal,
-        );
-        return {
-          rep,
-          bg: (bg.results[0]?.point
-            ? bg.results[0]
-            : null) as PredictionRowV2 | null,
-          tc: (tc.results[0]?.point
-            ? tc.results[0]
-            : null) as PredictionRowV2 | null,
-        };
+        const rep = await researchApi.representation(request.formula, signal);
+        if (signal.aborted) return;
+        // Fractions and descriptors are complete before either model responds.
+        setState({ status: "ready", rep });
+        async function predict(kind: "bg" | "tc") {
+          let result: Estimate;
+          try {
+            const response = await researchApi.predict(
+              kind === "bg" ? BG : TC,
+              [request.formula],
+              kind === "bg"
+                ? ["base", "intervals", "support"]
+                : ["base", "support"],
+              signal,
+            );
+            const row = response.results[0];
+            result = row?.point
+              ? { row: row as PredictionRowV2 }
+              : { error: "No estimate available for this formula." };
+          } catch (error) {
+            result = { error: failureText(error) };
+          }
+          if (!signal.aborted)
+            setState((previous) =>
+              previous.status === "ready" && previous.rep === rep
+                ? { ...previous, [kind]: result }
+                : previous,
+            );
+        }
+        await Promise.all([predict("bg"), predict("tc")]);
       },
-      (value) => setState({ status: "ready", ...value }),
+      () => {},
       (error) => setState({ status: "error", message: failureText(error) }),
     );
-    return () => gate.current.invalidate();
-  }, [formula, visible]);
+    return () => current.invalidate();
+  }, [request, active]);
   const quantiles = research.aggregates.band_gap.descriptors;
   const a = research.band_gap_stage_a.points,
     mae = (key: string) => a.find((p) => p.candidate === key)!.mae;
@@ -214,27 +269,37 @@ export default function RepresentationLab() {
   )!;
   const ready = state.status === "ready" ? state : null;
   const fractions = ready ? Object.entries(ready.rep.atomic_fractions) : [];
-  const interval = ready?.bg?.uncertainty?.intervals[0];
+
   return (
     <div className="representation-lab" ref={view}>
       <form
         className="rinput"
         onSubmit={(e) => {
           e.preventDefault();
-          if (draft.trim()) setFormula(draft.trim());
+          represent(draft);
         }}
       >
         <label htmlFor="representation-formula">Composition</label>
         <input
           id="representation-formula"
           value={draft}
+          required
           maxLength={200}
           spellCheck={false}
           autoComplete="off"
           onChange={(e) => setDraft(e.target.value)}
         />
-        <button type="submit" className="button primary">
-          Represent
+        <button
+          type="submit"
+          className="button primary"
+          aria-label="Represent"
+          disabled={
+            !draft.trim() || (busy && formula === draft.trim() && active)
+          }
+        >
+          {busy && formula === draft.trim() && active
+            ? "Working…"
+            : "Represent"}
         </button>
         <span className="rinput-examples">
           {EXAMPLES.map((f) => (
@@ -244,7 +309,7 @@ export default function RepresentationLab() {
               aria-pressed={formula === f}
               onClick={() => {
                 setDraft(f);
-                setFormula(f);
+                represent(f);
               }}
             >
               <Formula value={f} />
@@ -257,107 +322,97 @@ export default function RepresentationLab() {
           {state.message}
         </p>
       )}
-      <div
-        className={`pipeline ${state.status}`}
-        aria-busy={state.status === "loading"}
-      >
-        <section className="pipeline-stage">
-          <span className="stage-index">01 · Formula</span>
-          <div className="stage-formula">
-            <Formula value={ready?.rep.formula ?? formula} />
-          </div>
-          <p>
-            Text a chemist writes. Validated and reduced to a canonical
-            identity.
-          </p>
-          <code>{ready?.rep.canonical_id ?? "…"}</code>
-        </section>
-        <section className="pipeline-stage">
-          <span className="stage-index">02 · Composition</span>
-          <div className="stage-fractions">
-            {fractions.map(([e, f]) => (
-              <div key={e}>
-                <b>{e}</b>
-                <span>
-                  <i style={{ width: `${f * 100}%` }} />
-                </span>
-                <em>{(f * 100).toFixed(1)}%</em>
-              </div>
-            ))}
-          </div>
-          <p>
-            Atomic fractions: the only information the model ever sees about the
-            material.
-          </p>
-        </section>
-        <section className="pipeline-stage wide">
-          <span className="stage-index">
-            03 · Representation <small>156 numbers; 20 shown</small>
-          </span>
-          <div className="stage-descriptors">
-            {GROUPS.map(({ group, blurb }) => (
-              <div key={group} className="dgroup">
-                <h5 title={blurb}>{group}</h5>
-                {Object.keys(NICE)
-                  .filter((name) => quantiles[name]?.group === group)
-                  .map((name) => [name, quantiles[name]] as const)
-                  .map(([name, q]) => (
-                    <DescriptorTrack
-                      key={name}
-                      name={name}
-                      q={q.q}
-                      value={
-                        ready
-                          ? (ready.rep.features.find((f) => f.name === name)
-                              ?.value ?? null)
-                          : null
-                      }
-                    />
-                  ))}
-              </div>
-            ))}
-          </div>
-          <p className="dlegend">
-            <i className="dl-range" /> training 5–95%
-            <i className="dl-iqr" /> middle half
-            <i className="dl-median" /> median
-            <i className="dl-value" /> this composition
-            {ready && ready.rep.imputed_count > 0 && (
-              <b>
-                {" "}
-                · {ready.rep.imputed_count} descriptors unavailable for these
-                elements
-              </b>
-            )}
-          </p>
-        </section>
-        <section className="pipeline-stage">
-          <span className="stage-index">04 · Prediction</span>
-          <div className="stage-predictions">
-            <div>
-              <small>Band gap</small>
-              <b>
-                {fmt(ready?.bg?.point?.base)}
-                <em>eV</em>
-              </b>
-              {interval && (
-                <span>
-                  90% interval {fmt(interval.lower)}–{fmt(interval.upper)}
-                </span>
+      {state.status === "loading" && (
+        <p role="status" className="lab-loading">
+          Calculating atomic fractions for <Formula value={formula} />…
+        </p>
+      )}
+      {ready && (
+        <div className="pipeline ready">
+          <section className="pipeline-stage">
+            <span className="stage-index">01 · Formula</span>
+            <div className="stage-formula" title={ready.rep.canonical_id}>
+              <Formula value={ready.rep.formula} />
+            </div>
+            <p>
+              {ready.rep.chemical_system.split("-").join("–")} ·{" "}
+              {fractions.length}{" "}
+              {fractions.length === 1 ? "element" : "elements"}
+            </p>
+          </section>
+          <section className="pipeline-stage">
+            <span className="stage-index">02 · Atomic fractions</span>
+            <div className="stage-fractions">
+              {fractions.map(([e, f]) => (
+                <div key={e}>
+                  <b>{e}</b>
+                  <span>
+                    <i style={{ width: `${f * 100}%` }} />
+                  </span>
+                  <em>{(f * 100).toFixed(1)}%</em>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className="pipeline-stage wide">
+            <span className="stage-index">
+              03 · Representation <small>20 of 156 descriptors</small>
+            </span>
+            <div className="stage-descriptors">
+              {GROUPS.map(({ group, blurb }) => (
+                <div key={group} className="dgroup">
+                  <h5 title={blurb}>{group}</h5>
+                  {Object.keys(NICE)
+                    .filter((name) => quantiles[name]?.group === group)
+                    .map((name) => [name, quantiles[name]] as const)
+                    .map(([name, q]) => (
+                      <DescriptorTrack
+                        key={name}
+                        name={name}
+                        q={q.q}
+                        value={
+                          ready.rep.features.find((f) => f.name === name)
+                            ?.value ?? null
+                        }
+                      />
+                    ))}
+                </div>
+              ))}
+            </div>
+            <p className="dlegend">
+              <span>
+                <i className="dl-range" /> training 5–95%
+              </span>
+              <span>
+                <i className="dl-iqr" /> middle half
+              </span>
+              <span>
+                <i className="dl-median" /> median
+              </span>
+              <span>
+                <i className="dl-value" /> this composition
+              </span>
+              {ready.rep.imputed_count > 0 && (
+                <b>
+                  {" "}
+                  · {ready.rep.imputed_count} descriptors unavailable for these
+                  elements
+                </b>
               )}
+            </p>
+          </section>
+          <section
+            className="pipeline-stage pipeline-output"
+            aria-live="polite"
+          >
+            <span className="stage-index">04 · Predictions</span>
+            <div className="stage-predictions">
+              <LabEstimate estimate={ready.bg} bandGap />
+              <LabEstimate estimate={ready.tc} />
             </div>
-            <div>
-              <small>Tc if superconducting</small>
-              <b>
-                {fmt(ready?.tc?.point?.base, 1)}
-                <em>K</em>
-              </b>
-              <span>Conditional; no interval</span>
-            </div>
-          </div>
-          <p>Estimated from composition alone.</p>
-        </section>
-      </div>
+          </section>
+        </div>
+      )}
       <div className="ladders">
         <Ladder
           title="Band gap · each step adds representation"

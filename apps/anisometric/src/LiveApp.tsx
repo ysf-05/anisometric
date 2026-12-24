@@ -902,6 +902,7 @@ export default function LiveApp() {
       "anisometric_shortlist_provenance.json",
     );
   }
+  const activeProperty = properties.find((item) => item.id === property)!;
   const searchForm = (landing = false) => (
     <form
       className={`search-form ${landing ? "landing-search" : "compact-search"}`}
@@ -916,6 +917,12 @@ export default function LiveApp() {
         <label htmlFor={landing ? "landing-property" : "workspace-property"}>
           Material property
         </label>
+        {!landing && (
+          <span aria-hidden="true" className="property-caption">
+            {activeProperty.label} ({activeProperty.units})
+            <Icon name="chevron" size={16} />
+          </span>
+        )}
         <select
           aria-label="Material property"
           id={landing ? "landing-property" : "workspace-property"}
@@ -1062,7 +1069,11 @@ export default function LiveApp() {
             Research
           </button>
         </nav>
-        <div className="header-actions">
+        <div
+          className="header-actions"
+          role="group"
+          aria-label="Workspace actions"
+        >
           <button
             type="button"
             className="icon-button theme-toggle"

@@ -8,6 +8,7 @@ import type { PredictionRow } from "../data/live";
 export const ElementFocus = createContext<{
   symbol: string | null;
   choose: (s: string | null) => void;
+  interactive?: boolean;
 }>({ symbol: null, choose: () => {} });
 
 export function DescriptorReadout({

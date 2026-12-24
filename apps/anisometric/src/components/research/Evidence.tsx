@@ -76,7 +76,9 @@ export function Evidence({ kind }: { kind: keyof typeof kinds }) {
               <tbody>
                 {Object.entries(coverage).map(([key, c]) => (
                   <tr key={key}>
-                    <th scope="row">{key === "all" ? "All" : "Above 3 eV"}</th>
+                    <th scope="row">
+                      {key === "all" ? "All compositions" : "Above 3 eV"}
+                    </th>
                     <td data-label="Coverage">{pct(c.coverage_mean, 1)}</td>
                     <td data-label="Range over repeats">
                       {pct(c.coverage_min, 1)}–{pct(c.coverage_max, 1)}
@@ -109,8 +111,8 @@ export function Evidence({ kind }: { kind: keyof typeof kinds }) {
                 <tr>
                   <th scope="col">Population</th>
                   <th scope="col">Compositions</th>
-                  <th scope="col">Reference</th>
-                  <th scope="col">Selected</th>
+                  <th scope="col">Original</th>
+                  <th scope="col">Updated</th>
                   <th scope="col">Difference</th>
                   <th scope="col">95% interval</th>
                 </tr>
@@ -123,13 +125,11 @@ export function Evidence({ kind }: { kind: keyof typeof kinds }) {
                         ? i
                           ? "Reported in range"
                           : "Predicted in range"
-                        : "All"}
+                        : "All compositions"}
                     </th>
                     <td data-label="Compositions">{r.n.toLocaleString()}</td>
-                    <td data-label="Reference">
-                      {r.reference.toFixed(digits)}
-                    </td>
-                    <td data-label="Selected">{r.selected.toFixed(digits)}</td>
+                    <td data-label="Original">{r.reference.toFixed(digits)}</td>
+                    <td data-label="Updated">{r.selected.toFixed(digits)}</td>
                     <td data-label="Difference">{signed(r.delta, digits)}</td>
                     <td data-label="95% interval">
                       {signed(r.lower, digits)} to {signed(r.upper, digits)}

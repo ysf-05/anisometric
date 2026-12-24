@@ -1173,3 +1173,244 @@
     padding-inline: clamp(5px, 3vw - 4px, 12px);
   }
 }
+
+/* The navigation and workspace actions share a highlight, with a separate
+   resting outline for the theme control. */
+.app.mode-live .app-header .header-actions {
+  --action-size: 40px;
+  gap: 4px;
+  align-items: center;
+}
+.app.mode-live .app-header .header-actions > button {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  height: var(--action-size);
+  min-height: var(--action-size);
+  border-radius: 99px;
+  font-size: 0.875rem;
+  line-height: 1;
+  color: var(--muted);
+  padding-inline: 12px;
+}
+.app.mode-live .app-header .header-actions > .icon-button {
+  width: var(--action-size);
+  padding: 0;
+  border-radius: 50%;
+}
+.app.mode-live
+  .app-header
+  .header-actions
+  > button:is(:hover, :focus-visible, :active, .active) {
+  color: var(--accent-text);
+  background-color: var(--accent-wash);
+}
+@media (min-width: 1040px) {
+  .app.mode-live .app-header .header-actions {
+    margin-inline-start: 0;
+    padding-inline-start: clamp(10px, 1.35vw, 22px);
+    position: relative;
+  }
+  .app.mode-live .app-header .header-actions::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    height: 22px;
+    border-left: 1px solid var(--line-strong);
+  }
+}
+@media (max-width: 1160px) {
+  .app.mode-live .app-header .header-actions > button:not(.icon-button) {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 920px) {
+  .app.mode-live .app-header .header-actions > button:not(.icon-button) {
+    width: var(--action-size);
+    padding: 0;
+    border-radius: 50%;
+  }
+}
+@media (max-width: 760px) {
+  .app.mode-live .app-header .header-actions {
+    --action-size: clamp(32px, 9.4vw, 40px);
+    gap: clamp(0px, 2vw - 7px, 4px);
+  }
+}
+@media (max-width: 366px) {
+  .app.mode-live .app-header {
+    padding-inline: 8px;
+  }
+  .app.mode-live .app-header .header-actions {
+    --action-size: 32px;
+    gap: 0;
+  }
+}
+
+/* The native selector covers the complete segment. Its visible caption
+   keeps the value and the chevron together, independent of the menu width. */
+.app.view-analysis .workspace-search .compact-search {
+  --search-corner: 18px;
+  --search-edge: color-mix(in srgb, var(--fg) 37%, var(--surface));
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: stretch;
+  border: 0;
+  border-radius: var(--search-corner);
+  gap: 0;
+  padding: 0;
+}
+.app.view-analysis .compact-search > :is(.property-field, .formula-field) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-width: 0;
+  width: auto;
+  min-height: 56px;
+  margin: 0;
+  padding: 6px 16px;
+  border: 1px solid var(--search-edge);
+}
+.app.view-analysis .compact-search > .property-field {
+  min-width: 14.5rem;
+  border-radius: var(--search-corner) 0 0 var(--search-corner);
+}
+.app.view-analysis .compact-search .property-caption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  pointer-events: none;
+}
+.app.view-analysis .property-caption svg {
+  flex: none;
+}
+.app.view-analysis .compact-search .property-field select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  border-radius: inherit;
+}
+.app.view-analysis .compact-search > .formula-field {
+  border-radius: 0 var(--search-corner) var(--search-corner) 0;
+  margin-left: -1px;
+  padding-right: 7px;
+}
+.app.view-analysis .workspace-search .compact-search .search-submit {
+  min-height: 40px;
+  border-radius: 12px;
+}
+.app.view-analysis
+  .compact-search
+  > :is(.property-field, .formula-field):is(:hover, :focus-within) {
+  border-color: var(--accent);
+  z-index: 1;
+}
+.app.view-analysis .compact-search > .property-field:is(:hover, :focus-within) {
+  background: var(--accent-wash);
+  color: var(--accent-text);
+}
+.app.view-analysis .compact-search > .property-field:has(:focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+@supports (appearance: base-select) {
+  .app.view-analysis #workspace-property,
+  .app.view-analysis #workspace-property::picker(select) {
+    appearance: base-select;
+  }
+  .app.view-analysis #workspace-property::picker(select) {
+    border: 1px solid var(--line-strong);
+    border-radius: 15px;
+    background: var(--surface);
+    color: var(--fg);
+    box-shadow: 0 10px 36px var(--shadow);
+    margin-block: 6px;
+    padding: 4px;
+  }
+  #workspace-property option {
+    background: transparent;
+    color: var(--fg);
+    padding: 12px;
+    border-radius: 10px;
+    font: inherit;
+  }
+  #workspace-property option:is(:checked, :hover, :focus-visible) {
+    color: var(--accent-text);
+    background: var(--accent-wash);
+    outline-offset: -2px;
+  }
+}
+@media (max-width: 600px) {
+  .app.view-analysis .workspace-search .compact-search {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+  .app.view-analysis .compact-search > .property-field {
+    min-width: 0;
+    min-height: 46px;
+    border-radius: var(--search-corner) var(--search-corner) 0 0;
+  }
+  .app.view-analysis .compact-search > .formula-field {
+    margin: -1px 0 0;
+    border-radius: 0 0 var(--search-corner) var(--search-corner);
+  }
+}
+.app.view-analysis .material-identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  min-width: 0;
+  max-width: 100%;
+}
+.app.view-analysis .workspace .material-identity h1 {
+  margin: 0;
+  line-height: 1.05;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.app.view-analysis .material-caption {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  border-left: 1px solid var(--line-strong);
+  padding: 3px 0 3px 24px;
+}
+.app.view-analysis .material-caption :is(.eyebrow, .material-subtitle) {
+  margin: 0;
+  line-height: 1.25;
+}
+.app.view-analysis .material-caption .material-name {
+  font-family: var(--wordmark-font);
+  font-size: 1.45rem;
+}
+@media (min-width: 1040px) {
+  .app.view-analysis
+    .workspace:has(.live-investigation > .material-head:first-child) {
+    grid-template-columns: minmax(0, 1fr) min(53%, 620px);
+    row-gap: 28px;
+  }
+}
+@media (max-width: 760px) {
+  .app.view-analysis .material-identity {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .app.view-analysis .material-caption {
+    padding: 0;
+    gap: 6px;
+    border: 0;
+  }
+  .app.view-analysis .material-caption .material-name {
+    font-size: 1.2rem;
+  }
+}

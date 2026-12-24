@@ -1,6 +1,4 @@
-.dial,
 .instrument-cap,
-.dial-controls,
 .session-ledger,
 .delta-grid,
 .element-scroll,
@@ -9,32 +7,12 @@
   align-items: center;
   gap: 12px;
 }
-.dial {
-  max-width: 100%;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-.dial > div {
-  flex: 1;
-  min-width: min(160px, 100%);
-}
-.dial svg {
-  width: clamp(86px, 9vw, 124px);
-  font-family: var(--wordmark-font);
-}
-.dial circle,
 .element-scroll button,
 .pool-scroll button {
   transition:
     stroke-width 0.2s,
     background-color 0.2s;
 }
-.dial-controls {
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-block: 5px;
-}
-.dial-controls button,
 .element-scroll button,
 .pool-scroll button {
   background: none;
@@ -45,20 +23,14 @@
   padding: 7px;
   min-height: 42px;
 }
-.dial-controls button {
-  border-bottom: 2px solid var(--line);
-}
-.dial-controls button[aria-pressed="true"],
 .element-scroll button[aria-pressed="true"],
 .pool-scroll button[aria-pressed="true"],
-.dial-controls button:hover,
 .element-scroll button:hover,
 .pool-scroll button:hover {
   background: var(--accent-wash);
   color: var(--accent-text);
   border-color: var(--accent);
 }
-.dial small,
 .delta-grid small,
 .pool-scroll small {
   font-size: 0.77rem;
@@ -270,12 +242,8 @@
     grid-template-columns: repeat(2, 1fr);
     row-gap: 16px;
   }
-  .dial-controls button {
-    min-height: 44px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dial circle,
   .element-scroll button,
   .pool-scroll button {
     transition: none;

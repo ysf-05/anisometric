@@ -243,7 +243,7 @@ test("element focus lights only corresponding reference sites and preserves the 
   page.on("request", (r) => {
     if (r.url().endsWith("/predictions")) requests++;
   });
-  await page.locator(".dial-controls button").filter({ hasText: "Zn" }).click();
+  await page.getByRole("button", { name: "Highlight Zn sites" }).click();
   await expect(canvas).toHaveAttribute("data-highlight", "Zn");
   await expect(page.locator(".site-link")).toContainText(
     "16 Zn sites highlighted",

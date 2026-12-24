@@ -102,7 +102,7 @@ function AvailableViewer({
     sequence: number;
   } | null>(null);
   const sites = displaySites(structure, repeats);
-  const { symbol, choose } = useContext(ElementFocus);
+  const { symbol, choose, interactive } = useContext(ElementFocus);
   const highlight =
     symbol && elements.includes(symbol) && visible.includes(symbol)
       ? symbol
@@ -330,34 +330,79 @@ function AvailableViewer({
       <div
         className="crystal-legend"
         role="group"
-        aria-label="Element visibility"
+        aria-label={
+          interactive
+            ? "Element highlights and visibility"
+            : "Element visibility"
+        }
       >
-        {elements.map((element) => (
-          <button
-            key={element}
-            aria-pressed={visible.includes(element)}
-            aria-label={`Show ${element} sites`}
-            onClick={() => {
-              if (picked?.elementLabel === element) setSelected(null);
-              setVisible(
-                visible.includes(element)
-                  ? visible.filter((s) => s !== element)
-                  : [...visible, element],
-              );
-            }}
-          >
-            <i
-              data-element={element}
-              data-colour={palette[element]}
-              style={{
-                background: palette[element],
-                boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.18)",
-              }}
-            />
-            <b>{element}</b>
-            <span>{visible.includes(element) ? "Visible" : "Hidden"}</span>
-          </button>
-        ))}
+        {elements.map((element) => {
+          const shown = visible.includes(element);
+          const label = (
+            <>
+              <i
+                data-element={element}
+                data-colour={palette[element]}
+                style={{ background: palette[element] }}
+              />
+              <b>{element}</b>
+            </>
+          );
+          return (
+            <div className="element-key" key={element} data-visible={shown}>
+              {interactive && (
+                <button
+                  type="button"
+                  aria-label={`Highlight ${element} sites`}
+                  aria-pressed={symbol === element}
+                  title={
+                    symbol === element
+                      ? "Clear highlight"
+                      : `Highlight ${element} sites`
+                  }
+                  onClick={() => {
+                    if (!shown && symbol !== element)
+                      setVisible([...visible, element]);
+                    choose(symbol === element ? null : element);
+                  }}
+                >
+                  {label}
+                </button>
+              )}
+              <button
+                type="button"
+                className="site-visibility"
+                aria-pressed={shown}
+                aria-label={`Show ${element} sites`}
+                onClick={() => {
+                  if (picked?.elementLabel === element) setSelected(null);
+                  setVisible(
+                    shown
+                      ? visible.filter((s) => s !== element)
+                      : [...visible, element],
+                  );
+                }}
+              >
+                {!interactive && label}
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                >
+                  <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                  {!shown && <path d="M3 3L21 21" />}
+                </svg>
+                <span>{shown ? "Visible" : "Hidden"}</span>
+              </button>
+            </div>
+          );
+        })}
       </div>
       <details className="crystal-inspector">
         <summary>

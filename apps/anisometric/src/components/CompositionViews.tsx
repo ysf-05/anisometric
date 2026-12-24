@@ -1,8 +1,6 @@
-import { ElementFocus } from "./Specimen";
-import { useContext, useState } from "react";
+import { useState } from "react";
 import type { PredictionRow, SavedMaterial } from "../data/live";
 import { Formula } from "./ui";
-import { periodicCells } from "./research/periodic";
 import "./instruments.css";
 
 function elements(rows: PredictionRow[]) {
@@ -11,80 +9,6 @@ function elements(rows: PredictionRow[]) {
   ).sort();
 }
 const pct = (n: number) => (100 * n).toFixed(1) + "%";
-export function CompositionDial({ row }: { row: PredictionRow }) {
-  const entries = Object.entries(row.atomic_fractions ?? {});
-  const { symbol: focus, choose } = useContext(ElementFocus);
-  if (!entries.length) return null;
-  const [symbol, fraction] = entries.find(([s]) => s === focus) ?? entries[0];
-  const cell = periodicCells.find((c) => c.symbol === symbol);
-  let offset = 0;
-  return (
-    <section className="dial" aria-label="Atomic fraction inspector">
-      <svg viewBox="-56 -56 112 112" aria-hidden="true">
-        {entries.map(([s, f]) => {
-          const start = offset;
-          offset += 100 * f;
-          return (
-            <circle
-              key={s}
-              r="44"
-              fill="none"
-              pathLength="100"
-              strokeDasharray={100 * f + " 100"}
-              strokeDashoffset={-start}
-              transform="rotate(-90)"
-              stroke={s === symbol ? "var(--accent)" : "var(--line-strong)"}
-              strokeWidth={s === symbol ? 11 : 5}
-            />
-          );
-        })}
-        {Array.from({ length: 60 }, (_, i) => (
-          <path
-            key={i}
-            d={i % 5 ? "M0 -52v1" : "M0 -54v3"}
-            transform={"rotate(" + 6 * i + ")"}
-            stroke="var(--muted)"
-            strokeWidth=".6"
-          />
-        ))}
-        <text y="0" textAnchor="middle" fill="currentColor" fontSize="25">
-          {symbol}
-        </text>
-        <text y="17" textAnchor="middle" fill="currentColor" fontSize="12">
-          {pct(fraction)}
-        </text>
-      </svg>
-      <div>
-        <div className="eyebrow">Atomic fractions</div>
-        <div className="dial-controls">
-          {entries.map(([s, f]) => (
-            <button
-              key={s}
-              type="button"
-              aria-pressed={focus === s}
-              title={
-                focus === s
-                  ? "Clear site highlight"
-                  : "Highlight " + s + " in the reference structure"
-              }
-              onClick={() => choose(focus === s ? null : s)}
-            >
-              {s} <small>{pct(f)}</small>
-            </button>
-          ))}
-        </div>
-        <small aria-live="polite">
-          {symbol}
-          {cell &&
-            cell.row < 7 &&
-            " · Period " + (cell.row + 1) + " · Group " + (cell.col + 1)}{" "}
-          · {pct(fraction)} of atoms
-        </small>
-      </div>
-    </section>
-  );
-}
-
 export function ElementAtlas({
   rows,
   element,

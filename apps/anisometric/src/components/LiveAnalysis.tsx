@@ -1,5 +1,4 @@
 import { ElementFocus, DescriptorReadout, FractionPlate } from "./Specimen";
-import { CompositionDial } from "./CompositionViews";
 import {
   OperationalEvidence,
   IntervalHistoricalContext,
@@ -278,6 +277,7 @@ export default function LiveAnalysis({
   return (
     <ElementFocus.Provider
       value={{
+        interactive: true,
         symbol: focus?.row === row ? focus.symbol : null,
         choose: (symbol) => setFocus({ row, symbol }),
       }}
@@ -285,22 +285,24 @@ export default function LiveAnalysis({
       <div className="analysis page-enter live-investigation">
         <HistoricalBanner response={response} onRepredict={onRepredict} />
         <header className="material-head">
-          <div>
-            <p className="eyebrow">{propertyName.toUpperCase()}</p>
+          <div className="material-identity">
             <h1>
               <Formula value={row.original_formula!} />
             </h1>
-            {(name || showChip) && (
-              <p className="material-subtitle">
-                {name && <span className="material-name">{name}</span>}
-                {chip && showChip && (
-                  <span className="identity-chip">
-                    {chip.text}
-                    <InfoTip label="benchmark status">{chip.detail}</InfoTip>
-                  </span>
-                )}
-              </p>
-            )}
+            <div className="material-caption">
+              <p className="eyebrow">{propertyName}</p>
+              {(name || showChip) && (
+                <p className="material-subtitle">
+                  {name && <span className="material-name">{name}</span>}
+                  {chip && showChip && (
+                    <span className="identity-chip">
+                      {chip.text}
+                      <InfoTip label="benchmark status">{chip.detail}</InfoTip>
+                    </span>
+                  )}
+                </p>
+              )}
+            </div>
           </div>
           <button
             className="skip-estimate"
@@ -316,7 +318,6 @@ export default function LiveAnalysis({
               {point.toFixed(2)} {response.units} ↓
             </strong>
           </button>
-          <CompositionDial row={row} key={row.canonical_id} />
         </header>
         {tc && !v2 && (
           <Notice>

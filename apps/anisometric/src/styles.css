@@ -2945,7 +2945,10 @@ thead,
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) and (prefers-reduced-transparency: no-preference) {
-  .app:not(:has(main[data-motion="off"])) .app-header nav button:hover {
+  .app.mode-live
+    .app-header
+    :is(nav, .header-actions)
+    > button:is(:hover, :focus-visible) {
     background-image: radial-gradient(
       ellipse at 50% 110%,
       color-mix(in srgb, var(--accent) 19%, transparent),

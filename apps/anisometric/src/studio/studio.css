@@ -589,16 +589,8 @@
   right: calc(100% + 3px);
 }
 @media (min-width: 1040px) {
-  .app .material-head .dial {
-    flex: 1 1 265px;
-    max-width: 355px;
-    gap: 10px;
-  }
   .app .material-head {
     gap: 15px;
-  }
-  .app .material-head .dial > div {
-    min-width: 135px;
   }
   .app .structure-fold .structure-head {
     flex-wrap: wrap;
@@ -618,9 +610,6 @@
   .app .live-investigation:has(.skip-estimate) .structure-fold {
     grid-row: auto;
     order: 0;
-  }
-  .app .live-investigation:has(.skip-estimate) .dial {
-    order: 1;
   }
   .app .live-investigation:has(.skip-estimate) .viewer-prediction {
     order: 2;
@@ -1246,9 +1235,6 @@
   position: relative;
 }
 
-.app.view-analysis .material-head .dial {
-  max-width: 330px;
-}
 .app.view-analysis .live-investigation .structure-fold > summary {
   border: 1px solid var(--rim);
   border-radius: 20px;
@@ -2224,21 +2210,32 @@
   color: var(--muted);
 }
 .plate-elements button {
-  display: flex;
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr) 7ch;
+  text-align: right;
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 12px 6px;
-  min-height: 44px;
-  border: 0;
-  border-bottom: 1px solid var(--line);
+  padding: 14px 18px;
+  min-height: 48px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  margin-top: 5px;
   background: none;
   color: var(--fg);
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
-.plate-elements button:is(:hover, [aria-pressed="true"]) {
+.plate-elements button b {
+  text-align: left;
+}
+.plate-elements button[aria-pressed="true"] {
+  border-color: var(--line-strong);
   background: var(--accent-wash);
+}
+.plate-elements button:is(:hover, :focus-visible) {
+  background: var(--glass);
+  border-color: var(--accent);
 }
 .plate-elements button span {
   flex: 1;
@@ -2250,6 +2247,9 @@
   height: 5px;
 }
 .plate-elements .plate-reveal {
+  display: flex;
+  justify-content: center;
+  border-color: var(--line);
   color: var(--accent-text);
   margin-top: 16px;
   font-weight: 550;
@@ -2616,16 +2616,11 @@
 @media (min-width: 761px) and (max-width: 1039px) {
   .app.view-analysis .material-head {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(270px, 43%);
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 10px 20px;
     padding: 14px 18px;
     & > div:first-child {
       overflow-wrap: anywhere;
-    }
-    & .dial {
-      grid-column: 3;
-      grid-row: 1;
-      justify-self: end;
     }
     & .skip-estimate {
       flex-direction: column;
@@ -2649,7 +2644,6 @@
     align-items: center;
     gap: 12px 10px;
     & > *,
-    & .dial,
     & .structure-fold,
     & .composition-fold,
     & .prediction-card {
