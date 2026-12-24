@@ -1019,25 +1019,30 @@
   }
 }
 
-/* One centered row, including when motion is disabled or Data use is absent. */
+/* Share spare space equally around the content of each control. */
 .app.mode-live .landing-secondary {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  flex-direction: row;
   width: fit-content;
   max-width: 92%;
   margin-inline: auto;
   gap: 0;
-  padding: 3px;
+  padding-block: 3px;
   background: var(--glass);
   border: 1px solid var(--line);
   border-radius: 28px;
 }
+/* Keep the complete row steady as Pause changes to Resume. */
+@media (prefers-reduced-motion: no-preference) {
+  .app.mode-live .landing-secondary:has(> .data-use-link) {
+    width: 26.5rem;
+  }
+}
 .app.mode-live.view-home .landing-secondary > .button {
   position: relative;
+  flex: 1 1 auto;
   gap: 7px;
   margin: 0;
-  padding: 8px 16px;
+  padding: 8px 14px;
   min-height: 40px;
   background: transparent;
   font-size: 0.8125rem;
@@ -1122,6 +1127,9 @@
   align-items: center;
 }
 @media (max-width: 540px) {
+  .app.mode-live .landing-secondary {
+    max-width: min(19.5rem, 92%);
+  }
   .app.mode-live .landing-secondary .control-detail {
     display: none;
   }
