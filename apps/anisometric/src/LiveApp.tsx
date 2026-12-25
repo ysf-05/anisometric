@@ -411,7 +411,9 @@ export default function LiveApp() {
     navigate("compare");
     if (id && activeRow)
       setProjectNotice(
-        `${activeRow.original_formula} is in the comparison. Add another material below.`,
+        registry
+          ? `${activeRow.original_formula} is in the comparison. Add another material below.`
+          : `${activeRow.original_formula} is in the comparison.`,
       );
   }
   const comparisonGate = useRef(new RequestGate());
@@ -1179,7 +1181,12 @@ export default function LiveApp() {
         {!registry &&
         view !== "home" &&
         view !== "research" &&
-        !(view === "projects" && import.meta.env.VITE_HOSTED) ? (
+        !(
+          import.meta.env.VITE_HOSTED &&
+          (view === "projects" ||
+            (openedSnapshot &&
+              (view === "compare" || (view === "analysis" && activeRow))))
+        ) ? (
           <p className="workspace-intro">
             This workspace needs a connection.{" "}
             <a href="#research">Explore research</a>
@@ -1325,7 +1332,9 @@ export default function LiveApp() {
           <>
             {view === "analysis" && (
               <>
-                <div className="workspace-search">{searchForm()}</div>
+                {registry && (
+                  <div className="workspace-search">{searchForm()}</div>
+                )}
                 {loading && (
                   <p role="status" className="loading-line">
                     {import.meta.env.VITE_HOSTED
@@ -1356,14 +1365,17 @@ export default function LiveApp() {
                     }
                     lookup={structureLookup.state}
                     offline={offline}
-                    onOffline={changeOffline}
-                    onLookup={() =>
-                      structureLookup.start(
-                        activeRow.original_formula!,
-                        response.property_id as string,
-                        offline,
-                        true,
-                      )
+                    onOffline={registry ? changeOffline : undefined}
+                    onLookup={
+                      registry
+                        ? () =>
+                            structureLookup.start(
+                              activeRow.original_formula!,
+                              response.property_id as string,
+                              offline,
+                              true,
+                            )
+                        : undefined
                     }
                     historical={openedSnapshot || !isV2(response)}
                     detailed={detailed}
@@ -1383,13 +1395,16 @@ export default function LiveApp() {
                             );
                           }
                     }
-                    onIntervalLevel={(level) =>
-                      analyse(
-                        activeRow.original_formula!,
-                        response.property_id as PropertyId,
-                        level,
-                        true,
-                      )
+                    onIntervalLevel={
+                      registry
+                        ? (level) =>
+                            analyse(
+                              activeRow.original_formula!,
+                              response.property_id as PropertyId,
+                              level,
+                              true,
+                            )
+                        : undefined
                     }
                     onSave={() => saveInvestigation()}
                     onCompare={() => saveInvestigation(true)}
@@ -1402,15 +1417,19 @@ export default function LiveApp() {
                         structureKey(v.structure) ===
                           structureKey(captureStructure(response, activeRow)),
                     )}
-                    onInvestigate={(f) =>
-                      analyse(f, response.property_id as PropertyId)
+                    onInvestigate={
+                      registry
+                        ? (f) => analyse(f, response.property_id as PropertyId)
+                        : undefined
                     }
                     onExplore={
-                      response.summary.valid_rows
+                      registry && response.summary.valid_rows
                         ? openChemicalSpace
                         : undefined
                     }
-                    onDiscover={() => navigate("discover")}
+                    onDiscover={
+                      registry ? () => navigate("discover") : undefined
+                    }
                   />
                 )}
                 {response && activeRow && (
@@ -1576,8 +1595,8 @@ export default function LiveApp() {
                     }));
                   openMaterial(r, row);
                 }}
-                onExample={() => compareJourney()}
-                onAdd={addToComparison}
+                onExample={registry ? compareJourney : undefined}
+                onAdd={registry ? addToComparison : undefined}
                 addProperty={
                   (comparedMaterials()[0]?.response.property_id ??
                     property) as PropertyId

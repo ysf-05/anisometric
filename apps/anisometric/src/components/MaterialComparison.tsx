@@ -420,9 +420,15 @@ export default function MaterialComparison({
             ) : (
               <div className="comparison-empty">
                 <p>
-                  Nothing to compare yet. Add a material below, use{" "}
-                  <b>Add to comparison</b> on any investigation, or start with
-                  an example.
+                  {onAdd || onExample ? (
+                    <>
+                      Nothing to compare yet. Add a material below, use{" "}
+                      <b>Add to comparison</b> on any investigation, or start
+                      with an example.
+                    </>
+                  ) : (
+                    "No saved investigations or shortlisted materials to compare."
+                  )}
                 </p>
                 {onExample && (
                   <Button onClick={onExample}>Compare GaAs and GaN</Button>
@@ -444,7 +450,9 @@ export default function MaterialComparison({
       {choices.length > 0 && selected.length < 2 && (
         <p role="status" className="comparison-hint">
           {selected.length === 1
-            ? "Add or tick one more material to compare."
+            ? onAdd
+              ? "Add or tick one more material to compare."
+              : "Tick one more saved material to compare."
             : "Tick at least two compatible materials."}
         </p>
       )}

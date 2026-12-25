@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import bandgapSuccess from "../../../../inference/fixtures/v1/bandgap_success.json" with { type: "json" };
 import invalidFormula from "../../../../inference/fixtures/v1/invalid_formula.json" with { type: "json" };
 
 const property = "experimental_bandgap_eV";
@@ -11,6 +12,75 @@ const registry = {
     capabilities: ["base"],
   })),
 };
+
+test("hosted projects reopen saved Investigate and Compare results without a registry", async ({
+  page,
+}) => {
+  test.skip(!process.env.ANISOMETRIC_TEST_HOSTED, "Requires a hosted preview");
+  page.on("dialog", (dialog) => void dialog.accept());
+  await page.route("**/structures/v1/**", (route) => route.abort());
+  await page.route("**/v1/predictions", (route) => {
+    const request = route.request().postDataJSON();
+    const formula = request.candidates[0].formula;
+    return route.fulfill({
+      json: {
+        ...bandgapSuccess.payload,
+        mode: "live",
+        model_version: request.model_version,
+        results: bandgapSuccess.payload.results.map((row) => ({
+          ...row,
+          original_formula: formula,
+          canonical_id: formula === "ZnO" ? row.canonical_id : "Mg:1/2|O:1/2",
+        })),
+      },
+    });
+  });
+  await page.goto("/#analysis");
+  await expect(
+    page.getByRole("button", { name: "Investigate formula" }),
+  ).toBeEnabled();
+  const input = page.getByRole("combobox", { name: "Chemical formula" });
+  for (const formula of ["MgO", "ZnO"]) {
+    await input.fill(formula);
+    await input.press("Enter");
+    await expect(page.locator(".hero-number")).toBeVisible();
+    await page.getByRole("button", { name: "Compare materials" }).click();
+    await page
+      .getByRole("button", { name: "Investigate", exact: true })
+      .click();
+  }
+  await page.getByRole("button", { name: "Projects", exact: true }).click();
+  await page.getByLabel("Project name").fill("Offline evidence");
+  await page
+    .getByRole("button", { name: "Create project from session" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Offline evidence" }),
+  ).toBeVisible();
+  await page.route(
+    /\/(?:registry\.json|assets\/registry-[\w-]+\.js)(?:\?.*)?$/,
+    (route) => route.abort(),
+  );
+  await page.route("**/v1/predictions", (route) => route.abort());
+  await page.reload();
+  await expect(page.locator(".mode-indicator")).toHaveText("Unavailable");
+  await page.getByRole("button", { name: "Open Offline evidence" }).click();
+  await expect(
+    page.getByText(/Opened\. Results are shown exactly as saved/),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Investigate", exact: true }).click();
+  await expect(page.locator(".hero-number")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Investigate formula" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(
+    page.getByRole("region", { name: "Material comparison table" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Add a material")).toHaveCount(0);
+  await page.getByRole("button", { name: "Inspect MgO" }).click();
+  await expect(page.locator(".hero-number")).toBeVisible();
+});
 
 test("Projects distinguishes loading, unavailability and an empty library", async ({
   page,

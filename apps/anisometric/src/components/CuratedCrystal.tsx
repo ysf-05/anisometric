@@ -596,6 +596,7 @@ export default function CuratedCrystal({
           <input
             type="checkbox"
             checked={offline}
+            disabled={!onOffline}
             onChange={(e) => onOffline?.(e.target.checked)}
           />{" "}
           {import.meta.env.VITE_HOSTED
