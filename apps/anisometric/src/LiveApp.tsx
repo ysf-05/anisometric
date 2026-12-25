@@ -660,9 +660,6 @@ export default function LiveApp() {
     // Navigate before issuing: hash navigation must not invalidate the new work.
     navigate("analysis");
     setLoading(true);
-    // Structural lookup runs independently; it never delays the prediction.
-    if (input.trim() && !keepStructure)
-      structureLookup.start(input, prop, offline);
     void gate.current.run(
       (signal) =>
         live.predict(
@@ -682,6 +679,8 @@ export default function LiveApp() {
         setResponse(value);
         setLoading(false);
         const row = value.results[0];
+        if (!keepStructure && row && !row.error && row.point)
+          structureLookup.start(input, prop, offline);
         setAnnouncement(
           row && !row.error && row.point
             ? `Estimate ready for ${input}.`
@@ -1177,7 +1176,10 @@ export default function LiveApp() {
         className={view === "home" ? "landing-main" : "workspace"}
         data-motion={motion && !searchFocused ? "on" : "off"}
       >
-        {!registry && view !== "home" && view !== "research" ? (
+        {!registry &&
+        view !== "home" &&
+        view !== "research" &&
+        !(view === "projects" && import.meta.env.VITE_HOSTED) ? (
           <p className="workspace-intro">
             This workspace needs a connection.{" "}
             <a href="#research">Explore research</a>

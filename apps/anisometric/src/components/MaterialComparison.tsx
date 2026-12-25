@@ -592,14 +592,19 @@ export default function MaterialComparison({
           <div
             className="table-scroll"
             tabIndex={0}
+            role="region"
             aria-label="Material comparison table"
           >
             <table>
               <thead>
                 <tr>
-                  <th>Evidence</th>
+                  <th scope="col">Evidence</th>
                   {selected.map((c) => (
-                    <th data-highlight={highlight === c.id} key={c.id}>
+                    <th
+                      scope="col"
+                      data-highlight={highlight === c.id}
+                      key={c.id}
+                    >
                       <Formula value={c.material.row.original_formula!} />
                     </th>
                   ))}
@@ -608,7 +613,7 @@ export default function MaterialComparison({
               <tbody>
                 {essential.map(([label, render]) => (
                   <tr key={label}>
-                    <th>{label}</th>
+                    <th scope="row">{label}</th>
                     {selected.map((c) => (
                       <td key={c.id} data-highlight={highlight === c.id}>
                         {render(c.material)}
@@ -618,7 +623,7 @@ export default function MaterialComparison({
                 ))}
                 {!example && (
                   <tr>
-                    <th>Actions</th>
+                    <th scope="row">Actions</th>
                     {selected.map((c) => (
                       <td key={c.id} data-highlight={highlight === c.id}>
                         <div className="comparison-actions">
@@ -666,6 +671,7 @@ export default function MaterialComparison({
             <div
               className="table-scroll"
               tabIndex={0}
+              role="region"
               aria-label="Technical comparison table"
             >
               <table>
@@ -686,7 +692,7 @@ export default function MaterialComparison({
                 <tbody>
                   {technical.map(([label, render]) => (
                     <tr key={label}>
-                      <th>{label}</th>
+                      <th scope="row">{label}</th>
                       {selected.map((c) => (
                         <td key={c.id} data-highlight={highlight === c.id}>
                           {render(c.material)}

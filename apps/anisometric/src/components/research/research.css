@@ -325,15 +325,6 @@
   stroke: var(--accent);
   stroke-width: 2;
 }
-.landscape-tip {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  margin: 0;
-  font-size: 0.75rem;
-  font-family: var(--font-mono);
-  color: var(--muted);
-}
 .explorer-side {
   display: grid;
   gap: 26px;
@@ -404,11 +395,6 @@
 .explorer-hist .eyebrow {
   display: block;
   margin-bottom: 4px;
-}
-.explorer-probe {
-  color: var(--muted);
-  min-height: 3em;
-  line-height: 1.5;
 }
 .explorer-periodic {
   display: grid;

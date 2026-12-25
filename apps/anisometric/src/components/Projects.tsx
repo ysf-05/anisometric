@@ -1,7 +1,7 @@
 import "./instruments.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Formula } from "./ui";
-import { ApiError, failureText } from "../data/live";
+import { ApiError, failureText, RequestGate } from "../data/live";
 import { downloadFile, pack, projectCall, unpack } from "../data/projects";
 import type { Project, ResearchState } from "../data/projects";
 import "./guidance.css";
@@ -25,17 +25,32 @@ export default function Projects({
   onNotes: (s: string) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [list, setList] = useState<Project[]>([]),
+  const [list, setList] = useState<Project[] | null>(null),
+    [listLoading, setListLoading] = useState(true),
+    [listError, setListError] = useState(""),
     [title, setTitle] = useState(active?.name ?? "My materials investigation"),
     [error, setError] = useState(""),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
+  const listGate = useRef(new RequestGate());
   const refresh = async () => {
-    const r = await client<{ projects: Project[] }>("list", {});
-    setList(r.projects);
+    setListLoading(true);
+    setListError("");
+    await listGate.current.run(
+      () => client<{ projects: Project[] }>("list", {}),
+      (r) => {
+        setList(r.projects);
+        setListLoading(false);
+      },
+      (e) => {
+        setListError(failureText(e));
+        setListLoading(false);
+      },
+    );
   };
   useEffect(() => {
-    void refresh().catch((e) => setError(failureText(e)));
+    void refresh();
+    return () => listGate.current.invalidate();
   }, []);
   useEffect(() => {
     if (active) setTitle(active.name);
@@ -59,12 +74,13 @@ export default function Projects({
       setBusy(false);
     }
   }
+  const projects = list ?? [];
   const matches =
-    list.length > 3
-      ? list.filter((p) =>
+    projects.length > 3
+      ? projects.filter((p) =>
           p.name.toLowerCase().includes(query.trim().toLowerCase()),
         )
-      : list;
+      : projects;
   return (
     <div className="research-projects page-enter">
       <div className="workspace-intro">
@@ -293,7 +309,7 @@ export default function Projects({
         </label>
       </section>
       <h2>Saved projects</h2>
-      {list.length > 3 && (
+      {projects.length > 3 && (
         <label className="project-filter">
           Find a project{" "}
           <input
@@ -304,13 +320,23 @@ export default function Projects({
           />
         </label>
       )}
-      {list.length > 3 && !matches.length && (
+      {projects.length > 3 && !matches.length && (
         <p role="status">No project names match this search.</p>
       )}
-      <Button disabled={busy} onClick={() => void action(refresh)}>
+      <Button disabled={busy || listLoading} onClick={() => void refresh()}>
         Refresh project list
       </Button>
-      {!list.length && <p className="stage-empty">No saved projects yet.</p>}
+      {listLoading ? (
+        <p className="stage-empty" role="status">
+          Loading saved projects…
+        </p>
+      ) : listError ? (
+        <p className="stage-empty form-error" role="alert">
+          Could not load saved projects. {listError}
+        </p>
+      ) : list?.length === 0 ? (
+        <p className="stage-empty">No saved projects yet.</p>
+      ) : null}
       <div className="project-list">
         {matches.map((p) => (
           <article key={p.id}>

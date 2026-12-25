@@ -264,6 +264,9 @@
   width: 100%;
   padding-block: 0;
 }
+.view-research > .fixture-banner {
+  position: static;
+}
 .view-research #research {
   max-width: none;
   padding-inline: 0;

@@ -680,7 +680,7 @@ export default function LiveDiscovery({
                   type="file"
                   ref={file}
                   accept=".csv,text/csv"
-                  className="sr-only"
+                  hidden
                   aria-label="Import candidate CSV"
                   onChange={(event) => {
                     upload(event.target.files?.[0]);

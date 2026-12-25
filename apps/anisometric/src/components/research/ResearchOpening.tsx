@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Landscape from "./Landscape";
 import { research } from "../../data/aggregates";
 import data from "../../data/reviewed.json";
@@ -24,6 +24,24 @@ export default function ResearchOpening({
   const metric = tc ? data.tc : gap;
   const digits = tc ? 2 : 3;
   const [tour, setTour] = useState(false);
+  const restoreFocus = useRef(false);
+  const contents = useRef<HTMLSelectElement>(null);
+  function endTour() {
+    restoreFocus.current = true;
+    setTour(false);
+  }
+  useEffect(() => {
+    if (!tour && restoreFocus.current) {
+      restoreFocus.current = false;
+      contents.current?.focus();
+    }
+    if (!tour) return;
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape" && !event.defaultPrevented) endTour();
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [tour]);
   const [hash, setHash] = useState(location.hash.slice(1) || "research");
   useEffect(() => {
     const change = () => {
@@ -70,19 +88,20 @@ export default function ResearchOpening({
             <button
               onClick={() =>
                 index === sections.length - 1
-                  ? setTour(false)
+                  ? endTour()
                   : go(sections[index + 1][0])
               }
             >
               {index === sections.length - 1 ? "Finish" : "Next"}
             </button>
-            <button onClick={() => setTour(false)}>Exit tour</button>
+            <button onClick={endTour}>Exit tour</button>
           </>
         ) : (
           <>
             <label className="rx-contents">
               Contents{" "}
               <select
+                ref={contents}
                 value={sections[index][0]}
                 onChange={(e) => go(e.target.value)}
               >
@@ -207,7 +226,6 @@ export default function ResearchOpening({
           </div>
           <Landscape
             key={tc ? "tc" : "bg"}
-            featured
             data={atlas.landscape}
             mode="density"
             motion={false}
