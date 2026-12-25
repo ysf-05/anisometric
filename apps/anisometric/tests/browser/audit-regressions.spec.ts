@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import bandgapSuccess from "../../../../inference/fixtures/v1/bandgap_success.json" with { type: "json" };
 import invalidFormula from "../../../../inference/fixtures/v1/invalid_formula.json" with { type: "json" };
+import curatedStructures from "../../src/integration/curatedStructures.json" with { type: "json" };
 
 const property = "experimental_bandgap_eV";
 const modelVersion = "test";
@@ -184,6 +185,66 @@ test("Research tour restores focus and Explore reads cells from the keyboard", a
   }
   await nav.getByRole("button", { name: "Finish" }).click();
   await expect(contents).toBeFocused();
+});
+
+test("Escape collapses the Research crystal before exiting the tour", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/v1/**", (route) => route.abort());
+  await page.route("**/v1/properties", (route) =>
+    route.fulfill({ json: registry }),
+  );
+  const prediction = {
+    ...bandgapSuccess.payload,
+    mode: "live",
+    model_version: modelVersion,
+    provenance: {
+      ...bandgapSuccess.payload.provenance,
+      serving_manifest_sha256: curatedStructures.serving_manifest_sha256,
+    },
+  };
+  await page.route("**/v1/analogue-networks", (route) =>
+    route.fulfill({
+      json: {
+        ...prediction,
+        results: prediction.results.map((row) => ({
+          ...row,
+          point: null,
+          canonical_id:
+            route.request().postDataJSON().candidates[0].formula === "ZnO"
+              ? row.canonical_id
+              : "Ga:1/2|N:1/2",
+        })),
+      },
+    }),
+  );
+  await page.route("**/v1/predictions", (route) => {
+    if (route.request().postDataJSON().candidates[0].formula !== "ZnO")
+      return route.abort();
+    return route.fulfill({ json: prediction });
+  });
+  await page.goto("/#research");
+  await expect(page.locator(".mode-indicator")).toHaveText("Live");
+  await page.getByRole("button", { name: "Take a tour" }).click();
+  const nav = page.getByRole("navigation", { name: "Research contents" });
+  for (let i = 0; i < 4; i++)
+    await nav.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.locator("#rx-reliability-title")).toBeFocused();
+  const lab = page.locator(".analogue-lab");
+  const formula = lab.getByRole("textbox", { name: "Composition" });
+  await formula.fill("ZnO");
+  await formula.press("Enter");
+  const expand = lab.getByRole("button", { name: "Expand crystal view" });
+  await expand.click();
+  await expect(
+    page.getByRole("button", { name: "Collapse crystal view" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(expand).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Exit tour" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(nav.getByRole("combobox")).toBeFocused();
 });
 
 test("Landscape probes the visible cell after rotating and clears the pointer readout", async ({
