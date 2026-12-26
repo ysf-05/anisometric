@@ -17,10 +17,6 @@ export default function Explorer({
   const [property, setProperty] = useState<"bg" | "tc">("bg");
   const [mode, setMode] = useState<"density" | "median">("density");
   const [overlay, setOverlay] = useState<Overlay[]>([]);
-  const [focusCell, setFocusCell] = useState<{
-    n: number;
-    median: number;
-  } | null>(null);
   const [cursor, setCursor] = useState(0);
   const [element, setElement] = useState<string | null>(null);
   const agg =
@@ -54,9 +50,9 @@ export default function Explorer({
             ["tc", "Superconductors"],
           ]}
           onChange={(next) => {
+            if (next === property) return;
             inspect(0);
             setOverlay([]);
-            setFocusCell(null);
             setProperty(next);
           }}
         />
@@ -73,13 +69,13 @@ export default function Explorer({
       </div>
       <div className="explorer-body">
         <Landscape
+          key={property}
           data={agg.landscape}
           mode={mode}
           units={units}
           overlay={Placement ? overlay : []}
           motion={motion}
           valueMax={max}
-          onFocusCell={setFocusCell}
           label={`${property === "bg" ? "Band-gap" : "Superconductor"} training compositions on the chemical map`}
         />
         <aside className="explorer-side">
@@ -168,11 +164,6 @@ export default function Explorer({
               </div>
             ))}
           </div>
-          <p className="explorer-probe" aria-live="polite">
-            {focusCell
-              ? `This cell: ${focusCell.n.toLocaleString()} compositions, median ${fmt(focusCell.median, property === "bg" ? 2 : 1)} ${units}.`
-              : "Hover the surface to read a cell; drag or use arrow keys to rotate."}
-          </p>
         </aside>
       </div>
       <div className="explorer-periodic">

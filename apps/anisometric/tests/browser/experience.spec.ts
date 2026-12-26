@@ -30,23 +30,28 @@ test("the opening samples the same published landscape as the chapter", async ({
   page,
 }) => {
   await page.goto("/#research");
-  const pin = page.locator(".terrain-pin circle").first();
+  const opening = page.locator(".terrain");
+  const pin = opening.locator(".terrain-pin circle").first();
   const x = await pin.getAttribute("cx");
   const y = await pin.getAttribute("cy");
   const chart = page.locator(".opening-chart");
   await expect(chart).toContainText("0.368 eV");
-  await page.getByRole("button", { name: "Next training cell" }).press("Enter");
+  await opening
+    .getByRole("button", { name: "Next training cell" })
+    .press("Enter");
   expect([
     await pin.getAttribute("cx"),
     await pin.getAttribute("cy"),
   ]).not.toEqual([x, y]);
-  await page.getByRole("button", { name: "Previous training cell" }).click();
+  await opening.getByRole("button", { name: "Previous training cell" }).click();
   await expect(pin).toHaveAttribute("cx", x!);
   await expect(pin).toHaveAttribute("cy", y!);
   await page.locator(".study-toggle button").last().click();
   await expect(chart).toContainText("10.76 K");
-  await expect(page.locator(".terrain-control")).toContainText(" K");
-  await expect(page.locator(".terrain-title")).toContainText("Superconductors");
+  await expect(opening.locator(".terrain-control")).toContainText(" K");
+  await expect(opening.locator(".terrain-title")).toContainText(
+    "Superconductors",
+  );
 });
 
 test("switching specimen views highlights real sites without replacing the camera or estimating again", async ({

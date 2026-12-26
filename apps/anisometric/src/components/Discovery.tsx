@@ -127,7 +127,7 @@ export default function Discovery({
             ref={input}
             type="file"
             accept=".csv,text/csv"
-            className="sr-only"
+            hidden
             aria-label="Import candidate CSV"
             onChange={(e) => {
               void upload(e.target.files?.[0]);

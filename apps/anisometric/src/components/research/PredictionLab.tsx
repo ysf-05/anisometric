@@ -14,6 +14,7 @@ import { ApiError, RequestGate, failureText } from "../../data/live";
 import type { PredictionRowV1, PredictionRowV2 } from "../../data/adapter";
 import { BG, TC, fmt, researchApi } from "../../data/research";
 import { cautions } from "../../data/version";
+import { metrics } from "../../data/labMetrics";
 import { Segmented } from "./charts";
 import "./lab-sources.css";
 
@@ -48,21 +49,6 @@ function membership(row: PredictionRowV2 | null, tc: boolean) {
     text: tc
       ? "Outside training and construction holdout"
       : "Outside training and calibration",
-  };
-}
-
-function metrics(pairs: { pred: number; ref: number }[]) {
-  if (!pairs.length) return null;
-  const errors = pairs.map((p) => p.pred - p.ref);
-  const abs = errors.map(Math.abs).sort((a, b) => a - b);
-  const mid = abs.length / 2;
-  return {
-    n: pairs.length,
-    mae: abs.reduce((s, v) => s + v, 0) / abs.length,
-    rmse: Math.sqrt(errors.reduce((s, v) => s + v * v, 0) / errors.length),
-    bias: errors.reduce((s, v) => s + v, 0) / errors.length,
-    median:
-      abs.length % 2 ? abs[Math.floor(mid)] : (abs[mid - 1] + abs[mid]) / 2,
   };
 }
 

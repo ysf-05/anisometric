@@ -6,11 +6,16 @@ import { Evidence, CoverageFinding, TcFinding } from "./Evidence";
  * evidence appears as committed aggregates; live demonstrations call the local
  * Version 2 service. Each kind of evidence is labelled where it appears.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useInView } from "./useInView";
 import type { ReactNode } from "react";
 import { RequestGate, failureText, live } from "../../data/live";
 import { BG, TC, pct, research } from "../../data/research";
+import {
+  preparePlacement,
+  placementLimit,
+  unplottedFormulas,
+} from "../../data/researchPlacement";
 import type { Theme } from "../../brand";
 import ResearchOpening from "./ResearchOpening";
 import { ReviewNotebook } from "../../ReviewNotebook";
@@ -61,23 +66,24 @@ function Act({
 function Placement({ property, setOverlay }: PlacementProps) {
   const [draft, setDraft] = useState("CdTe, GaN, SrTiO3, CsPbI3");
   const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const hint = useId();
   const gate = useRef(new RequestGate());
   const [view, visible] = useInView<HTMLDivElement>();
-  function drop(text = draft, prop = property) {
+  const { formulas, omitted } = preparePlacement(draft);
+  function drop() {
     gate.current.invalidate();
     setOverlay([]);
-    const formulas = text
-      .split(/[,\n]/)
-      .map((f) => f.trim())
-      .filter(Boolean)
-      .slice(0, 12);
-    if (!formulas.length) return setOverlay([]);
     setError("");
+    setStatus("");
+    setBusy(formulas.length > 0);
+    if (!formulas.length) return;
     void gate.current.run(
       (signal) =>
         live.project(
           {
-            property_id: prop === "bg" ? BG : TC,
+            property_id: property === "bg" ? BG : TC,
             candidates: formulas.map((formula, i) => ({
               formula,
               user_id: String(i),
@@ -85,7 +91,7 @@ function Placement({ property, setOverlay }: PlacementProps) {
           },
           signal,
         ),
-      (value) =>
+      (value) => {
         setOverlay(
           value.points.map((p) => ({
             id: p.canonical_id,
@@ -94,18 +100,32 @@ function Placement({ property, setOverlay }: PlacementProps) {
             y: p.coordinates[1],
             value: p.base_prediction,
           })),
-        ),
-      (e) => setError(failureText(e)),
+        );
+        const unplotted = unplottedFormulas(formulas, value.points);
+        setStatus(
+          `Plotted ${formulas.length - unplotted.length} of ${formulas.length} submitted.` +
+            (unplotted.length ? ` Not plotted: ${unplotted.join(", ")}.` : ""),
+        );
+        setBusy(false);
+      },
+      (e) => {
+        setError(failureText(e));
+        setBusy(false);
+      },
     );
   }
   useEffect(() => {
-    if (visible) drop(draft, property);
+    if (visible) drop();
     return () => gate.current.invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [property, visible]);
   return (
     <div ref={view}>
-      {" "}
+      <p className="rnote" id={hint} aria-live="polite">
+        Enter up to {placementLimit} formulas, separated by commas.
+        {omitted > 0 &&
+          ` Only the first ${placementLimit} will be submitted; ${omitted} will be left out.`}
+      </p>
       <form
         className="explorer-drop"
         onSubmit={(e) => {
@@ -115,18 +135,28 @@ function Placement({ property, setOverlay }: PlacementProps) {
       >
         <input
           aria-label="Compositions to place on the landscape"
+          aria-describedby={hint}
           value={draft}
           onChange={(e) => {
             gate.current.invalidate();
             setOverlay([]);
             setError("");
+            setStatus("");
+            setBusy(false);
             setDraft(e.target.value);
           }}
         />
-        <button className="button secondary" type="submit">
-          Place
+        <button
+          className="button secondary"
+          type="submit"
+          disabled={busy || !formulas.length}
+        >
+          {busy ? "Placing…" : "Place"}
         </button>
       </form>
+      <p className="rnote" role="status">
+        {busy ? "Projecting formulas…" : status}
+      </p>
       {error && (
         <p className="rerror" role="alert">
           {error}

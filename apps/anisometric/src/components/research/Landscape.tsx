@@ -35,13 +35,7 @@ export default function Landscape({
   motion = true,
   label,
   valueMax,
-  onFocusCell,
-  decorative = false,
-  featured = false,
 }: {
-  /** Ornamental use (hero): hidden from assistive technology, not focusable. */
-  decorative?: boolean;
-  featured?: boolean;
   data: LandscapeData;
   mode: "density" | "median";
   units: string;
@@ -49,7 +43,6 @@ export default function Landscape({
   motion?: boolean;
   label: string;
   valueMax: number;
-  onFocusCell?: (cell: { n: number; median: number } | null) => void;
 }) {
   const G = data.grid;
   const [yaw, setYaw] = useState(-0.62);
@@ -61,12 +54,9 @@ export default function Landscape({
   );
   const sample = ordered[position % ordered.length];
   const [pitch, setPitch] = useState(0.98);
-  const [hover, setHover] = useState<{
-    sx: number;
-    sy: number;
-    n: number;
-    median: number;
-  } | null>(null);
+  const [hover, setHover] = useState<LandscapeData["cells"][number] | null>(
+    null,
+  );
   const [dragging, setDragging] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -201,12 +191,15 @@ export default function Landscape({
         }
     return groups;
   }, [cells, heights, mode, valueMax, G]);
+  const vertices = useMemo(
+    () =>
+      Array.from({ length: G * G }, (_, index) =>
+        vertex(Math.floor(index / G), index % G),
+      ),
+    [heights, yaw, pitch, G],
+  );
   const paths = useMemo(() => {
-    // Each grid vertex is shared by up to four edges. Project and round it once.
-    const points = Array.from({ length: G * G }, (_, index) => {
-      const [x, y] = vertex(Math.floor(index / G), index % G);
-      return x.toFixed(1) + " " + y.toFixed(1);
-    });
+    const points = vertices.map(([x, y]) => x.toFixed(1) + " " + y.toFixed(1));
     return Array.from(edges, ([key, segments]) => {
       const [width, stroke] = key.split("|");
       return (
@@ -220,8 +213,9 @@ export default function Landscape({
         />
       );
     });
-  }, [edges, heights, yaw, pitch, G]);
-  const [sx, sy] = vertex(sample.x, sample.y);
+  }, [edges, vertices]);
+  const [sx, sy] = sample ? vertices[sample.x * G + sample.y] : [0, 0];
+  const hoverPoint = hover && vertices[hover.x * G + hover.y];
   const readout = hover ?? sample;
   // Bound the orbit across all yaw angles so the viewport stays fixed while turning.
   const frame = useMemo(() => {
@@ -311,26 +305,17 @@ export default function Landscape({
     let best: typeof hover = null,
       distance = 26 * 26;
     for (const c of data.cells) {
-      const [sx, sy] = vertex(c.x, c.y);
+      const [sx, sy] = vertices[c.x * G + c.y];
       const d = (sx - px) ** 2 + (sy - py) ** 2;
       if (d < distance) {
         distance = d;
-        best = { sx, sy, n: c.n, median: c.median };
+        best = c;
       }
     }
-    if (
-      best?.sx === hover?.sx &&
-      best?.sy === hover?.sy &&
-      best?.n === hover?.n &&
-      best?.median === hover?.median
-    )
-      return;
-    setHover(best);
-    onFocusCell?.(best ? { n: best.n, median: best.median } : null);
+    if (best !== hover) setHover(best);
   }
   function clearProbe() {
     setHover(null);
-    onFocusCell?.(null);
   }
   function pointer(event: React.PointerEvent<SVGSVGElement>) {
     const [px, py] = place(event);
@@ -360,14 +345,9 @@ export default function Landscape({
         ref={svg}
         className={dragging ? "dragging" : undefined}
         viewBox={frame.join(" ")}
-        role={decorative ? undefined : "img"}
-        aria-hidden={decorative || undefined}
-        aria-label={
-          decorative
-            ? undefined
-            : `${label}. ${data.cells.length} published cells covering ${data.in_range.toLocaleString()} training compositions. Drag or use arrow keys to rotate.`
-        }
-        tabIndex={decorative ? -1 : 0}
+        role="img"
+        aria-label={`${label}. ${data.cells.length} published cells covering ${data.in_range.toLocaleString()} training compositions. Drag or use arrow keys to rotate.`}
+        tabIndex={0}
         onPointerDown={(event) => {
           setManual(true);
           const [x, y] = place(event);
@@ -397,7 +377,7 @@ export default function Landscape({
         }}
       >
         <g className="landscape-surface">{paths}</g>
-        {featured && !hover && !dragging && (
+        {sample && !hover && !dragging && (
           <g className="terrain-pin" aria-hidden="true">
             <path
               d={`M${sx} ${sy}v-52`}
@@ -431,26 +411,23 @@ export default function Landscape({
             </text>
           </g>
         ))}
-        {hover && !dragging && (
+        {hoverPoint && !dragging && (
           <g className="landscape-probe" pointerEvents="none">
-            <circle cx={hover.sx} cy={hover.sy} r="5" />
+            <circle cx={hoverPoint[0]} cy={hoverPoint[1]} r="5" />
           </g>
         )}
       </svg>
-      {!featured && hover && !dragging && (
-        <p className="landscape-tip" role="status">
-          {hover.n.toLocaleString()} training compositions · median{" "}
-          {hover.median.toFixed(units === "K" ? 1 : 2)} {units}
-        </p>
-      )}
-      {featured && (
+      {readout && (
         <figcaption className="terrain-caption">
           <div className="terrain-control">
             <button
               aria-label="Previous training cell"
               onClick={() => {
                 clearProbe();
-                setPosition((position + ordered.length - 1) % ordered.length);
+                setPosition(
+                  (previous) =>
+                    (previous + ordered.length - 1) % ordered.length,
+                );
               }}
             >
               ←
@@ -463,13 +440,15 @@ export default function Landscape({
               aria-label="Next training cell"
               onClick={() => {
                 clearProbe();
-                setPosition((position + 1) % ordered.length);
+                setPosition((previous) => (previous + 1) % ordered.length);
               }}
             >
               →
             </button>
           </div>
-          <span>Drag to rotate · Use arrows to browse cells</span>
+          <span>
+            Drag or use arrow keys to rotate · Use buttons to browse cells
+          </span>
         </figcaption>
       )}
     </figure>

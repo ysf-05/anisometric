@@ -8,6 +8,53 @@ import {
   parseInputs,
 } from "../src/data/labExamples.ts";
 import { live, scientificPost } from "../src/data/live.ts";
+import { metrics } from "../src/data/labMetrics.ts";
+import {
+  preparePlacement,
+  unplottedFormulas,
+} from "../src/data/researchPlacement.ts";
+
+test("placement submits at most 12 nonempty formulas and identifies missing rows by input ID", () => {
+  assert.deepEqual(preparePlacement(" ,\n"), { formulas: [], omitted: 0 });
+  assert.deepEqual(preparePlacement(" ZnO ,\n GaN "), {
+    formulas: ["ZnO", "GaN"],
+    omitted: 0,
+  });
+  const entries = ["ZnO", "Zn2O2", "not valid", ...Array(10).fill("GaN")];
+  const { formulas, omitted } = preparePlacement(entries.join(", "));
+  assert.deepEqual(formulas, entries.slice(0, 12));
+  assert.equal(omitted, 1);
+  assert.deepEqual(
+    unplottedFormulas(formulas.slice(0, 3), [{ user_id: "1" }]),
+    ["ZnO", "not valid"],
+  );
+  assert.deepEqual(unplottedFormulas(["ZnO"], []), ["ZnO"]);
+  assert.deepEqual(unplottedFormulas(["ZnO"], [{ user_id: "0" }]), []);
+});
+
+test("RMSE avoids overflow and underflow from squaring finite errors", () => {
+  assert.equal(metrics([]), null);
+  assert.equal(metrics([{ pred: 0, ref: 0 }]).rmse, 0);
+  assert.equal(
+    metrics([
+      { pred: 4, ref: 1 },
+      { pred: 0, ref: 4 },
+    ]).rmse,
+    Math.sqrt(12.5),
+  );
+  assert.equal(
+    metrics([
+      { pred: 0, ref: 1e200 },
+      { pred: 0, ref: 1e200 },
+    ]).rmse,
+    1e200,
+  );
+  assert.equal(metrics([{ pred: 0, ref: 1e-200 }]).rmse, 1e-200);
+  assert.equal(
+    metrics([{ pred: Number.MAX_VALUE, ref: -Number.MAX_VALUE }]).rmse,
+    Infinity,
+  );
+});
 
 test("verified COD references remain available when query metadata is missing or incomplete", () => {
   const record = (provider_id, kind = "cod") => ({ kind, provider_id });

@@ -420,9 +420,15 @@ export default function MaterialComparison({
             ) : (
               <div className="comparison-empty">
                 <p>
-                  Nothing to compare yet. Add a material below, use{" "}
-                  <b>Add to comparison</b> on any investigation, or start with
-                  an example.
+                  {onAdd || onExample ? (
+                    <>
+                      Nothing to compare yet. Add a material below, use{" "}
+                      <b>Add to comparison</b> on any investigation, or start
+                      with an example.
+                    </>
+                  ) : (
+                    "No saved investigations or shortlisted materials to compare."
+                  )}
                 </p>
                 {onExample && (
                   <Button onClick={onExample}>Compare GaAs and GaN</Button>
@@ -444,7 +450,9 @@ export default function MaterialComparison({
       {choices.length > 0 && selected.length < 2 && (
         <p role="status" className="comparison-hint">
           {selected.length === 1
-            ? "Add or tick one more material to compare."
+            ? onAdd
+              ? "Add or tick one more material to compare."
+              : "Tick one more saved material to compare."
             : "Tick at least two compatible materials."}
         </p>
       )}
@@ -592,14 +600,19 @@ export default function MaterialComparison({
           <div
             className="table-scroll"
             tabIndex={0}
+            role="region"
             aria-label="Material comparison table"
           >
             <table>
               <thead>
                 <tr>
-                  <th>Evidence</th>
+                  <th scope="col">Evidence</th>
                   {selected.map((c) => (
-                    <th data-highlight={highlight === c.id} key={c.id}>
+                    <th
+                      scope="col"
+                      data-highlight={highlight === c.id}
+                      key={c.id}
+                    >
                       <Formula value={c.material.row.original_formula!} />
                     </th>
                   ))}
@@ -608,7 +621,7 @@ export default function MaterialComparison({
               <tbody>
                 {essential.map(([label, render]) => (
                   <tr key={label}>
-                    <th>{label}</th>
+                    <th scope="row">{label}</th>
                     {selected.map((c) => (
                       <td key={c.id} data-highlight={highlight === c.id}>
                         {render(c.material)}
@@ -618,7 +631,7 @@ export default function MaterialComparison({
                 ))}
                 {!example && (
                   <tr>
-                    <th>Actions</th>
+                    <th scope="row">Actions</th>
                     {selected.map((c) => (
                       <td key={c.id} data-highlight={highlight === c.id}>
                         <div className="comparison-actions">
@@ -666,6 +679,7 @@ export default function MaterialComparison({
             <div
               className="table-scroll"
               tabIndex={0}
+              role="region"
               aria-label="Technical comparison table"
             >
               <table>
@@ -686,7 +700,7 @@ export default function MaterialComparison({
                 <tbody>
                   {technical.map(([label, render]) => (
                     <tr key={label}>
-                      <th>{label}</th>
+                      <th scope="row">{label}</th>
                       {selected.map((c) => (
                         <td key={c.id} data-highlight={highlight === c.id}>
                           {render(c.material)}
