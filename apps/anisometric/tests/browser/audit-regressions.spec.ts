@@ -335,6 +335,9 @@ test("Research placement reports its limit, progress, unplotted rows and failure
     pane.getByText(/Plotted 1 of 12 submitted\. Not plotted: not a formula/),
   ).toBeVisible();
   await expect(pane.locator(".landscape-mark")).toHaveCount(1);
+  await pane.getByRole("button", { name: "Band gaps", exact: true }).click();
+  await expect(pane.locator(".landscape-mark")).toHaveCount(1);
+  await expect(pane.getByText(/Plotted 1 of 12 submitted/)).toBeVisible();
   fail = true;
   await place.click();
   await expect(pane.getByRole("alert")).toContainText("service_failure");

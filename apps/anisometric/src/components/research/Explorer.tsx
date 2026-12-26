@@ -50,6 +50,7 @@ export default function Explorer({
             ["tc", "Superconductors"],
           ]}
           onChange={(next) => {
+            if (next === property) return;
             inspect(0);
             setOverlay([]);
             setProperty(next);
