@@ -77,3 +77,15 @@ record removed from both training and testing. With no metals left, there is not
 - If it does not, the taught arm is served and the lookup is dropped.
 
 Whatever the result, the headline claim stays the registered comparison: taught against Version 2.
+
+## Amendment 3: critical temperature (30 December 2026, written before computing it)
+
+The same question for superconductors: do the four calculated estimates lower the error of the served critical
+temperature recipe? Only estimates are used, never a lookup. The recipe is the served one (LightGBM, settings
+unchanged) on all 274 composition descriptors, in five chemical-system folds and two repeats over the 15,164
+compositions. These compositions have all been examined before, so this is internal evidence.
+
+It replaces the served model only if the 97.5% bootstrap bound is below zero, the mean improvement is at least 3%,
+and error on materials reported at 77 K or above does not get worse. I expect it to fail: most of these materials are
+doped, so their exact formulas were never calculated, and none of the four properties measures pairing. The result is
+reported either way.
