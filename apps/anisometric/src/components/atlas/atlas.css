@@ -1,0 +1,765 @@
+/* Material profile, property map and phase diagrams. Uses the site's own tokens throughout. */
+:root {
+  --map-hit: #8f4a20;
+  --map-rest: #b9a68e59;
+  --tone-good: #2f6b4f;
+  --tone-edge: #8a5a12;
+  --tone-poor: #9c3b2e;
+}
+:root[data-theme="dark"] {
+  --map-hit: #a1dff4;
+  --map-rest: #7e9cb340;
+  --tone-good: #8fd9b6;
+  --tone-edge: #f1cea1;
+  --tone-poor: #f3a99b;
+}
+.material-profile {
+  margin-top: clamp(40px, 6vw, 72px);
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.profile-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.profile-head h2 {
+  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+}
+.profile-summary {
+  max-width: 62ch;
+  margin-top: 8px;
+  color: var(--fg);
+}
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.profile-card {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px 24px 24px;
+  min-width: 0;
+}
+.profile-card.loading {
+  min-height: 210px;
+  background: linear-gradient(
+      100deg,
+      var(--glass) 40%,
+      var(--accent-wash) 50%,
+      var(--glass) 60%
+    )
+    0 0 / 300% 100%;
+  animation: profile-wait 1.8s linear infinite;
+}
+@keyframes profile-wait {
+  to {
+    background-position: -150% 0;
+  }
+}
+.profile-card header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.profile-card h3 {
+  font-size: 1.22rem;
+}
+.profile-card p {
+  font-size: 0.9375rem;
+}
+.basis-tag {
+  font: 450 0.75rem/1.5 var(--font-mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.basis-tag::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+}
+.basis-tag.calculated::before {
+  background: var(--accent);
+}
+.basis-tag .info-tip-text {
+  white-space: normal;
+}
+.profile-card .verdict {
+  font: 420 1.75rem/1.25 var(--wordmark-font);
+  letter-spacing: -0.02em;
+  margin: 12px 0 4px;
+}
+.profile-card .verdict::first-letter {
+  text-transform: uppercase;
+}
+.profile-card .verdict span {
+  font: 400 0.9rem var(--font-mono);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.stability-card.good .verdict {
+  color: var(--tone-good);
+}
+.stability-card.edge .verdict {
+  color: var(--tone-edge);
+}
+.stability-card.poor .verdict {
+  color: var(--tone-poor);
+}
+.ruler {
+  padding: 16px 0 26px;
+}
+.ruler-track {
+  position: relative;
+  height: 2px;
+  background: var(--line-strong);
+}
+.ruler-range {
+  position: absolute;
+  top: -5px;
+  height: 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.ruler-point {
+  position: absolute;
+  top: -6px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.ruler-mark {
+  position: absolute;
+  top: -4px;
+}
+.ruler-mark i {
+  display: block;
+  width: 1px;
+  height: 10px;
+  background: var(--fg);
+}
+.ruler-mark small {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ruler-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: -24px;
+}
+.competitors {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+  font-size: 0.875rem;
+}
+.competitors > span {
+  color: var(--muted);
+  margin-right: 4px;
+}
+.competitors button,
+.phase-list button {
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 6px 13px;
+  min-height: 34px;
+  background: var(--surface);
+}
+.competitors button:hover,
+.phase-list button:hover {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+.competitors small {
+  margin-left: 6px;
+  color: var(--muted);
+}
+.profile-card p.card-note,
+.card-note {
+  margin-top: 14px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.value-list {
+  margin: 6px 0 0;
+}
+.value-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+.value-list dt {
+  color: var(--muted);
+}
+.value-list dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.interval-text {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.record-link {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+.record-card p {
+  margin-top: 10px;
+}
+.profile-source {
+  margin-top: 18px;
+  max-width: 90ch;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.profile-error {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* phase diagrams */
+.phase-figure {
+  margin: 10px 0 0;
+}
+.phase-figure svg,
+.map-frame svg {
+  font: 400 12px var(--font-mono);
+  fill: var(--muted);
+}
+.phase-figure svg {
+  width: 100%;
+  height: auto;
+  max-height: 340px;
+}
+.map-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  fill: none;
+}
+.map-title {
+  font-family: "Geist Variable", system-ui, sans-serif;
+  fill: var(--fg);
+}
+.hull-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.phase {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  cursor: pointer;
+}
+.phase.stable {
+  fill: var(--accent);
+  stroke: var(--surface);
+}
+.phase.active {
+  stroke: var(--fg);
+  stroke-width: 2.5;
+}
+.phase.query {
+  fill: var(--window);
+  stroke: var(--fg);
+  stroke-width: 2;
+  cursor: default;
+}
+.phase-figure figcaption {
+  margin-top: 6px;
+}
+.profile-card .phase-readout {
+  min-height: 3em;
+  font-size: 0.875rem;
+}
+.phase-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.phase-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+}
+.phase-key i.stable {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.phase-key i.query {
+  background: var(--window);
+  border-color: var(--fg);
+}
+.phase-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 24px;
+}
+.phase-list li {
+  break-inside: avoid;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* atlas explorer */
+.recipes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.recipes button {
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--glass);
+  font-size: 0.9rem;
+}
+.recipes button b {
+  font-weight: 480;
+}
+.recipes button:hover {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+.recipes button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.recipes .clear {
+  border-color: transparent;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.recipe-why {
+  max-width: 76ch;
+  margin: 4px 0 8px;
+}
+.atlas-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 14px;
+  align-items: start;
+}
+.atlas-filters,
+.atlas-stage,
+.atlas-results {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+}
+.atlas-filters h2,
+.results-head h2 {
+  font-size: 1.4rem;
+}
+.range-field {
+  display: block;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+.range-field > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr 58px;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+}
+.range-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+}
+.range-field small {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.range-field select {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 4px;
+}
+.atlas-filters details > summary {
+  min-height: 44px;
+  padding: 12px 0;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--accent-text);
+}
+.atlas-filters summary small {
+  color: var(--muted);
+}
+.element-picker p {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.element-grid {
+  display: grid;
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+  gap: 2px;
+}
+.element-fold[open] {
+  position: relative;
+}
+.element-grid button {
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 3px;
+  background: var(--surface-2);
+  font-size: 0.68rem;
+  line-height: 1;
+}
+.element-grid button.include {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.element-grid button.exclude {
+  background: none;
+  color: var(--muted);
+  text-decoration: line-through;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.atlas-stage {
+  min-width: 0;
+}
+.axis-choice {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 12px;
+}
+.axis-choice p {
+  margin-right: auto;
+  font-size: 1rem;
+}
+.axis-choice p b {
+  font: 420 1.6rem/1.2 var(--wordmark-font);
+}
+.axis-choice label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.axis-choice select {
+  display: block;
+  min-height: 36px;
+  font-size: 0.9rem;
+  max-width: 240px;
+}
+.map-frame {
+  position: relative;
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+}
+.map-frame canvas,
+.map-frame svg {
+  position: absolute;
+  inset: 0;
+}
+.map-frame svg {
+  pointer-events: none;
+}
+.map-loading {
+  height: 440px;
+  border-radius: 10px;
+  background: linear-gradient(
+      100deg,
+      transparent 40%,
+      var(--accent-wash) 50%,
+      transparent 60%
+    )
+    0 0 / 300% 100%;
+  animation: profile-wait 1.8s linear infinite;
+}
+.map-band {
+  fill: color-mix(in srgb, var(--window) 13%, transparent);
+  stroke: var(--window);
+  stroke-dasharray: 3 4;
+}
+.map-chosen circle:first-child {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2;
+}
+.map-chosen circle:last-child {
+  fill: var(--window);
+}
+.map-pointed {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.5;
+}
+.map-card {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 220px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  box-shadow: 0 6px 24px var(--shadow);
+  font-size: 0.8rem;
+}
+.map-card b {
+  font-size: 1.05rem;
+}
+.map-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.map-tools > div {
+  display: flex;
+  gap: 4px;
+}
+.map-tools button {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+}
+.selected-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--accent-wash);
+}
+.selected-strip > b {
+  font-size: 1.45rem;
+}
+.selected-strip dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 auto 0 0;
+}
+.selected-strip dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.selected-strip dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-results {
+  margin-top: 16px;
+}
+.results-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.results-head h2 {
+  margin-right: auto;
+}
+.results-head form {
+  display: flex;
+  gap: 6px;
+}
+.results-head input {
+  width: 170px;
+  min-height: 44px;
+}
+.table-scroll {
+  overflow-x: auto;
+  margin-top: 14px;
+}
+.atlas-results table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-results th,
+.atlas-results td {
+  padding: 4px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+.atlas-results th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.atlas-results thead button {
+  text-align: right;
+  font-weight: 500;
+  padding: 6px 0;
+}
+.atlas-results thead small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}
+.atlas-results tbody th button {
+  min-height: 36px;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 450;
+  color: var(--accent-text);
+}
+.atlas-results tbody th button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.atlas-results tr[aria-selected="true"] {
+  background: var(--accent-wash);
+}
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+  font-size: 0.875rem;
+}
+.no-matches,
+.atlas-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 24px 0;
+}
+.explore-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--glass);
+}
+.explore-tabs button {
+  min-height: 40px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+.explore-tabs button[aria-pressed="true"] {
+  background: var(--accent-wash);
+  color: var(--accent-text);
+}
+@media (max-width: 900px) {
+  .atlas-layout,
+  .profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .atlas-stage {
+    order: -1;
+  }
+}
+@media (max-width: 560px) {
+  .profile-card,
+  .atlas-filters,
+  .atlas-stage,
+  .atlas-results {
+    padding: 16px 14px;
+  }
+  .recipes {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -14px;
+    padding: 0 14px 4px;
+    scrollbar-width: none;
+  }
+  .recipes button {
+    flex: none;
+  }
+  .map-tools > span {
+    display: none;
+  }
+  .map-tools {
+    justify-content: flex-end;
+  }
+  .results-head form,
+  .results-head input {
+    width: 100%;
+  }
+  .phase-list {
+    columns: 1;
+  }
+  .element-grid button {
+    font-size: 0.58rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-card.loading,
+  .map-loading {
+    animation: none;
+  }
+}

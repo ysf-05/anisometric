@@ -1,0 +1,110 @@
+"""Aggregate tables and the pre-registered decision for the transfer study.
+
+    python -m anisometric_atlas.report
+"""
+
+from __future__ import annotations
+
+import json
+
+import numpy as np
+import pandas as pd
+
+from .data import LOCAL
+from .evaluate import OUT
+from .transfer import paired_bootstrap
+
+GAP_ARMS = ("version2", "taught", "looked_up")
+
+
+def average_repeats(frame: pd.DataFrame, arms: tuple[str, ...], truth: str = "y") -> pd.DataFrame:
+    """Mean absolute error per composition, averaged over its records and then over repeats."""
+    loss = frame[["canonical_id", "chemical_system", "repeat"]].copy()
+    for arm in arms:
+        loss[arm] = (frame[arm] - frame[truth]).abs()
+    per = loss.groupby(["canonical_id", "chemical_system", "repeat"], as_index=False)[list(arms)].mean()
+    return per.groupby(["canonical_id", "chemical_system"], as_index=False)[list(arms)].mean()
+
+
+def band_gap() -> dict:
+    d = pd.read_pickle(LOCAL / "transfer_band_gap.pkl")
+    # The stored predictions were made on Apple silicon and the refit on x86, so LightGBM's sums round
+    # differently (mean 8e-5 eV). Anything larger would mean the comparison is not like for like.
+    if np.abs(d.refit - d.version2).mean() > 1e-3 or abs((d.refit - d.y).abs().mean() - (d.version2 - d.y).abs().mean()) > 1e-4:
+        raise ValueError("The refitted reference differs from the stored Version 2 predictions")
+    mp = set(pd.read_pickle(LOCAL / "mp.pkl").canonical_id)
+    systems = set(pd.read_pickle(LOCAL / "mp.pkl").chemical_system)
+    oxide = d.canonical_id.str.contains(r"(?:^|\|)O:")
+    window = d.version2.between(0.8, 2.5)
+    populations = {"all": np.ones(len(d), bool), "reported_zero": d.y == 0, "reported_positive": d.y > 0, "reported_above_3_eV": d.y > 3,
+                   "predicted_0.8_to_2.5_eV": window, "oxides": oxide, "calculation_on_record": d.canonical_id.isin(mp),
+                   "no_calculation_on_record": ~d.canonical_id.isin(mp), "system_not_calculated": ~d.chemical_system.isin(systems)}
+    points, deltas, coverage = [], [], []
+    for name, mask in populations.items():
+        block = d[mask]
+        loss = average_repeats(block, GAP_ARMS)
+        for arm in GAP_ARMS:
+            e = block[arm] - block.y
+            points.append({"population": name, "arm": arm, "compositions": len(loss), "mae": loss[arm].mean(), "bias": e.mean(), "rmse": np.sqrt((e**2).mean())})
+        for a, b in (("taught", "version2"), ("looked_up", "version2"), ("looked_up", "taught")):
+            deltas.append({"population": name, "arm": a, "against": b, "relative": loss[a].mean() / loss[b].mean() - 1, **paired_bootstrap(loss, a, b)})
+        for arm in GAP_ARMS:
+            inside = block.y.between(block[f"{arm}_lo"] - 1e-12, block[f"{arm}_hi"] + 1e-12)
+            coverage.append({"population": name, "arm": arm, "level": 0.9, "coverage": inside.mean(), "mean_width": (block[f"{arm}_hi"] - block[f"{arm}_lo"]).mean()})
+    units = (d.assign(**{a: (d[a] - d.y).abs() for a in GAP_ARMS}).groupby(["repeat", "fold", "canonical_id"])[list(GAP_ARMS)].mean()
+             .groupby(["repeat", "fold"]).mean().reset_index())
+    # Screening: the 50 candidates whose estimate is closest to the middle of 0.8-2.5 eV.
+    screening = []
+    for repeat, block in d.groupby("repeat"):
+        one = block.groupby("canonical_id")[["y", *GAP_ARMS]].mean()
+        hit = one.y.between(0.8, 2.5)
+        for arm in GAP_ARMS:
+            order = (one[arm] - 1.65).abs().sort_values(kind="stable").index
+            for k in (20, 50, 100):
+                screening.append({"repeat": repeat, "arm": arm, "k": k, "precision": hit.loc[order[:k]].mean(), "share_in_window": hit.mean()})
+    for name, table in (("band_gap_points", points), ("band_gap_paired", deltas), ("band_gap_intervals", coverage)):
+        pd.DataFrame(table).to_csv(OUT / f"{name}.csv", index=False, float_format="%.5g")
+    units.to_csv(OUT / "band_gap_by_split.csv", index=False, float_format="%.5g")
+    pd.DataFrame(screening).groupby(["arm", "k"], as_index=False)[["precision", "share_in_window"]].mean().to_csv(OUT / "band_gap_screening.csv", index=False, float_format="%.5g")
+    p, q = pd.DataFrame(points).set_index(["population", "arm"]), pd.DataFrame(deltas).set_index(["population", "arm", "against"])
+    primary = q.loc[("all", "taught", "version2")]
+    wide = q.loc[("reported_above_3_eV", "taught", "version2")]
+    return {"primary": {"version2_mae": p.mae[("all", "version2")], "taught_mae": p.mae[("all", "taught")], "delta": primary.delta, "lower": primary.lower,
+                        "upper": primary.upper, "relative": primary.relative, "splits_improved": int((units.taught < units.version2).sum()), "splits": len(units)},
+            "rules": {"upper_bound_below_zero": bool(primary.upper < 0), "at_least_3_percent": bool(primary.relative <= -0.03), "wide_gaps_not_worse": bool(wide.delta <= 0)}}
+
+
+def enthalpy() -> dict:
+    d = pd.read_pickle(LOCAL / "transfer_enthalpy.pkl")
+    arms = ("median", "calculated", "measurements", "taught", "looked_up")
+    full = d[d.n == -1]
+    curve = []
+    size = int(round(len(full) / 3 * 0.8))
+    for n, block in d.groupby("n"):
+        per = [average_repeats(block[block.repeat == r], arms)[list(arms)].mean() for r in range(3)]
+        for arm in arms:
+            values = [v[arm] for v in per]
+            curve.append({"training_compositions": size if n == -1 else n, "arm": arm, "mae": np.mean(values), "mae_min": min(values), "mae_max": max(values)})
+    pd.DataFrame(curve).sort_values(["arm", "training_compositions"]).to_csv(OUT / "enthalpy_learning_curve.csv", index=False, float_format="%.5g")
+    points, deltas = [], []
+    known = full.stored.notna()
+    for name, mask in (("all", np.ones(len(full), bool)), ("calculation_on_record", known), ("no_calculation_on_record", ~known)):
+        block = full[mask].assign(database=full.stored[mask])
+        use = (*arms, "database") if name == "calculation_on_record" else arms
+        loss = average_repeats(block, use)
+        points += [{"population": name, "arm": a, "compositions": len(loss), "mae": loss[a].mean(), "bias": (block[a] - block.y).mean()} for a in use]
+        pairs = [("taught", "measurements"), ("taught", "calculated"), ("looked_up", "taught")] + ([("taught", "database"), ("looked_up", "database")] if "database" in use else [])
+        deltas += [{"population": name, "arm": a, "against": b, "relative": loss[a].mean() / loss[b].mean() - 1, **paired_bootstrap(loss, a, b)} for a, b in pairs]
+    pd.DataFrame(points).to_csv(OUT / "enthalpy_points.csv", index=False, float_format="%.5g")
+    pd.DataFrame(deltas).to_csv(OUT / "enthalpy_paired.csv", index=False, float_format="%.5g")
+    p = pd.DataFrame(points).set_index(["population", "arm"]).mae["all"]
+    return {"mae": p.to_dict(), "rules": {"beats_median": bool(p["taught"] < p["median"]), "beats_calculated_estimate": bool(p["taught"] < p["calculated"])}}
+
+
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    decision = {"protocol": "research/atlas_protocol.md", "band_gap": band_gap(), "formation_enthalpy": enthalpy()}
+    decision["band_gap"]["promoted"] = all(decision["band_gap"]["rules"].values())
+    decision["formation_enthalpy"]["served"] = all(decision["formation_enthalpy"]["rules"].values())
+    (OUT / "decision.json").write_text(json.dumps(decision, indent=2) + "\n")
+    print(json.dumps(decision, indent=2))

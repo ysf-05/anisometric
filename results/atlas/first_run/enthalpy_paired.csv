@@ -1,0 +1,12 @@
+population,arm,against,relative,delta,lower,upper
+all,taught,measurements,-0.19438,-0.024583,-0.028886,-0.020859
+all,taught,calculated,-0.34461,-0.053572,-0.065384,-0.042575
+all,looked_up,taught,-0.10877,-0.011082,-0.013632,-0.0084428
+calculation_on_record,taught,measurements,-0.20432,-0.028724,-0.033208,-0.024346
+calculation_on_record,taught,calculated,-0.27079,-0.041539,-0.050024,-0.03354
+calculation_on_record,looked_up,taught,-0.16577,-0.018544,-0.021047,-0.015987
+calculation_on_record,taught,database,-0.19816,-0.027644,-0.0411,-0.015701
+calculation_on_record,looked_up,database,-0.33108,-0.046188,-0.058795,-0.035511
+no_calculation_on_record,taught,measurements,-0.13453,-0.010604,-0.018225,-0.0045647
+no_calculation_on_record,taught,calculated,-0.57993,-0.094182,-0.13219,-0.061819
+no_calculation_on_record,looked_up,taught,0.20671,0.014102,0.0075619,0.021704

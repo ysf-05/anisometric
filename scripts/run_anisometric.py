@@ -24,6 +24,7 @@ def port(value):
 
 
 V2_BUNDLE = ROOT / 'results/serving/local/v2_bundle'
+ATLAS_BUNDLE = ROOT / 'results/atlas/local/atlas_bundle'  # optional; the app runs without it
 V2_REFERENCE = ROOT / 'results/serving/local/v2_application/application_reference.json'
 
 
@@ -166,6 +167,9 @@ def launch(args):
             # Optional: the preserved Version 1 bundle powers only the labelled research comparison.
             generation += ['--research-version1-bundle', str(version1), '--research-version1-sha256',
                            json.loads((ROOT / 'results/inference_v1/bundle_receipt.json').read_text())['manifest_sha256']]
+        receipt = ROOT / 'results/atlas/receipt.json'
+        if args.generation == 'v2' and receipt.is_file() and (ATLAS_BUNDLE / 'manifest.json').is_file():
+            generation += ['--atlas-bundle', str(ATLAS_BUNDLE), '--atlas-sha256', json.loads(receipt.read_text())['manifest_sha256']]
         api = subprocess.Popen([str(python), '-m', 'local_scientific_api', *generation, '--bundle', str(bundle), '--trusted-manifest-sha256', digest, '--port', str(args.api_port), '--project-store', str(args.project_store)], cwd=ROOT, env=env, start_new_session=os.name == 'posix')
         children.append(api)
         deadline = time.monotonic() + 20

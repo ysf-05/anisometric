@@ -1,0 +1,35 @@
+{
+  "protocol": "research/atlas_protocol.md",
+  "band_gap": {
+    "primary": {
+      "version2_mae": 0.367955613134078,
+      "taught_mae": 0.3433691219057908,
+      "delta": -0.02458649122828712,
+      "lower": -0.038051376406536025,
+      "upper": -0.010099339620685452,
+      "relative": -0.0668191769623262,
+      "splits_improved": 13,
+      "splits": 15
+    },
+    "rules": {
+      "upper_bound_below_zero": true,
+      "at_least_3_percent": true,
+      "wide_gaps_not_worse": true
+    },
+    "promoted": true
+  },
+  "formation_enthalpy": {
+    "mae": {
+      "median": 0.6885471782885632,
+      "calculated": 0.15545776025553032,
+      "measurements": 0.1264685121811095,
+      "taught": 0.10188580266843288,
+      "looked_up": 0.09080395425465237
+    },
+    "rules": {
+      "beats_median": true,
+      "beats_calculated_estimate": true
+    },
+    "served": true
+  }
+}

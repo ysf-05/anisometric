@@ -164,8 +164,8 @@ class EngineV2:
             raise RequestError('unsupported_model_version', 'Requested model version is not available; Version 1 results are historical records and are never recomputed.')
         return spec
 
-    def provenance(self, property_id):
-        spec = self.property(property_id)
+    def provenance(self, property_id, model_version=None):
+        spec = self.property(property_id, model_version)
         app = spec['app']
         return {'model_version': spec['bundle']['model_version'], 'research_freeze_sha256': self.bundle.manifest['freeze_receipt_sha256'],
                 'serving_manifest_sha256': self.manifest_hash, 'dataset_doi': app['dataset_doi'], 'feature_signature_sha256': self.feature_signature_sha256,
@@ -293,11 +293,15 @@ class EngineV2:
                 'interval_level': interval_level if 'intervals' in outputs and bundle.get('interval') else None,
                 'results': rows, 'summary': {'input_rows': len(rows), 'valid_rows': len(valid), 'invalid_rows': len(rows) - len(valid),
                                           'unique_valid_compositions': len({row['canonical_id'] for row in valid}), 'duplicate_valid_rows': len(valid) - len({row['canonical_id'] for row in valid})},
-                'provenance': self.provenance(property_id)}
+                'provenance': self.provenance(property_id, bundle['model_version'])}
+
+    def _native(self, spec, queries, x):
+        """Point and interval arrays for one batch. The atlas-assisted engine overrides this step only."""
+        return self.bundle.predict(spec['prop'], x)
 
     def _predict_unique(self, property_id, spec, queries, x, outputs, level):
         prop, bundle, app = spec['prop'], spec['bundle'], spec['app']
-        native = self.bundle.predict(prop, x)  # members clipped individually, then averaged; U4 bounds per level
+        native = self._native(spec, queries, x)  # members clipped individually, then averaged; U4 bounds per level
         point = native['point']
         interval = bundle.get('interval')
         magpie = x[:, :126]

@@ -26,9 +26,12 @@ def main():
     parser.add_argument('--trusted-reference-sha256', help='Committed digest of the Version 2 application reference')
     parser.add_argument('--research-version1-bundle', help='Optional preserved Version 1 bundle for the labelled research comparison only')
     parser.add_argument('--research-version1-sha256', help='Committed Version 1 manifest digest (results/inference_v1/bundle_receipt.json)')
+    parser.add_argument('--atlas-bundle', help='Optional multi-property atlas bundle (material profiles and the property map)')
+    parser.add_argument('--atlas-sha256', help='Committed atlas manifest digest (results/atlas/receipt.json)')
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--project-store', help='Private local SQLite project file, outside repository')
     args = parser.parse_args()
+    atlas = None
     try:
         # Reject incomplete configurations before importing the scientific stack.
         if args.generation == 'v2' and (not args.application_reference or not args.trusted_reference_sha256):
@@ -39,9 +42,21 @@ def main():
             from bandgap_engine.engine_v2 import EngineV2
             from bandgap_engine.service import ScientificServiceV2
 
-            service = ScientificServiceV2(EngineV2(args.bundle, expected_manifest_sha256=args.trusted_manifest_sha256,
-                                                   application_reference=args.application_reference,
-                                                   expected_reference_sha256=args.trusted_reference_sha256))
+            trusted = {'expected_manifest_sha256': args.trusted_manifest_sha256, 'application_reference': args.application_reference,
+                       'expected_reference_sha256': args.trusted_reference_sha256}
+            if args.atlas_bundle:
+                try:
+                    from atlas_engine import AssistedEngine, AtlasEngine
+
+                    atlas = AtlasEngine(args.atlas_bundle, expected_manifest_sha256=args.atlas_sha256)
+                    engine = AssistedEngine(args.bundle, atlas=atlas, **trusted)
+                except Exception as exc:
+                    # Without the atlas the app serves Version 2 and hides material profiles.
+                    print(json.dumps({'atlas': 'unavailable', 'code': getattr(exc, 'code', type(exc).__name__)}), file=sys.stderr)
+                    atlas, engine = None, EngineV2(args.bundle, **trusted)
+            else:
+                engine = EngineV2(args.bundle, **trusted)
+            service = ScientificServiceV2(engine)
         else:
             from bandgap_engine import Engine
             from bandgap_engine.service import ScientificService
@@ -65,6 +80,7 @@ def main():
     try:
         application = ProjectApplication(service, args.project_store)
         application.version1 = version1
+        application.atlas = atlas
         server = LocalServer(args.port, application)
     except (OSError, OverflowError) as exc:
         print(json.dumps({'startup': 'not_started', 'code': 'listen_unavailable', 'exception_type': type(exc).__name__}), file=sys.stderr)

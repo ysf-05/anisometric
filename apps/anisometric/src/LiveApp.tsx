@@ -13,9 +13,11 @@ import type { PropertyId, View } from "./brand";
 import { Button, Empty, Formula, Icon, Mark } from "./components/ui";
 import Backdrop from "./components/Backdrop";
 import {
+  AtlasExplorer,
+  MaterialProfile,
   ResearchWorkspace,
   LiveExplore,
-  prepareExplorer,
+  prepareAtlas,
   prepareReader,
 } from "./components/LazyWorkspaces";
 import Projects from "./components/Projects";
@@ -46,6 +48,7 @@ import {
 import { CandidateProvenance } from "./components/CandidateSources";
 import { originForRow, downloadProvenance } from "./data/discovery";
 import type { Population } from "./data/discovery";
+import { defaultAtlas } from "./data/atlasMemory";
 import LiveDiscovery, { createLiveSession } from "./components/LiveDiscovery";
 import FormulaSearch from "./components/FormulaSearch";
 import GettingStarted from "./components/GettingStarted";
@@ -170,6 +173,8 @@ export default function LiveApp() {
   const activeRow = response?.results.find(
     (row) => row.row_index === analysisIndex,
   );
+  const [atlas, setAtlas] = useState(defaultAtlas),
+    [exploreTab, setExploreTab] = useState<"atlas" | "own">("atlas");
   const [exploreSource, setExploreSource] = useState<
     "investigate" | "discover"
   >("investigate");
@@ -625,13 +630,34 @@ export default function LiveApp() {
         location.hash = "research";
       return;
     }
-    if (next === "explore" && view === "discover") setExploreSource("discover");
+    if (
+      next === "explore" &&
+      view === "discover" &&
+      discoverySession.response
+    ) {
+      setExploreSource("discover");
+      setExploreTab("own");
+    }
     if (next === "explore" && view === "analysis")
       setExploreSource("investigate");
     history.pushState(null, "", "#" + next);
     enterView(next);
   }
+  /** Hand atlas matches to Discover as an unscreened candidate list. */
+  function screenFormulas(formulas: string[]) {
+    const { gap } = atlas.query.ranges;
+    setDiscoverySession((current) => ({
+      ...createLiveSession(),
+      text: formulas.join("\n"),
+      range:
+        gap?.min !== undefined && gap.max !== undefined
+          ? [gap.min, gap.max]
+          : current.range,
+    }));
+    navigate("discover");
+  }
   function openChemicalSpace() {
+    setExploreTab("own");
     setExploration((current) => ({ ...current, tab: "space" }));
     navigate("explore");
   }
@@ -1054,8 +1080,8 @@ export default function LiveApp() {
           <button
             aria-current={view === "explore" ? "page" : undefined}
             className={view === "explore" ? "active" : ""}
-            onPointerEnter={prepareExplorer}
-            onFocus={prepareExplorer}
+            onPointerEnter={prepareAtlas}
+            onFocus={prepareAtlas}
             onClick={() => navigate("explore")}
           >
             Explore
@@ -1432,6 +1458,31 @@ export default function LiveApp() {
                     }
                   />
                 )}
+                {response &&
+                  activeRow?.original_formula &&
+                  !activeRow.error &&
+                  registry &&
+                  !openedSnapshot && (
+                    <MaterialProfile
+                      formula={activeRow.original_formula}
+                      gap={
+                        property === "experimental_bandgap_eV"
+                          ? activeRow.point?.base
+                          : null
+                      }
+                      onInvestigate={(f) =>
+                        analyse(f, response.property_id as PropertyId)
+                      }
+                      onMap={() => {
+                        setAtlas(() => ({
+                          ...defaultAtlas(),
+                          selected: activeRow.original_formula,
+                        }));
+                        setExploreTab("atlas");
+                        navigate("explore");
+                      }}
+                    />
+                  )}
                 {response && activeRow && (
                   <CandidateProvenance
                     origin={originForRow(
@@ -1492,77 +1543,114 @@ export default function LiveApp() {
                   <div>
                     <p className="eyebrow">EXPLORE</p>
                     <h1>
-                      {exploreResponse
-                        ? "Chemical atlas"
-                        : "See where your materials sit."}
+                      {exploreTab === "atlas"
+                        ? "Find a material by what it does."
+                        : exploreResponse
+                          ? "Your materials"
+                          : "See where your materials sit."}
                     </h1>
                     <p>
-                      {exploreResponse
-                        ? "Select a material to follow it across views."
-                        : "Map a candidate pool or trace a formula’s chemical neighbours."}
+                      {exploreTab === "atlas"
+                        ? "Set the properties you need. Every dot is a real or calculated compound."
+                        : exploreResponse
+                          ? "Select a material to follow it across views."
+                          : "Map a candidate pool or trace a formula’s chemical neighbours."}
                     </p>
                   </div>
-                  {(response || discoverySession.response) && (
-                    <div className="source-controls">
-                      <label className="live-explore-source">
-                        Materials shown
-                        <select
-                          aria-label="Exploration population"
-                          value={exploreSource}
-                          onChange={(event) =>
-                            setExploreSource(
-                              event.target.value as typeof exploreSource,
-                            )
-                          }
-                        >
-                          <option value="investigate" disabled={!response}>
-                            Latest investigation (
-                            {response?.summary.input_rows ?? 0})
-                          </option>
-                          <option
-                            value="discover"
-                            disabled={!discoverySession.response}
+                  {exploreTab === "own" &&
+                    (response || discoverySession.response) && (
+                      <div className="source-controls">
+                        <label className="live-explore-source">
+                          Materials shown
+                          <select
+                            aria-label="Exploration population"
+                            value={exploreSource}
+                            onChange={(event) =>
+                              setExploreSource(
+                                event.target.value as typeof exploreSource,
+                              )
+                            }
                           >
-                            Discover candidates (
-                            {discoverySession.response?.summary.input_rows ?? 0}
-                            )
-                          </option>
-                        </select>
-                      </label>
-                      {exploreResponse && (
-                        <button
-                          type="button"
-                          className="objective-link"
-                          onClick={() => {
-                            const target = document.querySelector<HTMLElement>(
-                              ".live-explore .view-tabs button[aria-pressed=true]",
-                            );
-                            target?.focus({ preventScroll: true });
-                            target?.scrollIntoView({ block: "start" });
-                          }}
-                        >
-                          Jump to atlas <span aria-hidden="true">↓</span>
-                        </button>
-                      )}
-                    </div>
-                  )}
+                            <option value="investigate" disabled={!response}>
+                              Latest investigation (
+                              {response?.summary.input_rows ?? 0})
+                            </option>
+                            <option
+                              value="discover"
+                              disabled={!discoverySession.response}
+                            >
+                              Discover candidates (
+                              {discoverySession.response?.summary.input_rows ??
+                                0}
+                              )
+                            </option>
+                          </select>
+                        </label>
+                        {exploreResponse && (
+                          <button
+                            type="button"
+                            className="objective-link"
+                            onClick={() => {
+                              const target =
+                                document.querySelector<HTMLElement>(
+                                  ".live-explore .view-tabs button[aria-pressed=true]",
+                                );
+                              target?.focus({ preventScroll: true });
+                              target?.scrollIntoView({ block: "start" });
+                            }}
+                          >
+                            Jump to atlas <span aria-hidden="true">↓</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
                 </div>
-                <LiveExplore
-                  onInvestigate={() => navigate("analysis")}
-                  memory={exploration}
-                  setMemory={setExploration}
-                  source={exploreResponse}
-                  selectedIndex={exploreRow?.row_index ?? -1}
-                  registry={registry}
-                  shortlist={shortlist}
-                  onSelect={selectExplorationRow}
-                  onInspect={(row) => {
-                    if (exploreResponse) openMaterial(exploreResponse, row);
-                  }}
-                  onShortlist={toggleMaterial}
-                  onDiscover={() => navigate("discover")}
-                  onUseInDiscover={usePopulationInDiscover}
-                />
+                <div
+                  className="explore-tabs"
+                  role="group"
+                  aria-label="What to explore"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={exploreTab === "atlas"}
+                    onClick={() => setExploreTab("atlas")}
+                  >
+                    All compounds
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={exploreTab === "own"}
+                    onClick={() => setExploreTab("own")}
+                  >
+                    Your materials
+                  </button>
+                </div>
+                {exploreTab === "atlas" ? (
+                  <AtlasExplorer
+                    memory={atlas}
+                    setMemory={setAtlas}
+                    theme={theme}
+                    onInvestigate={(f) => analyse(f, "experimental_bandgap_eV")}
+                    onScreen={screenFormulas}
+                  />
+                ) : (
+                  <LiveExplore
+                    onInvestigate={() => navigate("analysis")}
+                    memory={exploration}
+                    setMemory={setExploration}
+                    source={exploreResponse}
+                    selectedIndex={exploreRow?.row_index ?? -1}
+                    registry={registry}
+                    shortlist={shortlist}
+                    onSelect={selectExplorationRow}
+                    onInspect={(row) => {
+                      if (exploreResponse) openMaterial(exploreResponse, row);
+                    }}
+                    onShortlist={toggleMaterial}
+                    onDiscover={() => navigate("discover")}
+                    onUseInDiscover={usePopulationInDiscover}
+                  />
+                )}
               </>
             )}
             {view === "projects" && (

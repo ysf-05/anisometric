@@ -46,3 +46,17 @@ For band gaps, arms 2 and 3 reuse the hyperparameters selected for Version 2 in 
 - Calculated values carry their own systematic errors. PBE underestimates band gaps, and elastic moduli are zero-kelvin values.
 - The database over-represents compounds that exist. Stability results do not transfer to random formulas.
 - The snapshot is from 2018. Later Materials Project corrections are not included.
+
+## Amendment 1: a leak in arm 3, and a second run
+
+Added after the first run (`results/atlas/first_run`) and before the second.
+
+**What the first run showed.** Arm 2 passed all three rules: error fell from 0.368 to 0.343 eV, a change of −0.025 eV with a 95% interval of −0.038 to −0.010. That is the registered result and it stands. Arm 3 reached 0.283 eV, but it also improved on compositions with *no* calculation on record, where it had learned nothing new. That should not happen.
+
+**Why.** All 2,450 records with a reported gap of zero are in the calculated database. None of the 1,351 records outside it has a zero gap. Being absent from the database therefore gives away that a material is not a metal. This is a fact about how the band-gap dataset was assembled, not about chemistry. Arm 3 could see absence as missing values, so **its result is rejected**.
+
+**Arm 3b, looked up without the leak.** Each of the four calculated-property columns holds the database value where one exists and the model's estimate where it does not. Nothing is missing and no column marks which is which. Arm 3b is accepted only if it does not beat arm 2 on compositions with no calculation on record.
+
+**Second change.** The neural networks finished after the first run and are more accurate for formation energy and calculated gap (0.117 against 0.134 eV per atom; 0.297 against 0.324 eV). They are also far smaller to serve. The second run takes those two estimates from the networks and the two moduli from the tree models. This choice was made after seeing the first result, so the second run describes the served model and does not replace the registered test.
+
+**A related limit on arm 2.** If the zero gaps were themselves taken from calculations, a model that has learned calculated gaps has an easier time with them. Results are therefore also reported for positive gaps alone.

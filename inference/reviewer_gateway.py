@@ -69,6 +69,7 @@ class Gateway:
         answer = self.service.predict(
             {
                 "property_id": prop,
+                "model_version": VERSIONS[prop],
                 "requested_outputs": ["base", "intervals"] if prop == GAP else ["base"],
                 "candidates": [{"user_id": "0", "formula": formula}],
             }
