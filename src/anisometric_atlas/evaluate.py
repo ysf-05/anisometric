@@ -187,6 +187,16 @@ def stability() -> None:
               "share_on_hull": (true[use][group == g] <= 1e-6).mean(), "share_within_50_meV": (true[use][group == g] <= 0.05).mean()}
              for g in range(len(bins) - 1)]
     pd.DataFrame(table).to_csv(OUT / "stability_calibration.csv", index=False, float_format="%.5g")
+    # A smooth, monotone version of the same table for the site to interpolate.
+    from sklearn.isotonic import IsotonicRegression
+
+    near = true[use] <= 0.05
+    fitted = IsotonicRegression(increasing=False, out_of_bounds="clip").fit(predicted[use], near)
+    grid = np.round(np.arange(-0.6, 0.61, 0.02), 2)
+    centre = [near[np.abs(predicted[use] - g) <= 0.02].sum() for g in grid]
+    pd.DataFrame({"predicted": grid, "share_within_50_meV": fitted.predict(grid), "stable_nearby": centre}).to_csv(
+        OUT / "stability_curve.csv", index=False, float_format="%.5g")
+    # The prior matters: most compounds in the database are real, and arbitrary formulas are not.
     np.savez(LOCAL / "stability.npz", use=use, true=true, predicted=predicted, others=others)
     print(pd.DataFrame(rows).T.to_string())
     print(pd.DataFrame(table).to_string())

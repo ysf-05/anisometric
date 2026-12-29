@@ -26,6 +26,14 @@ def average_repeats(frame: pd.DataFrame, arms: tuple[str, ...], truth: str = "y"
     return per.groupby(["canonical_id", "chemical_system"], as_index=False)[list(arms)].mean()
 
 
+def lookup_rule(paired: pd.DataFrame) -> dict:
+    """Amendment 1: looking values up may help where a calculation exists, and must not help where none does."""
+    off = paired.loc[("no_calculation_on_record", "looked_up", "taught")]
+    on = paired.loc[("calculation_on_record", "looked_up", "taught")]
+    return {"delta_without_record": off.delta, "lower_without_record": off.lower, "upper_without_record": off.upper, "delta_with_record": on.delta,
+            "upper_with_record": on.upper, "no_leak": bool(off.upper >= 0), "helps_on_record": bool(on.upper < 0)}
+
+
 def band_gap() -> dict:
     d = pd.read_pickle(LOCAL / "transfer_band_gap.pkl")
     # The stored predictions were made on Apple silicon and the refit on x86, so LightGBM's sums round
@@ -65,13 +73,34 @@ def band_gap() -> dict:
     for name, table in (("band_gap_points", points), ("band_gap_paired", deltas), ("band_gap_intervals", coverage)):
         pd.DataFrame(table).to_csv(OUT / f"{name}.csv", index=False, float_format="%.5g")
     units.to_csv(OUT / "band_gap_by_split.csv", index=False, float_format="%.5g")
-    pd.DataFrame(screening).groupby(["arm", "k"], as_index=False)[["precision", "share_in_window"]].mean().to_csv(OUT / "band_gap_screening.csv", index=False, float_format="%.5g")
+    per_k = pd.DataFrame(screening).groupby(["arm", "k"], as_index=False).agg(
+        precision=("precision", "mean"), precision_min=("precision", "min"), precision_max=("precision", "max"), share_in_window=("share_in_window", "mean"))
+    per_k.to_csv(OUT / "band_gap_screening.csv", index=False, float_format="%.5g")
     p, q = pd.DataFrame(points).set_index(["population", "arm"]), pd.DataFrame(deltas).set_index(["population", "arm", "against"])
     primary = q.loc[("all", "taught", "version2")]
     wide = q.loc[("reported_above_3_eV", "taught", "version2")]
     return {"primary": {"version2_mae": p.mae[("all", "version2")], "taught_mae": p.mae[("all", "taught")], "delta": primary.delta, "lower": primary.lower,
                         "upper": primary.upper, "relative": primary.relative, "splits_improved": int((units.taught < units.version2).sum()), "splits": len(units)},
-            "rules": {"upper_bound_below_zero": bool(primary.upper < 0), "at_least_3_percent": bool(primary.relative <= -0.03), "wide_gaps_not_worse": bool(wide.delta <= 0)}}
+            "rules": {"upper_bound_below_zero": bool(primary.upper < 0), "at_least_3_percent": bool(primary.relative <= -0.03), "wide_gaps_not_worse": bool(wide.delta <= 0)},
+            "lookup": lookup_rule(q)}
+
+
+def without_metals() -> dict:
+    """Amendment 2: does the lookup still help when there are no metals to give away?"""
+    d = pd.read_pickle(LOCAL / "transfer_without_metals.pkl")
+    mp = set(pd.read_pickle(LOCAL / "mp.pkl").canonical_id)
+    arms = ("measurements", "taught", "looked_up")
+    known = d.canonical_id.isin(mp)
+    points, deltas = [], []
+    for name, mask in (("all", np.ones(len(d), bool)), ("calculation_on_record", known), ("no_calculation_on_record", ~known)):
+        loss = average_repeats(d[mask], arms)
+        points += [{"population": name, "arm": a, "compositions": len(loss), "mae": loss[a].mean()} for a in arms]
+        deltas += [{"population": name, "arm": a, "against": b, "relative": loss[a].mean() / loss[b].mean() - 1, **paired_bootstrap(loss, a, b)}
+                   for a, b in (("taught", "measurements"), ("looked_up", "measurements"), ("looked_up", "taught"))]
+    pd.DataFrame(points).to_csv(OUT / "without_metals_points.csv", index=False, float_format="%.5g")
+    pd.DataFrame(deltas).to_csv(OUT / "without_metals_paired.csv", index=False, float_format="%.5g")
+    row = pd.DataFrame(deltas).set_index(["population", "arm", "against"]).loc[("calculation_on_record", "looked_up", "taught")]
+    return {"delta_with_record": row.delta, "lower_with_record": row.lower, "upper_with_record": row.upper, "still_helps": bool(row.upper < 0)}
 
 
 def enthalpy() -> dict:
@@ -98,7 +127,8 @@ def enthalpy() -> dict:
     pd.DataFrame(points).to_csv(OUT / "enthalpy_points.csv", index=False, float_format="%.5g")
     pd.DataFrame(deltas).to_csv(OUT / "enthalpy_paired.csv", index=False, float_format="%.5g")
     p = pd.DataFrame(points).set_index(["population", "arm"]).mae["all"]
-    return {"mae": p.to_dict(), "rules": {"beats_median": bool(p["taught"] < p["median"]), "beats_calculated_estimate": bool(p["taught"] < p["calculated"])}}
+    return {"mae": p.to_dict(), "rules": {"beats_median": bool(p["taught"] < p["median"]), "beats_calculated_estimate": bool(p["taught"] < p["calculated"])},
+            "lookup": lookup_rule(pd.DataFrame(deltas).set_index(["population", "arm", "against"]))}
 
 
 if __name__ == "__main__":
@@ -106,5 +136,10 @@ if __name__ == "__main__":
     decision = {"protocol": "research/atlas_protocol.md", "band_gap": band_gap(), "formation_enthalpy": enthalpy()}
     decision["band_gap"]["promoted"] = all(decision["band_gap"]["rules"].values())
     decision["formation_enthalpy"]["served"] = all(decision["formation_enthalpy"]["rules"].values())
+    for part in ("band_gap", "formation_enthalpy"):
+        rule = decision[part]["lookup"]
+        decision[part]["use_database_values"] = rule["no_leak"] and rule["helps_on_record"]
+    decision["band_gap"]["without_metals"] = without_metals()
+    decision["band_gap"]["use_database_values"] &= decision["band_gap"]["without_metals"]["still_helps"]
     (OUT / "decision.json").write_text(json.dumps(decision, indent=2) + "\n")
     print(json.dumps(decision, indent=2))

@@ -60,3 +60,20 @@ Added after the first run (`results/atlas/first_run`) and before the second.
 **Second change.** The neural networks finished after the first run and are more accurate for formation energy and calculated gap (0.117 against 0.134 eV per atom; 0.297 against 0.324 eV). They are also far smaller to serve. The second run takes those two estimates from the networks and the two moduli from the tree models. This choice was made after seeing the first result, so the second run describes the served model and does not replace the registered test.
 
 **A related limit on arm 2.** If the zero gaps were themselves taken from calculations, a model that has learned calculated gaps has an easier time with them. Results are therefore also reported for positive gaps alone.
+
+## Amendment 2 (30 December 2026, after the second run, before computing the check below)
+
+In the second run the leak-proof lookup passed Amendment 1's rule. That rule only asks whether an improvement on
+materials without a calculation is statistically clear. It was not (−0.010 eV, 95% interval −0.024 to +0.003), but
+the point estimate is still an improvement of 2.5% that the lookup has no obvious reason to give. A small leak may
+remain: real calculations of metals are exactly zero and estimates rarely are, so a value can still hint at where it
+came from.
+
+Added check, with its consequence fixed here before it is run. The same 15 splits are repeated with every zero-gap
+record removed from both training and testing. With no metals left, there is nothing to give away.
+
+- If the looked-up arm still beats the taught arm where a calculation exists (95% upper bound below zero), the lookup
+  carries real information and may be served.
+- If it does not, the taught arm is served and the lookup is dropped.
+
+Whatever the result, the headline claim stays the registered comparison: taught against Version 2.

@@ -15,28 +15,42 @@ from bandgap_atlas.v2_protocol import balanced_group_folds
 
 from . import features
 from .data import LOCAL, ROOT
+from .evaluate import clip
 from .folds import assign, out_of_fold
+from .network import predict as network_predict
 
 AUXILIARY = ("pbe_gap", "e_form", "log_bulk_modulus", "log_shear_modulus")
-LOOKUP = ("pbe_gap", "e_form", "e_hull", "magnetisation", "bulk_modulus", "shear_modulus")
 
 
 # ------------------------------------------------------------------ auxiliary
+# Which family supplies each estimate to the measured-property models. See Amendment 1.
+SERVED_FAMILY = {"pbe_gap": "net", "e_form": "net", "log_bulk_modulus": "lgbm", "log_shear_modulus": "lgbm"}
+
+
+def member(name: str, fold: int, x: np.ndarray, family: str | None = None) -> np.ndarray:
+    if (family or SERVED_FAMILY[name]) == "net":
+        with np.load(LOCAL / f"net_{name}_{fold}.npz") as arrays:
+            return network_predict({k: arrays[k] for k in arrays.files}, x)
+    return lgb.Booster(model_file=str(LOCAL / f"lgbm_{name}_{fold}.txt")).predict(x, num_threads=2)
+
+
 def auxiliary(rows: pd.DataFrame, x: np.ndarray) -> np.ndarray:
     """Calculated-property estimates, each from models that never saw the row's chemical system."""
-    mapping = json.loads((LOCAL / "folds.json").read_text())
-    folds = assign(rows.chemical_system, mapping)
-    out = []
-    for name in AUXILIARY:
-        members = np.column_stack([lgb.Booster(model_file=str(LOCAL / f"lgbm_{name}_{k}.txt")).predict(x, num_threads=2)
-                                   for k in range(5)])
-        out.append(out_of_fold(members, folds))
+    folds = assign(rows.chemical_system, json.loads((LOCAL / "folds.json").read_text()))
+    out = [clip(name, out_of_fold(np.column_stack([member(name, k, x) for k in range(5)]), folds)) for name in AUXILIARY]
     return np.column_stack(out)
 
 
-def looked_up(rows: pd.DataFrame) -> np.ndarray:
-    mp = pd.read_pickle(LOCAL / "mp.pkl").set_index("canonical_id")[list(LOOKUP)]
-    return mp.reindex(rows.canonical_id).to_numpy(float)
+def substituted(rows: pd.DataFrame, estimates: np.ndarray) -> np.ndarray:
+    """The database value where one exists, otherwise the estimate. Absence is never visible."""
+    mp = pd.read_pickle(LOCAL / "mp.pkl").set_index("canonical_id")
+    known = pd.DataFrame({"pbe_gap": mp.pbe_gap, "e_form": mp.e_form, "log_bulk_modulus": np.log10(mp.bulk_modulus),
+                          "log_shear_modulus": np.log10(mp.shear_modulus)})[list(AUXILIARY)].reindex(rows.canonical_id).to_numpy(float)
+    return np.where(np.isfinite(known), known, estimates)
+
+
+def stored_energy(rows: pd.DataFrame) -> np.ndarray:
+    return pd.read_pickle(LOCAL / "mp.pkl").set_index("canonical_id").e_form.reindex(rows.canonical_id).to_numpy(float)
 
 
 # ----------------------------------------------------------------- statistics
@@ -73,7 +87,8 @@ def band_gap(units: list[tuple[int, int]] | None = None) -> pd.DataFrame:
     d2 = pickle.loads((sb.LOCAL / "d2_full.pkl").read_bytes())["d2"]
     x = np.column_stack([base.X["D0"], d2])
     wide = np.column_stack([x, base.X["FR"]])
-    aux, known = auxiliary(rows, wide), looked_up(rows)
+    aux = auxiliary(rows, wide)
+    known = substituted(rows, aux)
     np.save(LOCAL / "band_gap_auxiliary.npy", aux)
     manifest = pd.read_csv(ROOT / "results/study/local/v2_partitions.csv")
     out = []
@@ -86,7 +101,7 @@ def band_gap(units: list[tuple[int, int]] | None = None) -> pd.DataFrame:
         frame = rows.iloc[test][["canonical_id", "chemical_system"]].assign(repeat=repeat, fold=fold, y=y[test],
                                                                           version2=stored["preds"]["outer_test"]["point"])
         calibration = roles["calibration"]
-        for arm, extra in (("refit", None), ("taught", aux), ("looked_up", np.column_stack([aux, known]))):
+        for arm, extra in (("refit", None), ("taught", aux), ("looked_up", known)):
             test_members, cal_members = [], []
             for spec in stored["spec"]["members"]:
                 learner, matrix = _fit_member(spec, x, y, extra, roles["fit"])
@@ -106,6 +121,35 @@ def band_gap(units: list[tuple[int, int]] | None = None) -> pd.DataFrame:
     return pd.concat(out, ignore_index=True)
 
 
+def without_metals() -> pd.DataFrame:
+    """Amendment 2: the same splits with every zero-gap record removed from training and testing.
+
+    With no metals left, nothing about how the dataset was assembled can hint that a material is not one.
+    """
+    base = sb.load_full(ROOT)
+    rows, y = base.rows, base.rows.gap_eV.to_numpy(float)
+    d2 = pickle.loads((sb.LOCAL / "d2_full.pkl").read_bytes())["d2"]
+    x = np.column_stack([base.X["D0"], d2])
+    aux = auxiliary(rows, np.column_stack([x, base.X["FR"]]))
+    arms = {"measurements": None, "taught": aux, "looked_up": substituted(rows, aux)}
+    manifest = pd.read_csv(ROOT / "results/study/local/v2_partitions.csv")
+    out = []
+    for repeat, fold in [(r, f) for r in range(3) for f in range(5)]:
+        spec = pickle.loads((sb.LOCAL / f"units/B_r{repeat}_f{fold}/e1a.pkl").read_bytes())["payload"]["E1a_mean"]["spec"]
+        roles = sb.unit_roles(manifest, rows, "B_evaluation", repeat, fold)
+        train, test = (roles[k][y[roles[k]] > 0] for k in ("fit", "outer_test"))
+        frame = rows.iloc[test][["canonical_id", "chemical_system"]].assign(repeat=repeat, fold=fold, y=y[test])
+        for arm, extra in arms.items():
+            members = []
+            for one in spec["members"]:
+                learner, matrix = _fit_member(one, x, y, extra, train)
+                members.append(sa.clip(learner.predict(matrix[test])))
+            frame[arm] = np.mean(members, axis=0)
+        out.append(frame)
+        print("without metals", repeat, fold, {a: round(sa.cb_mae(frame.y, frame[a], frame.canonical_id), 4) for a in arms}, flush=True)
+    return pd.concat(out, ignore_index=True)
+
+
 # ---------------------------------------------------------- formation enthalpy
 ENTHALPY = {"objective": "l1", "num_leaves": 15, "learning_rate": 0.03, "min_child_samples": 8, "feature_fraction": 0.3,
             "bagging_fraction": 0.8, "bagging_freq": 1, "lambda_l2": 1.0, "verbosity": -1, "num_threads": 2, "seed": 7}
@@ -115,10 +159,11 @@ def enthalpy(sizes: tuple[int, ...] = (), repeats: int = 3) -> pd.DataFrame:
     """Arms for measured formation enthalpy; ``sizes`` adds a learning curve over training-set size."""
     rows = pd.read_pickle(LOCAL / "enthalpy.pkl")
     x = features.cached(rows, "enthalpy")
-    aux, known, y = auxiliary(rows, x), looked_up(rows), rows.enthalpy.to_numpy(float)
+    aux, y = auxiliary(rows, x), rows.enthalpy.to_numpy(float)
+    known, database = substituted(rows, aux), stored_energy(rows)
     np.save(LOCAL / "enthalpy_auxiliary.npy", aux)
     calculated = aux[:, AUXILIARY.index("e_form")]
-    arms = {"measurements": x, "taught": np.column_stack([x, aux]), "looked_up": np.column_stack([x, aux, known])}
+    arms = {"measurements": x, "taught": np.column_stack([x, aux]), "looked_up": np.column_stack([x, known])}
     out = []
     for repeat in range(repeats):
         mapping = balanced_group_folds(rows.chemical_system, 5, 20270101 + repeat)
@@ -130,7 +175,7 @@ def enthalpy(sizes: tuple[int, ...] = (), repeats: int = 3) -> pd.DataFrame:
                 idx = order[:n]
                 frame = rows.iloc[test][["canonical_id", "chemical_system"]].assign(repeat=repeat, fold=fold, n=n if n < len(train) else -1,
                                                                                   y=y[test], median=np.median(y[idx]),
-                                                                                  calculated=calculated[test], stored=known[test, 1])
+                                                                                  calculated=calculated[test], stored=database[test])
                 for arm, matrix in arms.items():
                     model = lgb.train(ENTHALPY | {"min_child_samples": 8 if n > 400 else 4}, lgb.Dataset(matrix[idx], y[idx]), 700)
                     frame[arm] = model.predict(matrix[test])
@@ -145,5 +190,7 @@ if __name__ == "__main__":
     what = sys.argv[1]
     if what == "band_gap":
         band_gap().to_pickle(LOCAL / "transfer_band_gap.pkl")
+    if what == "without_metals":
+        without_metals().to_pickle(LOCAL / "transfer_without_metals.pkl")
     if what == "enthalpy":
         enthalpy((50, 100, 200, 400, 800)).to_pickle(LOCAL / "transfer_enthalpy.pkl")
