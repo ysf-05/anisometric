@@ -1,0 +1,6 @@
+population,arm,against,relative,delta,lower,upper
+all,taught,version2_recipe,0.0027981,0.020568,-0.026061,0.066136
+below_77_K,taught,version2_recipe,0.0040783,0.026396,-0.023907,0.072592
+reported_77_K_or_above,taught,version2_recipe,-0.00058507,-0.0067051,-0.17087,0.14557
+copper_oxides,taught,version2_recipe,0.00088685,0.010582,-0.086113,0.10629
+not_copper_oxides,taught,version2_recipe,0.010635,0.030366,0.0038191,0.055647

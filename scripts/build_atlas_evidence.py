@@ -16,10 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'results/atlas'
 APP = ROOT / 'apps/anisometric/src/data/atlasStudy.json'
 CONFIG = ROOT / 'configs/atlas.json'
+STRUCTURES = ROOT / 'apps/anisometric/src/integration/curatedStructuresAtlas.json'
 FILES = ['band_gap_points.csv', 'band_gap_paired.csv', 'band_gap_intervals.csv', 'band_gap_by_split.csv', 'band_gap_screening.csv',
          'enthalpy_points.csv', 'enthalpy_paired.csv', 'enthalpy_learning_curve.csv', 'calculated_point_metrics.csv', 'calculated_intervals.csv',
          'stability_metrics.csv', 'stability_calibration.csv', 'first_run/band_gap_points.csv', 'first_run/band_gap_paired.csv',
-         'without_metals_points.csv', 'without_metals_paired.csv']
+         'without_metals_points.csv', 'without_metals_paired.csv', 'critical_temperature_points.csv', 'critical_temperature_paired.csv']
 
 
 def read(name):
@@ -90,9 +91,23 @@ def config(data):
                               'qualification': 'Descriptive retrospective ranking. No prospective discovery or new-pool performance is claimed.'}}}}
 
 
+def structures():
+    """The bundled crystal records were matched to compositions by code the atlas also uses, unchanged."""
+    base = json.loads(STRUCTURES.with_name('curatedStructures.json').read_text())
+    for name, digest in base['canonicalisation_sources_sha256'].items():
+        if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f'{name} changed, so the crystal records must be matched again')
+    return {'contract': 'curated-composition-display-identity-binding-v2',
+            'statement': 'Atlas-assisted band gaps use the same unchanged identity code, so the same composition associations apply. Structures remain display references, never model inputs.',
+            'base_serving_manifest_sha256': base['serving_manifest_sha256'],
+            'serving_manifest_sha256': json.loads((SOURCE / 'receipt.json').read_text())['manifest_sha256'],
+            'catalogue_sha256': base['catalogue_sha256'], 'canonicalisation_sources_sha256': base['canonicalisation_sources_sha256']}
+
+
 def main():
     data = study()
-    wanted = {APP: json.dumps(data, separators=(',', ':'), ensure_ascii=False) + '\n', CONFIG: json.dumps(config(data), indent=2, ensure_ascii=False) + '\n'}
+    wanted = {APP: json.dumps(data, separators=(',', ':'), ensure_ascii=False) + '\n', CONFIG: json.dumps(config(data), indent=2, ensure_ascii=False) + '\n',
+              STRUCTURES: json.dumps(structures(), indent=2, ensure_ascii=False) + '\n'}
     if '--check' in sys.argv:
         stale = [str(p.relative_to(ROOT)) for p, text in wanted.items() if not p.is_file() or p.read_text() != text]
         if stale:

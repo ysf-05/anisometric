@@ -10,7 +10,7 @@ def poisson_ratio(bulk, shear):
 
 
 def vickers_hardness(bulk, shear):
-    """Tian, Xu and Zhao (2012), doi 10.1016/j.ijrmhm.2012.02.021. An empirical fit, not a measurement."""
+    """Tian, Xu and Zhao (2012), "Microscopic theory of hardness and design of novel superhard crystals". An empirical fit."""
     return 0.92 * (shear / bulk) ** 1.137 * shear ** 0.708
 
 

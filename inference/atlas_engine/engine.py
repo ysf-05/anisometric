@@ -30,6 +30,11 @@ CONFIG = Path(__file__).resolve().parents[2] / 'configs/atlas.json'
 ALLOWED = {'.json', '.npz', '.txt'}
 MAX_PHASES = 160
 MAX_ELEMENTS = 8
+# Diamond has a shear to bulk ratio of about 1.2. Above that the hardness fit is extrapolating, and it badly
+# overstates soft solids such as beryllium metal, so no value is given.
+HARDNESS_LIMIT = 1.25
+# The most stable form of each is a stack of weakly bound sheets, where one average stiffness says nothing about hardness.
+LAYERED = {'C:1': ('graphite', 'diamond'), 'B:1/2|N:1/2': ('hexagonal boron nitride', 'cubic boron nitride')}
 
 
 def sha256(path):
@@ -110,17 +115,22 @@ class AtlasEngine:
         return raw if minimum is None else np.maximum(raw, minimum)
 
     def assistance(self, x, canonical_ids, systems):
-        """What calculations can say about each composition: four estimates, then six looked-up values.
+        """Four calculated properties per composition, as inputs for the models of measured properties.
 
-        Estimates come from models that never saw the row's chemical system. Looked-up values are
-        missing (NaN) where the exact composition is not on record. Column order is part of the bundle.
+        Each is the database value where the exact composition is on record, and otherwise an estimate
+        from models that never saw its chemical system. Nothing marks which is which: whether a
+        compound is on record says more about how the datasets were built than about chemistry.
         """
         folds = np.asarray([self.folds.get(s, -1) for s in systems])
-        estimates = [self._raw(name, x, folds) for name in self.manifest['assistance']['estimates']]
-        rows = [self.row.get(c, -1) for c in canonical_ids]
-        table = self.table[self.manifest['assistance']['looked_up']].to_numpy(float)
-        known = np.vstack([table[i] if i >= 0 else np.full(table.shape[1], np.nan) for i in rows])
-        return np.column_stack([*estimates, known])
+        columns = []
+        for spec in self.manifest['assistance']:
+            estimate = self._raw(spec['estimate'], x, folds)
+            stored = self.table[spec['column']].to_numpy(float)
+            values = np.asarray([stored[self.row[c]] if c in self.row else np.nan for c in canonical_ids])
+            if spec['transform'] == 'log10':
+                values = np.log10(values)
+            columns.append(np.where(np.isfinite(values), values, estimate) if self.manifest['use_database_values'] else estimate)
+        return np.column_stack(columns)
 
     def _estimate(self, name, x, assistance, fold, level):
         item = self.properties[name]
@@ -189,9 +199,16 @@ class AtlasEngine:
             use = known if known and known['bulk_modulus'] else None
             bulk = use['bulk_modulus'] if use else estimates['bulk_modulus']['value']
             shear = use['shear_modulus'] if use else estimates['shear_modulus']['value']
-            mechanics = {'basis': 'calculated' if use else 'estimate', 'bulk_modulus': rounded(bulk, 2), 'shear_modulus': rounded(shear, 2),
-                         **{k: rounded(v, 4) for k, v in derived(bulk, shear).items()}}
+            if shear <= self.manifest['max_shear_to_bulk'] * bulk:
+                mechanics = {'basis': 'calculated' if use else 'estimate', 'bulk_modulus': rounded(bulk, 2), 'shear_modulus': rounded(shear, 2),
+                             **{k: rounded(v, 4) for k, v in derived(bulk, shear).items()}}
+        if mechanics and shear > HARDNESS_LIMIT * bulk:
+            mechanics['vickers_hardness'] = None
         warnings = []
+        if identity in LAYERED and mechanics:
+            soft, hard = LAYERED[identity]
+            mechanics['vickers_hardness'] = None
+            warnings.append({'code': 'layered', 'message': f'These values describe {soft}, the most stable form at ordinary pressure. It is made of sheets that slide apart, so no hardness is given. The same formula can also be {hard}, one of the hardest solids known.'})
         unseen = [e for e in elements if e in self.manifest['rare_elements']]
         if unseen:
             warnings.append({'code': 'rare_elements', 'message': f"{', '.join(unseen)} appears in few calculated materials, so these estimates are less certain."})
@@ -213,7 +230,8 @@ class AtlasEngine:
         def scaled(column, factor):
             return [None if not np.isfinite(v) else int(round(v * factor)) for v in t[column]]
 
-        columns = {'formula': t.formula.tolist(), 'mpid': [int(v) for v in t.mpid], 'known_modulus': [int(v) for v in np.isfinite(t.bulk_modulus)]}
+        columns = {'formula': t.formula.tolist(), 'mpid': [int(v) for v in t.mpid], 'known_modulus': [int(v) for v in np.isfinite(t.bulk_modulus)],
+                   'structures': [int(v) for v in t.structures]}
         for name, spec in self.manifest['map_columns'].items():
             columns[name] = scaled(spec['column'], spec['factor'])
         return {'contract': MAP_CONTRACT, 'schema_version': '2.0.0', 'mode': 'live', 'rows': len(t),

@@ -1,0 +1,16 @@
+{
+  "contract": "anisometric-atlas-receipt-1",
+  "manifest_sha256": "8b520d078cd12be8917200c134d0cf76a6cb122a372d1e5e65f36215f99dde29",
+  "version": "atlas-1",
+  "band_gap_model_version": "bandgap-atlas-e1a-v3",
+  "compositions": 56750,
+  "chemical_systems": 28926,
+  "bytes": 92785054,
+  "band_gap_construction_check": {
+    "construction_holdout_mae_eV": 0.2945099312341734,
+    "compositions": 920
+  },
+  "use_database_values": true,
+  "elastic_entries_dropped": 16,
+  "protocol": "research/atlas_protocol.md"
+}

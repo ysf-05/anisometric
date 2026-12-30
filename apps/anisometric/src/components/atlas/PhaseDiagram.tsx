@@ -51,7 +51,7 @@ export default function PhaseDiagram({
         <Formula value={active.formula} />
       </b>{" "}
       {active.query && !profile.known ? "estimated" : "calculated"} formation
-      energy {active.formation_energy.toFixed(2)} eV/atom
+      energy {active.formation_energy.toFixed(2).replace("-", "−")} eV/atom
       {active.energy_above_hull <= STABLE
         ? active.query && !profile.known
           ? ""

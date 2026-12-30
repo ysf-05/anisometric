@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { axis } from "../../data/atlas";
+import { axis, namedRows } from "../../data/atlas";
 import type { Atlas, AxisId, AxisSpec } from "../../data/atlas";
 import { ticksFor } from "./scale";
 import { Formula } from "../ui";
@@ -285,6 +285,32 @@ export default function PropertyMap({
     pointed = marker(hover);
   const card = pointed ?? null;
   const zoomed = view !== home;
+  const names = useMemo(() => namedRows(data, matches), [data, matches]);
+  /** Labels that fit without touching each other, in order of importance. */
+  const labels = useMemo(() => {
+    const kept: { row: number; x: number; y: number; left: boolean }[] = [];
+    const boxes: [number, number, number, number][] = [];
+    for (const row of names) {
+      if (row === selected) continue;
+      const p = place(row);
+      if (!p || !inside(p)) continue;
+      const width = data.formula[row].length * 7.4 + 12;
+      const left = p[0] + width > pad.left + inner.width;
+      const box: [number, number, number, number] = left
+        ? [p[0] - width, p[1] - 9, p[0] + 5, p[1] + 9]
+        : [p[0] - 5, p[1] - 9, p[0] + width, p[1] + 9];
+      if (
+        boxes.some(
+          (b) =>
+            box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1],
+        )
+      )
+        continue;
+      boxes.push(box);
+      kept.push({ row, x: p[0], y: p[1], left });
+    }
+    return kept;
+  }, [names, place, selected]);
   return (
     <div className="property-map">
       <div
@@ -391,6 +417,20 @@ export default function PropertyMap({
           >
             {sy.label} ({sy.units})
           </text>
+          {labels.map((l) => (
+            <g key={l.row} className="map-name">
+              <circle cx={l.x} cy={l.y} r="3.4" />
+              <text
+                x={l.left ? l.x - 8 : l.x + 8}
+                y={l.y + 4}
+                textAnchor={l.left ? "end" : "start"}
+              >
+                {data.formula[l.row].replace(/\d/g, (d) =>
+                  String.fromCharCode(0x2080 + Number(d)),
+                )}
+              </text>
+            </g>
+          ))}
           {chosen && (
             <g className="map-chosen">
               <circle cx={chosen[0]} cy={chosen[1]} r="9" />

@@ -107,10 +107,12 @@ export function PredictionEvidence({
                 nonzero gaps · {pct(i.coverage_wide_gap)} above 3 eV
               </dd>
             </div>
-            <div>
-              <dt>95% interval held</dt>
-              <dd>{pct(i.coverage_95_nominal)} overall</dd>
-            </div>
+            {i.coverage_95_nominal !== undefined && (
+              <div>
+                <dt>95% interval held</dt>
+                <dd>{pct(i.coverage_95_nominal)} overall</dd>
+              </div>
+            )}
           </>
         )}
       </dl>
@@ -118,7 +120,7 @@ export function PredictionEvidence({
         Internal comparisons measure the procedure on previously examined data.
         Independent accuracy of the serving model remains unknown.
       </p>
-      <ResearchLink section={tc ? "rx-properties" : "rx-reliability"}>
+      <ResearchLink section={tc ? "rx-properties" : "rx-transfer"}>
         Explore this evidence in Research
       </ResearchLink>
     </section>

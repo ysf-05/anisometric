@@ -167,9 +167,12 @@ def launch(args):
             # Optional: the preserved Version 1 bundle powers only the labelled research comparison.
             generation += ['--research-version1-bundle', str(version1), '--research-version1-sha256',
                            json.loads((ROOT / 'results/inference_v1/bundle_receipt.json').read_text())['manifest_sha256']]
+        # Critical temperature always comes from the main bundle. With the atlas present, band gaps come from the atlas bundle.
+        trusted = dict.fromkeys(('experimental_bandgap_eV', 'critical_temperature_K'), digest)
         receipt = ROOT / 'results/atlas/receipt.json'
         if args.generation == 'v2' and receipt.is_file() and (ATLAS_BUNDLE / 'manifest.json').is_file():
-            generation += ['--atlas-bundle', str(ATLAS_BUNDLE), '--atlas-sha256', json.loads(receipt.read_text())['manifest_sha256']]
+            trusted['experimental_bandgap_eV'] = json.loads(receipt.read_text())['manifest_sha256']
+            generation += ['--atlas-bundle', str(ATLAS_BUNDLE), '--atlas-sha256', trusted['experimental_bandgap_eV']]
         api = subprocess.Popen([str(python), '-m', 'local_scientific_api', *generation, '--bundle', str(bundle), '--trusted-manifest-sha256', digest, '--port', str(args.api_port), '--project-store', str(args.project_store)], cwd=ROOT, env=env, start_new_session=os.name == 'posix')
         children.append(api)
         deadline = time.monotonic() + 20
@@ -179,7 +182,7 @@ def launch(args):
             try:
                 with urlopen(f'http://127.0.0.1:{args.api_port}/v1/properties', timeout=1) as response:
                     registry = json.load(response)
-                    if registry.get('schema_version') != ('2.0.0' if args.generation == 'v2' else '1.0.0') or {entry['property_id'] for entry in registry.get('properties', [])} != {'experimental_bandgap_eV', 'critical_temperature_K'} or any(entry['serving_manifest_sha256'] != digest for entry in registry['properties']):
+                    if registry.get('schema_version') != ('2.0.0' if args.generation == 'v2' else '1.0.0') or {entry['property_id']: entry['serving_manifest_sha256'] for entry in registry.get('properties', [])} != trusted:
                         raise ValueError('Owned API registry is incompatible with the trusted scientific contract.')
                 break
             except (URLError, TimeoutError):

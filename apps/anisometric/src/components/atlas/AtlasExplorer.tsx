@@ -498,6 +498,38 @@ export default function AtlasExplorer({
                           </button>
                         </th>
                       ))}
+                      <th
+                        scope="col"
+                        aria-sort={
+                          sort === "studied"
+                            ? descending
+                              ? "descending"
+                              : "ascending"
+                            : "none"
+                        }
+                      >
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMemory((m) => ({
+                              ...m,
+                              sort: "studied",
+                              descending:
+                                m.sort === "studied" ? !m.descending : true,
+                            }))
+                          }
+                        >
+                          Structures
+                          <small>
+                            on record
+                            {sort === "studied"
+                              ? descending
+                                ? " ↓"
+                                : " ↑"
+                              : ""}
+                          </small>
+                        </button>
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -514,6 +546,7 @@ export default function AtlasExplorer({
                         {columns.map((id) => (
                           <td key={id}>{show(data, id, row)}</td>
                         ))}
+                        <td>{data.studied[row] ?? "–"}</td>
                       </tr>
                     ))}
                   </tbody>

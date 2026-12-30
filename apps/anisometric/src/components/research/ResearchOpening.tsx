@@ -3,6 +3,7 @@ import Landscape from "./Landscape";
 import { research } from "../../data/aggregates";
 import data from "../../data/reviewed.json";
 import { gap } from "./Evidence";
+import { gapPoint, study } from "../../data/atlasStudy";
 import "../../preview.css";
 
 export default function ResearchOpening({
@@ -23,6 +24,7 @@ export default function ResearchOpening({
   const atlas = tc ? research.aggregates.tc : research.aggregates.band_gap;
   const metric = tc ? data.tc : gap;
   const digits = tc ? 2 : 3;
+  const latest = gapPoint(study.served_arm).mae;
   const [tour, setTour] = useState(false);
   const restoreFocus = useRef(false);
   const contents = useRef<HTMLSelectElement>(null);
@@ -154,12 +156,24 @@ export default function ResearchOpening({
               Mean absolute error · {metric.n.toLocaleString("en")}{" "}
               {tc ? "known superconducting " : ""}compositions
             </figcaption>
-            {[metric.reference, metric.selected].map((v, i) => (
-              <div key={i}>
-                <span>{i ? "Selected" : "Reference"}</span>
-                <i style={{ width: (100 * v) / (tc ? 14 : 0.5) + "%" }} />
+            {(tc
+              ? [
+                  ["Reference", metric.reference],
+                  ["Selected", metric.selected],
+                ]
+              : [
+                  ["Reference", metric.reference],
+                  ["Selected", metric.selected],
+                  ["Now", latest],
+                ]
+            ).map(([label, v]) => (
+              <div key={label}>
+                <span>{label}</span>
+                <i
+                  style={{ width: (100 * Number(v)) / (tc ? 14 : 0.5) + "%" }}
+                />
                 <b>
-                  {v.toFixed(digits)} {tc ? "K" : "eV"}
+                  {Number(v).toFixed(digits)} {tc ? "K" : "eV"}
                 </b>
               </div>
             ))}
@@ -172,8 +186,11 @@ export default function ResearchOpening({
               ) : (
                 <>
                   Mean error fell{" "}
-                  {((1 - metric.selected / metric.reference) * 100).toFixed(1)}
-                  %. Large gaps still tend to be underestimated.
+                  {((1 - metric.selected / metric.reference) * 100).toFixed(1)}%
+                  in the published study, and{" "}
+                  {((1 - latest / metric.reference) * 100).toFixed(0)}% now that
+                  the model also learns from calculations. Large gaps still tend
+                  to be underestimated.
                 </>
               )}
             </small>

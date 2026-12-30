@@ -1,0 +1,10 @@
+population,arm,compositions,mae
+all,measurements,800,0.41189
+all,taught,800,0.39167
+all,looked_up,800,0.38212
+calculation_on_record,measurements,283,0.52052
+calculation_on_record,taught,283,0.48965
+calculation_on_record,looked_up,283,0.45921
+no_calculation_on_record,measurements,517,0.35243
+no_calculation_on_record,taught,517,0.33803
+no_calculation_on_record,looked_up,517,0.33992

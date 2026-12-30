@@ -1,0 +1,11 @@
+population,arm,compositions,mae,bias
+all,version2_recipe,15164,7.3506,0.46726
+all,taught,15164,7.3712,0.4584
+below_77_K,version2_recipe,12494,6.4724,2.4283
+below_77_K,taught,12494,6.4988,2.4509
+reported_77_K_or_above,version2_recipe,2670,11.46,-8.7091
+reported_77_K_or_above,taught,2670,11.454,-8.8654
+copper_oxides,version2_recipe,7510,11.932,1.0296
+copper_oxides,taught,7510,11.943,0.99876
+not_copper_oxides,version2_recipe,7654,2.8553,-0.084485
+not_copper_oxides,taught,7654,2.8856,-0.071799

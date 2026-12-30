@@ -47,7 +47,8 @@ export type Mechanics = {
   shear_modulus: number;
   youngs_modulus: number;
   poisson_ratio: number;
-  vickers_hardness: number;
+  /** null where the most stable form is layered and the formula fails. */
+  vickers_hardness: number | null;
   pugh_ratio: number;
 };
 export type Profile = {
@@ -108,6 +109,8 @@ export type AxisId =
   | "pbe_gap"
   | "formation"
   | "magnetisation";
+/** The table can also be ordered by how many crystal structures are on record. */
+export type SortId = AxisId | "studied";
 export type AxisSpec = {
   id: AxisId;
   label: string;
@@ -136,7 +139,7 @@ export const axes: AxisSpec[] = [
     log: true,
     digits: 1,
     meaning:
-      "Resistance to scratching and denting. Above 40 counts as superhard. Worked out from stiffness, so treat it as a guide.",
+      "Resistance to scratching and denting. Above 40 counts as superhard. Worked out from stiffness, so treat it as a guide. It overstates metals that deform easily.",
   },
   {
     id: "bulk",
@@ -220,6 +223,8 @@ export type Atlas = {
   /** Bulk and shear come from a calculation rather than the model. */
   calculatedModulus: Uint8Array;
   values: Record<AxisId, Float32Array>;
+  /** Crystal structures on record: a fair guide to how well studied a composition is. */
+  studied: Uint16Array;
   /** Element membership as four 32-bit words per row, indexed by atomic number. */
   elements: Uint32Array;
   count: Uint8Array;
@@ -249,6 +254,9 @@ export const hardness = (bulk: number, shear: number) =>
   0.92 * (shear / bulk) ** 1.137 * shear ** 0.708;
 export const youngs = (bulk: number, shear: number) =>
   (9 * bulk * shear) / (3 * bulk + shear);
+
+/** Stable as stacks of weakly bound sheets, so an average stiffness says nothing about hardness. */
+const layered = new Set(["C", "BN"]);
 
 export function decodeMap(response: MapResponse): Atlas {
   const { columns, scales, rows } = response;
@@ -281,6 +289,7 @@ export function decodeMap(response: MapResponse): Atlas {
     elements,
     count,
     provenance: response.provenance,
+    studied: Uint16Array.from((columns.structures ?? []) as number[]),
     values: {
       gap: read("gap"),
       stability: read("stability"),
@@ -290,7 +299,12 @@ export function decodeMap(response: MapResponse): Atlas {
       magnetisation: read("magnetisation"),
       bulk,
       shear,
-      hardness: bulk.map((b, i) => hardness(b, shear[i])),
+      hardness: bulk.map((b, i) =>
+        // Past diamond’s ratio the fit is extrapolating and overstates soft solids such as beryllium.
+        layered.has(formula[i]) || shear[i] > 1.25 * b
+          ? NaN
+          : hardness(b, shear[i]),
+      ),
       youngs: bulk.map((b, i) => youngs(b, shear[i])),
     },
   };
@@ -357,18 +371,38 @@ export function search(data: Atlas, query: Query): Uint32Array {
 export function sortRows(
   data: Atlas,
   rows: Uint32Array,
-  by: AxisId,
+  by: SortId,
   descending: boolean,
 ): Uint32Array {
-  const values = data.values[by],
+  const values = by === "studied" ? data.studied : data.values[by],
     sign = descending ? -1 : 1;
+  // Ties are common, above all at zero energy above hull. Familiar compounds come first.
+  const familiar = (a: number, b: number) =>
+    (data.studied[b] ?? 0) - (data.studied[a] ?? 0);
   return Uint32Array.from(rows).sort((a, b) => {
     const x = values[a],
       y = values[b];
     if (Number.isNaN(x) || Number.isNaN(y))
       return Number(Number.isNaN(x)) - Number(Number.isNaN(y));
-    return sign * (x - y) || a - b;
+    return sign * (x - y) || familiar(a, b) || a - b;
   });
+}
+
+const signposts =
+  "Si GaAs GaN ZnO TiO2 MgO Al2O3 SiO2 NaCl CdTe WC Fe Cu W Pb TiN LiF PbTe Fe2O3 SiC TiB2 InSb KBr".split(
+    " ",
+  );
+/** Rows worth naming on the map: familiar materials in the crowd, or the best known of a short list. */
+export function namedRows(data: Atlas, rows: Uint32Array): number[] {
+  if (rows.length > 600) {
+    const wanted = new Map(signposts.map((f, i) => [f, i]));
+    return Array.from(rows)
+      .filter((i) => wanted.has(data.formula[i]))
+      .sort(
+        (a, b) => wanted.get(data.formula[a])! - wanted.get(data.formula[b])!,
+      );
+  }
+  return Array.from(sortRows(data, rows, "studied", true).slice(0, 16));
 }
 
 export type Recipe = {
@@ -404,11 +438,11 @@ export const recipes: Recipe[] = [
   {
     id: "hard",
     title: "Very hard materials",
-    why: "Estimated hardness of 25 GPa or more, for cutting and grinding. Tungsten carbide and diamond live here.",
+    why: "Estimated hardness of 25 GPa or more, for cutting and grinding. Without beryllium, whose dust is toxic. Tungsten carbide and titanium diboride are here.",
     query: {
       ...emptyQuery(),
       ranges: { hardness: { min: 25 }, stability: { max: 0.1 } },
-      exclude: radioactive,
+      exclude: [...radioactive, "Be"],
     },
     x: "bulk",
     y: "shear",

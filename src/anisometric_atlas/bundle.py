@@ -39,9 +39,15 @@ MAP_COLUMNS = {
     "formation": ("e_form", 100, "eV/atom", "calculated"),
     "pbe_gap": ("pbe_gap", 100, "eV", "calculated"),
     "magnetisation": ("magnetisation", 10, "μB", "calculated"),
-    "bulk": ("bulk_any", 1, "GPa", "estimate"),
-    "shear": ("shear_any", 1, "GPa", "estimate"),
+    "bulk": ("bulk_any", 10, "GPa", "estimate"),
+    "shear": ("shear_any", 10, "GPa", "estimate"),
 }
+
+
+# A solid with a shear modulus above 1.5 times its bulk modulus would have a negative Poisson ratio.
+# A few real framework solids do. In this snapshot such entries are mostly failed calculations (Co3BiO8:
+# bulk 1, shear 66 GPa), and they would top any search for hard materials. They are treated as unknown.
+MAX_SHEAR_TO_BULK = 1.5
 
 
 def digest(path) -> str:
@@ -135,10 +141,11 @@ def band_gap(use_database: bool) -> tuple[dict, dict]:
 
     data = sv.band_gap_data()
     rows, y = data.rows, data.rows.gap_eV.to_numpy(float)
-    role = pd.read_csv(LOCAL / "roles_band_gap.csv")
-    if not (role.canonical_id.to_numpy() == rows.canonical_id.to_numpy()).all():
-        raise ValueError("Serving roles are not aligned with the audited records")
-    train, calibration = np.flatnonzero(role.role != "calibration"), np.flatnonzero(role.role == "calibration")
+    # Roles are per composition; three compositions have two records each.
+    role = rows.canonical_id.map(pd.read_csv(LOCAL / "roles_band_gap.csv").set_index("canonical_id").role)
+    if role.isna().any():
+        raise ValueError("A measured composition has no serving role")
+    train, calibration = np.flatnonzero(role != "calibration"), np.flatnonzero(role == "calibration")
     aux = auxiliary(rows, np.column_stack([data.X["D2"], data.X["FR"]]))
     extra = substituted(rows, aux) if use_database else aux
     x = np.column_stack([data.X["D2"], extra])
@@ -179,9 +186,12 @@ def main() -> None:
     number = mp.mpid.str.extract(r"mp-(\d+)$")[0]
     (TARGET / "catalogue_text.json").write_text(json.dumps({k: mp[k].tolist() for k in ("canonical_id", "formula", "chemical_system")}))
     estimate = {name: np.load(LOCAL / f"oof_{name}.npz")["point"] for name in ("log_bulk_modulus", "log_shear_modulus")}
+    failed = mp.shear_modulus > MAX_SHEAR_TO_BULK * mp.bulk_modulus
+    mp = mp.assign(bulk_modulus=mp.bulk_modulus.mask(failed), shear_modulus=mp.shear_modulus.mask(failed))
     noble = mp.chemical_system.str.split("-").map(lambda s: bool(set(s) & NOBLE)).to_numpy()
     bulk, shear = (np.where(mp[c].notna(), mp[c], np.where(noble, np.nan, 10 ** estimate[f"log_{c}"])) for c in ("bulk_modulus", "shear_modulus"))
-    # A calculated bulk modulus is only ever paired with its own shear modulus, so the ratio stays physical.
+    # A calculated bulk modulus is only ever paired with its own shear modulus.
+    bulk, shear = (np.where(shear > MAX_SHEAR_TO_BULK * bulk, np.nan, v) for v in (bulk, shear))
     np.savez_compressed(TARGET / "catalogue.npz", mpid=pd.to_numeric(number).fillna(-1).to_numpy(np.int64), structures=mp.structures.to_numpy(np.int32),
                         e_form=mp.e_form.to_numpy(np.float64), e_hull=mp.e_hull.to_numpy(np.float64), pbe_gap=mp.pbe_gap.to_numpy(np.float32),
                         magnetisation=mp.magnetisation.to_numpy(np.float32), bulk_modulus=mp.bulk_modulus.to_numpy(np.float32),
@@ -197,7 +207,7 @@ def main() -> None:
                                 ("shear_modulus", "shear_modulus", "log10"))],
                 "stability_curve": {"relative_energy": calibration.predicted.tolist(), "share_within_50_meV": calibration.share_within_50_meV.tolist()},
                 "map_columns": {k: {"column": c, "factor": f, "units": u, "basis": b} for k, (c, f, u, b) in MAP_COLUMNS.items()},
-                "elements": sorted(elements), "noble_gases": sorted(NOBLE), "rare_elements": sorted(e for e in elements if appearances.get(e, 0) < 100),
+                "elements": sorted(elements), "max_shear_to_bulk": MAX_SHEAR_TO_BULK, "noble_gases": sorted(NOBLE), "rare_elements": sorted(e for e in elements if appearances.get(e, 0) < 100),
                 "runtime_versions": {k: version(k) for k in ("lightgbm", "numpy", "scipy", "matminer", "pymatgen-core")}}
 
     def seal() -> str:
@@ -209,7 +219,7 @@ def main() -> None:
     final = seal()
     receipt = {"contract": "anisometric-atlas-receipt-1", "manifest_sha256": final, "version": VERSION, "band_gap_model_version": gap["model_version"],
                "compositions": len(mp), "chemical_systems": int(mp.chemical_system.nunique()), "bytes": sum(p.stat().st_size for p in TARGET.iterdir()),
-               "band_gap_construction_check": construction, "use_database_values": use, "protocol": "research/atlas_protocol.md"}
+               "band_gap_construction_check": construction, "use_database_values": use, "elastic_entries_dropped": int(failed.sum()), "protocol": "research/atlas_protocol.md"}
     (OUT / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
     print(json.dumps(receipt, indent=2))
 

@@ -1,0 +1,5 @@
+target,method,compositions,share_true,ranking_quality,precision_top_100,precision_top_1000,precision_top_5000,precision,recall,false_positive_rate
+on the hull,energy against competing phases,56540,0.44029,0.81641,1,0.972,0.9014,0.7385,0.69756,0.19431
+on the hull,formation energy alone,56540,0.44029,0.45757,0.54,0.467,0.4472,,,
+within 50 meV,energy against competing phases,56540,0.67715,0.82516,1,0.98,0.9412,0.85526,0.80593,0.28607
+within 50 meV,formation energy alone,56540,0.67715,0.54407,0.83,0.798,0.7894,,,

@@ -4,19 +4,24 @@ import type { CrystalRecord } from "../viewer/model.ts";
 import { validateStructure } from "../viewer/model.ts";
 import records from "../viewer/structures.json" with { type: "json" };
 import association from "./curatedStructures.json" with { type: "json" };
-import binding from "./curatedStructuresV2.json" with { type: "json" };
+import version2 from "./curatedStructuresV2.json" with { type: "json" };
+import atlas from "./curatedStructuresAtlas.json" with { type: "json" };
 
 /** Serving manifests whose identity policy matches the validated association. */
 const identityCompatible = new Set([
   association.serving_manifest_sha256,
-  ...(binding.contract === "curated-composition-display-identity-binding-v2" &&
-  binding.base_serving_manifest_sha256 ===
-    association.serving_manifest_sha256 &&
-  binding.catalogue_sha256 === association.catalogue_sha256 &&
-  JSON.stringify(binding.canonicalisation_sources_sha256) ===
-    JSON.stringify(association.canonicalisation_sources_sha256)
-    ? [binding.serving_manifest_sha256]
-    : []),
+  ...[version2, atlas]
+    .filter(
+      (binding) =>
+        binding.contract ===
+          "curated-composition-display-identity-binding-v2" &&
+        binding.base_serving_manifest_sha256 ===
+          association.serving_manifest_sha256 &&
+        binding.catalogue_sha256 === association.catalogue_sha256 &&
+        JSON.stringify(binding.canonicalisation_sources_sha256) ===
+          JSON.stringify(association.canonicalisation_sources_sha256),
+    )
+    .map((binding) => binding.serving_manifest_sha256),
 ]);
 
 export function curatedRecords(

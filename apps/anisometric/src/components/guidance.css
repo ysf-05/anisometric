@@ -75,7 +75,7 @@
 }
 .landing-journeys {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 24px auto 0;
   text-align: left;
   background: color-mix(in srgb, var(--surface) 94%, transparent);
@@ -1380,4 +1380,42 @@
     width: 100%;
     align-items: center;
   }
+}
+.getting-started-answers {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+.getting-started-answers li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--glass);
+}
+.getting-started-answers b {
+  font: 460 1.15rem/1.3 var(--wordmark-font);
+}
+.getting-started-answers span {
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+@media (min-width: 761px) {
+  .app .landing-journeys {
+    width: min(94vw, 880px);
+    margin-inline: 50%;
+    translate: -50% 0;
+  }
+  .landing-journeys button {
+    padding-inline: 17px;
+  }
+}
+.app .endplate button[hidden] {
+  display: none;
 }

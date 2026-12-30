@@ -139,6 +139,15 @@ export default function LiveApp() {
         search.current?.focus({ preventScroll: true }),
       );
   }
+  // "Back to top" only earns its place on a page long enough to scroll.
+  const [tall, setTall] = useState(false);
+  useEffect(() => {
+    const measure = () =>
+      setTall(document.documentElement.scrollHeight > innerHeight * 1.7);
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    return () => observer.disconnect();
+  }, []);
   const wordmark = brand.wordmark + ".";
   const [formula, setFormula] = useState(""),
     [property, setProperty] = useState<PropertyId>("experimental_bandgap_eV"),
@@ -1318,6 +1327,19 @@ export default function LiveApp() {
                   <b>Solar absorbers</b>
                   <span>Rank candidates for a 1.1–1.8 eV gap.</span>
                 </button>
+                <button
+                  type="button"
+                  disabled={!registry}
+                  onPointerEnter={prepareAtlas}
+                  onClick={() => {
+                    setExploreTab("atlas");
+                    navigate("explore");
+                  }}
+                >
+                  <span className="journey-step">Explore</span>
+                  <b>56,750 compounds</b>
+                  <span>Find one by hardness, gap or elements.</span>
+                </button>
               </div>
               <div
                 className="landing-secondary"
@@ -1456,33 +1478,34 @@ export default function LiveApp() {
                     onDiscover={
                       registry ? () => navigate("discover") : undefined
                     }
+                    profile={
+                      registry &&
+                      activeRow.original_formula &&
+                      !activeRow.error &&
+                      !openedSnapshot ? (
+                        <MaterialProfile
+                          formula={activeRow.original_formula}
+                          gap={
+                            property === "experimental_bandgap_eV"
+                              ? activeRow.point?.base
+                              : null
+                          }
+                          onInvestigate={(f) =>
+                            analyse(f, response.property_id as PropertyId)
+                          }
+                          onMap={() => {
+                            setAtlas(() => ({
+                              ...defaultAtlas(),
+                              selected: activeRow.original_formula,
+                            }));
+                            setExploreTab("atlas");
+                            navigate("explore");
+                          }}
+                        />
+                      ) : null
+                    }
                   />
                 )}
-                {response &&
-                  activeRow?.original_formula &&
-                  !activeRow.error &&
-                  registry &&
-                  !openedSnapshot && (
-                    <MaterialProfile
-                      formula={activeRow.original_formula}
-                      gap={
-                        property === "experimental_bandgap_eV"
-                          ? activeRow.point?.base
-                          : null
-                      }
-                      onInvestigate={(f) =>
-                        analyse(f, response.property_id as PropertyId)
-                      }
-                      onMap={() => {
-                        setAtlas(() => ({
-                          ...defaultAtlas(),
-                          selected: activeRow.original_formula,
-                        }));
-                        setExploreTab("atlas");
-                        navigate("explore");
-                      }}
-                    />
-                  )}
                 {response && activeRow && (
                   <CandidateProvenance
                     origin={originForRow(
@@ -1971,6 +1994,7 @@ export default function LiveApp() {
         <footer className="endplate">
           <button
             type="button"
+            hidden={!tall}
             onClick={() => {
               heading.current?.focus({ preventScroll: true });
               window.scrollTo({

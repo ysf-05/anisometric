@@ -14,6 +14,7 @@ import type {
 import { niceScale, scaleTickDecimals } from "./chartScale";
 import type { Investigation, StructureSelection } from "../data/projects";
 import { curatedRecords } from "../integration/curatedCatalogue";
+import ProfileComparison from "./atlas/ProfileComparison";
 import "./guidance.css";
 import { GenerationTag } from "./VersionContext";
 import {
@@ -26,6 +27,9 @@ import {
 // Presentation only; saved packets and exports retain their original values.
 const numberText = (value: number | null | undefined) =>
   value == null ? "Unavailable" : value.toPrecision(6);
+
+/** Two decimals: the models are nowhere near accurate enough for more. */
+const shownValue = (value: number) => value.toFixed(2);
 
 export default function MaterialComparison({
   example = false,
@@ -209,14 +213,14 @@ export default function MaterialComparison({
   const essential = rows([
     [
       "Predicted value",
-      (m) => `${m.row.point!.base.toPrecision(6)} ${m.response.units}`,
+      (m) => `${shownValue(m.row.point!.base)} ${m.response.units}`,
     ],
     [
       "Prediction interval",
       (m) => {
         const i = interval(m);
         return i
-          ? `${numberText(i.lower)}–${numberText(i.upper)} ${m.response.units}; nominal ${Math.round(i.level * 100)}%; width ${numberText(i.upper - i.lower)}`
+          ? `${shownValue(i.lower)}–${shownValue(i.upper)} ${m.response.units}; nominal ${Math.round(i.level * 100)}%; width ${shownValue(i.upper - i.lower)}`
           : m.response.units === "K"
             ? "None (no calibrated Tc interval)"
             : "Unavailable; no inherited interval";
@@ -274,6 +278,13 @@ export default function MaterialComparison({
     ],
   ]);
   const technical = rows([
+    [
+      "Prediction and interval, unrounded",
+      (m) => {
+        const i = interval(m);
+        return `${numberText(m.row.point!.base)}${i ? `; ${numberText(i.lower)}–${numberText(i.upper)}` : ""} ${m.response.units}`;
+      },
+    ],
     [
       "Composition / original identity",
       (m) =>
@@ -596,7 +607,15 @@ export default function MaterialComparison({
           <ChemicalDifference
             materials={shown.map((c) => c.material)}
             highlight={shown.findIndex((c) => c.id === highlight)}
-          />{" "}
+          />
+          {shown.every(
+            (c) =>
+              c.material.response.mode === "live" && isV2(c.material.response),
+          ) && (
+            <ProfileComparison
+              formulas={shown.map((c) => c.material.row.original_formula!)}
+            />
+          )}
           <div
             className="table-scroll"
             tabIndex={0}

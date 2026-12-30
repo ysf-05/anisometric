@@ -40,6 +40,17 @@
   gap: 16px;
   align-items: start;
 }
+.profile-grid.settled > div {
+  display: grid;
+  gap: 16px;
+}
+.material-profile .info-tip {
+  margin-left: 6px;
+}
+.profile-warning {
+  max-width: 75ch;
+  margin-bottom: 18px;
+}
 .profile-card {
   background: var(--glass);
   border: 1px solid var(--line);
@@ -168,7 +179,7 @@
   justify-content: space-between;
   font-size: 0.75rem;
   color: var(--muted);
-  margin-top: -24px;
+  margin-top: -18px;
 }
 .competitors {
   display: flex;
@@ -411,6 +422,9 @@
   border-bottom: 1px solid var(--line);
   font-size: 0.875rem;
 }
+.range-field .info-tip {
+  margin-left: 6px;
+}
 .range-field > div {
   display: grid;
   grid-template-columns: 1fr 1fr 58px;
@@ -541,6 +555,19 @@
 }
 .map-chosen circle:last-child {
   fill: var(--window);
+}
+.map-name circle {
+  fill: var(--fg);
+  stroke: var(--surface);
+  stroke-width: 1.4;
+}
+.map-frame svg .map-name text {
+  font: 550 12px/1 var(--font-sans, inherit);
+  fill: var(--fg);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
 }
 .map-pointed {
   fill: none;
@@ -762,4 +789,19 @@
   .map-loading {
     animation: none;
   }
+}
+.profile-comparison {
+  margin: 28px 0;
+}
+.profile-comparison td small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.atlas-filters .element-fold > summary {
+  white-space: nowrap;
+}
+.atlas-filters .element-fold > summary small {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

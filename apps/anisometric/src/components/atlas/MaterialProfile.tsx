@@ -272,13 +272,16 @@ function StrengthCard({ profile }: { profile: Profile }) {
           <dt>
             Vickers hardness
             <InfoTip label="hardness">
-              Worked out from the two moduli with a published empirical fit.
+              Worked out from the two moduli with a published empirical fit. It
+              assumes a solid equally strong in every direction, so none is
+              given for layered ones. It overstates metals that deform easily.
               Real hardness also depends on grain size and defects.
             </InfoTip>
           </dt>
           <dd>
-            about {m.vickers_hardness.toFixed(m.vickers_hardness < 10 ? 1 : 0)}{" "}
-            GPa
+            {m.vickers_hardness === null
+              ? "not given"
+              : `about ${m.vickers_hardness.toFixed(m.vickers_hardness < 10 ? 1 : 0)} GPa`}
           </dd>
         </div>
         <div>
@@ -381,7 +384,7 @@ function RecordCard({
                 {k.pbe_gap.toFixed(2)} eV
                 {gap != null && (
                   <small className="interval-text">
-                    estimate above {gap.toFixed(2)} eV
+                    estimate of the measured gap: {gap.toFixed(2)} eV
                   </small>
                 )}
               </dd>
@@ -441,11 +444,13 @@ export function summarise(profile: Profile, gap?: number | null): string {
     out.push(
       gap < 0.1
         ? "It should conduct like a metal."
-        : gap < 1.65
-          ? "It should be a semiconductor that absorbs visible light."
-          : gap < 3.26
-            ? "It should be a semiconductor that absorbs part of the visible spectrum."
-            : "Its gap is wide enough to let visible light through.",
+        : gap < 0.7
+          ? "It should be a metal or a narrow-gap semiconductor. The model often can’t tell them apart this close to zero."
+          : gap < 1.65
+            ? "It should be a semiconductor that absorbs visible light."
+            : gap < 3.26
+              ? "It should be a semiconductor that absorbs part of the visible spectrum."
+              : "Its gap is wide enough to let visible light through.",
     );
   if (m) out.push(`It is ${stiffnessLikeness(m.bulk_modulus)}.`);
   return out.join(" ");
@@ -528,36 +533,45 @@ export default function MaterialProfile({
         </div>
       ) : (
         <>
-          <div className="profile-grid">
-            <StabilityCard profile={profile} onInvestigate={onInvestigate} />
-            {profile.phases.elements.length > 1 && (
-              <section className="profile-card phase-card">
-                <header>
-                  <h3>
-                    Known {profile.phases.elements.join("–")} compounds
-                    {profile.phases.elements.length < 4 && (
-                      <InfoTip label="the phase map">
-                        Each dot is a known compound. Select one to investigate
-                        it. Stable ones have nothing below them in energy.
-                      </InfoTip>
-                    )}
-                  </h3>
-                </header>
-                <PhaseDiagram profile={profile} onInvestigate={onInvestigate} />
-              </section>
-            )}
-            <StrengthCard profile={profile} />
-            <EnergyCard profile={profile} />
-            <RecordCard profile={profile} gap={gap} />
-          </div>
           {profile.warnings.map((w) => (
-            <p key={w.code} className="card-note">
+            <p key={w.code} className="card-note profile-warning">
               {w.message}
             </p>
           ))}
+          <div className="profile-grid settled">
+            <div>
+              <StabilityCard profile={profile} onInvestigate={onInvestigate} />
+              <StrengthCard profile={profile} />
+              <RecordCard profile={profile} gap={gap} />
+            </div>
+            <div>
+              {profile.phases.elements.length > 1 && (
+                <section className="profile-card phase-card">
+                  <header>
+                    <h3>
+                      Known {profile.phases.elements.join("–")} compounds
+                      {profile.phases.elements.length < 4 && (
+                        <InfoTip label="the phase map">
+                          Each dot is a known compound. Select one to
+                          investigate it. Stable ones have nothing below them in
+                          energy.
+                        </InfoTip>
+                      )}
+                    </h3>
+                  </header>
+                  <PhaseDiagram
+                    profile={profile}
+                    onInvestigate={onInvestigate}
+                  />
+                </section>
+              )}
+
+              <EnergyCard profile={profile} />
+            </div>
+          </div>
           <p className="profile-source">
             Calculated values: {profile.provenance.attribution}. Estimates use
-            composition only. <a href="#atlas-study">How accurate are they?</a>
+            composition only. <a href="#rx-stability">How accurate are they?</a>
           </p>
         </>
       )}

@@ -163,6 +163,7 @@ export default function LiveAnalysis({
   onCompare,
   onExplore,
   onDiscover,
+  profile,
   onOpenCompare,
   inComparison = false,
   onInvestigate,
@@ -195,6 +196,8 @@ export default function LiveAnalysis({
   onCompare?: () => void;
   onExplore?: () => void;
   onDiscover?: () => void;
+  /** The rest of the material’s properties, shown between this result and the next steps. */
+  profile?: React.ReactNode;
   /** Add to the comparison and open the Compare workspace. */
   onOpenCompare?: () => void;
   inComparison?: boolean;
@@ -739,6 +742,7 @@ export default function LiveAnalysis({
             ))}
           </div>
         )}
+        {profile}
         {(onCompare || onExplore || onDiscover) && (
           <nav className="next-steps" aria-label="Next steps">
             <p className="eyebrow">WHAT NEXT?</p>
