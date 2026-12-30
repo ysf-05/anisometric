@@ -321,10 +321,15 @@ export default function LiveApp() {
     latestState = useRef(researchState),
     draftFull = useRef(false);
   latestState.current = researchState;
+  const drafted = useRef<ResearchState | null>(null);
   const autosaves = !sample;
   function storeDraft() {
     if (!autosaves || !draftChecked.current) return;
-    if (!dirtyRef.current) return clearDraft();
+    // Only write what this tab changed, so an idle tab cannot replace newer work.
+    const next = dirtyRef.current ? latestState.current : null;
+    if (drafted.current === next) return;
+    drafted.current = next;
+    if (!next) return clearDraft();
     const stored = saveDraft(latestState.current);
     if (!stored && !draftFull.current)
       setProjectNotice(
@@ -908,6 +913,7 @@ export default function LiveApp() {
     const timer = setTimeout(() => setUndo(null), 10_000);
     return () => clearTimeout(timer);
   }, [undo]);
+  useEffect(() => setUndo(null), [shortlistName, lists]);
   function restoreRemoved() {
     if (!undo) return;
     setShortlist((current) => ({ ...current, [undo.key]: undo.item }));
