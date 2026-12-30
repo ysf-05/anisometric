@@ -473,6 +473,8 @@ export default function MaterialProfile({
     profile?: Profile;
     error?: string;
     hidden?: boolean;
+    /** Asking again cannot help, for example with too many elements. */
+    final?: boolean;
   }>({ formula });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -486,6 +488,7 @@ export default function MaterialProfile({
         setState({
           formula,
           // An older prediction service has no atlas. The page is complete without it.
+          final: code.startsWith("unsupported") || code.startsWith("unfeat"),
           hidden: ["not_found", "atlas_unavailable"].includes(code),
           error:
             error instanceof Error
@@ -519,7 +522,9 @@ export default function MaterialProfile({
       {state.error ? (
         <div className="profile-error" role="alert">
           <p>{state.error}</p>
-          <Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
+          {!state.final && (
+            <Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
+          )}
         </div>
       ) : !profile ? (
         <div

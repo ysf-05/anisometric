@@ -113,7 +113,7 @@ function LearningCurve() {
   const { plot, width } = usePlotWidth(820);
   const narrow = width < 520;
   const height = narrow ? 280 : 330,
-    pad = { l: 46, r: narrow ? 12 : 150, t: 26, b: 46 };
+    pad = { l: 46, r: narrow ? 22 : 150, t: 26, b: 46 };
   const x = (v: number) =>
     linear(
       [Math.log(smallest), Math.log(largest)],

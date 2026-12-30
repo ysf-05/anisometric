@@ -412,7 +412,7 @@ export type Recipe = {
   query: Query;
   x: AxisId;
   y: AxisId;
-  sort: AxisId;
+  sort: SortId;
   descending: boolean;
 };
 const toxic = ["Pb", "Cd", "Hg", "As", "Tl"];
@@ -423,17 +423,17 @@ export const recipes: Recipe[] = [
   {
     id: "solar",
     title: "Lead-free solar absorbers",
-    why: "A 1.1 to 1.6 eV gap suits sunlight. Stable compounds, without lead, cadmium, mercury, arsenic or thallium.",
+    why: "A 1.0 to 1.6 eV gap suits sunlight. Compounds of sulfur, selenium, tellurium, phosphorus, nitrogen or a halogen with little sign of decomposing. No oxides, and no lead, cadmium, mercury, arsenic or thallium.",
     query: {
       ...emptyQuery(),
-      ranges: { gap: { min: 1.1, max: 1.6 }, stability: { max: 0.025 } },
-      exclude: [...toxic, ...radioactive],
+      ranges: { gap: { min: 1, max: 1.6 }, stability: { max: 0.025 } },
+      exclude: [...toxic, ...radioactive, "O", "H", "F"],
       maxElements: 4,
     },
     x: "gap",
     y: "enthalpy",
-    sort: "stability",
-    descending: false,
+    sort: "studied",
+    descending: true,
   },
   {
     id: "hard",
@@ -480,7 +480,7 @@ export const recipes: Recipe[] = [
     },
     x: "formation",
     y: "magnetisation",
-    sort: "magnetisation",
+    sort: "studied",
     descending: true,
   },
   {
@@ -495,7 +495,7 @@ export const recipes: Recipe[] = [
     },
     x: "gap",
     y: "bulk",
-    sort: "bulk",
+    sort: "studied",
     descending: true,
   },
 ];
