@@ -27,7 +27,7 @@ import type {
 } from "../data/exploration";
 import type { PropertyId } from "../brand";
 import { research } from "../data/research";
-import { Button, Empty, Formula, Notice } from "./ui";
+import { Button, Empty, Formula, Notice, shortlistHint } from "./ui";
 import ProjectionView from "./exploration/ProjectionView";
 import PeriodicView from "./exploration/PeriodicView";
 import NetworkView from "./exploration/NetworkView";
@@ -368,7 +368,8 @@ export default function LiveExplore({
               </option>
               {valid.map((row) => (
                 <option key={row.row_index} value={row.row_index}>
-                  Row {row.row_index} · {row.original_formula} · {row.user_id}
+                  Row {row.row_index + 1} · {row.original_formula} ·{" "}
+                  {row.user_id}
                 </option>
               ))}
             </select>
@@ -561,7 +562,7 @@ export default function LiveExplore({
                 <div>
                   <dt>Input</dt>
                   <dd>
-                    Input row {selected.row_index} · user {selected.user_id}
+                    Input row {selected.row_index + 1} · user {selected.user_id}
                   </dd>
                 </div>
                 <div>
@@ -579,7 +580,14 @@ export default function LiveExplore({
                 <Button kind="primary" onClick={() => onInspect(selected)}>
                   Inspect selected material
                 </Button>
-                <Button onClick={() => onShortlist(source, selected)}>
+                <Button
+                  pressed={!!shortlist[materialKey(source, selected)]}
+                  hint={shortlistHint(
+                    selected.original_formula,
+                    !!shortlist[materialKey(source, selected)],
+                  )}
+                  onClick={() => onShortlist(source, selected)}
+                >
                   {shortlist[materialKey(source, selected)]
                     ? "In shortlist"
                     : "Add selected to shortlist"}
@@ -592,7 +600,7 @@ export default function LiveExplore({
                     {rowsById(selected.canonical_id!).map((row) => (
                       <li key={row.row_index}>
                         <button onClick={() => onSelect(row)}>
-                          Row {row.row_index} · {row.original_formula} ·{" "}
+                          Row {row.row_index + 1} · {row.original_formula} ·{" "}
                           {row.user_id}
                         </button>
                       </li>
@@ -645,7 +653,7 @@ export default function LiveExplore({
               .filter((row) => row.error)
               .map((row) => (
                 <li key={row.row_index}>
-                  Row {row.row_index} · user {row.user_id} ·{" "}
+                  Row {row.row_index + 1} · user {row.user_id} ·{" "}
                   {row.original_formula ?? "missing formula"}:{" "}
                   {friendlyError(row.error!.code, row.error!.message)} (
                   {row.error!.code})

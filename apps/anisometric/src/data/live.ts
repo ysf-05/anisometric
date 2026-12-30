@@ -1,6 +1,7 @@
 import type * as V1 from "../../../../inference/schemas/v1.0.0";
 import type * as V2 from "../../../../inference/schemas/v2.0.0";
 import type { PredictionResponse, PredictionRow } from "./adapter.ts";
+import { predictionProblem } from "./predictionGuard.ts";
 /** Contract versions: 1.0.0 = Version 1 historical records; 2.0.0 = current Version 2 service. */
 export type Candidate = V1.Candidate;
 export type RegistryEntry = V1.RegistryEntry | V2.RegistryEntry;
@@ -92,15 +93,23 @@ async function transport<T>(
   }
   if (!response.ok) {
     const failure = await response.json().catch(() => null);
+    const code = failure?.error?.code,
+      message = failure?.error?.message;
+    // Only text is shown to the reader; anything else is a service failure.
+    const known = typeof code === "string" && !!code;
     throw new ApiError(
-      failure?.error?.code ?? "http_failure",
-      failure?.error?.message ?? "Scientific request failed.",
+      known ? code : failure?.error ? "service_failure" : "http_failure",
+      known && typeof message === "string" && message
+        ? message
+        : "Scientific request failed.",
       response.status,
     );
   }
   if (csv) return (await response.text()) as T;
-  const result = await response.json();
+  const result = await response.json().catch(() => null);
   if (
+    !result ||
+    typeof result !== "object" ||
     !SCHEMA_VERSIONS.includes(result.schema_version) ||
     ("mode" in result && result.mode !== "live")
   )
@@ -109,6 +118,14 @@ async function transport<T>(
       "Expected a versioned live scientific response.",
     );
   return result as T;
+}
+function assertPrediction(response: unknown, rows?: number) {
+  const problem = predictionProblem(response, rows);
+  if (problem)
+    throw new ApiError(
+      "incompatible_response",
+      `The prediction service returned a result Anisometric could not read (${problem}). Nothing was shown; please retry.`,
+    );
 }
 /** A waiting UI request can be abandoned without pretending Python was cancelled.
  * Serialize this tab's scientific POSTs; another tab can still report an honest 429. */
@@ -168,6 +185,7 @@ export const live = {
         "incompatible_response",
         "Property/model response does not match the submitted request.",
       );
+    assertPrediction(response, body.candidates.length);
     return response;
   },
   async compare(body: ComparisonRequest, signal?: AbortSignal) {
@@ -223,6 +241,11 @@ export const live = {
       body,
       signal,
     );
+    if (
+      !Array.isArray(response.results) ||
+      response.results.some((row) => !row || typeof row !== "object")
+    )
+      assertPrediction(null);
     if (response.results.some((row) => row.point?.pure_strict != null))
       throw new ApiError(
         "unsafe_exploration_response",
@@ -274,6 +297,8 @@ export function friendlyError(code: string, message: string): string {
     unfeaturisable_formula:
       "This formula contains an element the model has no descriptor data for, so it can't be predicted.",
     formula_too_long: "That formula is longer than the supported input limit.",
+    canonical_precision_limit:
+      "This formula's coefficients are too precise for the band-gap model to tell apart from a simpler composition. Use fewer decimal places in each coefficient and try again.",
     excessive_nesting:
       "That formula has more nested groups than Anisometric can read.",
     unsupported_property:

@@ -24,8 +24,10 @@ import {
 } from "../data/version";
 
 // Presentation only; saved packets and exports retain their original values.
+const propertyLabel = (response: PredictionResponse) =>
+  response.units === "K" ? "Tc, K" : `band gap, ${response.units}`;
 const numberText = (value: number | null | undefined) =>
-  value == null ? "Unavailable" : value.toPrecision(6);
+  value == null ? "Unavailable" : value.toFixed(3);
 
 export default function MaterialComparison({
   example = false,
@@ -63,29 +65,61 @@ export default function MaterialComparison({
     selection?: StructureSelection,
   ) => void;
 }) {
-  const choices: { id: string; material: SavedMaterial; label: string }[] = [];
+  // One choice per material: a saved investigation and a shortlist entry for
+  // the same property, model and composition are the same thing to compare.
+  type Choice = {
+    id: string;
+    ids: string[];
+    material: SavedMaterial;
+    label: string;
+    listed: boolean;
+  };
+  const byMaterial = new Map<string, Choice>();
+  const offer = (
+    id: string,
+    material: SavedMaterial,
+    label: string,
+    listed: boolean,
+  ) => {
+    const key = materialKey(material.response, material.row);
+    const known = byMaterial.get(key);
+    if (!known)
+      return void byMaterial.set(key, {
+        id,
+        ids: [id],
+        material,
+        label,
+        listed,
+      });
+    known.ids.push(id);
+    known.listed ||= listed;
+    // Keep the entry the saved selection already refers to.
+    if (!selections.includes(known.id) && selections.includes(id)) {
+      known.id = id;
+      known.material = material;
+    }
+  };
   for (const inv of investigations) {
     const row = inv.response.results.find((r) => r.row_index === inv.rowIndex);
     if (row && !row.error)
-      choices.push({
-        id: inv.id,
-        material: {
+      offer(
+        inv.id,
+        {
           response: inv.response,
           row,
           origin: inv.origin,
           structure: inv.structure,
         },
-        label: inv.name,
-      });
+        inv.name,
+        false,
+      );
   }
   for (const [id, material] of Object.entries(shortlist))
-    choices.push({
-      id: "shortlist:" + id,
-      material,
-      label: material.row.original_formula! + " · shortlist",
-    });
+    offer("shortlist:" + id, material, material.row.original_formula!, true);
+  const choices = [...byMaterial.values()];
+  const chosen = (c: Choice) => c.ids.some((id) => selections.includes(id));
   const [highlight, setHighlight] = useState<string | null>(null);
-  const selected = choices.filter((c) => selections.includes(c.id));
+  const selected = choices.filter(chosen);
   const [draft, setDraft] = useState(""),
     [adding, setAdding] = useState(false),
     [addMessage, setAddMessage] = useState<{
@@ -209,7 +243,7 @@ export default function MaterialComparison({
   const essential = rows([
     [
       "Predicted value",
-      (m) => `${m.row.point!.base.toPrecision(6)} ${m.response.units}`,
+      (m) => `${numberText(m.row.point!.base)} ${m.response.units}`,
     ],
     [
       "Prediction interval",
@@ -277,7 +311,7 @@ export default function MaterialComparison({
     [
       "Composition / original identity",
       (m) =>
-        `${m.row.canonical_id}; ${m.row.chemical_system}; original row ${m.row.row_index}, user ${m.row.user_id}`,
+        `${m.row.canonical_id}; ${m.row.chemical_system}; original row ${m.row.row_index + 1}, user ${m.row.user_id}`,
     ],
     [
       "Atomic fractions",
@@ -399,20 +433,19 @@ export default function MaterialComparison({
                 <label key={c.id}>
                   <input
                     type="checkbox"
-                    checked={selections.includes(c.id)}
-                    disabled={
-                      !selections.includes(c.id) && selected.length >= 4
-                    }
+                    checked={chosen(c)}
+                    disabled={!chosen(c) && selected.length >= 4}
                     onChange={() =>
                       onSelections(
-                        selections.includes(c.id)
-                          ? selections.filter((id) => id !== c.id)
+                        chosen(c)
+                          ? selections.filter((id) => !c.ids.includes(id))
                           : [...selections, c.id],
                       )
                     }
                   />
                   <span>
-                    {c.label} · {c.material.response.units}
+                    {c.label} · {propertyLabel(c.material.response)}
+                    {c.listed ? " · shortlisted" : ""}
                   </span>{" "}
                   <GenerationTag response={c.material.response} />
                 </label>

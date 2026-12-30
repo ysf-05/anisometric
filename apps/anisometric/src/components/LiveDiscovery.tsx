@@ -16,7 +16,7 @@ import type { Population } from "../data/discovery";
 import { useEffect, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { PropertyId } from "../brand";
-import { Button, Formula, Notice, SectionHeading } from "./ui";
+import { Button, Formula, Notice, SectionHeading, shortlistHint } from "./ui";
 import "./guidance.css";
 import {
   GenerationTag,
@@ -951,7 +951,7 @@ export default function LiveDiscovery({
                                 row.original_formula
                               ) : (
                                 <button
-                                  aria-label={`Inspect candidate row ${row.row_index}`}
+                                  aria-label={`Inspect candidate row ${row.row_index + 1}`}
                                   onClick={() =>
                                     setSession((current) => ({
                                       ...current,
@@ -997,6 +997,13 @@ export default function LiveDiscovery({
                             <td data-label="Shortlist">
                               {row.point && (
                                 <Button
+                                  pressed={
+                                    !!shortlist[materialKey(response, row)]
+                                  }
+                                  hint={shortlistHint(
+                                    row.original_formula,
+                                    !!shortlist[materialKey(response, row)],
+                                  )}
                                   onClick={() => onShortlist(response, row)}
                                 >
                                   {shortlist[materialKey(response, row)]
@@ -1054,13 +1061,13 @@ export default function LiveDiscovery({
                     />
                     <details className="candidate-identifiers">
                       <summary>
-                        Input row {detail.row_index} · user{" "}
+                        Input row {detail.row_index + 1} · user{" "}
                         {detail.user_id ?? "not supplied"}
                       </summary>
                       <dl className="d-facts">
                         <div>
                           <dt>Input row</dt>
-                          <dd>{detail.row_index}</dd>
+                          <dd>{detail.row_index + 1}</dd>
                         </div>
                         <div>
                           <dt>User ID</dt>
@@ -1201,8 +1208,8 @@ export default function LiveDiscovery({
                       <ul className="d-list d-flow">
                         {session.eligibility.rows.map((row) => (
                           <li key={row.row_index}>
-                            <b>{row.original_formula}</b> · row {row.row_index}{" "}
-                            · ID {row.user_id} ·{" "}
+                            <b>{row.original_formula}</b> · row{" "}
+                            {row.row_index + 1} · ID {row.user_id} ·{" "}
                             {row.category.replaceAll("_", " ")} ·{" "}
                             {row.eligible ? "eligible" : "excluded"}
                           </li>
@@ -1497,6 +1504,17 @@ export default function LiveDiscovery({
                             </td>
                             <td data-label="Shortlist">
                               <Button
+                                pressed={
+                                  !!shortlist[
+                                    `${response.property_id}:${response.model_version}:${row.canonical_id}`
+                                  ]
+                                }
+                                hint={shortlistHint(
+                                  row.formula,
+                                  !!shortlist[
+                                    `${response.property_id}:${response.model_version}:${row.canonical_id}`
+                                  ],
+                                )}
                                 onClick={() => {
                                   const material = response.results.find(
                                     (item) =>

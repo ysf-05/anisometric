@@ -66,7 +66,7 @@ import "./investigation.css";
 import { friendlyError } from "../data/live";
 import type { PredictionResponse, PredictionRow } from "../data/live";
 import type { StructureSelection } from "../data/projects";
-import { Button, Formula, Notice } from "./ui";
+import { Button, Formula, Notice, shortlistHint } from "./ui";
 
 const ANION_LIKE = new Set([
   "N",
@@ -286,8 +286,8 @@ export default function LiveAnalysis({
         <HistoricalBanner response={response} onRepredict={onRepredict} />
         <header className="material-head">
           <div className="material-identity">
-            <h1>
-              <Formula value={row.original_formula!} />
+            <h1 title={row.original_formula!.trim()}>
+              <Formula value={row.original_formula!.trim()} />
             </h1>
             <div className="material-caption">
               <p className="eyebrow">{propertyName}</p>
@@ -564,6 +564,8 @@ export default function LiveAnalysis({
               <div className="material-actions">
                 <Button
                   kind={added ? "secondary" : "primary"}
+                  pressed={added}
+                  hint={shortlistHint(row.original_formula, added)}
                   onClick={onShortlist}
                 >
                   {added ? "In shortlist" : "Add to shortlist"}

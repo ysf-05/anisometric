@@ -136,12 +136,18 @@ export function Formula({
     </span>
   );
 }
+export const shortlistHint = (
+  formula: string | null | undefined,
+  on: boolean,
+) => (on ? `Remove ${formula} from shortlist` : `Add ${formula} to shortlist`);
 export function Button({
   children,
   onClick,
   kind = "secondary",
   disabled = false,
   label,
+  hint,
+  pressed,
   className = "",
 }: {
   children: ReactNode;
@@ -149,12 +155,18 @@ export function Button({
   kind?: "primary" | "secondary" | "ghost";
   disabled?: boolean;
   label?: string;
+  /** Tooltip and accessible description; tells repeated buttons apart. */
+  hint?: string;
+  /** Marks a toggle and its state. */
+  pressed?: boolean;
   className?: string;
 }) {
   return (
     <button
       type="button"
       aria-label={label}
+      title={hint}
+      aria-pressed={pressed}
       className={`button ${kind} ${className}`}
       onClick={onClick}
       disabled={disabled}

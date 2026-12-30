@@ -6,8 +6,16 @@ const identity = (original_formula: string, row_index = 0) => ({
   original_formula,
   row_index,
   user_id: String(row_index),
+  canonical_id: original_formula,
+  warnings: [],
 });
-const packet = { schema_version: "2.0.0", mode: "live" };
+const packet = {
+  schema_version: "2.0.0",
+  mode: "live",
+  units: "eV",
+  summary: { input_rows: 1, valid_rows: 1 },
+  provenance: {},
+};
 const estimate = (base: number, known_training = false) => ({
   point: { base },
   identity_status: { known_training, previously_evaluated: false },
