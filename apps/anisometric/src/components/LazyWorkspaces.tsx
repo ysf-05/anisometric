@@ -3,7 +3,11 @@ import type { ReactNode } from "react";
 
 const loadExplorer = () => import("./LiveExplore");
 const loadReader = () => import("./research/ResearchExperience");
+const loadAtlas = () => import("./atlas/AtlasExplorer");
+const loadProfile = () => import("./atlas/MaterialProfile");
 const Explorer = lazy(loadExplorer);
+const Atlas = lazy(loadAtlas);
+const Profile = lazy(loadProfile);
 const Reader = lazy(loadReader);
 
 // Only fetch code on intent. Do not mount workspaces, send inputs or
@@ -15,6 +19,7 @@ function prepare(load: () => Promise<unknown>) {
   if (!connection?.saveData) void load().catch(() => {});
 }
 export const prepareExplorer = () => prepare(loadExplorer);
+export const prepareAtlas = () => prepare(loadAtlas);
 export const prepareReader = () => prepare(loadReader);
 
 class WorkspaceBoundary extends Component<
@@ -58,6 +63,20 @@ export function LiveExplore(props: React.ComponentProps<typeof Explorer>) {
   return (
     <WorkspaceBoundary name="Explore">
       <Explorer {...props} />
+    </WorkspaceBoundary>
+  );
+}
+export function AtlasExplorer(props: React.ComponentProps<typeof Atlas>) {
+  return (
+    <WorkspaceBoundary name="Explore">
+      <Atlas {...props} />
+    </WorkspaceBoundary>
+  );
+}
+export function MaterialProfile(props: React.ComponentProps<typeof Profile>) {
+  return (
+    <WorkspaceBoundary name="The material profile">
+      <Profile {...props} />
     </WorkspaceBoundary>
   );
 }

@@ -15,6 +15,9 @@ const allowed = new Set([
   "data/aggregates.ts",
   "data/reviewed.json",
   "data/researchV2.json",
+  // Averages over whole test sets. tests/atlas-study.test.mjs keeps single compounds out.
+  "data/atlasStudy.ts",
+  "data/atlasStudy.json",
   ...[
     "Explorer.tsx",
     "ResearchOpening.tsx",

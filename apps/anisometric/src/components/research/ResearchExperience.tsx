@@ -18,6 +18,12 @@ import {
 } from "../../data/researchPlacement";
 import type { Theme } from "../../brand";
 import ResearchOpening from "./ResearchOpening";
+import {
+  StabilityChapter,
+  StudySummary,
+  SuperconductorTransfer,
+  TransferChapter,
+} from "./TransferStudy";
 import { ReviewNotebook } from "../../ReviewNotebook";
 import Explorer, { type PlacementProps } from "./Explorer";
 
@@ -225,6 +231,7 @@ export default function ResearchExperience({
           Supplement: supplementUrl,
         }}
       />
+      <StudySummary />
       <Act
         id="rx-problem"
         index="01"
@@ -311,8 +318,49 @@ export default function ResearchExperience({
       </Act>
 
       <Act
-        id="rx-properties"
+        id="rx-transfer"
         index="04"
+        kicker="LEARNING FROM CALCULATIONS"
+        title={
+          <>
+            Can calculations teach <em>measurement?</em>
+          </>
+        }
+        lede={
+          <p>
+            Making and measuring a material is slow. Calculating one is far
+            quicker, so there are many more calculations, but they carry their
+            own errors. We trained models on 56,750 calculated compounds first,
+            then taught them with the measurements.
+          </p>
+        }
+      >
+        <TransferChapter />
+      </Act>
+
+      <Act
+        id="rx-stability"
+        index="05"
+        kicker="STABILITY"
+        title={
+          <>
+            Would it <em>hold together?</em>
+          </>
+        }
+        lede={
+          <p>
+            A formula can have perfect properties on paper and still fall apart
+            into something else. The test is energy: is there a mixture of known
+            compounds with the same atoms and less energy?
+          </p>
+        }
+      >
+        <StabilityChapter />
+      </Act>
+
+      <Act
+        id="rx-properties"
+        index="06"
         kicker="SUPERCONDUCTIVITY"
         title={
           <>
@@ -331,11 +379,12 @@ export default function ResearchExperience({
             that a material is a known superconductor.
           </p>
         )}
+        <SuperconductorTransfer />
       </Act>
 
       <Act
         id="rx-reliability"
-        index="05"
+        index="07"
         kicker="UNCERTAINTY"
         title={
           <>
@@ -395,7 +444,7 @@ export default function ResearchExperience({
 
       <Act
         id="rx-laboratory"
-        index="06"
+        index="08"
         kicker="PREDICTION LAB"
         title={
           <>
@@ -418,7 +467,7 @@ export default function ResearchExperience({
 
       <Act
         id="rx-conclusions"
-        index="07"
+        index="09"
         kicker="CONCLUSIONS"
         title={
           <>
@@ -486,6 +535,12 @@ export default function ResearchExperience({
             <li>
               <b>Grouped band-gap error fell by about 20% overall.</b> This
               comparison held out entire chemical systems.
+            </li>
+            <li>
+              <b>Calculations can stand in for scarce measurements.</b> Models
+              taught by calculated compounds predicted measured band gaps and
+              formation enthalpies better, on families of elements they had
+              never seen.
             </li>
             <li>
               <b>The Tc comparison remains inconclusive.</b> In a post hoc

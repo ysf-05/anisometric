@@ -1,0 +1,78 @@
+{
+  "protocol": "research/atlas_protocol.md",
+  "band_gap": {
+    "primary": {
+      "version2_mae": 0.367955613134078,
+      "taught_mae": 0.34165854172027393,
+      "delta": -0.026297071413803972,
+      "lower": -0.04204460084913698,
+      "upper": -0.010573236836697343,
+      "relative": -0.07146805341496931,
+      "splits_improved": 13,
+      "splits": 15
+    },
+    "rules": {
+      "upper_bound_below_zero": true,
+      "at_least_3_percent": true,
+      "wide_gaps_not_worse": true
+    },
+    "lookup": {
+      "delta_without_record": -0.010494163245234505,
+      "lower_without_record": -0.024474914764599034,
+      "upper_without_record": 0.0034221182840763536,
+      "delta_with_record": -0.045139977766651046,
+      "upper_with_record": -0.02862403361010262,
+      "no_leak": true,
+      "helps_on_record": true
+    },
+    "promoted": true,
+    "use_database_values": true,
+    "without_metals": {
+      "delta_with_record": -0.030438087657819364,
+      "lower_with_record": -0.05285659057924158,
+      "upper_with_record": -0.008582587170595905,
+      "still_helps": true
+    }
+  },
+  "formation_enthalpy": {
+    "mae": {
+      "median": 0.6885471782885632,
+      "calculated": 0.14508381750712854,
+      "measurements": 0.1264685121811095,
+      "taught": 0.09447458431433597,
+      "looked_up": 0.09157228514039682
+    },
+    "rules": {
+      "beats_median": true,
+      "beats_calculated_estimate": true
+    },
+    "lookup": {
+      "delta_without_record": 0.0011667067918960231,
+      "lower_without_record": -0.0008305194933038475,
+      "upper_without_record": 0.003230667963298059,
+      "delta_with_record": -0.004107930571223653,
+      "upper_with_record": -0.001974433430620385,
+      "no_leak": true,
+      "helps_on_record": true
+    },
+    "served": true,
+    "use_database_values": true
+  },
+  "lookup_filter": {
+    "band_gap": false,
+    "enthalpy": true,
+    "use_filter": false
+  },
+  "measured": {
+    "familiar_before_mae": 0.5029960910488671,
+    "familiar_after_mae": 0.42552549774095355,
+    "familiar_compositions": 203,
+    "change_on_original_splits": -0.010391604217667494,
+    "allowed_increase": 0.003,
+    "promoted": true,
+    "interval": {
+      "groups": "three groups",
+      "separate": false
+    }
+  }
+}

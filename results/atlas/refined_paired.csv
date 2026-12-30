@@ -1,0 +1,3 @@
+labels,compositions,looked_up_mae,refined_mae,delta,lower,upper
+original,1674,0.30722,0.29683,-0.010392,-0.018107,-0.0031351
+corrected,1674,0.30683,0.29514,-0.011689,-0.019455,-0.0045477

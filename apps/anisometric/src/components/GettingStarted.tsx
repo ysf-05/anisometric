@@ -25,7 +25,7 @@ export default function GettingStarted({
       <p className="getting-started-lede">
         {tc
           ? "Estimate the critical temperature of a known superconductor."
-          : "Enter a formula to estimate its band gap and explore available crystal structures."}
+          : "Enter any formula, whether or not the material has ever been made."}
       </p>
       <div className="getting-started-examples">
         <span>Try</span>
@@ -49,6 +49,33 @@ export default function GettingStarted({
           </button>
         ))}
       </div>
+      {!tc && (
+        <ul className="getting-started-answers">
+          {[
+            [
+              "Does it conduct?",
+              "The band gap an experiment would report, with a range.",
+            ],
+            [
+              "Will it hold together?",
+              "Its energy against every mixture of known compounds.",
+            ],
+            [
+              "How strong is it?",
+              "Stiffness and hardness, next to lead, steel and diamond.",
+            ],
+            [
+              "What does it look like?",
+              "Crystal structures to turn around, where one is on record.",
+            ],
+          ].map(([title, text]) => (
+            <li key={title}>
+              <b>{title}</b>
+              <span>{text}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       {!tc && (
         <div className="inline-actions">
           <button

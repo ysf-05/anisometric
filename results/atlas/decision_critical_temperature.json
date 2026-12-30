@@ -1,0 +1,17 @@
+{
+  "primary": {
+    "population": "all",
+    "arm": "taught",
+    "against": "version2_recipe",
+    "relative": 0.0027981233492544444,
+    "delta": 0.02056796597747216,
+    "lower": -0.026060710444713923,
+    "upper": 0.06613611100634272
+  },
+  "rules": {
+    "upper_bound_below_zero": false,
+    "at_least_3_percent": false,
+    "high_temperatures_not_worse": true
+  },
+  "promoted": false
+}

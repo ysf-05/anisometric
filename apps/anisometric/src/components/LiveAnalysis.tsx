@@ -1,3 +1,4 @@
+import CopyLink from "./CopyLink";
 import { ElementFocus, DescriptorReadout, FractionPlate } from "./Specimen";
 import {
   OperationalEvidence,
@@ -163,6 +164,10 @@ export default function LiveAnalysis({
   onCompare,
   onExplore,
   onDiscover,
+  profile,
+  link,
+  caution,
+  measured,
   onOpenCompare,
   inComparison = false,
   onInvestigate,
@@ -195,6 +200,14 @@ export default function LiveAnalysis({
   onCompare?: () => void;
   onExplore?: () => void;
   onDiscover?: () => void;
+  /** The rest of the material’s properties, shown between this result and the next steps. */
+  profile?: React.ReactNode;
+  /** Address that opens this material again. */
+  link?: string;
+  /** Shown directly under the estimate. */
+  caution?: React.ReactNode;
+  /** A published measurement, shown ahead of the estimate. */
+  measured?: React.ReactNode;
   /** Add to the comparison and open the Compare workspace. */
   onOpenCompare?: () => void;
   inComparison?: boolean;
@@ -334,6 +347,7 @@ export default function LiveAnalysis({
             aria-label="Live composition prediction"
             tabIndex={-1}
           >
+            {measured}
             <div className="prediction-plot">
               <p className="eyebrow">
                 PREDICTED {(spec?.short ?? propertyName).toUpperCase()}
@@ -483,6 +497,7 @@ export default function LiveAnalysis({
                   the interval above does not apply to it.
                 </div>
               )}
+              {caution}
               {wideGap && (
                 <p className="context-line">
                   <b>Wide gaps tend to be underestimated.</b>
@@ -579,6 +594,7 @@ export default function LiveAnalysis({
                     Save investigation
                   </Button>
                 )}
+                {link && <CopyLink url={link} />}
               </div>
               {v2 && <DescriptorReadout row={row} />}
             </div>
@@ -739,6 +755,7 @@ export default function LiveAnalysis({
             ))}
           </div>
         )}
+        {profile}
         {(onCompare || onExplore || onDiscover) && (
           <nav className="next-steps" aria-label="Next steps">
             <p className="eyebrow">WHAT NEXT?</p>
@@ -794,7 +811,9 @@ export default function LiveAnalysis({
                 <p className="d-lede">
                   {tc
                     ? "The median reported critical temperature, assuming the material is a known superconductor."
-                    : "Predicted from the elements in your formula and their proportions."}
+                    : response.model_version.includes("atlas")
+                      ? "Predicted from the elements in your formula and their proportions, with help from calculated properties. Those come from the Materials Project where this compound is on record, and from our own estimates where it isn’t."
+                      : "Predicted from the elements in your formula and their proportions."}
                 </p>
                 <ul className="d-list limits">
                   {tc ? (
@@ -864,10 +883,11 @@ export default function LiveAnalysis({
                         </dd>
                       </div>
                       <div>
-                        <dt>
-                          Half-width at {Math.round(interval.level * 100)}%
-                        </dt>
-                        <dd>±{interval.quantile.toFixed(3)} eV</dd>
+                        <dt>Reach at {Math.round(interval.level * 100)}%</dt>
+                        <dd>
+                          {(point - interval.lower).toFixed(3)} eV below,{" "}
+                          {(interval.upper - point).toFixed(3)} eV above
+                        </dd>
                       </div>
                     </>
                   )}

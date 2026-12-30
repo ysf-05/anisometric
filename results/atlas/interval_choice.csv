@@ -1,0 +1,5 @@
+candidate,overall,above_3_eV,width,width_above_3_eV,chosen
+"two groups, symmetric",0.89924,0.78115,1.1858,2.1101,False
+"two groups, separate",0.91338,0.80282,1.187,2.144,False
+"three groups, symmetric",0.89966,0.83207,1.2365,3.0995,True
+"three groups, separate",0.91286,0.83315,1.2813,3.4608,False

@@ -1,6 +1,6 @@
 # Hosting Anisometric
 
-The public site boots the same LiveApp as the local workspace. The hosted entry excludes synthetic mode. The registry snapshot in `apps/anisometric/hosted/registry.json` describes the pinned Version 2 services with the HTTP pool limit and a public licensing notice. Serving this metadata as a static asset lets a visitor read the site without waking a prediction container. Refresh it from the verified service registry and review the public fields whenever the model changes. The separate `/research/` permalink serves the aggregate explorer independently. The full interactive research page is at `/#research`.
+The public site boots the same LiveApp as the local workspace. The hosted entry excludes synthetic mode. The registry snapshot in `apps/anisometric/hosted/registry.json` describes the pinned Version 2 services with the HTTP pool limit and a public licensing notice. Serving this metadata as a static asset lets a visitor read the site without waking a prediction container. Refresh it with `scripts/sync_hosted_registry.py` against a verified local service and review the public fields whenever the model changes. The separate `/research/` permalink serves the aggregate explorer independently. The full interactive research page is at `/#research`.
 
 ## What happens to inputs
 
@@ -32,6 +32,14 @@ npx wrangler@4.176.0 pages deploy dist-hosted --project-name anisometric --branc
 Production uses Cloudflare Pages Direct Upload. GitHub pushes alone do not deploy. Verify the canonical site, both model responses, rejected inputs, the comparison view and the Research link after deployment. Roll back by redeploying the last verified commit. Production secrets belong in Pages secret bindings only. Keep previews disconnected.
 
 ## Inference
+
+**The atlas bundle.** The profile, the compound map and the current band-gap model need a third folder on the volume, `atlas_bundle`, whose manifest hash must match `results/atlas/receipt.json`. Without it the worker still serves the earlier models and the site hides the profile and the map. Update in this order, because the new worker answers both old and new clients and the new site does not work fully with the old worker:
+
+1. `modal volume put anisometric-models-v2 results/atlas/local/atlas_bundle /atlas_bundle`
+2. `modal deploy deploy/worker.py`
+3. Check a prediction and a profile on the current site, then publish the interface as described above.
+
+The bundle adds 93 MB to the volume. In a local rehearsal the worker peaked at about 590 MB of memory, so its limits are unchanged. The publish command asks the live service for the new model first and stops if step 2 has not been done.
 
 The Python 3.11 Modal worker in `worker.py` requires the private read-only `anisometric-models-v2` volume containing only the verified bundle and application reference. The hashes in `configs/application_v2.json` must agree with the local receipts. Never include model files or credentials in a Git commit, build log or frontend. The Modal secret `anisometric-site` supplies the canonical `SITE_ORIGIN`. Deploy changes from the repository root with `modal deploy deploy/worker.py` after validating the trusted runtime. Recheck the workspace's spend, usage and storage allowances before any new upload.
 

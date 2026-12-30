@@ -1,0 +1,17 @@
+population,arm,compositions,mae,bias
+all,median,2135,0.68855,0.37305
+all,calculated,2135,0.14508,0.017892
+all,measurements,2135,0.12647,-0.0041802
+all,taught,2135,0.094475,-0.00074378
+all,looked_up,2135,0.091572,-0.0007566
+calculation_on_record,median,1647,0.77065,0.51386
+calculation_on_record,calculated,1647,0.14564,-0.0013245
+calculation_on_record,measurements,1647,0.14059,-0.0034152
+calculation_on_record,taught,1647,0.10283,-0.0004615
+calculation_on_record,looked_up,1647,0.098725,-0.0015335
+calculation_on_record,database,1647,0.13951,-0.015623
+no_calculation_on_record,median,488,0.41146,-0.10219
+no_calculation_on_record,calculated,488,0.14321,0.082748
+no_calculation_on_record,measurements,488,0.078824,-0.0067621
+no_calculation_on_record,taught,488,0.066264,-0.0016965
+no_calculation_on_record,looked_up,488,0.06743,0.0018653

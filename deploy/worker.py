@@ -15,13 +15,13 @@ image = (
           "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"})
 )
 # Allowlist source only. No local datasets, logs, browser files or credentials.
-for folder in ["src/bandgap_atlas", "secondary", "inference/bandgap_engine", "inference/local_scientific_api", "inference/local_crystallography"]:
+for folder in ["src/bandgap_atlas", "src/anisometric_atlas", "secondary", "inference/atlas_engine", "inference/bandgap_engine", "inference/local_scientific_api", "inference/local_crystallography"]:
     for file in sorted((root / folder).rglob("*.py")):
         if not file.is_symlink() and not any(p.startswith(".") for p in file.relative_to(root).parts):
             image = image.add_local_file(file, "/opt/aniso/" + file.relative_to(root).as_posix())
 for name in ["inference/hosted_api.py", "configs/application_candidate_eligibility.json",
              "inference/schemas/v1.0.0.json", "inference/schemas/v2.0.0.json",
-             "configs/application_v2.json", "inference/reviewer_gateway.py", "inference/hosted_gateway.py"]:
+             "configs/application_v2.json", "configs/atlas.json", "results/atlas/receipt.json", "inference/reviewer_gateway.py", "inference/hosted_gateway.py"]:
     image = image.add_local_file(root / name, "/opt/aniso/" + name)
 
 
@@ -39,7 +39,7 @@ def predict():
     from hosted_gateway import authenticated_app, create_gateway
     from hosted_api import hosted, scientific, SCIENCE
     gateway = create_gateway('/models', os.environ['SITE_ORIGIN'])
-    return hosted(gateway.origin, SCIENCE, scientific(gateway.service), authenticated_app(gateway))
+    return hosted(gateway.origin, SCIENCE, scientific(gateway.service, gateway.atlas), authenticated_app(gateway))
 
 
 # Only this worker can contact COD. No model mount, no persistent project data.

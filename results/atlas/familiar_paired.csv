@@ -1,0 +1,13 @@
+population,arm,against,relative,delta,lower,upper
+all,new_measurements,looked_up,-0.1341,-0.06745,-0.098134,-0.03619
+all,refined,looked_up,-0.15402,-0.077471,-0.12084,-0.037428
+all,estimates_only,looked_up,0.024642,0.012395,-0.046831,0.071393
+all,blend,looked_up,-0.10908,-0.054867,-0.10417,-0.0084462
+measured_up_to_3_eV,new_measurements,looked_up,-0.086294,-0.027821,-0.048277,-0.0078574
+measured_up_to_3_eV,refined,looked_up,-0.15868,-0.05116,-0.096979,-0.01356
+measured_up_to_3_eV,estimates_only,looked_up,0.11582,0.037341,-0.023368,0.096687
+measured_up_to_3_eV,blend,looked_up,-0.10851,-0.034983,-0.087569,0.013138
+measured_above_3_eV,new_measurements,looked_up,-0.17765,-0.18252,-0.2892,-0.07928
+measured_above_3_eV,refined,looked_up,-0.14977,-0.15387,-0.26028,-0.043508
+measured_above_3_eV,estimates_only,looked_up,-0.058445,-0.060047,-0.21483,0.09199
+measured_above_3_eV,blend,looked_up,-0.1096,-0.11261,-0.23083,0.0025057

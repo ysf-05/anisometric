@@ -11,10 +11,17 @@ from bandgap_engine.schemas import RequestError
 from local_crystallography.contracts import StructureError
 from local_crystallography.server import DISCOVERY_ROUTES, ROUTES
 from local_scientific_api.discovery_review import ReviewedApplication
-from local_scientific_api.server import MAX_BYTES, METHODS, RESEARCH_ROUTES, REVIEW_ROUTES, STATUS
+from local_scientific_api.server import (
+    ATLAS_ROUTES,
+    MAX_BYTES,
+    METHODS,
+    RESEARCH_ROUTES,
+    REVIEW_ROUTES,
+    STATUS,
+)
 from reviewer_gateway import unique
 
-SCIENCE = set(METHODS) | RESEARCH_ROUTES | REVIEW_ROUTES | {
+SCIENCE = set(METHODS) | RESEARCH_ROUTES | ATLAS_ROUTES | REVIEW_ROUTES | {
     '/v1/candidates', '/v1/exports/predictions', '/v1/exports/rankings'}
 STRUCTURES = set(ROUTES) | set(DISCOVERY_ROUTES)
 
@@ -55,8 +62,9 @@ class Workspaces:
         return value, 'application/json'
 
 
-def scientific(service):
+def scientific(service, atlas=None):
     api = ReviewedApplication(service)
+    api.atlas = atlas
 
     def dispatch(path, body, _session):
         # Keep reference files and original record strings private. Graph labels

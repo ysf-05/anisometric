@@ -61,7 +61,7 @@ for (const theme of ["light", "dark"]) {
           i.compatible_point === "e1a",
       );
       intervalBounds.push(
-        `${interval.lower.toPrecision(6)}–${interval.upper.toPrecision(6)} eV`,
+        `${interval.lower.toFixed(2)}–${interval.upper.toFixed(2)} eV`,
       );
       await expect(page.locator(".hero-number")).toHaveText(
         actual.results[0].point.base.toFixed(2) + actual.units,

@@ -13,7 +13,7 @@ export const properties = [
     label: "Electronic band gap",
     short: "Band gap",
     units: "eV",
-    examples: ["ZnO", "GaAs", "CdSe", "TiO2"],
+    examples: ["ZnO", "GaAs", "GaN", "TiO2"],
   },
   {
     id: "critical_temperature_K",

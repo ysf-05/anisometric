@@ -163,6 +163,7 @@ const rows: string[][] = [
     "",
   ],
 ];
+export const periodicRows = rows;
 export const periodicCells = rows.flatMap((row, r) =>
   row
     .map((symbol, c) => ({ symbol, row: r, col: c }))

@@ -1,0 +1,10 @@
+arm,k,precision,share_in_window
+looked_up,20,0.83333,0.25388
+looked_up,50,0.84,0.25388
+looked_up,100,0.83667,0.25388
+taught,20,0.76667,0.25388
+taught,50,0.76667,0.25388
+taught,100,0.78667,0.25388
+version2,20,0.83333,0.25388
+version2,50,0.76667,0.25388
+version2,100,0.76,0.25388

@@ -18,6 +18,7 @@ ORIGINS = frozenset({'http://127.0.0.1:5173', 'http://127.0.0.1:4173'})
 MAX_BYTES = 2_100_000
 REVIEW_ROUTES = {'/v1/discovery/eligibility', '/v1/discovery/comparisons', '/v1/discovery/exports/rankings'}
 RESEARCH_ROUTES = {'/v1/research/representation', '/v1/research/version-comparison'}
+ATLAS_ROUTES = {'/v1/atlas/profile', '/v1/atlas/map', '/v1/atlas/registry'}
 RESEARCH_COMPARISON_ROWS = 8
 MAX_ROWS = 128  # One complete bounded pool; never chunk rankings/comparisons.
 METHODS = {
@@ -42,12 +43,28 @@ def contract_for(value):
 
 
 class Application:
-    def __init__(self, service=None, version1=None):
+    def __init__(self, service=None, version1=None, atlas=None):
         self.service = service
+        self.atlas = atlas  # optional multi-property engine; Version 2 works without it
         self.version1 = version1  # optional preserved Version 1 service, research demonstration only
         self.worker = threading.Lock()
         self.schema_version = getattr(service, 'schema_version', '1.0.0')
         self.schema = SCHEMAS[self.schema_version]
+
+    def atlas_request(self, path, body):
+        """Material profiles and the property map. Read-only; nothing is stored or logged."""
+        if self.atlas is None:
+            raise RequestError('atlas_unavailable', 'Material profiles are not installed on this prediction service.')
+        if path == '/v1/atlas/profile':
+            if not isinstance(body, dict) or not {'formula'} <= set(body) <= {'formula', 'interval_level'} or not isinstance(body['formula'], str):
+                raise RequestError('request_schema', 'A profile needs one formula string and an optional interval_level.')
+            level = body.get('interval_level', .9)
+            if isinstance(level, bool) or not isinstance(level, (int, float)):
+                raise RequestError('request_schema', 'interval_level must be a number.')
+            return self.atlas.profile(body['formula'], level)
+        if body != {}:
+            raise RequestError('request_schema', 'This request takes an empty JSON object.')
+        return self.atlas.map() if path == '/v1/atlas/map' else self.atlas.registry()
 
     def dispatch(self, method, path, body=None):
         if self.service is None:
@@ -58,6 +75,8 @@ class Application:
             raise RequestError('not_found', 'Unknown local API route.')
         if path in RESEARCH_ROUTES:
             return self.research(path, body), 'application/json'
+        if path in ATLAS_ROUTES:
+            return self.atlas_request(path, body), 'application/json'
         if path == '/v1/candidates':
             if not isinstance(body, dict) or set(body) != {'csv'}:
                 raise RequestError('request_schema', 'CSV parsing requires exactly the csv text field.')
@@ -140,7 +159,7 @@ Application.research = _research
 
 
 STATUS = {'not_found': 404, 'origin_rejected': 403, 'host_rejected': 403, 'request_schema': 422,
-          'body_limit': 413, 'workload_limit': 413, 'service_unavailable': 503, 'service_failure': 503,
+          'body_limit': 413, 'workload_limit': 413, 'service_unavailable': 503, 'atlas_unavailable': 404, 'service_failure': 503,
           'project_missing': 404, 'project_conflict': 409, 'project_storage': 503, 'project_limit': 413, 'busy': 429, 'content_type': 415, 'invalid_json': 400, 'request_timeout': 408}
 
 
@@ -226,7 +245,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             from local_projects.application import ROUTES as PROJECT_ROUTES
             project_request = self.path in PROJECT_ROUTES
-            if self.path not in {*PROJECT_ROUTES, *METHODS, *REVIEW_ROUTES, *RESEARCH_ROUTES, '/v1/properties', '/v1/candidates', '/v1/exports/predictions', '/v1/exports/rankings'}:
+            if self.path not in {*PROJECT_ROUTES, *METHODS, *REVIEW_ROUTES, *RESEARCH_ROUTES, *ATLAS_ROUTES, '/v1/properties', '/v1/candidates', '/v1/exports/predictions', '/v1/exports/rankings'}:
                 raise RequestError('not_found', 'Unknown local API route.')
             body = None
             if self.command == 'POST':

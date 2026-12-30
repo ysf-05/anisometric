@@ -20,6 +20,7 @@ jobs:
       - run: python -m unittest discover -s examples
       - run: python scripts/verify_heldout_evidence.py
       - run: python examples/compare_models.py
+      - run: python scripts/build_atlas_evidence.py --check
 
   frontend:
     runs-on: ubuntu-latest

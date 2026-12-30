@@ -16,6 +16,8 @@ const science = new Set(
     "discovery/exports/rankings",
     "research/representation",
     "research/version-comparison",
+    "atlas/profile",
+    "atlas/map",
   ].map((op) => "/v1/" + op),
 );
 const specimens = new Set([

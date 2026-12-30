@@ -1,0 +1,5 @@
+population,arm,against,relative,delta,lower,upper
+disputed_calculation,new_measurements,looked_up,-0.13671,-0.14488,-0.3148,-0.011507
+disputed_calculation,refined,looked_up,-0.1234,-0.13077,-0.55248,0.22013
+disputed_calculation,estimates_only,looked_up,-0.10674,-0.11312,-0.55225,0.22092
+disputed_calculation,blend,looked_up,-0.12171,-0.12899,-0.55367,0.21248
