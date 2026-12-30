@@ -157,7 +157,7 @@ test("Compare materials opens a populated comparison and adds a second material"
   await expect(table).toContainText("GaAs");
   // The saved ZnO prediction was not recalculated.
   expect(predictions).toEqual(["Xq2", "Zn2O2", "GaAs"]);
-  await expect(table).toContainText(zno.results[0].point.base.toPrecision(6));
+  await expect(table).toContainText(zno.results[0].point.base.toFixed(2));
   await page.getByRole("button", { name: "Investigate", exact: true }).click();
   expect(await page.locator(".hero-number").innerText()).toBe(point);
   await expect(

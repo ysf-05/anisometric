@@ -33,6 +33,14 @@ Production uses Cloudflare Pages Direct Upload. GitHub pushes alone do not deplo
 
 ## Inference
 
+**The atlas bundle.** The profile, the compound map and the current band-gap model need a third folder on the volume, `atlas_bundle`, whose manifest hash must match `results/atlas/receipt.json`. Without it the worker still serves the earlier models and the site hides the profile and the map. Update in this order, because the new worker answers both old and new clients and the new site does not work fully with the old worker:
+
+1. `modal volume put anisometric-models-v2 results/atlas/local/atlas_bundle /atlas_bundle`
+2. `modal deploy deploy/worker.py`
+3. Check a prediction and a profile on the current site, then publish the interface as described above.
+
+The bundle adds 93 MB. The worker's memory limit is 2,048 MB, up from 1,536.
+
 The Python 3.11 Modal worker in `worker.py` requires the private read-only `anisometric-models-v2` volume containing only the verified bundle and application reference. The hashes in `configs/application_v2.json` must agree with the local receipts. Never include model files or credentials in a Git commit, build log or frontend. The Modal secret `anisometric-site` supplies the canonical `SITE_ORIGIN`. Deploy changes from the repository root with `modal deploy deploy/worker.py` after validating the trusted runtime. Recheck the workspace's spend, usage and storage allowances before any new upload.
 
 The Pages function requires production bindings `SITE_ORIGIN`, `MODEL_HOST`, `MODAL_KEY` and `MODAL_SECRET`. The proxy token needs access to the model's environment. The edge pins the worker host, validates requests, forwards a rotating visitor pseudonym and forwards only the configured operations. The earlier /api/estimate endpoint remains compatible. Both workers scale down to zero and allow at most one container each. The edge pins the specimens endpoint separately. Keep the same main environment for both. Request limits are best effort across isolates and restarts. Removing the proxy token's environment access disables estimates without taking Research offline.

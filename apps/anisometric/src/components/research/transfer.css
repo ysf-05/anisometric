@@ -146,6 +146,8 @@
 }
 .calibration table {
   width: 100%;
+  min-width: 0;
+  table-layout: fixed;
   margin-top: 16px;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;

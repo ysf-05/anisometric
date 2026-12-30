@@ -1,6 +1,6 @@
 # Anisometric
 
-**Predict material properties from chemical formulas.**
+**Type a formula. See its band gap, stability, stiffness and heat of formation, and how far to trust each one.**
 
 [![Build and tests](https://github.com/ysf-05/anisometric/actions/workflows/frontend.yml/badge.svg?branch=main)](https://github.com/ysf-05/anisometric/actions/workflows/frontend.yml)
 [![MIT licence](https://img.shields.io/badge/license-MIT-795034)](LICENSE)
@@ -15,7 +15,7 @@
 
 ## How much can a formula tell you?
 
-Suppose you have six candidate materials, a target band gap and no crystal structures. Which candidates would you measure first? Anisometric estimates band gaps from composition, shows prediction intervals and lets you inspect how closely the training data resemble each candidate. A second model estimates critical temperatures for known superconductors.
+Suppose you have six candidate materials, a target band gap and no crystal structures. Which candidates would you measure first? Anisometric estimates band gaps from composition and shows prediction intervals. It works out whether a compound should hold together or split into others, how stiff and hard it should be, and how strongly it forms. Calculated values are looked up when they exist and estimated when they don’t, and the two are never mixed up. A separate model estimates critical temperatures for known superconductors.
 
 The research asks what happens when the model encounters an unfamiliar combination of elements. Holding out whole chemical systems makes that test concrete. When gallium arsenide is in the test set, the model cannot train on another ratio of gallium and arsenic.
 
@@ -23,10 +23,10 @@ The research asks what happens when the model encounters an unfamiliar combinati
 
 | Goal | What to try |
 |---|---|
-| [Investigate](https://anisometric.pages.dev/#analysis) | Enter **ZnO**. Inspect the estimate and its uncertainty. Rotate a reference crystal when available. The model uses composition alone. |
+| [Investigate](https://anisometric.pages.dev/#analysis) | Enter **ZnO**, or a formula nobody has made. Inspect the estimate and its uncertainty, the phases it competes with, and its stiffness. Rotate a reference crystal when available. |
 | [Compare](https://anisometric.pages.dev/#compare) | Choose **Add to comparison** on ZnO, then **Predict and add** GaAs. See whether the two intervals overlap. |
 | [Discover](https://anisometric.pages.dev/#discover) | [Import six formulas](examples/README.md#screen-six-formulas-online) and screen for a band gap between 0.8 and 2.5 eV. |
-| [Explore](https://anisometric.pages.dev/#explore) | Inspect the chemical landscape and trace a point back to its input row. |
+| [Explore](https://anisometric.pages.dev/#explore) | Search 56,750 compounds by the properties you need. Try **Lead-free solar absorbers**. |
 | [Investigate superconductors](https://anisometric.pages.dev/) | Choose **Critical temperature** and enter **MgB2**. The estimate assumes superconductivity. |
 
 [![Anisometric formula search with both property options, sample materials and interactive wireframes.](docs/assets/live.webp)](https://anisometric.pages.dev/)
@@ -66,7 +66,7 @@ Open [Anisometric on localhost](http://127.0.0.1:4190/).
 python3 examples/compare_models.py
 ```
 
-The [hosted app](https://anisometric.pages.dev/) runs both Version 2 models. A first prediction after inactivity can take several seconds. The local Research edition works independently of the prediction service. Local inference requires separately authorised model bundles and reference files. For interface development, see [Contributing](CONTRIBUTING.md).
+The [hosted app](https://anisometric.pages.dev/) runs the trained models. A first prediction after inactivity can take several seconds. The local Research edition works independently of the prediction service. Local inference requires separately authorised model bundles and reference files. For interface development, see [Contributing](CONTRIBUTING.md).
 
 ## What did the models learn?
 
@@ -81,13 +81,27 @@ Mean absolute error for band gaps fell **20.0%** across the matched evaluation. 
 | Fixed screening window defined by baseline predictions | 610 | 0.708 eV | **0.561 eV** |
 | Critical temperature of known superconductors | 3,033 | 12.09 K | **10.76 K** |
 
+### Learning from calculations
+
+A second study asked whether 56,750 calculated compounds can teach a model about measurements. The question, tests and decision rules were [written down first](research/atlas_protocol.md).
+
+| Mean absolute error, unseen chemical systems | Measurements only | Taught by calculations |
+|---|---:|---:|
+| Measured band gap, 1,674 compositions | 0.368 eV | **0.342 eV** (0.307 eV with a lookup) |
+| Measured formation enthalpy, 2,135 compositions | 0.126 eV/atom | **0.094 eV/atom** |
+| Critical temperature, 15,164 compositions | 7.35 K | 7.37 K, no improvement |
+
+The best-looking result, 0.283 eV, was thrown away. It came from a hidden hint in how the dataset was assembled. [How the leak was found and closed](research/atlas.md#a-leak-and-how-it-was-closed)
+
+### The first study
+
 **Where did uncertainty matter?** Nominal 90% band-gap intervals narrowed from 1.971 to 1.512 eV on average. Coverage rose from 90.3% to 90.7% overall. It reached **75.5%** for measured gaps above 3 eV.
 
 **Did more chemical detail always help?** For superconductors, a model using only elemental fractions achieved **10.72 K** mean absolute error. The more elaborate representation offered no clear advantage. Both estimates assume superconductivity and cannot determine whether a material superconducts.
 
 These matched comparisons provide internal confirmation on previously examined data. Independent validation of the final model versions and prospective experimental discovery remain open questions.
 
-[Band-gap results](results/study/stage_b/point_metrics.csv) · [Interval coverage](results/study/stage_b/intervals.csv) · [Critical-temperature results](results/study/tc/stage_b/point_metrics.csv) · [Evaluation protocols](research/README.md)
+[Learning from calculations](research/atlas.md) · [Band-gap results](results/study/stage_b/point_metrics.csv) · [Interval coverage](results/study/stage_b/intervals.csv) · [Critical-temperature results](results/study/tc/stage_b/point_metrics.csv) · [Evaluation protocols](research/README.md)
 
 ## Roadmap
 
@@ -105,6 +119,6 @@ Browse [good first issues](https://github.com/ysf-05/anisometric/labels/good%20f
 
 Yusuf Sami (2026). [*Learning beyond familiar chemistry*](output/pdf/Anisometric_V2_Research_Paper.pdf). Independent research manuscript. It has not undergone peer review.
 
-The band-gap study uses the [experimental compilation](https://doi.org/10.1021/acs.jpclett.8b00124) through [Matbench](https://doi.org/10.1038/s41524-020-00406-3). Critical temperatures derive from [Hamidieh’s UCI dataset](https://doi.org/10.24432/C53P47) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Processing includes grouping equivalent compositions, taking medians and summarising the training and evaluation populations.
+The band-gap study uses the [experimental compilation](https://doi.org/10.1021/acs.jpclett.8b00124) through [Matbench](https://doi.org/10.1038/s41524-020-00406-3). Calculated properties come from the [Materials Project](https://materialsproject.org/) (snapshot of 18 October 2018) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and measured formation enthalpies from the Kingsbury compilation distributed with [Matminer](https://hackingmaterials.lbl.gov/matminer/dataset_summary.html). Critical temperatures derive from [Hamidieh’s UCI dataset](https://doi.org/10.24432/C53P47) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Processing includes grouping equivalent compositions, taking medians and summarising the training and evaluation populations.
 
 The mineral backdrops are generated illustrations. Scientific charts use study results. The [MIT licence](LICENSE) covers original software. Third-party data and publications retain [their own terms](NOTICE.md).

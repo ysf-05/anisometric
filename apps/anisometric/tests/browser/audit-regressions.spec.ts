@@ -176,6 +176,8 @@ test("Research tour restores focus and Explore reads cells from the keyboard", a
   for (const heading of [
     "representation",
     "generalisation",
+    "transfer",
+    "stability",
     "properties",
     "reliability",
     "conclusions",
@@ -228,7 +230,7 @@ test("Escape collapses the Research crystal before exiting the tour", async ({
   await expect(page.locator(".mode-indicator")).toHaveText("Live");
   await page.getByRole("button", { name: "Take a tour" }).click();
   const nav = page.getByRole("navigation", { name: "Research contents" });
-  for (let i = 0; i < 4; i++)
+  for (let i = 0; i < 6; i++)
     await nav.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.locator("#rx-reliability-title")).toBeFocused();
   const lab = page.locator(".analogue-lab");

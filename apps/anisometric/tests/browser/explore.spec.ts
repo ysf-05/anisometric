@@ -456,6 +456,7 @@ test("all-invalid source shows honest empty projection and row errors without ma
   await page.getByRole("combobox", { name: "Chemical formula" }).press("Enter");
   await expect(page.locator(".notice")).toContainText(/formula|stoichiometr/i);
   await page.getByRole("button", { name: "Explore", exact: true }).click();
+  await page.getByRole("button", { name: "Your materials" }).click();
   await expect(page.locator(".live-projection")).toHaveCount(0);
   await expect(
     page.getByText("No valid projection points were returned.", {

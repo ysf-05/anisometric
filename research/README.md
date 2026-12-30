@@ -2,6 +2,8 @@
 
 Start with the [brief](../output/pdf/Anisometric_Research_Brief.pdf), [paper](../output/pdf/Anisometric_V2_Research_Paper.pdf) or [supplement](../output/pdf/Anisometric_V2_Supplementary_Information.pdf). The [claim index](evidence.md) links estimates to aggregate tables. These are retrospective comparisons, not prospective discovery tests.
 
+[What calculations can teach a model about measurements](atlas.md) reports the second study, with its [protocol](atlas_protocol.md) and tables in `results/atlas`.
+
 `results/study` contains selected numerical tables from the original experiments. `results/heldout` covers the earlier held-out study. CSVs and the aggregate browser dataset retain their original bytes. Source paths in JSON indexes have been translated for this edition. The historical model identifiers are intentionally unchanged to keep API responses and projects compatible. Hashes of private artefacts are for verification only. The browser’s held-out evidence index binds to this edition’s source bytes, not to the original code archive.
 
 These independent research documents have not been peer reviewed. No algorithmic novelty, external validation or institutional endorsement is claimed.
