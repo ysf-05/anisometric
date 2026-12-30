@@ -328,9 +328,12 @@ export default function LiveApp() {
     // Only write what this tab changed, so an idle tab cannot replace newer work.
     const next = dirtyRef.current ? latestState.current : null;
     if (drafted.current === next) return;
-    drafted.current = next;
-    if (!next) return clearDraft();
-    const stored = saveDraft(latestState.current);
+    if (!next) {
+      drafted.current = null;
+      return clearDraft();
+    }
+    const stored = saveDraft(next);
+    if (stored) drafted.current = next;
     if (!stored && !draftFull.current)
       setProjectNotice(
         "This session is too large to autosave in this browser. Save a project to keep it.",
