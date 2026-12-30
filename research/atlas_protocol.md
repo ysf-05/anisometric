@@ -151,3 +151,22 @@ Test coverage is then reported once.
 
 **On the website.** Where a measured value is on record it is shown first, with its source, and the model's own estimate
 stays visible beside it. This is a lookup, not an improvement in the model, and is never counted as one.
+
+**Outcome.** Arm C was chosen: 0.426 eV on the 203 usable new compositions, against 0.503 for arm A, 0.436 for B and
+0.448 for D. On the original 15 splits its error was 0.297 eV against 0.307, so it is served. The selection part was
+also kept out of training there, which is stricter than written above. No interval candidate reached 85% above 3 eV on
+the selection part (the best was 83.3%), so the fallback applied: three groups with separate margins. On the test part
+they cover 92.0% overall and 86.7% above 3 eV.
+
+## Amendment 6: a tie between intervals (30 December 2026, written before computing its test result)
+
+Building the served model showed what Amendment 5's interval choice means in practice. Above 3 eV the separate margins
+rest on the two or three largest misses among 77 calibration compositions, and the 90% range for ZnO became 0.00 to
+5.93 eV. That is of no use to anyone. The choice had been decided by a tenth of a percentage point on the selection
+part: 83.3% above 3 eV for three groups with separate margins, 83.2% for three groups with symmetric ones, which are
+also narrower.
+
+**Rule added.** Candidates within one percentage point of the best coverage above 3 eV count as tied, and the narrowest
+of them is taken. On the selection part this picks three groups with symmetric margins. This change was made after
+seeing the served margins and the test coverage of the separate version (92.0% overall, 86.7% above 3 eV), but before
+seeing the test coverage of the symmetric one. It is served whatever that turns out to be, and both are reported.
