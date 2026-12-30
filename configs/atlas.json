@@ -29,7 +29,7 @@
     }
   ],
   "band_gap": {
-    "point_estimator": "Mean of two individually clipped LightGBM models with composition descriptors plus four calculated properties (database value where the exact composition is on record, otherwise an estimate from models that never saw its chemical system)",
+    "point_estimator": "Mean of two individually clipped LightGBM models with composition descriptors plus four calculated properties (database value where a plausible one is on record for the exact composition, otherwise an estimate from models that never saw its chemical system)",
     "qualifications": [
       {
         "code": "estimand",

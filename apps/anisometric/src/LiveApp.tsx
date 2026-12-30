@@ -5,6 +5,7 @@ import Personalise, { useDisplay } from "./components/Personalise";
 import { sample, candidates } from "./studio/example";
 import GuidedInvestigation from "./components/GuidedInvestigation";
 import Example from "./components/Example";
+import { materialLink, parseMaterialLink } from "./data/materialLink";
 import { isResearchSection } from "./components/research/routes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -21,6 +22,7 @@ import {
   prepareReader,
 } from "./components/LazyWorkspaces";
 import Projects from "./components/Projects";
+import SuspectRecord from "./components/atlas/SuspectRecord";
 import MaterialComparison from "./components/MaterialComparison";
 import {
   defaultRecipe,
@@ -87,6 +89,7 @@ const views: Route[] = [
 ];
 function initialView(): Route {
   const hash = location.hash.slice(1) as Route;
+  if (parseMaterialLink(location.hash)) return "analysis";
   if (isResearchSection(hash)) return "research";
   return views.includes(hash) ? hash : "home";
 }
@@ -609,6 +612,7 @@ export default function LiveApp() {
   }
   useEffect(() => {
     const change = () => {
+      setLinked(parseMaterialLink(location.hash));
       const next = initialView();
       // The research reader owns focus and scrolling within a chapter.
       if (next !== view) enterView(next);
@@ -616,6 +620,14 @@ export default function LiveApp() {
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
   }, [view]);
+  const [linked, setLinked] = useState(() => parseMaterialLink(location.hash));
+  useEffect(() => {
+    if (!linked || !registry) return;
+    setLinked(null);
+    // Once opened, the address goes back to the plain page name.
+    history.replaceState(null, "", "#analysis");
+    analyse(linked.formula, linked.property);
+  }, [linked, registry]);
   useEffect(() => {
     document.title = `${brand.name} — ${viewTitles[view]}`;
     if (view === "research") return;
@@ -1455,6 +1467,22 @@ export default function LiveApp() {
                         : undefined
                     }
                     onSave={() => saveInvestigation()}
+                    caution={
+                      registry &&
+                      property === "experimental_bandgap_eV" &&
+                      activeRow.original_formula &&
+                      !openedSnapshot ? (
+                        <SuspectRecord formula={activeRow.original_formula} />
+                      ) : null
+                    }
+                    link={
+                      activeRow.original_formula && !openedSnapshot
+                        ? materialLink(location.href, {
+                            formula: activeRow.original_formula,
+                            property: response.property_id as PropertyId,
+                          })
+                        : undefined
+                    }
                     onCompare={() => saveInvestigation(true)}
                     onOpenCompare={openComparison}
                     inComparison={investigations.some(

@@ -1419,3 +1419,18 @@
 .app .endplate button[hidden] {
   display: none;
 }
+.copy-link {
+  flex: 1 1 100%;
+  min-width: 0;
+  font-size: 0.8125rem;
+}
+.suspect-record {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent-wash);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}

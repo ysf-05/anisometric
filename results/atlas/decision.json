@@ -57,5 +57,10 @@
     },
     "served": true,
     "use_database_values": true
+  },
+  "lookup_filter": {
+    "band_gap": false,
+    "enthalpy": true,
+    "use_filter": false
   }
 }

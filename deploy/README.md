@@ -1,6 +1,6 @@
 # Hosting Anisometric
 
-The public site boots the same LiveApp as the local workspace. The hosted entry excludes synthetic mode. The registry snapshot in `apps/anisometric/hosted/registry.json` describes the pinned Version 2 services with the HTTP pool limit and a public licensing notice. Serving this metadata as a static asset lets a visitor read the site without waking a prediction container. Refresh it from the verified service registry and review the public fields whenever the model changes. The separate `/research/` permalink serves the aggregate explorer independently. The full interactive research page is at `/#research`.
+The public site boots the same LiveApp as the local workspace. The hosted entry excludes synthetic mode. The registry snapshot in `apps/anisometric/hosted/registry.json` describes the pinned Version 2 services with the HTTP pool limit and a public licensing notice. Serving this metadata as a static asset lets a visitor read the site without waking a prediction container. Refresh it with `scripts/sync_hosted_registry.py` against a verified local service and review the public fields whenever the model changes. The separate `/research/` permalink serves the aggregate explorer independently. The full interactive research page is at `/#research`.
 
 ## What happens to inputs
 

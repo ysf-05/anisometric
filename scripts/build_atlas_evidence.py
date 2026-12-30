@@ -20,7 +20,7 @@ STRUCTURES = ROOT / 'apps/anisometric/src/integration/curatedStructuresAtlas.jso
 FILES = ['band_gap_points.csv', 'band_gap_paired.csv', 'band_gap_intervals.csv', 'band_gap_by_split.csv', 'band_gap_screening.csv',
          'enthalpy_points.csv', 'enthalpy_paired.csv', 'enthalpy_learning_curve.csv', 'calculated_point_metrics.csv', 'calculated_intervals.csv',
          'stability_metrics.csv', 'stability_calibration.csv', 'first_run/band_gap_points.csv', 'first_run/band_gap_paired.csv',
-         'without_metals_points.csv', 'without_metals_paired.csv', 'critical_temperature_points.csv', 'critical_temperature_paired.csv']
+         'without_metals_points.csv', 'without_metals_paired.csv', 'critical_temperature_points.csv', 'critical_temperature_paired.csv', 'filter_paired.csv']
 
 
 def read(name):
@@ -43,10 +43,16 @@ def one(rows, **where):
     return found[0]
 
 
+def served_arm(decision):
+    if not decision['band_gap']['use_database_values']:
+        return 'taught'
+    return 'filtered' if decision['lookup_filter']['use_filter'] else 'looked_up'
+
+
 def study():
     receipt, decision = (json.loads((SOURCE / f).read_text()) for f in ('receipt.json', 'decision.json'))
     tables = {name.replace('.csv', '').replace('/', '_'): read(name) for name in FILES}
-    return {'contract': 'anisometric-atlas-study-1', 'served_arm': 'looked_up' if decision['band_gap']['use_database_values'] else 'taught',
+    return {'contract': 'anisometric-atlas-study-1', 'served_arm': served_arm(decision),
             'compositions': receipt['compositions'], 'chemical_systems': receipt['chemical_systems'], 'decision': decision, 'tables': tables,
             'sources': {name: hashlib.sha256((SOURCE / name).read_bytes()).hexdigest() for name in FILES}}
 
@@ -68,7 +74,7 @@ def config(data):
             {'id': 'formation_enthalpy', 'units': 'eV/atom', 'basis': 'measured_estimate'}],
         'band_gap': {
             'point_estimator': 'Mean of two individually clipped LightGBM models with composition descriptors plus four calculated properties'
-                               + (' (database value where the exact composition is on record, otherwise an estimate from models that never saw its chemical system)' if arm == 'looked_up'
+                               + (' (database value where a plausible one is on record for the exact composition, otherwise an estimate from models that never saw its chemical system)' if arm != 'taught'
                                   else ' estimated by models that never saw its chemical system'),
             'qualifications': [
                 {'code': 'estimand', 'title': 'What is predicted', 'message': 'The band gap an experiment would be expected to report for this composition. Structure, phase and processing are not inputs.'},

@@ -533,11 +533,13 @@ export default function MaterialProfile({
         </div>
       ) : (
         <>
-          {profile.warnings.map((w) => (
-            <p key={w.code} className="card-note profile-warning">
-              {w.message}
-            </p>
-          ))}
+          {profile.warnings
+            .filter((w) => w.code !== "suspect_record")
+            .map((w) => (
+              <p key={w.code} className="card-note profile-warning">
+                {w.message}
+              </p>
+            ))}
           <div className="profile-grid settled">
             <div>
               <StabilityCard profile={profile} onInvestigate={onInvestigate} />

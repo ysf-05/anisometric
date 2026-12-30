@@ -14,7 +14,7 @@ from .data import LOCAL
 from .evaluate import OUT
 from .transfer import paired_bootstrap
 
-GAP_ARMS = ("version2", "taught", "looked_up")
+GAP_ARMS = ("version2", "taught", "looked_up", "filtered")
 
 
 def average_repeats(frame: pd.DataFrame, arms: tuple[str, ...], truth: str = "y") -> pd.DataFrame:
@@ -26,6 +26,34 @@ def average_repeats(frame: pd.DataFrame, arms: tuple[str, ...], truth: str = "y"
     return per.groupby(["canonical_id", "chemical_system"], as_index=False)[list(arms)].mean()
 
 
+FILTER_MARGIN = {"band_gap": 0.003, "enthalpy": 0.001}
+
+
+def with_filter(what: str) -> pd.DataFrame:
+    """The transfer predictions plus the filtered lookup of Amendment 4, matched record by record."""
+    d = pd.read_pickle(LOCAL / f"transfer_{what}.pkl")
+    f = pd.read_pickle(LOCAL / f"transfer_filtered_{what}.pkl")
+    if what == "enthalpy":
+        d = d[d.n == -1]
+    d = d.reset_index(drop=True)
+    if not (len(d) == len(f) and (d.canonical_id == f.canonical_id).all() and np.array_equal(d.y, f.y)):
+        raise ValueError("The filtered run used different test records")
+    return d.assign(**{c: f[c] for c in f.columns if c.startswith("filtered")})
+
+
+def plausibility_filter() -> dict:
+    """Amendment 4: serve the filter if it costs almost nothing."""
+    out, rows = {}, []
+    for what, margin in FILTER_MARGIN.items():
+        loss = average_repeats(with_filter(what), ("looked_up", "filtered"))
+        change = loss.filtered.mean() - loss.looked_up.mean()
+        rows.append({"measured": what, "unfiltered_mae": loss.looked_up.mean(), "filtered_mae": loss.filtered.mean(), "allowed_increase": margin,
+                     **paired_bootstrap(loss, "filtered", "looked_up")})
+        out[what] = bool(change <= margin)
+    pd.DataFrame(rows).to_csv(OUT / "filter_paired.csv", index=False, float_format="%.5g")
+    return out | {"use_filter": all(out.values())}
+
+
 def lookup_rule(paired: pd.DataFrame) -> dict:
     """Amendment 1: looking values up may help where a calculation exists, and must not help where none does."""
     off = paired.loc[("no_calculation_on_record", "looked_up", "taught")]
@@ -35,7 +63,7 @@ def lookup_rule(paired: pd.DataFrame) -> dict:
 
 
 def band_gap() -> dict:
-    d = pd.read_pickle(LOCAL / "transfer_band_gap.pkl")
+    d = with_filter("band_gap")
     # The stored predictions were made on Apple silicon and the refit on x86, so LightGBM's sums round
     # differently (mean 8e-5 eV). Anything larger would mean the comparison is not like for like.
     if np.abs(d.refit - d.version2).mean() > 1e-3 or abs((d.refit - d.y).abs().mean() - (d.version2 - d.y).abs().mean()) > 1e-4:
@@ -54,7 +82,7 @@ def band_gap() -> dict:
         for arm in GAP_ARMS:
             e = block[arm] - block.y
             points.append({"population": name, "arm": arm, "compositions": len(loss), "mae": loss[arm].mean(), "bias": e.mean(), "rmse": np.sqrt((e**2).mean())})
-        for a, b in (("taught", "version2"), ("looked_up", "version2"), ("looked_up", "taught")):
+        for a, b in (("taught", "version2"), ("looked_up", "version2"), ("looked_up", "taught"), ("filtered", "version2"), ("filtered", "taught")):
             deltas.append({"population": name, "arm": a, "against": b, "relative": loss[a].mean() / loss[b].mean() - 1, **paired_bootstrap(loss, a, b)})
         for arm in GAP_ARMS:
             inside = block.y.between(block[f"{arm}_lo"] - 1e-12, block[f"{arm}_hi"] + 1e-12)
@@ -141,5 +169,6 @@ if __name__ == "__main__":
         decision[part]["use_database_values"] = rule["no_leak"] and rule["helps_on_record"]
     decision["band_gap"]["without_metals"] = without_metals()
     decision["band_gap"]["use_database_values"] &= decision["band_gap"]["without_metals"]["still_helps"]
+    decision["lookup_filter"] = plausibility_filter()
     (OUT / "decision.json").write_text(json.dumps(decision, indent=2) + "\n")
     print(json.dumps(decision, indent=2))

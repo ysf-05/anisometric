@@ -117,7 +117,7 @@ class AtlasEngine:
     def assistance(self, x, canonical_ids, systems):
         """Four calculated properties per composition, as inputs for the models of measured properties.
 
-        Each is the database value where the exact composition is on record, and otherwise an estimate
+        Each is the database value where a plausible one is on record, and otherwise an estimate
         from models that never saw its chemical system. Nothing marks which is which: whether a
         compound is on record says more about how the datasets were built than about chemistry.
         """
@@ -127,8 +127,6 @@ class AtlasEngine:
             estimate = self._raw(spec['estimate'], x, folds)
             stored = self.table[spec['column']].to_numpy(float)
             values = np.asarray([stored[self.row[c]] if c in self.row else np.nan for c in canonical_ids])
-            if spec['transform'] == 'log10':
-                values = np.log10(values)
             columns.append(np.where(np.isfinite(values), values, estimate) if self.manifest['use_database_values'] else estimate)
         return np.column_stack(columns)
 
@@ -205,6 +203,9 @@ class AtlasEngine:
         if mechanics and shear > HARDNESS_LIMIT * bulk:
             mechanics['vickers_hardness'] = None
         warnings = []
+        expected = estimates['pbe_gap']['value']
+        if known and self.table.suspect_gap.iat[index] and abs(known['pbe_gap'] - expected) > 1:
+            warnings.append({'code': 'suspect_record', 'message': f"It leans on a database entry that looks wrong: a calculated gap of {known['pbe_gap']:.2f} eV, where about {expected:.2f} eV would be expected from the elements."})
         if identity in LAYERED and mechanics:
             soft, hard = LAYERED[identity]
             mechanics['vickers_hardness'] = None

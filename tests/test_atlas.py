@@ -120,3 +120,17 @@ def test_tampered_bundle_is_refused(tmp_path):
     (copy / "folds.json").write_text("{}")
     with pytest.raises(RequestError):
         AtlasEngine(copy, expected_manifest_sha256=json.loads(RECEIPT.read_text())["manifest_sha256"])
+
+
+def test_hosted_site_names_the_served_band_gap_model():
+    receipt = json.loads(RECEIPT.read_text())
+    hosted = json.loads((ROOT / "apps/anisometric/hosted/registry.json").read_text())["properties"][0]
+    evidence = json.loads((ROOT / "configs/atlas.json").read_text())["band_gap"]["evidence"]
+    assert (hosted["model_version"], hosted["serving_manifest_sha256"]) == (receipt["band_gap_model_version"], receipt["manifest_sha256"])
+    assert hosted["evidence"] == evidence
+
+
+@needs_bundle
+def test_suspect_database_entries_are_flagged(atlas):
+    codes = {f: {w["code"] for w in atlas.profile(f)["warnings"]} for f in ("CdSe", "CdTe", "ZnO")}
+    assert "suspect_record" in codes["CdSe"] and "suspect_record" not in codes["CdTe"] | codes["ZnO"]

@@ -272,8 +272,8 @@ function GapComparison() {
   const arms: [string, string, string][] = [
     ["version2", "Measurements only", "The previous model"],
     ["taught", "Taught by calculations", "No lookup"],
-    ...(served === "looked_up"
-      ? ([["looked_up", "Taught, plus a lookup", "The model on this site"]] as [
+    ...(served !== "taught"
+      ? ([[served, "Taught, plus a lookup", "The model on this site"]] as [
           string,
           string,
           string,
@@ -315,8 +315,8 @@ function GapComparison() {
         {clear
           ? "The whole interval is below zero, so this is a clear improvement."
           : "The interval includes zero, so no clear change can be claimed for this group."}{" "}
-        {served === "looked_up" &&
-          `Looking up the compound’s own calculation, where one exists, changed it by a further ${signed(gapDelta("looked_up", "taught", group).delta)} eV.`}
+        {served !== "taught" &&
+          `Looking up the compound’s own calculation, where one exists, changed it by a further ${signed(gapDelta(served, "taught", group).delta)} eV.`}
       </p>
     </div>
   );
@@ -332,7 +332,7 @@ function RejectedResult() {
       against: "taught",
       population: "no_calculation_on_record",
     }),
-    honest = gapPoint("looked_up"),
+    honest = gapPoint(study.served_arm),
     check = (population: string) =>
       pick("without_metals_paired", {
         arm: "looked_up",

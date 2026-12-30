@@ -1,3 +1,4 @@
+import CopyLink from "./CopyLink";
 import { ElementFocus, DescriptorReadout, FractionPlate } from "./Specimen";
 import {
   OperationalEvidence,
@@ -164,6 +165,8 @@ export default function LiveAnalysis({
   onExplore,
   onDiscover,
   profile,
+  link,
+  caution,
   onOpenCompare,
   inComparison = false,
   onInvestigate,
@@ -198,6 +201,10 @@ export default function LiveAnalysis({
   onDiscover?: () => void;
   /** The rest of the material’s properties, shown between this result and the next steps. */
   profile?: React.ReactNode;
+  /** Address that opens this material again. */
+  link?: string;
+  /** Shown directly under the estimate. */
+  caution?: React.ReactNode;
   /** Add to the comparison and open the Compare workspace. */
   onOpenCompare?: () => void;
   inComparison?: boolean;
@@ -486,6 +493,7 @@ export default function LiveAnalysis({
                   the interval above does not apply to it.
                 </div>
               )}
+              {caution}
               {wideGap && (
                 <p className="context-line">
                   <b>Wide gaps tend to be underestimated.</b>
@@ -582,6 +590,7 @@ export default function LiveAnalysis({
                     Save investigation
                   </Button>
                 )}
+                {link && <CopyLink url={link} />}
               </div>
               {v2 && <DescriptorReadout row={row} />}
             </div>

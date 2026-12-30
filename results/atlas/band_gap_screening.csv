@@ -1,4 +1,7 @@
 arm,k,precision,precision_min,precision_max,share_in_window
+filtered,20,0.81667,0.75,0.9,0.25388
+filtered,50,0.84,0.8,0.9,0.25388
+filtered,100,0.81,0.77,0.84,0.25388
 looked_up,20,0.8,0.8,0.8,0.25388
 looked_up,50,0.81333,0.8,0.84,0.25388
 looked_up,100,0.83,0.82,0.84,0.25388

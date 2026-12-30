@@ -195,7 +195,7 @@
         "LUMO_character_f"
       ],
       "feature_signature_sha256": "0872bc42207194e554fcfeb791112d2eb5e868716cb744ada594ed0e481642fe",
-      "serving_manifest_sha256": "8b520d078cd12be8917200c134d0cf76a6cb122a372d1e5e65f36215f99dde29",
+      "serving_manifest_sha256": "7cfe1519f86e6f20e54bafa4aa0f4ee3a59b3298e8780d62defb0fca1c2abce4",
       "research_freeze_sha256": "fd00bb787c4ea359a7956496376dec873cc8c70b89667b1210cfdbc9c21380f5",
       "dataset_provenance": {
         "dataset_id": "matbench_expt_gap",
@@ -209,7 +209,7 @@
         "missing_indicators": "exported per model",
         "empty_columns_retained": true
       },
-      "point_estimator": "Mean of two individually clipped LightGBM models with composition descriptors plus four calculated properties (database value where the exact composition is on record, otherwise an estimate from models that never saw its chemical system)",
+      "point_estimator": "Mean of two individually clipped LightGBM models with composition descriptors plus four calculated properties (database value where a plausible one is on record for the exact composition, otherwise an estimate from models that never saw its chemical system)",
       "calibration": {
         "method": "u4_mondrian_split_conformal",
         "levels": [

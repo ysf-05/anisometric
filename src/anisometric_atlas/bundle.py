@@ -102,7 +102,7 @@ def calculated_property(public: str, x: np.ndarray, folds: np.ndarray, mp: pd.Da
             "public": True, "model_version": f"{VERSION}-{public}", "scale": scale_models(name, public, x, residual, scale, FLOOR[name])}
 
 
-def measured_enthalpy(folds: dict[str, int], use_database: bool) -> tuple[dict, dict[str, int]]:
+def measured_enthalpy(folds: dict[str, int], use_database: bool, use_filter: bool) -> tuple[dict, dict[str, int]]:
     """Five fold-held-out models of measured formation enthalpy, on the shared fold map."""
     from .evaluate import error_scale
     from .folds import assign
@@ -114,7 +114,7 @@ def measured_enthalpy(folds: dict[str, int], use_database: bool) -> tuple[dict, 
     extra = sorted(set(rows.chemical_system) - set(folds))
     folds = folds | {s: i % N_FOLDS for i, s in enumerate(extra)}
     aux = auxiliary(rows, x)
-    inputs = np.column_stack([x, substituted(rows, aux) if use_database else aux])
+    inputs = np.column_stack([x, substituted(rows, aux, use_filter) if use_database else aux])
     fold, y = assign(rows.chemical_system, folds), rows.enthalpy.to_numpy(float)
     files, point = [], np.full(len(y), np.nan)
     for k in range(N_FOLDS):
@@ -131,7 +131,7 @@ def measured_enthalpy(folds: dict[str, int], use_database: bool) -> tuple[dict, 
             "scale": scale_models("enthalpy", "formation_enthalpy", x, residual, scale, 0.01)}, folds
 
 
-def band_gap(use_database: bool) -> tuple[dict, dict]:
+def band_gap(use_database: bool, use_filter: bool) -> tuple[dict, dict]:
     """The Version 2 serving recipe with four more input columns: same roles, same settings, same intervals."""
     from bandgap_atlas import v2_serving as sv
     from bandgap_atlas import v2_stage_a as sa
@@ -147,7 +147,7 @@ def band_gap(use_database: bool) -> tuple[dict, dict]:
         raise ValueError("A measured composition has no serving role")
     train, calibration = np.flatnonzero(role != "calibration"), np.flatnonzero(role == "calibration")
     aux = auxiliary(rows, np.column_stack([data.X["D2"], data.X["FR"]]))
-    extra = substituted(rows, aux) if use_database else aux
+    extra = substituted(rows, aux, use_filter) if use_database else aux
     x = np.column_stack([data.X["D2"], extra])
     receipt = json.loads((ROOT / "results/serving/receipt_build.json").read_text())["band_gap"]["members"]
     base = json.loads((ROOT / "results/serving/local/v2_bundle/manifest.json").read_text())["properties"]["band_gap"]["models"]
@@ -169,18 +169,20 @@ def band_gap(use_database: bool) -> tuple[dict, dict]:
 def main() -> None:
     from .report import OUT
     from .train_calculated import load
+    from .transfer import database_values
 
     decision = json.loads((OUT / "decision.json").read_text())
     use_database = {k: bool(decision[k]["use_database_values"]) for k in ("band_gap", "formation_enthalpy")}
     if len(set(use_database.values())) != 1:
         raise ValueError("The bundle format uses one rule for both measured properties")
     use = use_database["band_gap"]
+    use_filter = bool(decision["lookup_filter"]["use_filter"])
     shutil.rmtree(TARGET, ignore_errors=True)
     TARGET.mkdir(parents=True)
     mp, x, mapping, folds = load()
     properties = {name: calculated_property(name, x, folds, mp) for name in CALCULATED}
-    properties["formation_enthalpy"], mapping = measured_enthalpy(mapping, use)
-    gap, construction = band_gap(use)
+    properties["formation_enthalpy"], mapping = measured_enthalpy(mapping, use, use_filter)
+    gap, construction = band_gap(use, use_filter)
     (TARGET / "folds.json").write_text(json.dumps(mapping))
 
     number = mp.mpid.str.extract(r"mp-(\d+)$")[0]
@@ -197,14 +199,20 @@ def main() -> None:
                         magnetisation=mp.magnetisation.to_numpy(np.float32), bulk_modulus=mp.bulk_modulus.to_numpy(np.float32),
                         shear_modulus=mp.shear_modulus.to_numpy(np.float32), bulk_any=bulk.astype(np.float32), shear_any=shear.astype(np.float32),
                         gap_estimate=np.zeros(len(mp), np.float32), enthalpy_estimate=np.zeros(len(mp), np.float32))
+    # What the measured-property models look up, in their own units and exactly as in training.
+    lookup = database_values(use_filter).reindex(mp.canonical_id)
+    with np.load(TARGET / "catalogue.npz") as arrays:
+        columns = {k: arrays[k] for k in arrays.files}
+    np.savez_compressed(TARGET / "catalogue.npz", **columns, **{f"lookup_{k}": lookup[k].to_numpy(np.float64) for k in lookup},
+                        suspect_gap=(mp.pbe_gap.notna().to_numpy() & database_values(True).pbe_gap.reindex(mp.canonical_id).isna().to_numpy()))
     calibration = pd.read_csv(OUT / "stability_curve.csv")
     elements = mp[mp.n_elements == 1].chemical_system
     appearances = mp.chemical_system.str.split("-").explode().value_counts()
     manifest = {"contract": "anisometric-atlas-bundle-1", "version": VERSION, "snapshot": "mp_nostruct_20181018", "attribution": ATTRIBUTION, "seed": SEED,
                 "feature_count": x.shape[1], "properties": properties, "band_gap": gap, "use_database_values": use,
-                "assistance": [{"estimate": public, "column": column, "transform": transform} for public, column, transform in
-                               (("pbe_gap", "pbe_gap", "identity"), ("formation_energy", "e_form", "identity"), ("bulk_modulus", "bulk_modulus", "log10"),
-                                ("shear_modulus", "shear_modulus", "log10"))],
+                "lookup_filter": use_filter,
+                "assistance": [{"estimate": public, "column": f"lookup_{name}"} for public, name in
+                               (("pbe_gap", "pbe_gap"), ("formation_energy", "e_form"), ("bulk_modulus", "log_bulk_modulus"), ("shear_modulus", "log_shear_modulus"))],
                 "stability_curve": {"relative_energy": calibration.predicted.tolist(), "share_within_50_meV": calibration.share_within_50_meV.tolist()},
                 "map_columns": {k: {"column": c, "factor": f, "units": u, "basis": b} for k, (c, f, u, b) in MAP_COLUMNS.items()},
                 "elements": sorted(elements), "max_shear_to_bulk": MAX_SHEAR_TO_BULK, "noble_gases": sorted(NOBLE), "rare_elements": sorted(e for e in elements if appearances.get(e, 0) < 100),
@@ -219,7 +227,7 @@ def main() -> None:
     final = seal()
     receipt = {"contract": "anisometric-atlas-receipt-1", "manifest_sha256": final, "version": VERSION, "band_gap_model_version": gap["model_version"],
                "compositions": len(mp), "chemical_systems": int(mp.chemical_system.nunique()), "bytes": sum(p.stat().st_size for p in TARGET.iterdir()),
-               "band_gap_construction_check": construction, "use_database_values": use, "elastic_entries_dropped": int(failed.sum()), "protocol": "research/atlas_protocol.md"}
+               "band_gap_construction_check": construction, "use_database_values": use, "lookup_filter": use_filter, "elastic_entries_dropped": int(failed.sum()), "protocol": "research/atlas_protocol.md"}
     (OUT / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
     print(json.dumps(receipt, indent=2))
 

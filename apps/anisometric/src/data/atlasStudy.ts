@@ -3,7 +3,7 @@ import raw from "./atlasStudy.json" with { type: "json" };
 
 type Row = Record<string, number | string | null>;
 export const study = raw as unknown as {
-  served_arm: "taught" | "looked_up";
+  served_arm: "taught" | "looked_up" | "filtered";
   compositions: number;
   chemical_systems: number;
   decision: {

@@ -15,7 +15,7 @@ from bandgap_atlas.v2_protocol import balanced_group_folds
 
 from . import features
 from .data import LOCAL, ROOT
-from .evaluate import clip
+from .evaluate import clip, conformal
 from .folds import assign, out_of_fold
 from .network import predict as network_predict
 
@@ -41,11 +41,25 @@ def auxiliary(rows: pd.DataFrame, x: np.ndarray) -> np.ndarray:
     return np.column_stack(out)
 
 
-def substituted(rows: pd.DataFrame, estimates: np.ndarray) -> np.ndarray:
-    """The database value where one exists, otherwise the estimate. Absence is never visible."""
+def database_values(plausible_only: bool = True) -> pd.DataFrame:
+    """The four calculated properties by composition, in model units.
+
+    With ``plausible_only``, a value outside the 99% range of its own out-of-fold estimate is dropped (Amendment 4).
+    """
     mp = pd.read_pickle(LOCAL / "mp.pkl").set_index("canonical_id")
-    known = pd.DataFrame({"pbe_gap": mp.pbe_gap, "e_form": mp.e_form, "log_bulk_modulus": np.log10(mp.bulk_modulus),
-                          "log_shear_modulus": np.log10(mp.shear_modulus)})[list(AUXILIARY)].reindex(rows.canonical_id).to_numpy(float)
+    values = pd.DataFrame({"pbe_gap": mp.pbe_gap, "e_form": mp.e_form, "log_bulk_modulus": np.log10(mp.bulk_modulus),
+                           "log_shear_modulus": np.log10(mp.shear_modulus)})[list(AUXILIARY)]
+    if plausible_only:
+        for name in AUXILIARY:
+            with np.load(LOCAL / f"oof_{name}.npz") as oof:
+                score = np.abs(oof["point"] - values[name].to_numpy(float)) / oof["scale"]
+            values[name] = values[name].mask(score > conformal(score[np.isfinite(score)], 0.99))
+    return values
+
+
+def substituted(rows: pd.DataFrame, estimates: np.ndarray, plausible_only: bool = True) -> np.ndarray:
+    """The database value where a plausible one exists, otherwise the estimate. Absence is never visible."""
+    known = database_values(plausible_only).reindex(rows.canonical_id).to_numpy(float)
     return np.where(np.isfinite(known), known, estimates)
 
 
@@ -88,7 +102,7 @@ def band_gap(units: list[tuple[int, int]] | None = None) -> pd.DataFrame:
     x = np.column_stack([base.X["D0"], d2])
     wide = np.column_stack([x, base.X["FR"]])
     aux = auxiliary(rows, wide)
-    known = substituted(rows, aux)
+    known = substituted(rows, aux, plausible_only=False)
     np.save(LOCAL / "band_gap_auxiliary.npy", aux)
     manifest = pd.read_csv(ROOT / "results/study/local/v2_partitions.csv")
     out = []
@@ -131,7 +145,7 @@ def without_metals() -> pd.DataFrame:
     d2 = pickle.loads((sb.LOCAL / "d2_full.pkl").read_bytes())["d2"]
     x = np.column_stack([base.X["D0"], d2])
     aux = auxiliary(rows, np.column_stack([x, base.X["FR"]]))
-    arms = {"measurements": None, "taught": aux, "looked_up": substituted(rows, aux)}
+    arms = {"measurements": None, "taught": aux, "looked_up": substituted(rows, aux, plausible_only=False)}
     manifest = pd.read_csv(ROOT / "results/study/local/v2_partitions.csv")
     out = []
     for repeat, fold in [(r, f) for r in range(3) for f in range(5)]:
@@ -150,9 +164,50 @@ def without_metals() -> pd.DataFrame:
     return pd.concat(out, ignore_index=True)
 
 
+def filtered_band_gap() -> pd.DataFrame:
+    """Amendment 4: the looked-up arm again, without implausible database values."""
+    base = sb.load_full(ROOT)
+    rows, y = base.rows, base.rows.gap_eV.to_numpy(float)
+    d2 = pickle.loads((sb.LOCAL / "d2_full.pkl").read_bytes())["d2"]
+    x = np.column_stack([base.X["D0"], d2])
+    extra = substituted(rows, auxiliary(rows, np.column_stack([x, base.X["FR"]])))
+    manifest = pd.read_csv(ROOT / "results/study/local/v2_partitions.csv")
+    out = []
+    for repeat, fold in [(r, f) for r in range(3) for f in range(5)]:
+        spec = pickle.loads((sb.LOCAL / f"units/B_r{repeat}_f{fold}/e1a.pkl").read_bytes())["payload"]["E1a_mean"]["spec"]
+        roles = sb.unit_roles(manifest, rows, "B_evaluation", repeat, fold)
+        test, calibration = roles["outer_test"], roles["calibration"]
+        parts = [], []
+        for one in spec["members"]:
+            learner, matrix = _fit_member(one, x, y, extra, roles["fit"])
+            for part, idx in zip(parts, (test, calibration), strict=True):
+                part.append(sa.clip(learner.predict(matrix[idx])))
+        point, pc = (np.mean(part, axis=0) for part in parts)
+        lo, hi, _ = sb.mondrian_interval(rows.canonical_id.to_numpy()[calibration], y[calibration], pc, point, 0.9)
+        out.append(rows.iloc[test][["canonical_id", "chemical_system"]].assign(repeat=repeat, fold=fold, y=y[test], filtered=point,
+                                                                              filtered_lo=lo, filtered_hi=hi))
+        print("filtered", repeat, fold, round(sa.cb_mae(y[test], point, rows.canonical_id.iloc[test]), 4), flush=True)
+    return pd.concat(out, ignore_index=True)
+
+
 # ---------------------------------------------------------- formation enthalpy
 ENTHALPY = {"objective": "l1", "num_leaves": 15, "learning_rate": 0.03, "min_child_samples": 8, "feature_fraction": 0.3,
             "bagging_fraction": 0.8, "bagging_freq": 1, "lambda_l2": 1.0, "verbosity": -1, "num_threads": 2, "seed": 7}
+
+
+def filtered_enthalpy(repeats: int = 3) -> pd.DataFrame:
+    rows = pd.read_pickle(LOCAL / "enthalpy.pkl")
+    x = features.cached(rows, "enthalpy")
+    matrix, y = np.column_stack([x, substituted(rows, auxiliary(rows, x))]), rows.enthalpy.to_numpy(float)
+    out = []
+    for repeat in range(repeats):
+        folds = rows.chemical_system.map(balanced_group_folds(rows.chemical_system, 5, 20270101 + repeat)).to_numpy()
+        for fold in range(5):
+            test = np.flatnonzero(folds == fold)
+            idx = np.random.default_rng(100 * repeat + fold).permutation(np.flatnonzero(folds != fold))
+            model = lgb.train(ENTHALPY, lgb.Dataset(matrix[idx], y[idx]), 700)
+            out.append(rows.iloc[test][["canonical_id", "chemical_system"]].assign(repeat=repeat, fold=fold, y=y[test], filtered=model.predict(matrix[test])))
+    return pd.concat(out, ignore_index=True)
 
 
 def enthalpy(sizes: tuple[int, ...] = (), repeats: int = 3) -> pd.DataFrame:
@@ -160,7 +215,7 @@ def enthalpy(sizes: tuple[int, ...] = (), repeats: int = 3) -> pd.DataFrame:
     rows = pd.read_pickle(LOCAL / "enthalpy.pkl")
     x = features.cached(rows, "enthalpy")
     aux, y = auxiliary(rows, x), rows.enthalpy.to_numpy(float)
-    known, database = substituted(rows, aux), stored_energy(rows)
+    known, database = substituted(rows, aux, plausible_only=False), stored_energy(rows)
     np.save(LOCAL / "enthalpy_auxiliary.npy", aux)
     calculated = aux[:, AUXILIARY.index("e_form")]
     arms = {"measurements": x, "taught": np.column_stack([x, aux]), "looked_up": np.column_stack([x, known])}
@@ -190,6 +245,9 @@ if __name__ == "__main__":
     what = sys.argv[1]
     if what == "band_gap":
         band_gap().to_pickle(LOCAL / "transfer_band_gap.pkl")
+    if what == "filtered":
+        filtered_enthalpy().to_pickle(LOCAL / "transfer_filtered_enthalpy.pkl")
+        filtered_band_gap().to_pickle(LOCAL / "transfer_filtered_band_gap.pkl")
     if what == "without_metals":
         without_metals().to_pickle(LOCAL / "transfer_without_metals.pkl")
     if what == "enthalpy":

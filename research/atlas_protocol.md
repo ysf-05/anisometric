@@ -104,3 +104,7 @@ material's chemical system. No measured value is used to decide. The threshold w
 values. The filter is served if mean error does not rise by more than 0.003 eV for band gaps or 0.001 eV per atom for
 enthalpies. The two uses share one rule, so both must pass. Otherwise the unfiltered lookup stays and the
 limitation is stated.
+
+**Outcome.** The filter failed. Band-gap error rose from 0.3072 to 0.3108 eV (+0.0036, allowed +0.003), and enthalpy
+error did not change. The unfiltered lookup stays. No other threshold was tried. The website warns when a recorded gap
+falls outside the 99% range and more than 1 eV from its estimate, which changes no prediction.

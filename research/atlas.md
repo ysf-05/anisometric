@@ -110,6 +110,10 @@ repeats. All registered conditions had to hold for a change to be served, and tw
   gap above zero" row avoids this.
 - Without any lookup, the gain on gaps above zero is not statistically clear in the main comparison (−3.3%, interval
   −0.043 to +0.011 eV). It is clear when metals are left out of training as well (−4.9%, −0.033 to −0.006 eV).
+- **Some database entries are wrong, and the lookup passes them on.** The snapshot lists a calculated gap of 3.58 eV for
+  CdSe, so the served model predicts 3.63 eV where textbooks give about 1.7. A filter for such entries was tested and
+  missed the limit set for it in advance (+0.0036 eV against an allowed +0.003), so it is not used. The website warns
+  about these entries instead.
 - A formula does not fix a structure. Polymorphs share one prediction.
 - 16 database entries with a shear modulus above 1.5 times the bulk modulus are treated as failed calculations and not
   shown. Hardness comes from an empirical fit to stiffness. It is not given for layered solids or beyond diamond's
