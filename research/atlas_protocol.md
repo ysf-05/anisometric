@@ -89,3 +89,18 @@ It replaces the served model only if the 97.5% bootstrap bound is below zero, th
 and error on materials reported at 77 K or above does not get worse. I expect it to fail: most of these materials are
 doped, so their exact formulas were never calculated, and none of the four properties measures pairing. The result is
 reported either way.
+
+## Amendment 4: wrong entries in the database (30 December 2026, written before computing its effect)
+
+While checking familiar materials by hand, the served model gave cadmium selenide 3.63 eV. Textbooks put it near
+1.7 eV. The cause is the snapshot itself: two CdSe entries list a calculated gap of 3.58 eV, while the nearly
+identical wurtzite form lists 0.56 eV. A lookup passes such errors straight into the answer.
+
+**Rule.** For each of the four looked-up properties, a database value is ignored, and the estimate used instead, when it
+lies outside the estimate's own 99% range. Ranges are the scaled conformal ones, from models that never saw the
+material's chemical system. No measured value is used to decide. The threshold was chosen once and is not tuned.
+
+**Test.** The looked-up arm is refitted on the same 15 splits, and for formation enthalpy on its 15, with the filtered
+values. The filter is served if mean error does not rise by more than 0.003 eV for band gaps or 0.001 eV per atom for
+enthalpies. The two uses share one rule, so both must pass. Otherwise the unfiltered lookup stays and the
+limitation is stated.

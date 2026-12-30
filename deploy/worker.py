@@ -27,7 +27,7 @@ for name in ["inference/hosted_api.py", "configs/application_candidate_eligibili
 
 @app.function(image=image, volumes={"/models": volume.with_mount_options(read_only=True)},
               secrets=[modal.Secret.from_name("anisometric-site")],
-              cpu=(0.5, 1.0), memory=(1024, 2048), min_containers=0, max_containers=1,
+              cpu=(0.5, 1.0), memory=(1024, 1536), min_containers=0, max_containers=1,
               scaledown_window=30, timeout=45, startup_timeout=180,
               block_network=True, restrict_modal_access=True)
 @modal.concurrent(max_inputs=4)

@@ -39,7 +39,7 @@ Production uses Cloudflare Pages Direct Upload. GitHub pushes alone do not deplo
 2. `modal deploy deploy/worker.py`
 3. Check a prediction and a profile on the current site, then publish the interface as described above.
 
-The bundle adds 93 MB. The worker's memory limit is 2,048 MB, up from 1,536.
+The bundle adds 93 MB to the volume. In a local rehearsal the worker peaked at about 590 MB of memory, so its limits are unchanged. The publish command asks the live service for the new model first and stops if step 2 has not been done.
 
 The Python 3.11 Modal worker in `worker.py` requires the private read-only `anisometric-models-v2` volume containing only the verified bundle and application reference. The hashes in `configs/application_v2.json` must agree with the local receipts. Never include model files or credentials in a Git commit, build log or frontend. The Modal secret `anisometric-site` supplies the canonical `SITE_ORIGIN`. Deploy changes from the repository root with `modal deploy deploy/worker.py` after validating the trusted runtime. Recheck the workspace's spend, usage and storage allowances before any new upload.
 
