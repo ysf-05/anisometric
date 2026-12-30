@@ -242,6 +242,9 @@ test("the session draft round-trips, ignores empty sessions and drops corrupt da
       throw new Error("quota");
     },
   };
+  // A save that does not fit leaves the last stored copy in place.
+  saveDraft(working, store);
   assert.equal(saveDraft(working, full), false);
+  assert.equal(loadDraft(store).formula, "ZnO");
   assert.equal(loadDraft(null), null);
 });

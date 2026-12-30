@@ -41,7 +41,7 @@ export function saveDraft(state: ResearchState, store = browserStore()) {
     store.setItem(DRAFT_KEY, JSON.stringify(pack(state)));
     return true;
   } catch {
-    clearDraft(store);
+    // The last copy that fitted stays in place.
     return false;
   }
 }
