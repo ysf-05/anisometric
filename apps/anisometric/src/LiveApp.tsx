@@ -25,6 +25,7 @@ import {
   defaultExploration,
   pack,
   unpack,
+  compatible,
   projectCall,
   fingerprintState,
 } from "./data/projects";
@@ -47,8 +48,10 @@ import { CandidateProvenance } from "./components/CandidateSources";
 import { originForRow, downloadProvenance } from "./data/discovery";
 import type { Population } from "./data/discovery";
 import LiveDiscovery, { createLiveSession } from "./components/LiveDiscovery";
-import FormulaSearch from "./components/FormulaSearch";
+import FormulaSearch, { FORMULA_LIMIT } from "./components/FormulaSearch";
 import GettingStarted from "./components/GettingStarted";
+import PredictionPending from "./components/PredictionPending";
+import { clearDraft, loadDraft, saveDraft } from "./data/sessionDraft";
 import { useStructureLookup } from "./data/structureLookup";
 import {
   live,
@@ -68,6 +71,7 @@ import type {
 import { GenerationTag } from "./components/VersionContext";
 import { isV2 } from "./data/version";
 
+const tooLong = `That formula is longer than the ${FORMULA_LIMIT.toLocaleString("en")}-character limit, so nothing was predicted. Shorten it and try again.`;
 type Route = View | "tour" | "example-solar" | "example-compare";
 const views: Route[] = [
   "tour",
@@ -258,7 +262,7 @@ export default function LiveApp() {
       !savedFingerprint || fingerprintState(researchState) !== savedFingerprint,
     [researchState, savedFingerprint],
   );
-  function restoreProject(p: Project, s: ResearchState) {
+  function restoreProject(p: Project | null, s: ResearchState) {
     clearRequest();
     setActiveProject(p);
     setFormula(s.formula);
@@ -298,12 +302,54 @@ export default function LiveApp() {
           sourcePopulations.current.set(explorationKey(r), pop);
     }
     previousDiscovery.current = s.discoverySession.response;
+    if (!p) {
+      // An autosaved draft is unsaved work, not a project snapshot.
+      setSavedFingerprint("");
+      setOpenedSnapshot(false);
+      return;
+    }
+    setRestoredDraft(false);
     setSavedFingerprint(fingerprintState(s));
     setOpenedSnapshot(true);
     setProjectNotice(
       "Opened saved historical results. No scientific request was made.",
     );
   }
+  // Autosave: unsaved work survives a reload or a closed tab in this browser.
+  const [restoredDraft, setRestoredDraft] = useState(false);
+  const draftChecked = useRef(false),
+    latestState = useRef(researchState),
+    draftFull = useRef(false);
+  latestState.current = researchState;
+  const autosaves = !sample;
+  function storeDraft() {
+    if (!autosaves || !draftChecked.current) return;
+    if (!dirtyRef.current) return clearDraft();
+    const stored = saveDraft(latestState.current);
+    if (!stored && !draftFull.current)
+      setProjectNotice(
+        "This session is too large to autosave in this browser. Save a project to keep it.",
+      );
+    draftFull.current = !stored;
+  }
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
+  useEffect(() => {
+    if (draftChecked.current) return;
+    draftChecked.current = true;
+    const draft = autosaves ? loadDraft() : null;
+    if (!draft) return;
+    restoreProject(null, draft);
+    setRestoredDraft(true);
+  }, []);
+  useEffect(() => {
+    const timer = setTimeout(storeDraft, 400);
+    return () => clearTimeout(timer);
+  }, [researchState, dirty]);
+  useEffect(() => {
+    window.addEventListener("pagehide", storeDraft);
+    return () => window.removeEventListener("pagehide", storeDraft);
+  }, []);
   function acknowledgeProject(p: Project) {
     setActiveProject(p);
     setSavedFingerprint(fingerprintState(unpack(p.document)));
@@ -328,6 +374,9 @@ export default function LiveApp() {
     sourcePopulations.current.clear();
     setSavedFingerprint("");
     setOpenedSnapshot(false);
+    setRestoredDraft(false);
+    setResponse(null);
+    clearDraft();
   }
   function saveScreening() {
     if (!discoverySession.response) return;
@@ -438,6 +487,7 @@ export default function LiveApp() {
   async function addToComparison(formula: string): Promise<string | null> {
     const text = formula.trim();
     if (!text) return Promise.resolve("Enter a chemical formula.");
+    if (text.length > FORMULA_LIMIT) return Promise.resolve(tooLong);
     const current = comparedMaterials();
     if (current.length >= 4)
       return Promise.resolve(
@@ -590,6 +640,7 @@ export default function LiveApp() {
     if (next !== "analysis") structureLookup.cancel();
     setSearchFocused(false);
     setProjectNotice("");
+    setAnnouncement("");
     setDesign(false);
     setView(next);
   }
@@ -611,6 +662,20 @@ export default function LiveApp() {
     });
     return () => cancelAnimationFrame(frame);
   }, [view]);
+  // "Back to top" is only useful on a page long enough to scroll.
+  const [tall, setTall] = useState(false);
+  useEffect(() => {
+    const measure = () =>
+      setTall(document.documentElement.scrollHeight > window.innerHeight * 1.5);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
   useEffect(
     () => () => {
       comparisonGate.current.invalidate();
@@ -657,6 +722,11 @@ export default function LiveApp() {
       setError(
         "service_unavailable: Property registry is unavailable. Retry the connection.",
       );
+      return;
+    }
+    if (input.trim().length > FORMULA_LIMIT) {
+      navigate("analysis");
+      setError(tooLong);
       return;
     }
     // Navigate before issuing: hash navigation must not invalidate the new work.
@@ -785,6 +855,11 @@ export default function LiveApp() {
     const key = materialKey(response, row);
     exportGate.current.invalidate();
     setExportError("");
+    const removed = shortlist[key];
+    setUndo(removed ? { key, item: removed } : null);
+    setAnnouncement(
+      `${row.original_formula} ${removed ? "removed from" : "added to"} ${shortlistName}.`,
+    );
     setShortlist((current) => {
       const next = { ...current };
       if (next[key]) delete next[key];
@@ -823,6 +898,24 @@ export default function LiveApp() {
         };
       return next;
     });
+  }
+  const [undo, setUndo] = useState<{
+    key: string;
+    item: SavedMaterial;
+  } | null>(null);
+  useEffect(() => {
+    if (!undo) return;
+    const timer = setTimeout(() => setUndo(null), 10_000);
+    return () => clearTimeout(timer);
+  }, [undo]);
+  function restoreRemoved() {
+    if (!undo) return;
+    setShortlist((current) => ({ ...current, [undo.key]: undo.item }));
+    setAnnouncement(
+      `${undo.item.row.original_formula} restored to ${shortlistName}.`,
+    );
+    setUndo(null);
+    heading.current?.focus({ preventScroll: true });
   }
   function attachSighting() {
     if (!response || !activeRow) return;
@@ -1110,6 +1203,7 @@ export default function LiveApp() {
             aria-current={view === "planner" ? "page" : undefined}
             className={`icon-button ${view === "planner" ? "active" : ""}`}
             aria-label={`Experimental shortlist, ${Object.keys(shortlist).length} compositions`}
+            title="Shortlist"
             onClick={() => navigate("planner")}
           >
             <Icon name="list" />
@@ -1171,6 +1265,32 @@ export default function LiveApp() {
           {projectNotice}
         </p>
       )}
+      {restoredDraft && view !== "home" && (
+        <p className="project-message draft-restored" role="status">
+          <span>
+            Restored your unsaved session from this browser. Save a project to
+            keep it.
+          </span>
+          <Button onClick={() => setRestoredDraft(false)}>Dismiss</Button>
+          <Button
+            onClick={() => {
+              resetResearch();
+              navigate("home");
+            }}
+          >
+            Start a new session
+          </Button>
+        </p>
+      )}
+      {undo && (
+        <div className="undo-toast" role="group" aria-label="Shortlist change">
+          <span>
+            <Formula value={undo.item.row.original_formula!} /> removed from{" "}
+            {shortlistName}.
+          </span>
+          <Button onClick={restoreRemoved}>Undo</Button>
+        </div>
+      )}
       <main
         id="main"
         ref={heading}
@@ -1178,6 +1298,22 @@ export default function LiveApp() {
         className={view === "home" ? "landing-main" : "workspace"}
         data-motion={motion && !searchFocused ? "on" : "off"}
       >
+        {view !== "home" && view !== "research" && (
+          <a
+            href="#main"
+            className="skip-link"
+            onClick={(e) => {
+              e.preventDefault();
+              document
+                .querySelector<HTMLElement>(
+                  'nav[aria-label="Main navigation"] button',
+                )
+                ?.focus();
+            }}
+          >
+            Skip to navigation
+          </a>
+        )}
         {!registry &&
         view !== "home" &&
         view !== "research" &&
@@ -1205,7 +1341,6 @@ export default function LiveApp() {
           <Example kind={view} registry={registry!} theme={theme} />
         ) : view === "home" ? (
           <>
-            <Backdrop landing motion={motion && !searchFocused} />
             <div className="landing-content">
               <h1>{wordmark}</h1>
               <p className="landing-description">{brand.description}</p>
@@ -1327,6 +1462,8 @@ export default function LiveApp() {
                 </Button>
               </div>
             </div>
+            {/* After the search in tab order: the forms are decoration. */}
+            <Backdrop landing motion={motion && !searchFocused} />
           </>
         ) : (
           <>
@@ -1336,11 +1473,14 @@ export default function LiveApp() {
                   <div className="workspace-search">{searchForm()}</div>
                 )}
                 {loading && (
-                  <p role="status" className="loading-line">
-                    {import.meta.env.VITE_HOSTED
-                      ? "Calculating prediction… The first request after a break can take up to a minute."
-                      : "Calculating prediction…"}
-                  </p>
+                  <PredictionPending
+                    slowStart={!!import.meta.env.VITE_HOSTED}
+                    onCancel={() => {
+                      cancelRequests();
+                      setAnnouncement("Prediction cancelled.");
+                      heading.current?.focus({ preventScroll: true });
+                    }}
+                  />
                 )}
                 {error && (
                   <p role="alert" id="formula-error" className="form-error">
@@ -1656,7 +1796,20 @@ export default function LiveApp() {
                   >
                     New named shortlist
                   </Button>
-                  <Button onClick={() => navigate("compare")}>
+                  <Button
+                    onClick={() => {
+                      // Arrive with the shortlist ticked, not an empty picker.
+                      if (comparedMaterials().length < 2) {
+                        const first = Object.values(shortlist)[0];
+                        const ids = Object.entries(shortlist)
+                          .filter(([, item]) => compatible([first, item]))
+                          .slice(0, 4)
+                          .map(([key]) => "shortlist:" + key);
+                        if (ids.length > 1) setComparisons(ids);
+                      }
+                      navigate("compare");
+                    }}
+                  >
                     Compare saved materials
                   </Button>
                   <Button onClick={() => navigate("projects")}>
@@ -1785,9 +1938,14 @@ export default function LiveApp() {
                                       />
                                     </label>
                                     <Button
-                                      onClick={() =>
-                                        toggleMaterial(response, row)
-                                      }
+                                      label={`Remove ${row.original_formula} from shortlist`}
+                                      onClick={() => {
+                                        toggleMaterial(response, row);
+                                        // The row is gone: keep focus on the page.
+                                        heading.current?.focus({
+                                          preventScroll: true,
+                                        });
+                                      }}
                                     >
                                       Remove
                                     </Button>
@@ -1879,7 +2037,7 @@ export default function LiveApp() {
           </>
         )}
       </main>
-      {view !== "home" && (
+      {view !== "home" && tall && (
         <footer className="endplate">
           <button
             type="button"

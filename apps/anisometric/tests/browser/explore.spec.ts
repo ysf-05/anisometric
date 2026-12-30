@@ -102,7 +102,7 @@ test("live PCA selection, hover, zoom, pan, colour, filters, shortlist and origi
   );
   await candidate.press("Enter");
   await expect(page.locator(".exploration-detail")).toContainText(
-    "Input row 1 · user alias-ID",
+    "Input row 2 · user alias-ID",
   );
   await page
     .getByRole("button", { name: "Add selected to shortlist", exact: true })
@@ -145,7 +145,7 @@ test("live PCA selection, hover, zoom, pan, colour, filters, shortlist and origi
     .click();
   await page.getByText("Data sources and limitations", { exact: true }).click();
   await expect(page.locator(".technical-grid")).toContainText(
-    "Input row 1 / user ID: alias-ID",
+    "Input row 2 / user ID: alias-ID",
   );
 });
 
@@ -275,7 +275,7 @@ test("Investigate uses its current population and can transfer exact original ID
     .getByRole("button", { name: "Predict candidate pool", exact: true })
     .click();
   await expect(page.locator(".candidate-detail")).toContainText(
-    "Input row 0 · user single",
+    "Input row 1 · user single",
   );
 });
 

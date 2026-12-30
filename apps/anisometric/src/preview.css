@@ -348,7 +348,7 @@
 }
 
 .rx .study-nav {
-  background: var(--glass);
+  background: var(--surface);
   padding: 10px 14px;
   border-radius: 18px;
   border: 1px solid var(--line);

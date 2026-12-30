@@ -51,6 +51,14 @@ def test_invalid_formulas_are_structured(formula):
         validate_formula(formula, BANDGAP)
 
 
+@pytest.mark.parametrize('formula', ['Zn\uff11O', 'Zn\u0663O', 'Zn\u00b2O', 'Zn0.\u0665O'])
+@pytest.mark.parametrize('property_id', [BANDGAP, TC])
+def test_non_ascii_digits_are_not_read_as_stoichiometry(formula, property_id):
+    with pytest.raises(RequestError) as failure:
+        validate_formula(formula, property_id)
+    assert failure.value.code == 'unsupported_formula_syntax'
+
+
 def test_legacy_precision_limit_is_not_silently_merged():
     a, b = validate_formula('Li1.000000000001O', TC), validate_formula('LiO', TC)
     assert a['canonical_id'] != b['canonical_id']

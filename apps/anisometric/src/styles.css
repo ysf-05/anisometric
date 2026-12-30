@@ -2957,3 +2957,37 @@ thead,
     box-shadow: inset 0 -1px var(--optic-edge);
   }
 }
+.root-failure {
+  max-width: 40rem;
+  margin: 18vh auto 0;
+  padding: 24px;
+  color: var(--fg);
+}
+.root-failure h1 {
+  font-size: 1.6rem;
+  margin: 0 0 12px;
+}
+.root-failure-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.root-failure-actions button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+/* A very long accepted formula must not push the result off the page. */
+.material-identity h1 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}

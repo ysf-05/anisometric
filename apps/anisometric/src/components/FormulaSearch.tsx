@@ -6,6 +6,9 @@ import { suggestFormulas } from "../data/formulaCatalogue";
 import { Formula } from "./ui";
 import "./formula-search.css";
 
+/** Longest formula the service accepts; one more character is kept so an
+ * over-long paste is reported instead of being silently shortened. */
+export const FORMULA_LIMIT = 2000;
 export default function FormulaSearch({
   id,
   value,
@@ -67,7 +70,7 @@ export default function FormulaSearch({
         }
         aria-describedby={describedBy}
         value={value}
-        maxLength={2000}
+        maxLength={FORMULA_LIMIT + 1}
         placeholder={placeholder}
         autoComplete="off"
         autoCapitalize="off"

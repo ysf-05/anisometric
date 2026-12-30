@@ -1,4 +1,5 @@
 const NICE_STEPS = [1, 2, 2.5, 5, 10];
+const MAX_MAGNITUDE = 1e15;
 
 function niceStep(value: number) {
   const power = 10 ** Math.floor(Math.log10(value));
@@ -27,13 +28,21 @@ export function niceScale(
 ): { min: number; max: number; ticks: number[] } {
   const start = Math.min(lower, upper);
   const end = Math.max(lower, upper);
-  const tickLimit = Math.max(2, Math.floor(maxTicks));
-  const span = end - start;
-  const rawStep =
-    (span || Math.max(Math.abs(start), Math.abs(end), 1)) / (tickLimit - 1);
+  const tickLimit = Number.isFinite(maxTicks)
+    ? Math.min(50, Math.max(2, Math.floor(maxTicks)))
+    : 6;
+  const width = end - start;
+  const magnitude = Math.max(Math.abs(start), Math.abs(end), 1);
+  // A span below floating-point resolution is drawn as a single value.
+  const span = width > magnitude * 1e-12 ? width : 0;
+  // Axis bounds come from response data; never loop on values that cannot
+  // form a finite step.
+  if (!Number.isFinite(width) || magnitude > MAX_MAGNITUDE)
+    return { min: 0, max: 1, ticks: [0, 1] };
+  const rawStep = (span || magnitude) / (tickLimit - 1);
   let step = niceStep(rawStep);
 
-  for (;;) {
+  for (let attempt = 0; attempt < 64; attempt++) {
     const min = Math.floor(start / step) * step;
     let max = Math.ceil(end / step) * step;
     if (max <= min) max = min + step;
@@ -51,4 +60,5 @@ export function niceScale(
     }
     step = niceStep(step * 1.01);
   }
+  return { min: start, max: end > start ? end : start + 1, ticks: [] };
 }

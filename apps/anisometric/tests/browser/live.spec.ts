@@ -79,7 +79,7 @@ test("genuine mixed CSV batch preserves IDs, duplicate identities, errors and sa
     /formula|stoichiometr/i,
   );
   await expect(page.locator(".discovery-overview")).toContainText("3 / 1 / 1");
-  await page.getByRole("button", { name: "Inspect candidate row 2" }).click();
+  await page.getByRole("button", { name: "Inspect candidate row 3" }).click();
   await expect(page.locator(".candidate-detail h2")).toHaveText("Fe2O3");
   await page
     .locator("tbody tr")
@@ -381,14 +381,14 @@ test("opening a batch material keeps its service row identity and user ID", asyn
     .getByLabel("Candidate formulas or CSV")
     .fill("formula,user_id\nGaAs,first\nZnO,second-ID");
   await page.getByRole("button", { name: "Predict candidate pool" }).click();
-  await page.getByRole("button", { name: "Inspect candidate row 1" }).click();
+  await page.getByRole("button", { name: "Inspect candidate row 2" }).click();
   await page
     .getByRole("button", { name: "Inspect material", exact: true })
     .click();
   await expect(page.locator(".analysis h1")).toHaveText("ZnO");
   await page.getByText("Data sources and limitations", { exact: true }).click();
   await expect(page.locator(".technical-grid")).toContainText(
-    "Input row 1 / user ID: second-ID",
+    "Input row 2 / user ID: second-ID",
   );
   await page
     .getByRole("button", { name: "Add to shortlist", exact: true })

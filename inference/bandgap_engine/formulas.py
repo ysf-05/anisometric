@@ -13,7 +13,7 @@ from bandgap_atlas.features import feature_definitions, featurize_formulas
 
 from .schemas import BANDGAP, Limits, RequestError
 
-TOKEN = re.compile(r'[A-Z][a-z]?|\d+(?:\.\d*)?|\.\d+|[()\[\]]')
+TOKEN = re.compile(r'[A-Z][a-z]?|[0-9]+(?:\.[0-9]*)?|\.[0-9]+|[()\[\]]')
 
 
 def validate_formula(value, property_id, limits=None):

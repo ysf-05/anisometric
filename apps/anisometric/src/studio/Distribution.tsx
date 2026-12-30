@@ -292,7 +292,9 @@ export default function Distribution({
             {rank !== undefined && " · Composition rank " + rank}
             {saved(row) && " · Shortlisted"}
           </span>
-          <button onClick={review}>Review input row {row.row_index} ↓</button>
+          <button onClick={review}>
+            Review input row {row.row_index + 1} ↓
+          </button>
         </div>
         <button
           className="inspect-estimate"

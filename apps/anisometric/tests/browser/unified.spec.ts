@@ -205,7 +205,7 @@ test("Discover and Explore investigation links retain original row/user identity
     .fill("formula,user_id\nZnO,zinc\nAs2Ga2,original-alias\nFe2O3,unmatched");
   await page.getByRole("button", { name: "Predict candidate pool" }).click();
   await expect(page.getByRole("table")).toBeVisible();
-  await page.getByRole("button", { name: "Inspect candidate row 1" }).click();
+  await page.getByRole("button", { name: "Inspect candidate row 2" }).click();
   await page
     .getByRole("button", { name: "Inspect material", exact: true })
     .click();
@@ -213,7 +213,7 @@ test("Discover and Explore investigation links retain original row/user identity
   await expect(page.locator(".viewer-source-tag")).toContainText("9008845");
   await page.getByText("Data sources and limitations", { exact: true }).click();
   await expect(page.locator(".technical-grid")).toContainText(
-    "Input row 1 / user ID: original-alias",
+    "Input row 2 / user ID: original-alias",
   );
   await page
     .getByRole("button", {
@@ -236,7 +236,7 @@ test("Discover and Explore investigation links retain original row/user identity
   ).toBeVisible();
   await page.getByText("Data sources and limitations", { exact: true }).click();
   await expect(page.locator(".technical-grid")).toContainText(
-    "Input row 0 / user ID: zinc",
+    "Input row 1 / user ID: zinc",
   );
 });
 test("WebGL failure and context loss preserve genuine prediction/evidence and provide an honest retry", async ({
