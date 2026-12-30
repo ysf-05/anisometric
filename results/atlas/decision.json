@@ -6,7 +6,7 @@
       "taught_mae": 0.34165854172027393,
       "delta": -0.026297071413803972,
       "lower": -0.04204460084913698,
-      "upper": -0.010573236836697345,
+      "upper": -0.010573236836697343,
       "relative": -0.07146805341496931,
       "splits_improved": 13,
       "splits": 15
@@ -19,7 +19,7 @@
     "lookup": {
       "delta_without_record": -0.010494163245234505,
       "lower_without_record": -0.024474914764599034,
-      "upper_without_record": 0.003422118284076355,
+      "upper_without_record": 0.0034221182840763536,
       "delta_with_record": -0.045139977766651046,
       "upper_with_record": -0.02862403361010262,
       "no_leak": true,
@@ -49,7 +49,7 @@
     "lookup": {
       "delta_without_record": 0.0011667067918960231,
       "lower_without_record": -0.0008305194933038475,
-      "upper_without_record": 0.003230667963298058,
+      "upper_without_record": 0.003230667963298059,
       "delta_with_record": -0.004107930571223653,
       "upper_with_record": -0.001974433430620385,
       "no_leak": true,
@@ -62,5 +62,17 @@
     "band_gap": false,
     "enthalpy": true,
     "use_filter": false
+  },
+  "measured": {
+    "familiar_before_mae": 0.5029960910488671,
+    "familiar_after_mae": 0.42552549774095355,
+    "familiar_compositions": 203,
+    "change_on_original_splits": -0.010391604217667494,
+    "allowed_increase": 0.003,
+    "promoted": true,
+    "interval": {
+      "groups": "three groups",
+      "separate": false
+    }
   }
 }

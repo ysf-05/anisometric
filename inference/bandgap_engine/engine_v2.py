@@ -299,6 +299,11 @@ class EngineV2:
         """Point and interval arrays for one batch. The atlas-assisted engine overrides this step only."""
         return self.bundle.predict(spec['prop'], x)
 
+    def _interval_group(self, interval, level, point):
+        below = bool(point < interval['group_threshold'])
+        return {'group': 'predicted_below_threshold' if below else 'predicted_at_or_above_threshold', 'group_threshold': float(interval['group_threshold']),
+                'quantile': float(interval['quantiles'][str(level)]['predicted_zero' if below else 'predicted_positive'])}
+
     def _predict_unique(self, property_id, spec, queries, x, outputs, level):
         prop, bundle, app = spec['prop'], spec['bundle'], spec['app']
         native = self._native(spec, queries, x)  # members clipped individually, then averaged; U4 bounds per level
@@ -320,15 +325,16 @@ class EngineV2:
             known = cohorts == ['train']
             missing = np.flatnonzero(np.isnan(x[i][elemental]))
             missing = np.asarray(elemental)[missing]
+            familiar = query['chemical_system'] in support.systems or query['chemical_system'] in spec.get('added_systems', ())
             unseen = sorted(set(query['parts']) - support.elements)
             flags = {'known_training': known, 'previously_evaluated': cohorts == ['calibration'], 'cohorts': cohorts, 'new_to_dataset': not cohorts,
-                     'familiar_chemical_system': query['chemical_system'] in support.systems, 'unseen_elements': unseen}
+                     'familiar_chemical_system': familiar, 'unseen_elements': unseen}
             imputation = 'none' if not len(missing) else 'heavy' if len(missing) >= self.heavy * len(elemental) else 'partial'
             warnings = [{'code': 'property_scope', 'message': app['required_warning']}]
             if known:
-                warnings.append({'code': 'known_training', 'message': 'This composition was used to fit the Version 2 model, so the prediction is in-sample.'})
+                warnings.append({'code': 'known_training', 'message': 'This composition was used to fit this model, so the prediction is in-sample.'})
             elif flags['previously_evaluated']:
-                warnings.append({'code': 'calibration_cohort', 'message': 'This composition belongs to the held-out Version 2 calibration cohort; it is not new independent validation.'})
+                warnings.append({'code': 'calibration_cohort', 'message': 'This composition belongs to the held-out calibration cohort; it is not new independent validation.'})
             if unseen:
                 warnings.append({'code': 'unseen_elements', 'message': f"{', '.join(unseen)} never occurs in the training compositions; the model has no direct evidence about its effect."})
             if imputation != 'none':
@@ -340,12 +346,9 @@ class EngineV2:
                     'unavailable': {}, 'warnings': warnings}
             if prop == 'band_gap' and 'intervals' in outputs and interval:
                 lower, upper = native['intervals'][str(level)]
-                below = bool(point[i] < interval['group_threshold'])
-                q = interval['quantiles'][str(level)]['predicted_zero' if below else 'predicted_positive']
                 item['uncertainty']['intervals'].append({'method': INTERVAL_METHOD, 'level': level, 'lower': float(lower[i]), 'upper': float(upper[i]),
                                                          'compatible_point': 'e1a', 'model_version': bundle['model_version'], 'status': 'primary_composition_level',
-                                                         'group': 'predicted_below_threshold' if below else 'predicted_at_or_above_threshold',
-                                                         'group_threshold': float(interval['group_threshold']), 'quantile': float(q)})
+                                                         **self._interval_group(interval, level, point[i])})
             if prop == 'tc' and 'intervals' in outputs:
                 item['unavailable']['intervals'] = 'No confirmed interval procedure is compatible with the Version 2 Tc model.'
             if not analogues and set(outputs) & {'analogue', 'network'}:
@@ -353,7 +356,7 @@ class EngineV2:
                     item['unavailable'][key] = 'Composition-substitution relationships are offered for band gaps only.'
             if diagnostics:
                 d = diagnostics[i]
-                item['chemical_support'] = {'familiar_system': d['familiar_system'], 'unseen_elements': d['unseen_elements'],
+                item['chemical_support'] = {'familiar_system': familiar, 'unseen_elements': d['unseen_elements'],
                                             'outside_training_feature_indices': d['outside_training_feature_indices'],
                                             'outside_training_feature_names': [names[j] for j in d['outside_training_feature_indices']],
                                             'imputed_feature_indices': missing.tolist(), 'imputed_feature_names': [names[j] for j in missing],

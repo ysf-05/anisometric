@@ -22,6 +22,7 @@ import {
   prepareReader,
 } from "./components/LazyWorkspaces";
 import Projects from "./components/Projects";
+import MeasuredGap from "./components/atlas/MeasuredGap";
 import SuspectRecord from "./components/atlas/SuspectRecord";
 import MaterialComparison from "./components/MaterialComparison";
 import {
@@ -1467,6 +1468,17 @@ export default function LiveApp() {
                         : undefined
                     }
                     onSave={() => saveInvestigation()}
+                    measured={
+                      registry &&
+                      property === "experimental_bandgap_eV" &&
+                      activeRow.original_formula &&
+                      !openedSnapshot ? (
+                        <MeasuredGap
+                          formula={activeRow.original_formula}
+                          estimate={activeRow.point?.base}
+                        />
+                      ) : null
+                    }
                     caution={
                       registry &&
                       property === "experimental_bandgap_eV" &&

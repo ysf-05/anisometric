@@ -7,7 +7,7 @@
       "display_name": "Experimental electronic band gap",
       "units": "eV",
       "target_estimand": "reported experimental band gap of a composition; composition-only; reported zeros retained as labels",
-      "model_version": "bandgap-atlas-e1a-v3",
+      "model_version": "bandgap-atlas-e1a-v3.1",
       "dataset_doi": "10.1021/acs.jpclett.8b00124",
       "canonicalisation": "legacy-rational-1e8",
       "capabilities": [
@@ -195,7 +195,7 @@
         "LUMO_character_f"
       ],
       "feature_signature_sha256": "0872bc42207194e554fcfeb791112d2eb5e868716cb744ada594ed0e481642fe",
-      "serving_manifest_sha256": "7cfe1519f86e6f20e54bafa4aa0f4ee3a59b3298e8780d62defb0fca1c2abce4",
+      "serving_manifest_sha256": "84e97aaddb95eb6c04840f467ff16f551eec3f34cf28b4759d7eff25ecd829e0",
       "research_freeze_sha256": "fd00bb787c4ea359a7956496376dec873cc8c70b89667b1210cfdbc9c21380f5",
       "dataset_provenance": {
         "dataset_id": "matbench_expt_gap",
@@ -230,8 +230,8 @@
         "application_reference_sha256": "f7e4799eaf5f85849272495a467712dc630b35084f8e6396ac178a663070494c"
       },
       "native_artifact_hashes": {
-        "F1_lgbm_D2": "6f6635af6eb2245b41d12267ec09a1a6c023a69556967e7b0a5983e3371ea612",
-        "F1_lgbm_D3": "ae602ccc1ab5285d720fbacbd5fc118b0b75337db0b6903fbab2d6d41afe0669"
+        "F1_lgbm_D2": "7507f67d57703b80280260300c8d34c99ef7423d99d7ed833c5d8b9f5afd6384",
+        "F1_lgbm_D3": "10a744cbc6460b358ebcef7131bfa9c66f62c7c917132726b95f9e4d70d8e75d"
       },
       "runtime_versions": {
         "lightgbm": "4.7.0",
@@ -243,7 +243,7 @@
         "scipy": "1.17.1"
       },
       "uncertainty_definitions": {
-        "u4_interval": "Mondrian split-conformal interval around the Version 3 point; two groups split at a predicted 0.1 eV; composition-maximum absolute residuals"
+        "u4_interval": "Mondrian split-conformal interval around the Version 3 point; three groups split at a predicted 0.1 and 3 eV; composition-maximum absolute residuals"
       },
       "removed_version1_outputs": [
         "ensemble_sd",
@@ -264,12 +264,12 @@
         {
           "code": "interval",
           "title": "Prediction interval",
-          "message": "A split-conformal interval set on 920 held-out compositions, in two groups split at a predicted 0.1 eV. Over many similar compositions about the stated share contain the reported value. It is not a probability for this material and can fail for unfamiliar chemistry."
+          "message": "A split-conformal interval set on 960 held-out compositions, in three groups split at a predicted 0.1 and 3 eV. Over many similar compositions about the stated share contain the reported value. It is not a probability for this material and can fail for unfamiliar chemistry."
         },
         {
           "code": "wide_gap",
           "title": "Wide gaps",
-          "message": "In internal tests, reported gaps above 3 eV were underpredicted by about 0.61 eV on average, and nominal 90% intervals contained them only about 77% of the time."
+          "message": "In internal tests, reported gaps above 3 eV were underpredicted by about 0.52 eV on average, and nominal 90% intervals contained them only about 85% of the time."
         },
         {
           "code": "imputation",
@@ -293,24 +293,24 @@
         "population": "1,674 compositions in 5 chemical-system folds x 3 repeats; previously examined data, not independent validation",
         "point": {
           "procedure": "atlas-assisted ensemble",
-          "composition_balanced_mae_eV": 0.307,
+          "composition_balanced_mae_eV": 0.297,
           "version2_method_mae_eV": 0.368,
           "version1_method_mae_eV": 0.46,
-          "reported_positive_mae_eV": 0.46,
+          "reported_positive_mae_eV": 0.439,
           "reported_zero_mae_eV": 0.167,
-          "wide_gap_mae_eV": 0.737,
-          "wide_gap_bias_eV": -0.611,
+          "wide_gap_mae_eV": 0.679,
+          "wide_gap_bias_eV": -0.519,
           "wide_gap_compositions": 148
         },
         "interval": {
-          "procedure": "two-group split conformal",
+          "procedure": "three-group split conformal",
           "nominal": 0.9,
           "coverage_all": 0.908,
-          "coverage_positives": 0.902,
-          "coverage_zeros": 0.915,
-          "coverage_window": 0.918,
-          "coverage_wide_gap": 0.775,
-          "mean_width_eV": 1.253
+          "coverage_positives": 0.906,
+          "coverage_zeros": 0.909,
+          "coverage_window": 0.896,
+          "coverage_wide_gap": 0.854,
+          "mean_width_eV": 1.242
         },
         "screening": {
           "procedure": "atlas-assisted ensemble",
@@ -318,10 +318,10 @@
             0.8,
             2.5
           ],
-          "precision_at_50": 0.813,
+          "precision_at_50": 0.827,
           "precision_at_50_range": [
             0.8,
-            0.84
+            0.88
           ],
           "random_expectation_at_50": 0.254,
           "qualification": "Descriptive retrospective ranking. No prospective discovery or new-pool performance is claimed."

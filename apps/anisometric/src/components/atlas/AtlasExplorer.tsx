@@ -544,7 +544,12 @@ export default function AtlasExplorer({
                           </button>
                         </th>
                         {columns.map((id) => (
-                          <td key={id}>{show(data, id, row)}</td>
+                          <td key={id}>
+                            {show(data, id, row)}
+                            {id === "gap" && data.measuredGap[row] === 1 && (
+                              <small className="measured-mark">measured</small>
+                            )}
+                          </td>
                         ))}
                         <td>{data.studied[row] ?? "–"}</td>
                       </tr>
@@ -573,7 +578,8 @@ export default function AtlasExplorer({
             </>
           )}
           <p className="profile-source">
-            Band gap and formation enthalpy are model estimates on the measured
+            Band gaps marked “measured” come from experiments. Other band gaps
+            and all formation enthalpies are model estimates on the measured
             scale. Energy above hull, magnetic moment and the PBE gap are
             calculated. Stiffness is calculated where a calculation exists and
             estimated elsewhere. Calculated values:{" "}

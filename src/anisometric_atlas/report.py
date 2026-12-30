@@ -14,7 +14,8 @@ from .data import LOCAL
 from .evaluate import OUT
 from .transfer import paired_bootstrap
 
-GAP_ARMS = ("version2", "taught", "looked_up", "filtered")
+GAP_ARMS = ("version2", "taught", "looked_up", "filtered", "refined")
+FAMILIAR_ARMS = {"current": "looked_up", "new_measurements": "new_measurements", "polymorph_rule": "refined", "estimates_only": "estimates_only", "blend": "blend"}
 
 
 def average_repeats(frame: pd.DataFrame, arms: tuple[str, ...], truth: str = "y") -> pd.DataFrame:
@@ -54,6 +55,57 @@ def plausibility_filter() -> dict:
     return out | {"use_filter": all(out.values())}
 
 
+def with_measurements() -> pd.DataFrame:
+    """Every arm on the original splits, plus Amendment 5's model and its intervals, matched record by record."""
+    from .measured import choose_interval, with_intervals
+
+    d = with_filter("band_gap")
+    checked = pd.read_pickle(LOCAL / "measured_check.pkl")
+    _, best = choose_interval(checked)
+    test = with_intervals(checked, "outer_test", *best).sort_values(["repeat", "fold"], kind="stable").reset_index(drop=True)
+    if not (len(d) == len(test) and (d.canonical_id == test.canonical_id).all() and np.array_equal(d.y, test.y)):
+        raise ValueError("The new run used different test records")
+    return d.assign(refined=test.point, refined_lo=test.lo, refined_hi=test.hi, corrected=test.corrected)
+
+
+def measured() -> dict:
+    """Amendment 5: the familiar materials the training set had left out."""
+    from .measured import CANDIDATES, choose_interval, coverage, with_intervals
+
+    f = pd.read_pickle(LOCAL / "measured_choose.pkl").rename(columns=FAMILIAR_ARMS).assign(repeat=0)
+    arms = (*FAMILIAR_ARMS.values(), "pbe")
+    points, deltas = [], []
+    for name, mask in (("all", np.ones(len(f), bool)), ("measured_up_to_3_eV", f.y <= 3), ("measured_above_3_eV", f.y > 3), ("disputed_calculation", f.dropped)):
+        loss = average_repeats(f[mask], arms)
+        points += [{"population": name, "arm": a, "compositions": len(loss), "mae": loss[a].mean(), "bias": (f[mask][a] - f[mask].y).mean()} for a in arms]
+        deltas += [{"population": name, "arm": a, "against": "looked_up", "relative": loss[a].mean() / loss.looked_up.mean() - 1, **paired_bootstrap(loss, a, "looked_up")}
+                   for a in arms if a not in ("looked_up", "pbe")]
+    # The website publishes no average over fewer than 50 materials, so the 15 disputed ones get their own file.
+    small = [(name, [r for r in rows if (r["population"] == "disputed_calculation") == only]) for only in (False, True)
+             for name, rows in ((("points", points), ("paired", deltas)))]
+    for (name, rows), prefix in zip(small, ("familiar", "familiar", "disputed", "disputed"), strict=True):
+        pd.DataFrame(rows).to_csv(OUT / f"{prefix}_{name}.csv", index=False, float_format="%.5g")
+    p = pd.DataFrame(points).set_index(["population", "arm"]).mae["all"]
+    if min(FAMILIAR_ARMS.values(), key=lambda a: p[a]) != "refined":
+        raise ValueError("Amendment 5 chose a different arm")
+
+    d, rows = with_measurements(), []
+    for label in ("y", "corrected"):
+        loss = average_repeats(d, ("looked_up", "refined"), truth=label)
+        rows.append({"labels": "original" if label == "y" else "corrected", "compositions": len(loss), "looked_up_mae": loss.looked_up.mean(), "refined_mae": loss.refined.mean(),
+                     **paired_bootstrap(loss, "refined", "looked_up")})
+    pd.DataFrame(rows).to_csv(OUT / "refined_paired.csv", index=False, float_format="%.5g")
+    checked = pd.read_pickle(LOCAL / "measured_check.pkl")
+    seen, best = choose_interval(checked)
+    pd.DataFrame([{"candidate": f"{g}, {'separate' if s else 'symmetric'}", **coverage(with_intervals(checked, "outer_test", g, s), "y")} for g, s in CANDIDATES]).to_csv(
+        OUT / "interval_test.csv", index=False, float_format="%.5g")
+    pd.DataFrame([{"candidate": k, **v, "chosen": k == f"{best[0]}, {'separate' if best[1] else 'symmetric'}"} for k, v in seen.items()]).to_csv(
+        OUT / "interval_choice.csv", index=False, float_format="%.5g")
+    change = rows[0]["refined_mae"] - rows[0]["looked_up_mae"]
+    return {"familiar_before_mae": p["looked_up"], "familiar_after_mae": p["refined"], "familiar_compositions": len(f), "change_on_original_splits": change,
+            "allowed_increase": 0.003, "promoted": bool(change <= 0.003), "interval": {"groups": best[0], "separate": best[1]}}
+
+
 def lookup_rule(paired: pd.DataFrame) -> dict:
     """Amendment 1: looking values up may help where a calculation exists, and must not help where none does."""
     off = paired.loc[("no_calculation_on_record", "looked_up", "taught")]
@@ -63,7 +115,7 @@ def lookup_rule(paired: pd.DataFrame) -> dict:
 
 
 def band_gap() -> dict:
-    d = with_filter("band_gap")
+    d = with_measurements()
     # The stored predictions were made on Apple silicon and the refit on x86, so LightGBM's sums round
     # differently (mean 8e-5 eV). Anything larger would mean the comparison is not like for like.
     if np.abs(d.refit - d.version2).mean() > 1e-3 or abs((d.refit - d.y).abs().mean() - (d.version2 - d.y).abs().mean()) > 1e-4:
@@ -82,7 +134,8 @@ def band_gap() -> dict:
         for arm in GAP_ARMS:
             e = block[arm] - block.y
             points.append({"population": name, "arm": arm, "compositions": len(loss), "mae": loss[arm].mean(), "bias": e.mean(), "rmse": np.sqrt((e**2).mean())})
-        for a, b in (("taught", "version2"), ("looked_up", "version2"), ("looked_up", "taught"), ("filtered", "version2"), ("filtered", "taught")):
+        for a, b in (("taught", "version2"), ("looked_up", "version2"), ("looked_up", "taught"), ("filtered", "version2"), ("filtered", "taught"),
+                     ("refined", "version2"), ("refined", "looked_up")):
             deltas.append({"population": name, "arm": a, "against": b, "relative": loss[a].mean() / loss[b].mean() - 1, **paired_bootstrap(loss, a, b)})
         for arm in GAP_ARMS:
             inside = block.y.between(block[f"{arm}_lo"] - 1e-12, block[f"{arm}_hi"] + 1e-12)
@@ -170,5 +223,6 @@ if __name__ == "__main__":
     decision["band_gap"]["without_metals"] = without_metals()
     decision["band_gap"]["use_database_values"] &= decision["band_gap"]["without_metals"]["still_helps"]
     decision["lookup_filter"] = plausibility_filter()
+    decision["measured"] = measured()
     (OUT / "decision.json").write_text(json.dumps(decision, indent=2) + "\n")
     print(json.dumps(decision, indent=2))

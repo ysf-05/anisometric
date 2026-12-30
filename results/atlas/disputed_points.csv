@@ -1,0 +1,7 @@
+population,arm,compositions,mae,bias
+disputed_calculation,looked_up,15,1.0598,-0.15132
+disputed_calculation,new_measurements,15,0.91492,-0.021369
+disputed_calculation,refined,15,0.92903,-0.47689
+disputed_calculation,estimates_only,15,0.94668,-0.55273
+disputed_calculation,blend,15,0.93081,-0.51481
+disputed_calculation,pbe,15,1.1234,-0.46887

@@ -1434,3 +1434,36 @@
   font-size: 0.9rem;
   line-height: 1.55;
 }
+
+.measured-gap {
+  /* The card has two columns when the crystal view is folded away. */
+  grid-column: 1 / -1;
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent-wash);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.measured-gap p {
+  margin: 0;
+}
+.measured-gap p + p {
+  margin-top: 6px;
+}
+.measured-gap .measured-value {
+  font-size: 1.05rem;
+}
+.measured-gap strong {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+.measured-gap a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.measured-mark {
+  display: block;
+  font-size: 0.72rem;
+}

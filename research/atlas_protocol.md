@@ -170,3 +170,6 @@ also narrower.
 of them is taken. On the selection part this picks three groups with symmetric margins. This change was made after
 seeing the served margins and the test coverage of the separate version (92.0% overall, 86.7% above 3 eV), but before
 seeing the test coverage of the symmetric one. It is served whatever that turns out to be, and both are reported.
+
+**Outcome.** On the test part the symmetric version covers 90.8% overall and 85.4% above 3 eV, with a mean width of
+1.24 eV. The separate version covers 92.0% and 86.7% with 1.29 eV.

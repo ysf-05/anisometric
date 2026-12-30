@@ -2,7 +2,7 @@
   "contract": "curated-composition-display-identity-binding-v2",
   "statement": "Atlas-assisted band gaps use the same unchanged identity code, so the same composition associations apply. Structures remain display references, never model inputs.",
   "base_serving_manifest_sha256": "4555d86e8366a14b826956133f400b90da9452f5057ecc9bb9e01b356cc40f25",
-  "serving_manifest_sha256": "7cfe1519f86e6f20e54bafa4aa0f4ee3a59b3298e8780d62defb0fca1c2abce4",
+  "serving_manifest_sha256": "84e97aaddb95eb6c04840f467ff16f551eec3f34cf28b4759d7eff25ecd829e0",
   "catalogue_sha256": "e92c2bd31e0de1908d730c666a0c818b3dd8953a1448f126186ce90667a99e96",
   "canonicalisation_sources_sha256": {
     "inference/bandgap_engine/formulas.py": "7d32fd628d8534156ad0e588cac918c24ba60cf714ebcf1adac5f777df460dbb",

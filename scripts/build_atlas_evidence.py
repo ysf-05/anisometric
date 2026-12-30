@@ -20,7 +20,8 @@ STRUCTURES = ROOT / 'apps/anisometric/src/integration/curatedStructuresAtlas.jso
 FILES = ['band_gap_points.csv', 'band_gap_paired.csv', 'band_gap_intervals.csv', 'band_gap_by_split.csv', 'band_gap_screening.csv',
          'enthalpy_points.csv', 'enthalpy_paired.csv', 'enthalpy_learning_curve.csv', 'calculated_point_metrics.csv', 'calculated_intervals.csv',
          'stability_metrics.csv', 'stability_calibration.csv', 'first_run/band_gap_points.csv', 'first_run/band_gap_paired.csv',
-         'without_metals_points.csv', 'without_metals_paired.csv', 'critical_temperature_points.csv', 'critical_temperature_paired.csv', 'filter_paired.csv']
+         'without_metals_points.csv', 'without_metals_paired.csv', 'critical_temperature_points.csv', 'critical_temperature_paired.csv', 'filter_paired.csv',
+         'familiar_points.csv', 'familiar_paired.csv', 'refined_paired.csv', 'interval_choice.csv', 'interval_test.csv']
 
 
 def read(name):
@@ -46,6 +47,8 @@ def one(rows, **where):
 def served_arm(decision):
     if not decision['band_gap']['use_database_values']:
         return 'taught'
+    if decision['measured']['promoted']:
+        return 'refined'
     return 'filtered' if decision['lookup_filter']['use_filter'] else 'looked_up'
 
 
@@ -58,6 +61,7 @@ def study():
 
 
 def config(data):
+    receipt = json.loads((SOURCE / 'receipt.json').read_text())
     arm = data['served_arm']
     points, widths, screen = data['tables']['band_gap_points'], data['tables']['band_gap_intervals'], data['tables']['band_gap_screening']
     mae = {p: one(points, population=p, arm=arm) for p in ('all', 'reported_positive', 'reported_zero', 'reported_above_3_eV')}
@@ -78,7 +82,7 @@ def config(data):
                                   else ' estimated by models that never saw its chemical system'),
             'qualifications': [
                 {'code': 'estimand', 'title': 'What is predicted', 'message': 'The band gap an experiment would be expected to report for this composition. Structure, phase and processing are not inputs.'},
-                {'code': 'interval', 'title': 'Prediction interval', 'message': 'A split-conformal interval set on 920 held-out compositions, in two groups split at a predicted 0.1 eV. Over many similar compositions about the stated share contain the reported value. It is not a probability for this material and can fail for unfamiliar chemistry.'},
+                {'code': 'interval', 'title': 'Prediction interval', 'message': f"A split-conformal interval set on {receipt['band_gap_construction_check']['compositions']:,} held-out compositions, in three groups split at a predicted 0.1 and 3 eV. Over many similar compositions about the stated share contain the reported value. It is not a probability for this material and can fail for unfamiliar chemistry."},
                 {'code': 'wide_gap', 'title': 'Wide gaps', 'message': f"In internal tests, reported gaps above 3 eV were underpredicted by about {abs(wide['bias']):.2f} eV on average, and nominal 90% intervals contained them only about {cover['reported_above_3_eV']['coverage'] * 100:.0f}% of the time."},
                 {'code': 'imputation', 'title': 'Missing descriptors', 'message': 'Some elemental descriptors are unavailable for these elements and were filled with training medians. The prediction then relies on less composition information.'},
                 {'code': 'unseen_elements', 'title': 'Unseen elements', 'message': 'An element in this formula never occurs in the measured training data, so the model has no direct evidence about its effect.'},
@@ -89,7 +93,7 @@ def config(data):
                 'point': {'procedure': 'atlas-assisted ensemble', 'composition_balanced_mae_eV': round(mae['all']['mae'], 3), 'version2_method_mae_eV': round(before['mae'], 3),
                           'version1_method_mae_eV': 0.460, 'reported_positive_mae_eV': round(mae['reported_positive']['mae'], 3), 'reported_zero_mae_eV': round(mae['reported_zero']['mae'], 3),
                           'wide_gap_mae_eV': round(wide['mae'], 3), 'wide_gap_bias_eV': round(wide['bias'], 3), 'wide_gap_compositions': wide['compositions']},
-                'interval': {'procedure': 'two-group split conformal', 'nominal': 0.9, 'coverage_all': round(cover['all']['coverage'], 3), 'coverage_positives': round(cover['reported_positive']['coverage'], 3),
+                'interval': {'procedure': 'three-group split conformal', 'nominal': 0.9, 'coverage_all': round(cover['all']['coverage'], 3), 'coverage_positives': round(cover['reported_positive']['coverage'], 3),
                              'coverage_zeros': round(cover['reported_zero']['coverage'], 3), 'coverage_window': round(cover['predicted_0.8_to_2.5_eV']['coverage'], 3),
                              'coverage_wide_gap': round(cover['reported_above_3_eV']['coverage'], 3), 'mean_width_eV': round(cover['all']['mean_width'], 3)},
                 'screening': {'procedure': 'atlas-assisted ensemble', 'window_eV': [0.8, 2.5], 'precision_at_50': round(top['precision'], 3),

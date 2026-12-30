@@ -18,7 +18,7 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from . import features
+from . import features, measured
 from .data import LOCAL, NOBLE, ROOT
 from .evaluate import FLOOR, LEVELS, SCALE_PARAMS, SCALE_ROUNDS, conformal
 from .folds import N_FOLDS, SEED
@@ -131,39 +131,59 @@ def measured_enthalpy(folds: dict[str, int], use_database: bool, use_filter: boo
             "scale": scale_models("enthalpy", "formation_enthalpy", x, residual, scale, 0.01)}, folds
 
 
-def band_gap(use_database: bool, use_filter: bool) -> tuple[dict, dict]:
-    """The Version 2 serving recipe with four more input columns: same roles, same settings, same intervals."""
+def serving_roles(rows: pd.DataFrame) -> pd.Series:
+    """Original records keep their Version 2 role. New compositions follow their chemical system where it has one,
+    and otherwise one system in five is kept back for calibration, as before."""
+    from bandgap_atlas.v2_protocol import balanced_group_folds
+
+    # Roles are per composition; three compositions have two records each.
+    role = rows.canonical_id.map(pd.read_csv(LOCAL / "roles_band_gap.csv").set_index("canonical_id").role)
+    if role[~rows.new].isna().any():
+        raise ValueError("A measured composition has no serving role")
+    role = role.where(role.isna() | (role == "calibration"), "train")
+    system = role[~rows.new].groupby(rows.chemical_system[~rows.new]).first()
+    unseen = rows.new & ~rows.chemical_system.isin(system.index)
+    fold = balanced_group_folds(rows.chemical_system[unseen], 5, SEED)
+    system = pd.concat([system, pd.Series({s: "calibration" if k == 0 else "train" for s, k in fold.items()})])
+    return role.fillna(rows.chemical_system.map(system))
+
+
+def band_gap(interval_choice: tuple[str, bool]) -> tuple[dict, dict]:
+    """The Version 2 serving recipe with four more input columns and the measurements of Amendment 5."""
     from bandgap_atlas import v2_serving as sv
     from bandgap_atlas import v2_stage_a as sa
     from bandgap_atlas import v2_stage_b as sb
 
-    from .transfer import auxiliary, substituted
+    from .measured import EDGES, dataset, margins
 
-    data = sv.band_gap_data()
-    rows, y = data.rows, data.rows.gap_eV.to_numpy(float)
-    # Roles are per composition; three compositions have two records each.
-    role = rows.canonical_id.map(pd.read_csv(LOCAL / "roles_band_gap.csv").set_index("canonical_id").role)
-    if role.isna().any():
-        raise ValueError("A measured composition has no serving role")
+    data = dataset()
+    rows, y = data["rows"], data["corrected"]
+    role = serving_roles(rows)
     train, calibration = np.flatnonzero(role != "calibration"), np.flatnonzero(role == "calibration")
-    aux = auxiliary(rows, np.column_stack([data.X["D2"], data.X["FR"]]))
-    extra = substituted(rows, aux, use_filter) if use_database else aux
-    x = np.column_stack([data.X["D2"], extra])
+    x = np.column_stack([data["x"], data["ruled"]])
     receipt = json.loads((ROOT / "results/serving/receipt_build.json").read_text())["band_gap"]["members"]
     base = json.loads((ROOT / "results/serving/local/v2_bundle/manifest.json").read_text())["properties"]["band_gap"]["models"]
     models, points = {}, []
     for name, member in receipt.items():
-        columns = np.r_[base[name]["columns"], np.arange(data.X["D2"].shape[1], x.shape[1])]
+        columns = np.r_[base[name]["columns"], np.arange(data["x"].shape[1], x.shape[1])]
         learner = sa.make_learner("lgbm", {k: v for k, v in member["selected_params"].items() if k != "target"}, threads=2)
         learner.fit(x[train][:, columns], y[train])
         models[name] = sv.export_pipeline(learner, columns, x.shape[1], "raw", TARGET, f"band_gap_{name}.txt")
         points.append(sa.clip(learner.predict(x[calibration][:, columns])))
     p = np.mean(points, axis=0)
-    u4 = sv.u4_calibrate(rows.canonical_id.to_numpy()[calibration], y[calibration], p, sb.LEVELS)
+    groups, signed = interval_choice
+    ids, edges = rows.canonical_id.to_numpy()[calibration], EDGES[groups]
+    reach = {str(level): margins(ids, y[calibration], p, edges, signed, level) for level in sb.LEVELS}
+    if not np.isfinite(np.asarray(list(reach.values()))).all():
+        raise ValueError("A calibration group is too small for its interval")
     check = sa.cb_mae(y[calibration], p, rows.canonical_id.to_numpy()[calibration])
     print("band gap, serving holdout: MAE", check)
-    interval = {"group_threshold": 0.1, "quantiles": u4["levels"], "calibration_unit": "composition maximum", "groups": u4["groups"]}
-    return {"model_version": "bandgap-atlas-e1a-v3", "models": models, "interval": interval}, {"construction_holdout_mae_eV": check, "compositions": int(rows.canonical_id.iloc[calibration].nunique())}
+    interval = {"group_threshold": edges[0], "edges": list(edges), "margins": reach, "calibration_unit": "composition maximum",
+                "groups": np.bincount(np.digitize(p, edges), minlength=len(edges) + 1).tolist()}
+    return {"model_version": "bandgap-atlas-e1a-v3.1", "models": models, "interval": interval,
+            "added_compositions": {c: r for c, r in zip(rows.canonical_id[rows.new], role[rows.new], strict=True)}}, {"construction_holdout_mae_eV": check, "compositions": int(rows.canonical_id.iloc[calibration].nunique()),
+                                                                       "training_compositions": int(rows.canonical_id.iloc[train].nunique()), "new_compositions": int(rows.new.sum()),
+                                                                       "labels_replaced": int((~rows.new & (np.abs(data["corrected"] - data["y"]) > 1e-9)).sum())}
 
 
 def main() -> None:
@@ -177,12 +197,17 @@ def main() -> None:
         raise ValueError("The bundle format uses one rule for both measured properties")
     use = use_database["band_gap"]
     use_filter = bool(decision["lookup_filter"]["use_filter"])
+    if not use or not decision["measured"]["promoted"]:
+        raise ValueError("This builder makes the model that passed Amendment 5")
     shutil.rmtree(TARGET, ignore_errors=True)
     TARGET.mkdir(parents=True)
     mp, x, mapping, folds = load()
     properties = {name: calculated_property(name, x, folds, mp) for name in CALCULATED}
     properties["formation_enthalpy"], mapping = measured_enthalpy(mapping, use, use_filter)
-    gap, construction = band_gap(use, use_filter)
+    gap, construction = band_gap((decision["measured"]["interval"]["groups"], decision["measured"]["interval"]["separate"]))
+    raw = measured.structures()
+    disputed = mp.canonical_id.isin(measured.ambiguous(raw)).to_numpy()
+    (TARGET / "measured_gaps.json").write_text(json.dumps(measured.catalogue(), sort_keys=True))
     (TARGET / "folds.json").write_text(json.dumps(mapping))
 
     number = mp.mpid.str.extract(r"mp-(\d+)$")[0]
@@ -204,7 +229,9 @@ def main() -> None:
     with np.load(TARGET / "catalogue.npz") as arrays:
         columns = {k: arrays[k] for k in arrays.files}
     np.savez_compressed(TARGET / "catalogue.npz", **columns, **{f"lookup_{k}": lookup[k].to_numpy(np.float64) for k in lookup},
-                        suspect_gap=(mp.pbe_gap.notna().to_numpy() & database_values(True).pbe_gap.reindex(mp.canonical_id).isna().to_numpy()))
+                        lookup_pbe_gap_agreed=lookup.pbe_gap.mask(disputed).to_numpy(np.float64),
+                        # Only a value the model still leans on needs a caution.
+                        suspect_gap=(~disputed & mp.pbe_gap.notna().to_numpy() & database_values(True).pbe_gap.reindex(mp.canonical_id).isna().to_numpy()))
     calibration = pd.read_csv(OUT / "stability_curve.csv")
     elements = mp[mp.n_elements == 1].chemical_system
     appearances = mp.chemical_system.str.split("-").explode().value_counts()
@@ -213,6 +240,7 @@ def main() -> None:
                 "lookup_filter": use_filter,
                 "assistance": [{"estimate": public, "column": f"lookup_{name}"} for public, name in
                                (("pbe_gap", "pbe_gap"), ("formation_energy", "e_form"), ("bulk_modulus", "log_bulk_modulus"), ("shear_modulus", "log_shear_modulus"))],
+                "band_gap_lookup": {"lookup_pbe_gap": "lookup_pbe_gap_agreed"},
                 "stability_curve": {"relative_energy": calibration.predicted.tolist(), "share_within_50_meV": calibration.share_within_50_meV.tolist()},
                 "map_columns": {k: {"column": c, "factor": f, "units": u, "basis": b} for k, (c, f, u, b) in MAP_COLUMNS.items()},
                 "elements": sorted(elements), "max_shear_to_bulk": MAX_SHEAR_TO_BULK, "noble_gases": sorted(NOBLE), "rare_elements": sorted(e for e in elements if appearances.get(e, 0) < 100),
@@ -227,7 +255,7 @@ def main() -> None:
     final = seal()
     receipt = {"contract": "anisometric-atlas-receipt-1", "manifest_sha256": final, "version": VERSION, "band_gap_model_version": gap["model_version"],
                "compositions": len(mp), "chemical_systems": int(mp.chemical_system.nunique()), "bytes": sum(p.stat().st_size for p in TARGET.iterdir()),
-               "band_gap_construction_check": construction, "use_database_values": use, "lookup_filter": use_filter, "elastic_entries_dropped": int(failed.sum()), "protocol": "research/atlas_protocol.md"}
+               "band_gap_construction_check": construction, "use_database_values": use, "lookup_filter": use_filter, "elastic_entries_dropped": int(failed.sum()), "disputed_gap_entries": int(disputed.sum()), "measured_gaps": len(json.loads((TARGET / "measured_gaps.json").read_text())), "protocol": "research/atlas_protocol.md"}
     (OUT / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
     print(json.dumps(receipt, indent=2))
 

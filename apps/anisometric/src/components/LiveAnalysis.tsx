@@ -167,6 +167,7 @@ export default function LiveAnalysis({
   profile,
   link,
   caution,
+  measured,
   onOpenCompare,
   inComparison = false,
   onInvestigate,
@@ -205,6 +206,8 @@ export default function LiveAnalysis({
   link?: string;
   /** Shown directly under the estimate. */
   caution?: React.ReactNode;
+  /** A published measurement, shown ahead of the estimate. */
+  measured?: React.ReactNode;
   /** Add to the comparison and open the Compare workspace. */
   onOpenCompare?: () => void;
   inComparison?: boolean;
@@ -344,6 +347,7 @@ export default function LiveAnalysis({
             aria-label="Live composition prediction"
             tabIndex={-1}
           >
+            {measured}
             <div className="prediction-plot">
               <p className="eyebrow">
                 PREDICTED {(spec?.short ?? propertyName).toUpperCase()}
@@ -879,10 +883,11 @@ export default function LiveAnalysis({
                         </dd>
                       </div>
                       <div>
-                        <dt>
-                          Half-width at {Math.round(interval.level * 100)}%
-                        </dt>
-                        <dd>±{interval.quantile.toFixed(3)} eV</dd>
+                        <dt>Reach at {Math.round(interval.level * 100)}%</dt>
+                        <dd>
+                          {(point - interval.lower).toFixed(3)} eV below,{" "}
+                          {(interval.upper - point).toFixed(3)} eV above
+                        </dd>
                       </div>
                     </>
                   )}

@@ -10,6 +10,7 @@ same values. Nothing here has been peer reviewed.
 |---|---|
 | Do calculated materials help predict **measured band gaps** in unseen chemical systems? | Yes. Error fell from 0.368 to 0.342 eV (−7.1%, 95% interval −0.042 to −0.011 eV). The registered first run gave −6.7%. |
 | Does looking up the compound's own calculation help further? | Yes, where one exists: 0.307 eV overall. An earlier version reached 0.283 eV through a data leak and was rejected. |
+| Were the best-known semiconductors predicted well? | No. They were missing from the training data. Adding them cut the error on 203 familiar materials from 0.503 to 0.426 eV, and on the original test from 0.307 to 0.297 eV. This is the served model. |
 | Do they help predict **measured formation enthalpy**? | Yes. Error fell from 0.126 to 0.094 eV per atom (−25%). With 400 measurements, the taught model matched one trained on about 1,200. |
 | Can a formula alone tell whether a compound is **stable**? | Partly. Ranking quality 0.83 against 0.54 for formation energy alone. Not good enough to rule anything out. |
 | Do they help predict **critical temperature**? | No. The change was +0.02 K (95% interval −0.03 to +0.07 K). The served model is unchanged. |
@@ -19,7 +20,8 @@ same values. Nothing here has been peer reviewed.
 - **Calculated:** 83,989 structures from the Materials Project (snapshot of 18 October 2018, CC BY 4.0), reduced to
   56,750 compositions in 28,926 chemical systems by keeping the lowest-energy structure of each. 5,963 have elastic
   moduli that pass the checks.
-- **Measured band gaps:** 4,604 records, as in the earlier study.
+- **Measured band gaps:** 4,604 records, as in the earlier study, and 463 from a published benchmark (added later, see
+  [below](#the-materials-everyone-knows)).
 - **Measured formation enthalpies:** 2,135 compositions from the Kingsbury compilation distributed with Matminer.
 
 One five-fold map of chemical systems is shared by every model. An estimate always comes from models that never saw
@@ -41,16 +43,58 @@ full profile at about 0.1 s on one processor.
 
 Mean absolute error in eV over 1,674 compositions, 15 splits:
 
-| Group | n | Measurements only | Taught | Taught and looked up |
-|---|---:|---:|---:|---:|
-| All | 1,674 | 0.368 | 0.342 | **0.307** |
-| Reported gap above zero | 800 | 0.505 | 0.489 | **0.460** |
-| Reported gap above 3 eV | 148 | 0.946 | 0.816 | **0.737** |
-| Oxides | 391 | 0.623 | 0.538 | **0.468** |
-| No calculation on record | 517 | 0.428 | 0.421 | **0.411** |
+| Group | n | Measurements only | Taught | Taught and looked up | Plus familiar materials (served) |
+|---|---:|---:|---:|---:|---:|
+| All | 1,674 | 0.368 | 0.342 | 0.307 | **0.297** |
+| Reported gap above zero | 800 | 0.505 | 0.489 | 0.460 | **0.439** |
+| Reported gap above 3 eV | 148 | 0.946 | 0.816 | 0.737 | **0.679** |
+| Oxides | 391 | 0.623 | 0.538 | 0.468 | **0.444** |
+| No calculation on record | 517 | 0.428 | 0.421 | 0.411 | **0.391** |
 
-Nominal 90% intervals covered 90.8% of values and narrowed from 1.51 to 1.25 eV on average. For gaps above 3 eV they
-covered only 77%, so wide gaps remain the weak point.
+Nominal 90% intervals of the served model cover 90.8% of values and are 1.24 eV wide on average. For gaps above 3 eV they
+cover 85.4%, up from 77%. Most of that comes from being wider there (3.1 eV). Wide gaps remain the weak point.
+
+### The materials everyone knows
+
+The training set dropped every composition whose reported gaps differed by more than 0.1 eV. The most studied
+semiconductors have the most reports, so ZnO, GaAs, GaN, Si and CdSe were all missing, and no earlier test could show
+it. [Amendment 5](atlas_protocol.md) fixed the remedy before anything was computed.
+
+**Data.** A [revised benchmark](https://doi.org/10.1038/s41524-025-01855-4) gives 463 measured gaps, each with its
+source. It adds 203 usable compositions and replaces some wrong labels, such as aluminium arsenide recorded as a metal.
+
+**Result.** Each familiar material was tested with its whole chemical system held out:
+
+| Version | All 203 | Up to 3 eV (151) | Above 3 eV (52) |
+|---|---:|---:|---:|
+| Previous served model | 0.503 | 0.322 | 1.027 |
+| Plus new measurements | 0.436 | 0.295 | **0.845** |
+| **Plus the polymorph rule (served)** | **0.426** | **0.271** | 0.874 |
+| Estimates only, no lookup | 0.515 | 0.360 | 0.967 |
+| Mean of the last two | 0.448 | 0.287 | 0.915 |
+| Raw PBE calculation | 1.010 | 0.704 | 1.897 |
+
+The served version was the best of four on these materials, so 0.426 is slightly optimistic. Its gain over the previous
+model is −0.077 eV (95% interval −0.121 to −0.037). On the original 15 splits it improved by a further −0.010 eV (−0.018
+to −0.003), where no worse than +0.003 was required.
+
+**What this does and does not fix.** With its chemical system hidden, CdSe went from 4.08 to 1.77 eV (measured 1.74), GaN
+from 3.13 to 3.34 (3.50) and MgO from 6.48 to 6.95 (7.67). ZnO barely moved, from 2.46 to 2.50 (3.44), and Al2O3 stayed
+near 6.1 (8.80). The website is right about ZnO because it holds the measurement and was trained on it. The model still
+underestimates wide-gap oxides it has not seen.
+
+**The polymorph rule** ignores a calculated gap when nearly equally stable forms of a compound disagree about it by more
+than 1 eV. It catches the wrong CdSe entry. Its own contribution is small: 15 of the 203 materials are affected, and for
+those alone the change is not statistically clear.
+
+**Intervals** now have a separate group for predictions above 3 eV. The choice was made on the selection part of each
+split, where no candidate met the preset target of 85% above 3 eV. The rule first picked separate margins below and
+above. In the served model those gave ZnO a 90% range of 0 to 5.9 eV, so a tie rule was added (Amendment 6), and the
+symmetric version, equally well covered and narrower, is served. Both are in
+[`interval_test.csv`](../results/atlas/interval_test.csv).
+
+**On the website** a measured value is shown first, with its source, and the model's estimate stays beside it. That is a
+lookup and is not counted in any accuracy figure.
 
 ### A leak, and how it was closed
 
@@ -67,7 +111,7 @@ still leaked, the comparison was repeated with every zero-gap record removed fro
 | No calculation on record (517) | +0.6% | −0.004 to +0.008 eV |
 
 The lookup helps only where it carries information. In the full comparison its effect on materials without a
-calculation is −2.5%, which is not statistically clear, so a small residual effect in the 0.307 figure cannot be ruled
+calculation is −2.5%, which is not statistically clear, so a small residual effect in the 0.307 and 0.297 figures cannot be ruled
 out. The claim registered in advance is the smaller one: taught against measurements only.
 
 ## Measured formation enthalpy

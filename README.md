@@ -92,9 +92,11 @@ A second study asked whether 56,750 calculated compounds can teach a model about
 
 | Mean absolute error, unseen chemical systems | Measurements only | Taught by calculations |
 |---|---:|---:|
-| Measured band gap, 1,674 compositions | 0.368 eV | **0.342 eV** (0.307 eV with a lookup) |
+| Measured band gap, 1,674 compositions | 0.368 eV | **0.342 eV** (0.307 eV with a lookup, 0.297 eV after adding familiar materials) |
 | Measured formation enthalpy, 2,135 compositions | 0.126 eV/atom | **0.094 eV/atom** |
 | Critical temperature, 15,164 compositions | 7.35 K | 7.37 K, no improvement |
+
+The training data had left out the best-known semiconductors, including silicon, gallium arsenide and zinc oxide. After adding them from a [published benchmark](https://doi.org/10.1038/s41524-025-01855-4), the error on 203 familiar materials fell from 0.503 to 0.426 eV with each one's chemical system held out. Where a measurement exists, the site shows it first with its source. [What was missing](research/atlas.md#the-materials-everyone-knows)
 
 The best-looking result, 0.283 eV, was thrown away. It came from a hidden hint in how the dataset was assembled. [How the leak was found and closed](research/atlas.md#a-leak-and-how-it-was-closed)
 
@@ -126,6 +128,6 @@ Browse [good first issues](https://github.com/ysf-05/anisometric/labels/good%20f
 
 Yusuf Sami (2026). [*Learning beyond familiar chemistry*](output/pdf/Anisometric_V2_Research_Paper.pdf). Independent research manuscript. It has not undergone peer review.
 
-The band-gap study uses the [experimental compilation](https://doi.org/10.1021/acs.jpclett.8b00124) through [Matbench](https://doi.org/10.1038/s41524-020-00406-3). Calculated properties come from the [Materials Project](https://materialsproject.org/) (snapshot of 18 October 2018) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and measured formation enthalpies from the Kingsbury compilation distributed with [Matminer](https://hackingmaterials.lbl.gov/matminer/dataset_summary.html). Critical temperatures derive from [Hamidieh’s UCI dataset](https://doi.org/10.24432/C53P47) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Processing includes grouping equivalent compositions, taking medians and summarising the training and evaluation populations.
+The band-gap study uses the [experimental compilation](https://doi.org/10.1021/acs.jpclett.8b00124) through [Matbench](https://doi.org/10.1038/s41524-020-00406-3). Calculated properties come from the [Materials Project](https://materialsproject.org/) (snapshot of 18 October 2018) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Measured gaps of familiar materials come from the [revised benchmark](https://doi.org/10.1038/s41524-025-01855-4) of Großmann, Thieme and Grunert under the MIT licence. Measured formation enthalpies come from the Kingsbury compilation distributed with [Matminer](https://hackingmaterials.lbl.gov/matminer/dataset_summary.html). Critical temperatures derive from [Hamidieh’s UCI dataset](https://doi.org/10.24432/C53P47) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Processing includes grouping equivalent compositions, taking medians and summarising the training and evaluation populations.
 
 The mineral backdrops are generated illustrations. Scientific charts use study results. The [MIT licence](LICENSE) covers original software. Third-party data and publications retain [their own terms](NOTICE.md).

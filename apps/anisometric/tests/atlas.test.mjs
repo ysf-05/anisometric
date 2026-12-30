@@ -182,3 +182,21 @@ test("an incomplete map is refused", () => {
   broken.columns.gap = [];
   assert.throws(() => decodeMap(broken), /incomplete/);
 });
+
+test("a measured gap is marked as measured on the map and in the download", () => {
+  const response = map([
+    ["ZnO", 344, 0, 140, 45],
+    ["CsPbI3", 170, 20, null, null],
+  ]);
+  response.columns.known_gap = [1, 0];
+  const marked = decodeMap(response);
+  assert.deepEqual([...marked.measuredGap], [1, 0]);
+  const lines = atlasCsv(marked, Uint32Array.from([0, 1]))
+    .trim()
+    .split("\n");
+  assert.match(lines[0], /gap_source$/);
+  assert.match(lines[1], /,measured$/);
+  assert.match(lines[2], /,estimated$/);
+  // An older service sends no such column, and then nothing is marked.
+  assert.equal(data.measuredGap[0], undefined);
+});

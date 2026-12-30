@@ -1,7 +1,8 @@
 """One formula in, one material profile out.
 
-Four kinds of number are kept apart in every response, because they mean different things:
+Five kinds of number are kept apart in every response, because they mean different things:
 
+* ``measured_gap``: a published laboratory measurement for this exact composition, with its source;
 * ``calculated``: looked up in the Materials Project snapshot for this exact composition;
 * ``estimate``: predicted by a model trained on calculated values;
 * ``measured-scale estimate``: predicted by a model trained on measurements;
@@ -65,6 +66,7 @@ class AtlasEngine:
             self.properties[name] = {'spec': spec, 'point': FoldEnsemble(self.directory, spec['families']),
                                      'scale': [Trees(self.directory / f) for f in spec['scale']['files']]}
         self.folds = json.loads((self.directory / 'folds.json').read_text())
+        self.measured = json.loads((self.directory / 'measured_gaps.json').read_text())
         self._load_catalogue()
 
     # ------------------------------------------------------------- catalogue
@@ -114,18 +116,20 @@ class AtlasEngine:
         minimum = item['spec'].get('minimum')
         return raw if minimum is None else np.maximum(raw, minimum)
 
-    def assistance(self, x, canonical_ids, systems):
+    def assistance(self, x, canonical_ids, systems, *, band_gap=False):
         """Four calculated properties per composition, as inputs for the models of measured properties.
 
         Each is the database value where a plausible one is on record, and otherwise an estimate
         from models that never saw its chemical system. Nothing marks which is which: whether a
         compound is on record says more about how the datasets were built than about chemistry.
+        For band gaps, a calculated gap is ignored where nearly equally stable forms disagree about it.
         """
         folds = np.asarray([self.folds.get(s, -1) for s in systems])
         columns = []
         for spec in self.manifest['assistance']:
             estimate = self._raw(spec['estimate'], x, folds)
-            stored = self.table[spec['column']].to_numpy(float)
+            column = self.manifest['band_gap_lookup'].get(spec['column'], spec['column']) if band_gap else spec['column']
+            stored = self.table[column].to_numpy(float)
             values = np.asarray([stored[self.row[c]] if c in self.row else np.nan for c in canonical_ids])
             columns.append(np.where(np.isfinite(values), values, estimate) if self.manifest['use_database_values'] else estimate)
         return np.column_stack(columns)
@@ -219,7 +223,7 @@ class AtlasEngine:
                 'atomic_fractions': parts, 'interval_level': level,
                 'familiarity': {'exact_composition': known is not None, 'chemical_system': fold >= 0,
                                 'withheld': 'The models used here were trained without this chemical system.' if fold >= 0 else 'This chemical system is not in the calculated data.'},
-                'known': known, 'estimates': estimates,
+                'known': known, 'measured_gap': self.measured.get(identity), 'estimates': estimates,
                 'stability': self._stability(identity, parts, estimates['formation_energy'], known), 'mechanics': mechanics,
                 'phases': self._phases(elements), 'warnings': warnings,
                 'provenance': {'atlas_manifest_sha256': self.manifest_hash, 'snapshot': self.manifest['snapshot'], 'attribution': self.manifest['attribution']}}
@@ -235,6 +239,13 @@ class AtlasEngine:
                    'structures': [int(v) for v in t.structures]}
         for name, spec in self.manifest['map_columns'].items():
             columns[name] = scaled(spec['column'], spec['factor'])
+        # A measurement always outranks an estimate, so searches find silicon at its real gap.
+        columns['known_gap'] = [0] * len(t)
+        for identity, record in self.measured.items():
+            index = self.row.get(identity)
+            if index is not None and record['typical']:
+                columns['gap'][index] = int(round(record['value'] * self.manifest['map_columns']['gap']['factor']))
+                columns['known_gap'][index] = 1
         return {'contract': MAP_CONTRACT, 'schema_version': '2.0.0', 'mode': 'live', 'rows': len(t),
                 'columns': columns, 'scales': {k: {f: v[f] for f in ('factor', 'units', 'basis')} for k, v in self.manifest['map_columns'].items()},
                 'provenance': {'atlas_manifest_sha256': self.manifest_hash, 'snapshot': self.manifest['snapshot'], 'attribution': self.manifest['attribution']}}

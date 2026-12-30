@@ -9,6 +9,7 @@ import type { Basis, Estimate, Profile } from "../../data/atlas";
 import { ApiError } from "../../data/live";
 import InfoTip from "../InfoTip";
 import { Button, Formula } from "../ui";
+import { sourceLink } from "./MeasuredGap";
 import PhaseDiagram from "./PhaseDiagram";
 import "./atlas.css";
 
@@ -389,6 +390,26 @@ function RecordCard({
                 )}
               </dd>
             </div>
+            {profile.measured_gap && (
+              <div>
+                <dt>
+                  Measured band gap
+                  {!profile.measured_gap.typical && " (one crystal form)"}
+                </dt>
+                <dd>
+                  {profile.measured_gap.value.toFixed(2)} eV
+                  <small className="interval-text">
+                    <a
+                      href={sourceLink(profile.measured_gap)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      source ↗
+                    </a>
+                  </small>
+                </dd>
+              </div>
+            )}
             <div>
               <dt>Magnetic moment per cell</dt>
               <dd>
@@ -424,8 +445,12 @@ function RecordCard({
 }
 
 /** Three sentences a first-year student can act on. */
-export function summarise(profile: Profile, gap?: number | null): string {
+export function summarise(profile: Profile, estimate?: number | null): string {
   const out: string[] = [];
+  // A measurement settles the question wherever there is one.
+  const gap = profile.measured_gap?.typical
+    ? profile.measured_gap.value
+    : estimate;
   const s = profile.stability,
     m = profile.mechanics;
   if (s) {

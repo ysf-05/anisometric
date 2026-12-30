@@ -22,11 +22,12 @@ test("the public study file holds averages, never single compounds", () => {
   assert.doesNotMatch(JSON.stringify(study), /[A-Z][a-z]?:\d+\/\d+/);
 });
 test("the rejected and the accepted models are not confused", () => {
-  assert.equal(study.served_arm, "looked_up");
+  assert.equal(study.served_arm, "refined");
   const rejected = study.tables.first_run_band_gap_points.find(
     (r) => r.arm === "looked_up" && r.population === "all",
   );
   assert.ok(Number(rejected.mae) < gapPoint("looked_up").mae);
+  assert.ok(Number(rejected.mae) < gapPoint(study.served_arm).mae);
 });
 test("the learning curve reads back its own points", () => {
   const alone = curve("measurements");

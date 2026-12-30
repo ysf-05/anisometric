@@ -275,13 +275,12 @@ function GapComparison() {
   const arms: [string, string, string][] = [
     ["version2", "Measurements only", "The previous model"],
     ["taught", "Taught by calculations", "No lookup"],
-    ...(served !== "taught"
-      ? ([[served, "Taught, plus a lookup", "The model on this site"]] as [
-          string,
-          string,
-          string,
-        ][])
-      : []),
+    [
+      "looked_up",
+      "Taught, plus a lookup",
+      "Uses the compound’s own calculation",
+    ],
+    [served, "Plus familiar materials", "The model on this site"],
   ];
   const rows = arms.map(([arm, label, note]) => ({
     key: arm,
@@ -318,8 +317,10 @@ function GapComparison() {
         {clear
           ? "The whole interval is below zero, so this is a clear improvement."
           : "The interval includes zero, so no clear change can be claimed for this group."}{" "}
-        {served !== "taught" &&
-          `Looking up the compound’s own calculation, where one exists, changed it by a further ${signed(gapDelta(served, "taught", group).delta)} eV.`}
+        Looking up the compound’s own calculation, where one exists, changed it
+        by a further {signed(gapDelta("looked_up", "taught", group).delta)} eV.
+        Adding measurements of familiar materials changed it by another{" "}
+        {signed(gapDelta(served, "looked_up", group).delta)} eV.
       </p>
     </div>
   );
@@ -335,7 +336,7 @@ function RejectedResult() {
       against: "taught",
       population: "no_calculation_on_record",
     }),
-    honest = gapPoint(study.served_arm),
+    honest = gapPoint("looked_up"),
     check = (population: string) =>
       pick("without_metals_paired", {
         arm: "looked_up",
@@ -368,10 +369,61 @@ function RejectedResult() {
         lookup still cut error by {pct(on.relative)} where a calculation exists,
         and changed almost nothing ({none.relative < 0 ? "−" : "+"}
         {(Math.abs(none.relative) * 100).toFixed(1)}%) where none does. The
-        honest number is <b>{honest.mae.toFixed(3)} eV</b>, and that is the
-        model on this site.
+        honest number is <b>{honest.mae.toFixed(3)} eV</b>, and the model on
+        this site is built on that version.
       </p>
     </aside>
+  );
+}
+
+/** Amendment 5: the best-known semiconductors were missing from the training data. */
+function FamiliarMaterials() {
+  const at = (arm: string, population = "all") =>
+    pick("familiar_points", { arm, population });
+  const before = at("looked_up"),
+    after = at("refined");
+  const d = pick("familiar_paired", {
+    population: "all",
+    arm: "refined",
+    against: "looked_up",
+  });
+  const wide = "measured_above_3_eV";
+  const covered = (arm: string) =>
+    pick("band_gap_intervals", { arm, population: "reported_above_3_eV" });
+  return (
+    <>
+      <h3 className="rx-subhead">The materials everyone knows</h3>
+      <p className="rx-subtext">
+        The training data had a strange hole. It left out every compound whose
+        published gaps differ by more than 0.1 eV, and the most studied
+        compounds are the ones with the most published values. So zinc oxide,
+        gallium arsenide, gallium nitride and silicon were all missing.
+      </p>
+      <p className="rx-subtext">
+        We added them from a published benchmark that names the source of every
+        measurement. It also corrected some wrong labels: aluminium arsenide had
+        been recorded as a metal. On {before.compositions} familiar materials,
+        each tested with its whole family of elements hidden, the average error
+        fell from {before.mae.toFixed(3)} to <b>{after.mae.toFixed(3)} eV</b>{" "}
+        (change {signed(d.delta)}, 95% interval {signed(d.lower)} to{" "}
+        {signed(d.upper)}).
+      </p>
+      <p className="rx-subtext">
+        Wide gaps are still the hardest. Above 3 eV the error on these materials
+        fell from {at("looked_up", wide).mae.toFixed(2)} to{" "}
+        {at("refined", wide).mae.toFixed(2)} eV, which is still large. The 90%
+        ranges now hold the reported value{" "}
+        {pct(covered(study.served_arm).coverage)} of the time up there, against{" "}
+        {pct(covered("looked_up").coverage)} before, mostly because they are
+        wider. Where a measurement exists, the site shows it first, so the model
+        only has to answer for the rest.
+      </p>
+      <p className="d-note">
+        Measurements: Großmann, Thieme and Grunert (2025), after Borlido and
+        others (2019). Four versions competed on these materials and we kept the
+        best one, so {after.mae.toFixed(3)} eV is slightly optimistic.
+      </p>
+    </>
   );
 }
 
@@ -415,6 +467,7 @@ export function TransferChapter() {
       <h3 className="rx-subhead">The same idea for band gaps</h3>
       <GapComparison />
       <RejectedResult />
+      <FamiliarMaterials />
       <details className="rx-method">
         <summary>How was this measured?</summary>
         <ul className="d-list checks">
@@ -450,6 +503,10 @@ export function TransferChapter() {
             "band_gap_points.csv",
             "band_gap_paired.csv",
             "without_metals_paired.csv",
+            "familiar_points.csv",
+            "familiar_paired.csv",
+            "refined_paired.csv",
+            "interval_choice.csv",
             "enthalpy_points.csv",
             "enthalpy_paired.csv",
             "enthalpy_learning_curve.csv",

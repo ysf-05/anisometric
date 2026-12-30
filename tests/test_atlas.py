@@ -132,5 +132,72 @@ def test_hosted_site_names_the_served_band_gap_model():
 
 @needs_bundle
 def test_suspect_database_entries_are_flagged(atlas):
-    codes = {f: {w["code"] for w in atlas.profile(f)["warnings"]} for f in ("CdSe", "CdTe", "ZnO")}
-    assert "suspect_record" in codes["CdSe"] and "suspect_record" not in codes["CdTe"] | codes["ZnO"]
+    codes = {f: {w["code"] for w in atlas.profile(f)["warnings"]} for f in ("NdO2", "CdSe", "CdTe", "ZnO")}
+    # The wrong CdSe entry is no longer used, because its own near-equal forms contradict it.
+    assert "suspect_record" in codes["NdO2"] and "suspect_record" not in codes["CdSe"] | codes["CdTe"] | codes["ZnO"]
+
+
+def test_margins_can_reach_further_up_than_down():
+    from anisometric_atlas.measured import bounds, margins
+
+    # Predictions of 5 that are always 1 too low: nothing is needed below, and 1 above.
+    point, truth = np.full(60, 5.0), np.full(60, 6.0)
+    table = margins(np.arange(60), truth, point, (3.0,), True, 0.9)
+    assert table[1] == (0.0, 1.0)
+    low, high = bounds(np.array([5.0]), [(9.0, 9.0), table[1]], (3.0,))
+    assert (low[0], high[0]) == (5.0, 6.0)
+
+
+def test_disagreeing_forms_cannot_vouch_for_a_gap():
+    from anisometric_atlas.measured import ambiguous
+
+    raw = pd.DataFrame({"canonical_id": ["x", "x", "y", "y"], "above": [0, 0.001, 0, 0.2], "gap pbe": [3.6, 0.6, 3.6, 0.6]})
+    # The two forms of x are almost equally stable. The second form of y is not a competitor.
+    assert ambiguous(raw) == {"x"}
+
+
+def test_the_served_model_passed_the_rule_written_down_first():
+    d = json.loads((ROOT / "results/atlas/decision.json").read_text())["measured"]
+    assert d["promoted"] == (d["change_on_original_splits"] <= d["allowed_increase"])
+    assert d["familiar_after_mae"] < d["familiar_before_mae"]
+
+
+@needs_bundle
+@pytest.mark.parametrize("formula, low, high", [("ZnO", 3.2, 3.6), ("GaAs", 1.3, 1.6), ("GaN", 3.3, 3.6), ("Si", 1.0, 1.3), ("CdSe", 1.6, 2.0)])
+def test_familiar_materials_have_their_measured_gap(atlas, formula, low, high):
+    record = atlas.profile(formula)["measured_gap"]
+    assert record["typical"] and low < record["value"] < high and record["doi"].startswith("10.")
+
+
+@needs_bundle
+def test_a_measurement_of_another_form_is_not_called_typical(atlas):
+    diamond = atlas.profile("C")["measured_gap"]
+    assert diamond["value"] > 5 and not diamond["typical"]
+    assert atlas.profile("Na7Ga3Te11")["measured_gap"] is None
+
+
+@needs_bundle
+def test_the_map_uses_measurements_where_they_exist(atlas):
+    columns = atlas.map()["columns"]
+    zno = columns["formula"].index("ZnO")
+    assert columns["known_gap"][zno] == 1 and 320 < columns["gap"][zno] < 360
+
+
+@needs_bundle
+def test_newly_measured_materials_are_reported_as_familiar():
+    from atlas_engine import AssistedEngine, AtlasEngine
+    from bandgap_engine.engine_v2 import CONFIG
+    from bandgap_engine.schemas import BANDGAP
+
+    trusted, serving = json.loads(CONFIG.read_text()), ROOT / "results/serving/local"
+    if not (serving / "v2_bundle/manifest.json").is_file():
+        pytest.skip("private band-gap bundle not present")
+    atlas = AtlasEngine(BUNDLE, expected_manifest_sha256=json.loads(RECEIPT.read_text())["manifest_sha256"])
+    engine = AssistedEngine(serving / "v2_bundle", atlas=atlas, expected_manifest_sha256=trusted["trusted_bundle_manifest_sha256"],
+                            application_reference=serving / "v2_application/application_reference.json",
+                            expected_reference_sha256=trusted["trusted_application_reference_sha256"])
+    now, before = (engine.predict(BANDGAP, [{"formula": "ZnO"}, {"formula": "CdSe"}], model_version=v)["results"] for v in (None, "bandgap-m10c-e1a-v2"))
+    assert now[0]["identity_status"]["known_training"] and now[0]["chemical_support"]["familiar_system"]
+    assert not before[0]["identity_status"]["known_training"] and not before[0]["chemical_support"]["familiar_system"]
+    # CdSe leaned on a wrong database entry and used to come out at 3.63 eV.
+    assert 1.4 < now[1]["point"]["base"] < 2.1

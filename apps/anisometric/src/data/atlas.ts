@@ -29,6 +29,18 @@ export type Known = {
   bulk_modulus: number | null;
   shear_modulus: number | null;
 };
+/** A published measurement for this exact composition, one entry per crystal form. */
+export type MeasuredForm = {
+  value: number;
+  doi: string;
+  mpid: string;
+  above_most_stable: number | null;
+};
+export type MeasuredGap = MeasuredForm & {
+  /** False where the measured form is not the usual one, such as diamond for C. */
+  typical: boolean;
+  forms: MeasuredForm[];
+};
 export type Stability = {
   basis: Basis;
   energy_against_competitors: number;
@@ -64,6 +76,7 @@ export type Profile = {
     withheld: string;
   };
   known: Known | null;
+  measured_gap?: MeasuredGap | null;
   estimates: Record<string, Estimate>;
   stability: Stability | null;
   mechanics: Mechanics | null;
@@ -222,6 +235,8 @@ export type Atlas = {
   mpid: Int32Array;
   /** Bulk and shear come from a calculation rather than the model. */
   calculatedModulus: Uint8Array;
+  /** 1 where the gap is a measurement, not an estimate. */
+  measuredGap: Uint8Array;
   values: Record<AxisId, Float32Array>;
   /** Crystal structures on record: a fair guide to how well studied a composition is. */
   studied: Uint16Array;
@@ -286,6 +301,7 @@ export function decodeMap(response: MapResponse): Atlas {
     formula,
     mpid: Int32Array.from(columns.mpid as number[]),
     calculatedModulus: Uint8Array.from(columns.known_modulus as number[]),
+    measuredGap: Uint8Array.from((columns.known_gap ?? []) as number[]),
     elements,
     count,
     provenance: response.provenance,
@@ -514,6 +530,7 @@ export function atlasCsv(data: Atlas, rows: Uint32Array, limit = 2000) {
     "materials_project_id",
     ...axes.map((a) => `${a.id} (${a.units})`),
     "stiffness_source",
+    "gap_source",
   ];
   const body = Array.from(rows.slice(0, limit), (i) =>
     [
@@ -524,6 +541,7 @@ export function atlasCsv(data: Atlas, rows: Uint32Array, limit = 2000) {
         return Number.isNaN(v) ? "" : Number(v.toFixed(4));
       }),
       data.calculatedModulus[i] ? "calculated" : "estimated",
+      data.measuredGap[i] ? "measured" : "estimated",
     ]
       .map(csvCell)
       .join(","),

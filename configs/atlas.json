@@ -39,12 +39,12 @@
       {
         "code": "interval",
         "title": "Prediction interval",
-        "message": "A split-conformal interval set on 920 held-out compositions, in two groups split at a predicted 0.1 eV. Over many similar compositions about the stated share contain the reported value. It is not a probability for this material and can fail for unfamiliar chemistry."
+        "message": "A split-conformal interval set on 960 held-out compositions, in three groups split at a predicted 0.1 and 3 eV. Over many similar compositions about the stated share contain the reported value. It is not a probability for this material and can fail for unfamiliar chemistry."
       },
       {
         "code": "wide_gap",
         "title": "Wide gaps",
-        "message": "In internal tests, reported gaps above 3 eV were underpredicted by about 0.61 eV on average, and nominal 90% intervals contained them only about 77% of the time."
+        "message": "In internal tests, reported gaps above 3 eV were underpredicted by about 0.52 eV on average, and nominal 90% intervals contained them only about 85% of the time."
       },
       {
         "code": "imputation",
@@ -68,24 +68,24 @@
       "population": "1,674 compositions in 5 chemical-system folds x 3 repeats; previously examined data, not independent validation",
       "point": {
         "procedure": "atlas-assisted ensemble",
-        "composition_balanced_mae_eV": 0.307,
+        "composition_balanced_mae_eV": 0.297,
         "version2_method_mae_eV": 0.368,
         "version1_method_mae_eV": 0.46,
-        "reported_positive_mae_eV": 0.46,
+        "reported_positive_mae_eV": 0.439,
         "reported_zero_mae_eV": 0.167,
-        "wide_gap_mae_eV": 0.737,
-        "wide_gap_bias_eV": -0.611,
+        "wide_gap_mae_eV": 0.679,
+        "wide_gap_bias_eV": -0.519,
         "wide_gap_compositions": 148
       },
       "interval": {
-        "procedure": "two-group split conformal",
+        "procedure": "three-group split conformal",
         "nominal": 0.9,
         "coverage_all": 0.908,
-        "coverage_positives": 0.902,
-        "coverage_zeros": 0.915,
-        "coverage_window": 0.918,
-        "coverage_wide_gap": 0.775,
-        "mean_width_eV": 1.253
+        "coverage_positives": 0.906,
+        "coverage_zeros": 0.909,
+        "coverage_window": 0.896,
+        "coverage_wide_gap": 0.854,
+        "mean_width_eV": 1.242
       },
       "screening": {
         "procedure": "atlas-assisted ensemble",
@@ -93,10 +93,10 @@
           0.8,
           2.5
         ],
-        "precision_at_50": 0.813,
+        "precision_at_50": 0.827,
         "precision_at_50_range": [
           0.8,
-          0.84
+          0.88
         ],
         "random_expectation_at_50": 0.254,
         "qualification": "Descriptive retrospective ranking. No prospective discovery or new-pool performance is claimed."

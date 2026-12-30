@@ -12,6 +12,18 @@ type Line = {
 };
 const lines: Line[] = [
   {
+    label: "Measured band gap",
+    value: (p) =>
+      p.measured_gap
+        ? {
+            text: `${p.measured_gap.value.toFixed(2)} eV`,
+            note: p.measured_gap.typical
+              ? "from an experiment"
+              : "for a less stable crystal form",
+          }
+        : null,
+  },
+  {
     label: "Stability",
     value: (p) =>
       p.stability && {
