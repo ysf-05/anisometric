@@ -108,3 +108,46 @@ limitation is stated.
 **Outcome.** The filter failed. Band-gap error rose from 0.3072 to 0.3108 eV (+0.0036, allowed +0.003), and enthalpy
 error did not change. The unfiltered lookup stays. No other threshold was tried. The website warns when a recorded gap
 falls outside the 99% range and more than 1 eV from its estimate, which changes no prediction.
+
+## Amendment 5: the materials everyone knows (30 December 2026, written before computing any result below)
+
+**What was wrong.** The measured training set dropped every composition whose reported gaps differed by more than
+0.1 eV. That removes the most studied semiconductors. ZnO, GaAs, GaN, Si and CdSe have no measured value in it at all.
+Predictions for them were therefore poor (ZnO 2.69 eV, CdSe 3.63 eV), and no earlier test could show it.
+
+**New data.** The revised band-gap benchmark of Großmann, Thieme and Grunert (npj Computational Materials, 2025; MIT
+licence), based on Borlido et al. (2019). It gives one measured gap per crystal structure, each with the DOI of its
+source. Of its 445 compositions, 212 are absent from the training set. I have seen the values, and I have compared the
+233 shared ones with the training labels: the median difference is zero, but a few training labels are plainly wrong
+(AlAs is recorded as a metal). I have not compared any of it with a model's predictions, except for the handful of
+familiar materials named above.
+
+**Which values are used.** One per composition: the structure closest to the hull in the snapshot. A value is left out
+of training and testing if that structure lies more than 50 meV per atom above the composition's most stable entry
+(a formula alone cannot say which form is meant), or if the material is a frozen noble gas.
+
+**Arms.** All use the served recipe and settings. None is re-tuned.
+
+- A, current: looked-up inputs, original training labels.
+- B, new measurements: A plus the new compositions, with the benchmark's value replacing the label where both exist.
+- C, B plus a polymorph rule: a database gap is ignored, and the estimate used, when structures within 50 meV per atom
+  of the most stable one have calculated gaps that span more than 1 eV. This uses no measured value. It is a second
+  attempt at the problem in Amendment 4, by a different route, and is reported as such.
+- D, the mean of C and the same model given estimates only, so one bad database entry counts for half.
+
+**Step 1, choosing.** Five folds over the chemical systems of the new compositions. Each fold's systems are removed
+from all training data. The arm with the lowest mean absolute error on the new compositions is chosen. Because four arms
+compete, the winner's error is slightly optimistic; the comparison of A with B is not affected.
+
+**Step 2, checking.** The chosen arm runs once on the original 15 splits. New compositions join training only if their
+chemical system is in neither the test nor the calibration part. It is served if error against the original test labels
+does not rise by more than 0.003 eV. Error against the corrected labels is reported beside it. If it fails, arm A stays.
+
+**Intervals.** Coverage above 3 eV was 77% where 90% was intended. Candidates are the current two groups and three
+groups (predicted below 0.1, 0.1 to 3, and above 3 eV), each with symmetric or separate upper and lower margins. The
+choice is made on the selection part of each split, never on the test part: the narrowest mean width among candidates
+that cover at least 88% overall and at least 85% of materials measured above 3 eV, or the best covered above 3 eV if none do.
+Test coverage is then reported once.
+
+**On the website.** Where a measured value is on record it is shown first, with its source, and the model's own estimate
+stays visible beside it. This is a lookup, not an improvement in the model, and is never counted as one.
