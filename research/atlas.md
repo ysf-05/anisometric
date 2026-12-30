@@ -122,17 +122,18 @@ repeats. All registered conditions had to hold for a change to be served, and tw
 ## Reproduce
 
 The data files come from Matminer (`mp_nostruct_20181018`, `expt_formation_enthalpy_kingsbury`) and go in
-`data/raw/atlas`. With `PYTHONPATH=src`, in order:
+`data/raw/atlas`. The networks are trained with JAX (0.10.2 here) and served with NumPy alone. With `PYTHONPATH=src`, in order:
 
 ```sh
 python -m anisometric_atlas.train_calculated
-python -m anisometric_atlas.network
+python src/anisometric_atlas/network.py 40 log_bulk_modulus log_shear_modulus e_form pbe_gap
 python -m anisometric_atlas.transfer enthalpy
 python -m anisometric_atlas.transfer band_gap
 python -m anisometric_atlas.transfer without_metals
-python -m anisometric_atlas.report
 python -m anisometric_atlas.evaluate calculated
 python -m anisometric_atlas.evaluate stability
+python -m anisometric_atlas.transfer filtered
+python -m anisometric_atlas.report
 python -m anisometric_atlas.bundle
 python scripts/build_atlas_evidence.py
 ```

@@ -9,8 +9,8 @@
 [**Open Anisometric ↗**](https://anisometric.pages.dev/) · [Research explorer](https://anisometric.pages.dev/research/) · [Quickstart](#quickstart) · [Examples](examples/) · [Research paper](output/pdf/Anisometric_V2_Research_Paper.pdf)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/evidence-dark.webp">
-  <img src="docs/assets/evidence.webp" alt="Anisometric Research with a rotatable training landscape beside the band-gap error comparison on 1,674 held-out compositions." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/profile-dark.webp">
+  <img src="docs/assets/profile.webp" alt="The profile of barium titanate. It is calculated to be stable, 23 meV per atom below its best alternative, with a map of known barium, titanium and oxygen compounds, its stiffness and its heat of formation." width="100%">
 </picture>
 
 ## How much can a formula tell you?
@@ -30,6 +30,11 @@ The research asks what happens when the model encounters an unfamiliar combinati
 | [Investigate superconductors](https://anisometric.pages.dev/) | Choose **Critical temperature** and enter **MgB2**. The estimate assumes superconductivity. |
 
 [![Anisometric formula search with both property options, sample materials and interactive wireframes.](docs/assets/live.webp)](https://anisometric.pages.dev/)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/explore-dark.webp">
+  <img src="docs/assets/explore.webp" alt="56,750 compounds plotted by band gap and bulk modulus. Silicon, gallium arsenide, sapphire, tungsten and other familiar materials are named." width="100%">
+</picture>
 
 Use public inputs only. Cloudflare and Modal process submissions, and structure searches may query the Crystallography Open Database. [Projects](https://anisometric.pages.dev/#projects) stay in your browser. Export a backup before moving devices. [Data handling and analytics](deploy/README.md)
 
@@ -92,6 +97,8 @@ A second study asked whether 56,750 calculated compounds can teach a model about
 | Critical temperature, 15,164 compositions | 7.35 K | 7.37 K, no improvement |
 
 The best-looking result, 0.283 eV, was thrown away. It came from a hidden hint in how the dataset was assembled. [How the leak was found and closed](research/atlas.md#a-leak-and-how-it-was-closed)
+
+![Error in formation enthalpy against the number of measured compounds used for training. With 400 measurements, the model taught by calculations reaches 0.139 eV per atom against 0.187 from measurements alone.](docs/assets/transfer.webp)
 
 ### The first study
 

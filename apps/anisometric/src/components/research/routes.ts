@@ -3,7 +3,7 @@ export const ACTS: [string, string][] = [
   ["rx-problem", "Landscape"],
   ["rx-representation", "Representation"],
   ["rx-generalisation", "Generalisation"],
-  ["rx-transfer", "Learning from calculations"],
+  ["rx-transfer", "From calculations"],
   ["rx-stability", "Stability"],
   ["rx-properties", "Superconductors"],
   ["rx-reliability", "Reliability"],

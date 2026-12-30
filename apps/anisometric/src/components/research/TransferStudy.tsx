@@ -113,7 +113,7 @@ function LearningCurve() {
   const { plot, width } = usePlotWidth(820);
   const narrow = width < 520;
   const height = narrow ? 280 : 330,
-    pad = { l: 46, r: narrow ? 12 : 150, t: 16, b: 46 };
+    pad = { l: 46, r: narrow ? 12 : 150, t: 26, b: 46 };
   const x = (v: number) =>
     linear(
       [Math.log(smallest), Math.log(largest)],
@@ -178,9 +178,12 @@ function LearningCurve() {
             y={height - pad.b + 20}
             textAnchor="middle"
           >
-            {t}
+            {t.toLocaleString("en")}
           </text>
         ))}
+        <text className="curve-tick" x={4} y={12}>
+          eV per atom
+        </text>
         <text
           className="curve-tick"
           x={(pad.l + width - pad.r) / 2}
@@ -407,7 +410,7 @@ export function TransferChapter() {
         {enthalpyPoint("taught", "calculation_on_record").mae.toFixed(3)}{" "}
         against{" "}
         {enthalpyPoint("database", "calculation_on_record").mae.toFixed(3)} eV
-        per atom). It has learned the calculation’s systematic errors.
+        per atom). It has learned to correct some of the calculation’s errors.
       </p>
       <h3 className="rx-subhead">The same idea for band gaps</h3>
       <GapComparison />
