@@ -237,3 +237,7 @@
 .rx-contents select {
   padding-right: 30px;
 }
+.app .rx-nav .rx-contents select,
+.rx .rx-nav .rx-contents select {
+  padding-right: 32px;
+}

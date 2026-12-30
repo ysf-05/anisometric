@@ -187,7 +187,7 @@ export default function ResearchOpening({
                 <>
                   Mean error fell{" "}
                   {((1 - metric.selected / metric.reference) * 100).toFixed(1)}%
-                  in the published study, and{" "}
+                  in the original study, and{" "}
                   {((1 - latest / metric.reference) * 100).toFixed(0)}% now that
                   the model also learns from calculations. Large gaps still tend
                   to be underestimated.

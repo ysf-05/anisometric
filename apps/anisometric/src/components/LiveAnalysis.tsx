@@ -807,7 +807,9 @@ export default function LiveAnalysis({
                 <p className="d-lede">
                   {tc
                     ? "The median reported critical temperature, assuming the material is a known superconductor."
-                    : "Predicted from the elements in your formula and their proportions."}
+                    : response.model_version.includes("atlas")
+                      ? "Predicted from the elements in your formula and their proportions, with help from calculated properties. Those come from the Materials Project where this compound is on record, and from our own estimates where it isn’t."
+                      : "Predicted from the elements in your formula and their proportions."}
                 </p>
                 <ul className="d-list limits">
                   {tc ? (

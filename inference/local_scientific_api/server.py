@@ -51,6 +51,21 @@ class Application:
         self.schema_version = getattr(service, 'schema_version', '1.0.0')
         self.schema = SCHEMAS[self.schema_version]
 
+    def atlas_request(self, path, body):
+        """Material profiles and the property map. Read-only; nothing is stored or logged."""
+        if self.atlas is None:
+            raise RequestError('atlas_unavailable', 'Material profiles are not installed on this prediction service.')
+        if path == '/v1/atlas/profile':
+            if not isinstance(body, dict) or not {'formula'} <= set(body) <= {'formula', 'interval_level'} or not isinstance(body['formula'], str):
+                raise RequestError('request_schema', 'A profile needs one formula string and an optional interval_level.')
+            level = body.get('interval_level', .9)
+            if isinstance(level, bool) or not isinstance(level, (int, float)):
+                raise RequestError('request_schema', 'interval_level must be a number.')
+            return self.atlas.profile(body['formula'], level)
+        if body != {}:
+            raise RequestError('request_schema', 'This request takes an empty JSON object.')
+        return self.atlas.map() if path == '/v1/atlas/map' else self.atlas.registry()
+
     def dispatch(self, method, path, body=None):
         if self.service is None:
             raise RequestError('service_unavailable', 'Verified scientific artifacts/runtime are unavailable; ask the local operator to inspect startup diagnostics.')
@@ -141,25 +156,6 @@ def _research(self, path, body):
 
 
 Application.research = _research
-
-
-def _atlas_request(self, path, body):
-    """Material profiles and the property map. Read-only; nothing is stored or logged."""
-    if self.atlas is None:
-        raise RequestError('atlas_unavailable', 'Material profiles are not installed on this prediction service.')
-    if path == '/v1/atlas/profile':
-        if not isinstance(body, dict) or not {'formula'} <= set(body) <= {'formula', 'interval_level'} or not isinstance(body['formula'], str):
-            raise RequestError('request_schema', 'A profile needs one formula string and an optional interval_level.')
-        level = body.get('interval_level', .9)
-        if isinstance(level, bool) or not isinstance(level, (int, float)):
-            raise RequestError('request_schema', 'interval_level must be a number.')
-        return self.atlas.profile(body['formula'], level)
-    if body != {}:
-        raise RequestError('request_schema', 'This request takes an empty JSON object.')
-    return self.atlas.map() if path == '/v1/atlas/map' else self.atlas.registry()
-
-
-Application.atlas_request = _atlas_request
 
 
 STATUS = {'not_found': 404, 'origin_rejected': 403, 'host_rejected': 403, 'request_schema': 422,
